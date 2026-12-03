@@ -1,13 +1,10 @@
-import { Cable, FileText, History, MessagesSquare, Paperclip, Send, type LucideIcon } from 'lucide-react';
-import { COMMUNITY_MEMBERSHIP_PATH, CURRENT_PAID_COMMUNITY_MEMBERSHIP_MONTHLY_PRICE_CZK } from '@/businesses/community/membership/communityMembershipConfig';
-import { createPublicUrl } from '@/lib/domains/publicDomainRouting';
-import { AVATAR_PUBLIC_PRICE_CZK, type AvatarAvailability } from '@/lib/pavol-avatar/presentation';
+import { Cable, Code, FileText, MessagesSquare, Send, Users, type LucideIcon } from 'lucide-react';
+import { AVATAR_FULL_TIME_CONTACT_HREF, AVATAR_PUBLIC_PRICE_CZK, type AvatarAvailability } from '@/lib/pavol-avatar/presentation';
 
-type Plan = keyof AvatarAvailability['limits'];
 type Props = {
     language: 'cs' | 'en';
     availability: AvatarAvailability;
-    currentPlan?: Plan;
+    currentPlan?: keyof AvatarAvailability['limits'];
     busy: boolean;
     onFree: (trigger: HTMLButtonElement) => void;
     onFull: (trigger: HTMLButtonElement) => void;
@@ -17,45 +14,66 @@ function Feature({ icon: Icon, label, detail }: { icon: LucideIcon; label: strin
     return <li><Icon size={18} aria-hidden="true" /><span>{label}{detail && <small>{detail}</small>}</span></li>;
 }
 
+function monthlyQuestions(limit: number, cs: boolean) {
+    const questions = cs ? (limit === 1 ? 'dotaz' : limit >= 2 && limit <= 4 ? 'dotazy' : 'dotazů') : (limit === 1 ? 'question' : 'questions');
+    return `${limit} ${questions} ${cs ? 'za kalendářní měsíc' : 'per calendar month'}`;
+}
+
 export function AvatarPlans({ language, availability, currentPlan, busy, onFree, onFull }: Props) {
     const cs = language === 'cs';
-    const prices = { full: AVATAR_PUBLIC_PRICE_CZK, light: CURRENT_PAID_COMMUNITY_MEMBERSHIP_MONTHLY_PRICE_CZK, free: 0 };
-    const descriptions = {
-        full: cs ? 'Měsíční předplatné bez ročního závazku.' : 'Monthly subscription with no annual commitment.',
-        light: cs ? 'V ceně členství v komunitě Vývojáři.' : 'Included in the Developers community membership.',
-        free: cs ? 'Vyzkoušej si avatara bez platební karty.' : 'Try the avatar without a payment card.',
-    };
-    return <div className="avatar-plan-grid">
-        {(['full', 'light', 'free'] as const).map(kind => {
-            const name = { full: 'Full', light: 'Light', free: 'Free' }[kind];
-            const limit = availability.limits[kind];
-            const questions = cs ? (limit === 1 ? 'otázka' : limit >= 2 && limit <= 4 ? 'otázky' : 'otázek') : (limit === 1 ? 'question' : 'questions');
-            const quota = `${limit} ${questions} ${cs ? 'za kalendářní měsíc' : 'per calendar month'}`;
-            return <article key={kind} className="avatar-plan" data-plan={kind} aria-labelledby={`avatar-plan-${kind}`}>
-                <h2 id={`avatar-plan-${kind}`}>{name}</h2>
-                <p className="avatar-plan-price"><strong>{prices[kind].toLocaleString(cs ? 'cs-CZ' : 'en-GB')} Kč</strong> <span>/ {cs ? 'měsíc' : 'month'}</span></p>
-                <p className="avatar-plan-description">{descriptions[kind]}</p>
-                {kind === 'light' ? <a className="avatar-plan-action" href={createPublicUrl(COMMUNITY_MEMBERSHIP_PATH)} hrefLang="cs">
-                    {cs ? 'Přejít do komunity' : 'Visit the community'}
-                </a> : kind === 'full' ? <button className="avatar-plan-action" type="button"
-                    disabled={busy || !availability.billingEnabled || currentPlan === 'full'} aria-haspopup={currentPlan ? undefined : 'dialog'}
-                    onClick={event => onFull(event.currentTarget)}>
-                    {currentPlan === 'full' ? (cs ? 'Tvůj tarif' : 'Your plan') : (cs ? 'Získat Full' : 'Get Full')}
-                </button> : <button className="avatar-plan-action" type="button" disabled={busy || (!currentPlan && !availability.authEnabled)}
+    const { limits } = availability;
+    return <>
+        <div className="avatar-offer-intro">
+            <h2>{cs ? 'Zapojte AI do produktu i vývoje' : 'Put AI to work in your product and development'}</h2>
+            <p>{cs
+                ? 'Můj AI avatar pomáhá vybrat, kde AI dává smysl, navrhnout řešení a dostat ho do praxe.'
+                : 'My AI avatar helps you find where AI makes sense, design a solution and put it to work.'}</p>
+        </div>
+        <div className="avatar-plan-grid">
+            <article className="avatar-plan" data-plan="agent" aria-labelledby="avatar-plan-agent">
+                <h3 id="avatar-plan-agent">Agent</h3>
+                <p className="avatar-plan-price"><strong>{AVATAR_PUBLIC_PRICE_CZK.toLocaleString(cs ? 'cs-CZ' : 'en-GB')} Kč</strong> <span>/ {cs ? 'měsíc' : 'month'}</span></p>
+                <p className="avatar-plan-description">{cs
+                    ? 'Můj průběžně aktualizovaný pracovní kontext ve vašich nástrojích. Zapojíte si ho sami, bez mé osobní účasti.'
+                    : 'My continually updated working context in your tools. Integrate it yourself, without my personal involvement.'}</p>
+                <button className="avatar-plan-action" type="button" disabled={busy || !availability.billingEnabled || currentPlan === 'full'}
+                    aria-haspopup={currentPlan ? undefined : 'dialog'} onClick={event => onFull(event.currentTarget)}>
+                    {currentPlan === 'full' ? (cs ? 'Váš tarif' : 'Your plan') : (cs ? 'Objednat Agent' : 'Get Agent')}
+                </button>
+                <ul className="avatar-plan-features">
+                    <Feature icon={MessagesSquare} label={cs ? 'Webový chat s přílohami' : 'Web chat with attachments'} detail={monthlyQuestions(limits.full, cs)} />
+                    <Feature icon={Cable} label={cs ? 'MCP server' : 'MCP server'} detail="Claude Code, Codex, OpenCode" />
+                    <Feature icon={FileText} label="SKILL.md" detail={cs ? 'Návod, kdy a jak se má váš asistent avatara ptát' : 'Guides your assistant on when and how to consult the avatar'} />
+                    {availability.telegramEnabled && <Feature icon={Send} label={cs ? 'Chat přes Telegram' : 'Chat on Telegram'} />}
+                </ul>
+            </article>
+            <article className="avatar-plan" data-plan="full-time" aria-labelledby="avatar-plan-full-time">
+                <h3 id="avatar-plan-full-time">{cs ? 'Agentní full-time' : 'Full-time AI agent'}</h3>
+                <p className="avatar-plan-price avatar-plan-inquiry"><strong>{cs ? 'Na poptávku' : 'By enquiry'}</strong></p>
+                <p className="avatar-plan-description">{cs
+                    ? 'Agent pracuje přímo ve vašem týmu. Nastavím ho pro váš projekt a osobně na něj dohlížím.'
+                    : 'The agent works directly in your team. I set it up for your project and personally oversee its work.'}</p>
+                <a className="avatar-plan-action" href={AVATAR_FULL_TIME_CONTACT_HREF}>{cs ? 'Domluvit úvodní hovor' : 'Arrange an introductory call'}</a>
+                <ul className="avatar-plan-features">
+                    <Feature icon={Users} label={cs ? 'Vlastní projekt v Promptbooku' : 'Your own Promptbook project'} detail={cs ? 'Váš pracovní kontext oddělený od ostatních klientů' : 'Your working context stays separate from other clients'} />
+                    <Feature icon={Cable} label={cs ? 'Práce ve vašich nástrojích' : 'Works in your tools'} detail="Slack, Jira, GitHub" />
+                    <Feature icon={Code} label={cs ? 'Integrace AI, úpravy kódu a review' : 'AI integration, code changes and reviews'} detail={cs ? 'Rozsah práce domluvíme na úvodním hovoru' : 'We agree on the scope in an introductory call'} />
+                </ul>
+            </article>
+            <article className="avatar-plan" data-plan="chatbot" aria-labelledby="avatar-plan-chatbot">
+                <h3 id="avatar-plan-chatbot">Chatbot</h3>
+                <p className="avatar-plan-price"><strong>{cs ? 'Zdarma' : 'Free'}</strong></p>
+                <p className="avatar-plan-description">{cs
+                    ? 'Omezený webový chat. Přineste jednu otázku z vaší práce a vyzkoušejte si, jak avatar poradí.'
+                    : 'A limited web chat. Bring a real question from your work and see how the avatar helps.'}</p>
+                <button className="avatar-plan-action" type="button" disabled={busy || (!currentPlan && !availability.authEnabled)}
                     aria-haspopup={currentPlan ? undefined : 'dialog'} onClick={event => onFree(event.currentTarget)}>
                     {currentPlan ? (cs ? 'Otevřít chat' : 'Open chat') : (cs ? 'Vyzkoušet zdarma' : 'Try for free')}
-                </button>}
+                </button>
                 <ul className="avatar-plan-features">
-                    <Feature icon={MessagesSquare} label={quota} />
-                    <Feature icon={Paperclip} label={cs ? 'Webový chat a přílohy' : 'Web chat and attachments'} />
-                    <Feature icon={History} label={cs ? 'Historie napříč zařízeními' : 'History across devices'} />
-                    {kind === 'full' && <>
-                        <Feature icon={Cable} label={cs ? 'Připojení přes MCP' : 'MCP connections'} detail="Claude Code, Codex, OpenCode" />
-                        <Feature icon={FileText} label="SKILL.md" detail={cs ? 'Živé konzultace s avatarem přes MCP' : 'Consult the live avatar through MCP'} />
-                        {availability.telegramEnabled && <Feature icon={Send} label={cs ? 'Chat přes Telegram' : 'Chat on Telegram'} />}
-                    </>}
+                    <Feature icon={MessagesSquare} label={monthlyQuestions(currentPlan === 'light' ? limits.light : limits.free, cs)} detail={cs ? 'Bez platební karty a bez připojení do vlastních nástrojů' : 'No payment card or connections to your own tools'} />
                 </ul>
-            </article>;
-        })}
-    </div>;
+            </article>
+        </div>
+    </>;
 }

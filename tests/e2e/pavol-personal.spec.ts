@@ -35,6 +35,7 @@ for (const SITE of PERSONAL_SITES) {
         await page.setViewportSize({ width: 320, height: 740 });
         await page.goto(SITE_URL.toString());
         await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pavol Hejný');
+        await expect(page.getByRole('link', { name: CONTENT.hero.avatarAction, exact: true })).toHaveAttribute('href', '/avatar');
         await expect(page.getByRole('link', { name: SITE.otherLanguage, exact: true })).toHaveAttribute(
             'href',
             SITE.otherUrl,

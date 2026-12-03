@@ -183,9 +183,9 @@ use cases, and audiences. Keep these rules current when behavior changes.
   have no public agent route. Editing reuses the workshop Book editor; room assignments remain separate. Used agents
   cannot be deleted out from under messages/history; they can be disabled or reassigned. Separate `messages` and
   `agents` delegated permissions guard their pages and APIs.
-- `/avatar` on both personal domains is an unlisted, no-login full-page chat with Pavol's detailed public avatar.
-  It is deliberately absent from navigation, sitemaps and feeds, and uses noindex/no-store/no-referrer responses
-  without analytics or cookie controls. Reuse `FloatingAgentChat` in page mode, including files, paste/drop,
+- `/avatar` on both personal domains is linked from the personal homepage hero. It keeps noindex/no-store/no-referrer
+  responses, no analytics or cookie controls, and stays out of feeds and sitemaps. With account mode off it
+  preserves the legacy no-login chat with Pavol's public avatar. Reuse `FloatingAgentChat` in page mode, including files, paste/drop,
   browser-local draft/history, new chat and exports. The separate ordinary Book `Pavol Hejný · plný avatar`
   and CS/EN histories live in `/admin/agents`; `site-pavol-avatar-cs/en` never reuse the lightweight homepage
   or Messages sessions. Only the redacted public edition of the private avatar is seeded. Never add private
@@ -1131,19 +1131,20 @@ Its explicit, journalled enrichment fills empty new fields only and preserves un
 The 18 November UI revision labels the page `Pavol Hejný AI`, with one shared header and a borderless chat.
 PavolPageChromeProvider scopes app identity, header outlets and footer links to the avatar; ordinary personal
 pages keep their existing chrome. Stateful account/chat controls use PavolChromeSlot portals. Sign-in/out is
-in the header; history, subscription, connections, new chat and exports are in its menu. Guests see the three
-plan cards with Full first at every size. Free and the header open the shared email sign-in dialog for chat.
-Light shows the current Developers membership price and links to its membership page. Full sign-in resumes
-the avatar order form after either verification method, including an email opened in another browser.
+in the header; history, subscription, connections, new chat and exports are in its menu. Since 3 December 2026 guests
+see the three current offers with Agent first and without waiting for account loading. Chatbot and the header
+open the existing email sign-in for chat. Agent sign-in resumes the order form after either verification method,
+including an email opened in another browser. Agentní full-time opens a dedicated enquiry in the existing personal
+contact form, has no listed price and never enters automated checkout.
 The Promptbook member area uses the same dialog with its own billing session. Ordinary verified visits open
 chat directly. Preserve mounted drafts across section changes, confirmations, existing auth/payment boundaries
 and file validation. No duplicate title/subtitle, remaining-question banner, generic disclosure paragraph or
 inline upload-limit instructions. Avatar terms, privacy and seller belong in the site footer. The seeded
 intro is hidden in this placement without rewriting stored/exported history or model context. See docs/pavol-avatar.md.
 
-The separately branded Pavol avatar is sold by AI Web s.r.o. on the existing Stripe account. PAVOL_AVATAR_ENABLED opts the full-avatar page/endpoints into verified account access; PAVOL_AVATAR_BILLING_ENABLED independently opens purchases. Keep legacy public chats and voice placements unchanged. Avatar orders, invoices, identities, transcripts, usage and connector tokens are product-private. Full is CZK 1,000 monthly for one person contractually, without technical seat/device restrictions; provisional Free/Light/Full monthly allowances are 5/50/500 across web/MCP/Telegram. Paid orders freeze accepted limits. Light derives read-only from paid Developers membership. Never infer Full from engine licences or mere email entry. No automatic overage charges. Every external call rechecks Full. Existing Supabase numeric verification remains available alongside the shared origin-preserving email link; optional branded delivery uses a separate sender and the same callback. Account uploads require conversation ownership, including durable reads. Static legal documents now live as authoritative Markdown under legal/<product>; dynamic placeholders explain real code sources and are never accepted contracts. Original seller and complete accepted legal snapshots are immutable. Voice for this paid pilot is deferred while unrelated public voice stays enabled. See docs/pavol-avatar-commerce.md and docs/pavol-avatar-integrations.md.
+The separately branded Pavol avatar is sold by AI Web s.r.o. on the existing Stripe account. PAVOL_AVATAR_ENABLED opts the full-avatar page/endpoints into verified account access; PAVOL_AVATAR_BILLING_ENABLED independently opens purchases. Keep legacy public chats and voice placements unchanged. Avatar orders, invoices, identities, transcripts, usage and connector tokens are product-private. New Agent purchases are CZK 7,000 monthly for one person contractually, without technical seat/device restrictions. The internal free/light/full entitlement names and default monthly limits of 5/50/500 are unchanged. Prior Full orders at CZK 1,000 and their accepted terms remain immutable. Paid orders freeze accepted limits. Light derives read-only from paid Developers membership. Never infer Full from engine licences or mere email entry. No automatic overage charges. Every external call rechecks Full. Existing Supabase numeric verification remains available alongside the shared origin-preserving email link; optional branded delivery uses a separate sender and the same callback. Account uploads require conversation ownership, including durable reads. Static legal documents now live as authoritative Markdown under legal/<product>; dynamic placeholders explain real code sources and are never accepted contracts. Original seller and complete accepted legal snapshots are immutable. Voice for this paid pilot is deferred while unrelated public voice stays enabled. See docs/pavol-avatar-commerce.md and docs/pavol-avatar-integrations.md.
 
-Full uses the shared discount registry (`pavol-avatar-full`), validation, `?code=` links and atomic subscription reservations. Global codes include avatar; existing explicit product scopes remain intact. Freeze code/percentage/duration with the accepted order and verify the displayed quote against the reservation before Stripe. Use the shared coupon helper, preserve reservations across ambiguous retries, redeem paid invoices and release confirmed expiry once. Permanent 100% offers need no card; temporary 100% offers require a card for renewals. A verified paid zero-total invoice grants access; unpaid invoices and fully refunded positive invoices do not. Do not rewrite existing contracts or create production test purchases. See docs/pavol-avatar-billing.md.
+Agent uses the shared discount registry (`pavol-avatar-full`), validation, `?code=` links and atomic subscription reservations. Global codes include avatar; existing explicit product scopes remain intact. Freeze code/percentage/duration with the accepted order and verify the displayed quote against the reservation before Stripe. Use the shared coupon helper, preserve reservations across ambiguous retries, redeem paid invoices and release confirmed expiry once. Permanent 100% offers need no card; temporary 100% offers require a card for renewals. A verified paid zero-total invoice grants access; unpaid invoices and fully refunded positive invoices do not. Do not rewrite existing contracts or create production test purchases. See docs/pavol-avatar-billing.md.
 
 
 ## Ecosystem discount price rules, 18 November 2026

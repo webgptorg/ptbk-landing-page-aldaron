@@ -137,7 +137,7 @@ export function PavolAvatarAccount({language,availability}:{language:'cs'|'en';a
     :<button className="pavol-app-auth" type="button" aria-label={cs?'Přihlásit':'Sign in'} title={cs?'Přihlásit':'Sign in'} aria-haspopup="dialog" disabled={loading||busy||!state.availability.authEnabled} onClick={event=>selectPlan('chat', event.currentTarget)}><LogIn size={18} aria-hidden="true"/><span>{cs?'Přihlásit':'Sign in'}</span></button>}
   </PavolChromeSlot>
   {state.principal&&<PavolChromeSlot slot="menu">
-   <div className="avatar-menu-account"><span>{state.principal.email}</span><span className="avatar-plan-badge">{plan==='full'?'Full':plan==='light'?'Light':'Free'}</span></div>
+   <div className="avatar-menu-account"><span>{state.principal.email}</span><span className="avatar-plan-badge">{plan==='full'?'Agent':plan==='light'?(cs?'Chatbot · členský benefit':'Chatbot · member benefit'):'Chatbot'}</span></div>
    <nav className="avatar-menu-nav" aria-label="Pavol Hejný AI">
     <button type="button" aria-current={tab==='chat'?'page':undefined} onClick={() => openDestination('chat')}>{cs?'Rozhovor':'Chat'}</button>
     <button type="button" aria-current={tab==='history'?'page':undefined} onClick={()=>{setTab('history');void refresh();}}>{cs?'Historie':'History'}</button>
@@ -145,7 +145,6 @@ export function PavolAvatarAccount({language,availability}:{language:'cs'|'en';a
     <button type="button" aria-current={tab==='connections'?'page':undefined} onClick={()=>void loadConnections()}>{cs?'Připojení':'Connections'}</button>
    </nav>
   </PavolChromeSlot>}
-  {loading&&<p className="avatar-small" role="status">{cs?'Načítám přístup…':'Loading access…'}</p>}
   {error&&<p className="avatar-error" role="alert">{error}</p>}{notice&&<p className="avatar-notice" role="status">{notice}</p>}
   {tab==='history'&&state.principal&&<section className="avatar-history" aria-label={cs?'Tvoje konverzace':'Your conversations'}>
    <div className="avatar-section-heading"><h2>{cs?'Tvoje konverzace':'Your conversations'}</h2><button onClick={()=>void refresh()}>{cs?'Obnovit':'Refresh'}</button></div>
@@ -156,7 +155,7 @@ export function PavolAvatarAccount({language,availability}:{language:'cs'|'en';a
         language={language} style={PAVOL_SITE_STYLE} returnFocus={signInTrigger}
         title={cs ? 'Přihlášení k avatarovi' : 'Sign in to the avatar'}
         description={signInIntent === 'full'
-            ? (cs ? 'Po ověření e-mailu se otevře objednávka tarifu Full.' : 'Verify your email to continue to Full checkout.')
+            ? (cs ? 'Po ověření e-mailu se otevře objednávka tarifu Agent.' : 'Verify your email to continue to Agent checkout.')
             : (cs ? 'Po ověření e-mailu se otevře tvůj chat s avatarem.' : 'Verify your email to open your avatar chat.')}
         onSend={sendSignIn}
         onVerify={(email, code) => jsonRequest('/api/pavol-avatar/auth', 'POST', { email, code })}
@@ -169,8 +168,8 @@ export function PavolAvatarAccount({language,availability}:{language:'cs'|'en';a
         footer={<>{cs ? 'Pokud máš členství v komunitě Vývojáři, použij členský e-mail.' : 'If you belong to the Developers community, use your membership email.'} <a href={AVATAR_PUBLIC_PRIVACY_PATH}>{cs ? 'Soukromí' : 'Privacy'}</a></>}
     />
   )}
-  {!loading&&(!state.principal||tab==='plans')&&(checkout&&state.principal&&plan!=='full'&&state.availability.billingEnabled?<AvatarCheckout cs={cs} limit={limits.full} slovakiaEnabled={state.availability.slovakiaEnabled} onCancel={leaveCheckout}/>:<section className="avatar-offer" aria-label={cs ? 'Tarify avatara' : 'Avatar plans'}>
-   <AvatarPlans language={language} availability={state.availability} currentPlan={state.principal ? plan : undefined} busy={busy}
+  {(!state.principal||tab==='plans')&&(checkout&&state.principal&&plan!=='full'&&state.availability.billingEnabled?<AvatarCheckout cs={cs} limit={limits.full} slovakiaEnabled={state.availability.slovakiaEnabled} onCancel={leaveCheckout}/>:<section className="avatar-offer" aria-label={cs ? 'Tarify avatara' : 'Avatar plans'}>
+   <AvatarPlans language={language} availability={state.availability} currentPlan={state.principal ? plan : undefined} busy={loading||busy}
        onFree={trigger => selectPlan('chat', trigger)} onFull={trigger => selectPlan('full', trigger)} />
    {!state.availability.billingEnabled&&<p className="avatar-notice">{cs?'Placené objednávky zatím nejsou otevřené.':'Paid checkout is not open yet.'}</p>}
    {state.access?.subscription&&<div className="avatar-subscription"><p>{state.access.subscription.cancelAtPeriodEnd?(cs?'Obnovování je zrušené. Přístup trvá do konce uhrazeného období.':'Renewal is cancelled. Access continues through the paid period.'):(cs?'Předplatné se měsíčně obnovuje.':'Your subscription renews monthly.')}</p><a href={'/api/pavol-avatar/confirmation?id='+encodeURIComponent(state.access.subscription.id)} className="avatar-text-link">{cs?'Stáhnout potvrzení a přijaté podmínky':'Download confirmation and accepted terms'}</a><br/><button disabled={busy} onClick={()=>void managePayment()}>{cs?'Spravovat platbu a zrušení':'Manage payment and cancellation'}</button></div>}
@@ -188,7 +187,7 @@ export function PavolAvatarAccount({language,availability}:{language:'cs'|'en';a
   {state.principal&&tab==='connections'&&<section className="avatar-connections">
    <h2>{cs?'Pavolův avatar ve tvém asistentovi':'Pavol’s avatar in your assistant'}</h2>
    <p>{cs?'Připojení volají živého avatara na serveru. Aktualizace jeho podkladů se projeví při další konzultaci.':'Connections consult the live server avatar. Updated reference materials apply to the next consultation.'}</p>
-   {plan!=='full'?<p className="avatar-notice">{cs?'MCP a Telegram jsou součástí Full.':'MCP and Telegram are included in Full.'}</p>:<>
+   {plan!=='full'?<p className="avatar-notice">{cs?'MCP a SKILL.md jsou součástí tarifu Agent.':'MCP and SKILL.md are included in Agent.'}</p>:<>
     <form className="avatar-form avatar-token-form" onSubmit={event=>void createToken(event)}><label>{cs?'Název připojení':'Connection name'}<input required maxLength={80} value={label} onChange={event=>setLabel(event.target.value)} placeholder="Codex · notebook" disabled={busy}/></label><button className="avatar-button" disabled={busy}>{cs?'Vytvořit přístupový token':'Create access token'}</button></form>
     {newToken&&<div className="avatar-secret"><p>{cs?'Token se zobrazí jen teď. Ulož ho do proměnné prostředí PAVOL_AVATAR_TOKEN ve svém asistentovi.':'This token is shown only once. Save it as PAVOL_AVATAR_TOKEN in your assistant’s environment.'}</p><code>{newToken}</code><button onClick={()=>setNewToken('')}>{cs?'Skrýt token':'Hide token'}</button></div>}
     {connections?.tokens.length?<ul className="avatar-token-list">{connections.tokens.map(token=><li key={token.id}><span>{token.label}</span><button disabled={busy} onClick={()=>void revokeToken(token.id)}>{cs?'Odpojit':'Revoke'}</button></li>)}</ul>:null}

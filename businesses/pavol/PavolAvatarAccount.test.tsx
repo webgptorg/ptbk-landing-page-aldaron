@@ -71,10 +71,10 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe('avatar account and subscription boundaries', () => {
     it('requires verified access before checkout and does not make a purchase or enrol in marketing from the guest offer', async () => {
         render(<PavolAvatarAccount language="cs" availability={availability} />);
-        const buy = await screen.findByRole('button', { name: 'Získat Full' });
+        const buy = await screen.findByRole('button', { name: 'Objednat Agent' });
         await waitFor(() => expect(buy).toBeEnabled());
         fireEvent.click(buy);
-        expect(await screen.findByRole('dialog')).toHaveAccessibleDescription('Po ověření e-mailu se otevře objednávka tarifu Full.');
+        expect(await screen.findByRole('dialog')).toHaveAccessibleDescription('Po ověření e-mailu se otevře objednávka tarifu Agent.');
         expect(screen.getByLabelText('E-mail')).toHaveFocus();
         expect(screen.queryByRole('button', { name: 'Objednat s povinností platby' })).not.toBeInTheDocument();
         expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
@@ -114,14 +114,14 @@ describe('avatar account and subscription boundaries', () => {
         expect(await screen.findByText(principal.email)).toBeVisible();
         expect(document.body).not.toHaveTextContent('3 / 5');
         expect(screen.getByTestId('account-chat')).toBeVisible();
-        expect(screen.queryByRole('button', { name: 'Získat Full' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Objednat Agent' })).not.toBeInTheDocument();
         const chat = screen.getByTestId('account-chat');
         expect(chat).toHaveAttribute('data-source', 'avatar-account-' + principal.id + '-cs');
         expect(chat).toHaveAttribute('data-endpoint', '/api/pavol-avatar/chat');
         expect(chat).toHaveAttribute('data-attachment-endpoint', '/api/pavol-avatar/attachments');
         expect(localStorage.getItem('pavol-chat:v1:pavol-cs')).toBe('unrelated homepage history');
         fireEvent.click(screen.getByRole('button', { name: 'Připojení' }));
-        expect(await screen.findByText('MCP a Telegram jsou součástí Full.')).toBeVisible();
+        expect(await screen.findByText('MCP a SKILL.md jsou součástí tarifu Agent.')).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Vytvořit přístupový token' })).not.toBeInTheDocument();
         expect(callsTo('/api/pavol-avatar/tokens', 'POST')).toHaveLength(0);
     });
@@ -131,10 +131,10 @@ describe('avatar account and subscription boundaries', () => {
         render(<PavolAvatarAccount language="cs" availability={availability} />);
         await screen.findByText(principal.email);
         fireEvent.click(screen.getByRole('button', { name: 'Předplatné' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Získat Full' }));
-        expect(await screen.findByRole('heading', { name: 'Objednat Full' })).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Objednat Agent' }));
+        expect(await screen.findByRole('heading', { name: 'Objednat Agent' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Objednat s povinností platby' })).toBeDisabled();
-        expect(screen.getByRole('link', { name: 'podmínkami avatara' })).toHaveAttribute('href', '/avatar/legal/terms/2026-11-17-v1');
+        expect(screen.getByRole('link', { name: 'podmínkami avatara' })).toHaveAttribute('href', '/avatar/legal/terms/2026-12-03-v1');
         expect(screen.getByRole('link', { name: 'informace o soukromí' })).toHaveAttribute('href', '/avatar/legal/privacy/2026-11-17-v1');
         expect(screen.getByLabelText(/Žádám o okamžité zpřístupnění služby/)).not.toBeChecked();
         expect(screen.getAllByRole('checkbox')).toHaveLength(3); // company, terms, immediate start; never marketing.
@@ -159,9 +159,9 @@ describe('avatar account and subscription boundaries', () => {
         fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: principal.email } }); fireEvent.click(send);
         fireEvent.change(await screen.findByLabelText('Kód z e-mailu'), { target: { value: '123456' } });
         fireEvent.click(screen.getByRole('button', { name: 'Ověřit kód' }));
-        expect(await screen.findByRole('heading', { name: 'Objednat Full' })).toBeVisible();
+        expect(await screen.findByRole('heading', { name: 'Objednat Agent' })).toBeVisible();
         expect(await screen.findByDisplayValue('SHARED')).toBeVisible();
-        expect(await screen.findByText('700 Kč')).toBeVisible();
+        expect(await screen.findByText('4 900 Kč')).toBeVisible();
         expect(JSON.parse(String(callsTo('/api/pavol-avatar/auth', 'POST')[0][1].body))).toEqual({ email: principal.email, discountCode: 'SHARED', returnTo: '/avatar?code=SHARED' });
         expect(callsTo('/api/pavol-avatar/checkout')).toHaveLength(0);
     });
@@ -169,8 +169,8 @@ describe('avatar account and subscription boundaries', () => {
         window.history.replaceState(null, '', '/avatar?code=SHARED'); account = signedIn('full');
         render(<PavolAvatarAccount language="cs" availability={availability} />);
         await screen.findByText(principal.email);
-        expect(screen.queryByRole('heading', { name: 'Objednat Full' })).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Tvůj tarif' })).toBeDisabled();
+        expect(screen.queryByRole('heading', { name: 'Objednat Agent' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Váš tarif' })).toBeDisabled();
         expect(callsTo('/api/discount-codes/validate')).toHaveLength(0);
     });
 
@@ -215,15 +215,18 @@ describe('avatar account and subscription boundaries', () => {
         expect(callsTo('/api/promptbook-billing/portal')).toHaveLength(0);
     });
 
-    it('starts with Full, shows community pricing and puts each action before the features', async () => {
+    it('shows three distinct offers immediately, with payment or an enquiry only where appropriate', async () => {
         render(<PavolAvatarAccount language="en" availability={availability} />);
-        const cards = await screen.findAllByRole('article');
-        expect(cards.map(card => within(card).getByRole('heading').textContent)).toEqual(['Full', 'Light', 'Free']);
-        const [full, light, free] = cards;
-        expect(full).toHaveTextContent('1,000 Kč');
-        expect(light).toHaveTextContent('199 Kč');
-        expect(free).toHaveTextContent('0 Kč');
-        expect(within(light).getByRole('link')).toHaveAttribute('href', 'https://ptbk.io/cs/komunity/vyvojari/clenstvi');
+        const cards = screen.getAllByRole('article');
+        expect(cards.map(card => within(card).getByRole('heading').textContent)).toEqual(['Agent', 'Full-time AI agent', 'Chatbot']);
+        const [full, fullTime, free] = cards;
+        expect(full).toHaveTextContent('7,000 Kč / month');
+        expect(fullTime).toHaveTextContent('By enquiry');
+        expect(fullTime).not.toHaveTextContent('Kč');
+        expect(free).toHaveTextContent('Free');
+        expect(free).not.toHaveTextContent('MCP');
+        expect(within(fullTime).getByRole('link')).toHaveAttribute('href', '/?inquiry=agent-full-time#contact');
+        await waitFor(() => expect(within(full).getByRole('button')).toBeEnabled());
         for (const card of cards) {
             const action = within(card).queryByRole('button') ?? within(card).getByRole('link');
             expect(action.compareDocumentPosition(within(card).getByRole('list')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -238,7 +241,7 @@ describe('avatar account and subscription boundaries', () => {
     it.each([
         ['Vyzkoušet zdarma', 'chat'],
         ['Přihlásit', 'chat'],
-        ['Získat Full', 'full'],
+        ['Objednat Agent', 'full'],
     ])('keeps the destination for %s through both email and code verification', async (action, intent) => {
         window.history.replaceState(null, '', '/avatar?ref=post#plans');
         const original = fetchMock.getMockImplementation()!;
@@ -252,8 +255,9 @@ describe('avatar account and subscription boundaries', () => {
             return original(url, options);
         });
         render(<PavolAvatarAccount language="cs" availability={availability} />);
-        await screen.findByRole('article', { name: 'Free' });
-        fireEvent.click(screen.getByRole('button', { name: action }));
+        const trigger = screen.getByRole('button', { name: action });
+        await waitFor(() => expect(trigger).toBeEnabled());
+        fireEvent.click(trigger);
         fireEvent.change(await screen.findByLabelText('E-mail'), { target: { value: principal.email } });
         fireEvent.click(screen.getByRole('button', { name: 'Poslat přihlašovací odkaz' }));
         const code = await screen.findByLabelText('Kód z e-mailu');
@@ -263,7 +267,7 @@ describe('avatar account and subscription boundaries', () => {
         fireEvent.change(code, { target: { value: '123456' } });
         fireEvent.click(screen.getByRole('button', { name: 'Ověřit kód' }));
         if (intent === 'full') {
-            expect(await screen.findByRole('heading', { name: 'Objednat Full' })).toBeVisible();
+            expect(await screen.findByRole('heading', { name: 'Objednat Agent' })).toBeVisible();
         } else {
             expect(await screen.findByTestId('account-chat')).toBeVisible();
         }
@@ -274,7 +278,7 @@ describe('avatar account and subscription boundaries', () => {
         window.history.replaceState(null, '', body.returnTo);
         render(<PavolAvatarAccount language="cs" availability={availability} />);
         if (intent === 'full') {
-            expect(await screen.findByRole('heading', { name: 'Objednat Full' })).toBeVisible();
+            expect(await screen.findByRole('heading', { name: 'Objednat Agent' })).toBeVisible();
             fireEvent.click(screen.getByRole('button', { name: 'Zpět' }));
             expect(window.location.pathname + window.location.search + window.location.hash).toBe('/avatar?ref=post#plans');
         } else {
@@ -283,9 +287,10 @@ describe('avatar account and subscription boundaries', () => {
         expect(callsTo('/api/pavol-avatar/checkout')).toHaveLength(0);
     });
 
-    it('restores focus when Full is dismissed and lets the next sign-in open Free', async () => {
+    it('restores focus when Agent is dismissed and lets the next sign-in open Chatbot', async () => {
         render(<PavolAvatarAccount language="en" availability={availability} />);
-        const full = await screen.findByRole('button', { name: 'Get Full' });
+        const full = await screen.findByRole('button', { name: 'Get Agent' });
+        await waitFor(() => expect(full).toBeEnabled());
         fireEvent.click(full);
         fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' });
         await waitFor(() => expect(full).toHaveFocus());
@@ -293,14 +298,14 @@ describe('avatar account and subscription boundaries', () => {
         expect(await screen.findByRole('dialog')).toHaveAccessibleDescription('Verify your email to open your avatar chat.');
     });
 
-    it('keeps billing closed while allowing Free and community access', async () => {
+    it('keeps billing closed while allowing Chatbot access and full-time enquiries', async () => {
         const settings = { ...availability, billingEnabled: false };
         account = { principal: null, access: null, availability: settings };
         window.history.replaceState(null, '', '/avatar?plan=full');
         render(<PavolAvatarAccount language="en" availability={settings} />);
-        expect(await screen.findByRole('button', { name: 'Get Full' })).toBeDisabled();
+        expect(await screen.findByRole('button', { name: 'Get Agent' })).toBeDisabled();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Try for free' })).toBeEnabled();
-        expect(screen.getByRole('link', { name: 'Visit the community' })).toBeVisible();
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Try for free' })).toBeEnabled());
+        expect(screen.getByRole('link', { name: 'Arrange an introductory call' })).toBeVisible();
     });
 });

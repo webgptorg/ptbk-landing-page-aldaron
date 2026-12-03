@@ -42,6 +42,21 @@ describe.each(['cs', 'en'] as const)('personal contact form in %s', (language: S
         expect(subscribe).not.toHaveBeenCalled();
     });
 
+    it('prefills and tags the full-time offer enquiry without sending anything on page load', async () => {
+        window.history.replaceState(null, '', '/?inquiry=agent-full-time#contact');
+        const { result } = renderHook(() => usePavolContactForm(language));
+        expect(result.current.selectedServiceId).toBe('agent-full-time');
+        expect(result.current.fields.message).toContain(language === 'cs' ? 'agentní full-time' : 'into our team');
+        expect(subscribe).not.toHaveBeenCalled();
+
+        act(() => {
+            result.current.updateField('name', 'Test Visitor');
+            result.current.updateField('email', 'visitor@example.com');
+        });
+        await act(async () => result.current.submitForm(submissionEvent()));
+        expect(subscribe).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ note: expect.stringContaining('Selected inquiry: agent-full-time') }));
+    });
+
     it('preserves a custom message and contact details through service changes and a failed send', async () => {
         subscribe.mockRejectedValueOnce(new Error('Temporary failure'));
         const { result } = renderHook(() => usePavolContactForm(language));

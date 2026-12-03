@@ -1,4 +1,5 @@
 import { createExpectedDiscount, type DiscountPriceRule } from '@/lib/discounts/discountPricing';
+import { createHash } from 'node:crypto';
 import Stripe from 'stripe';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,14 +10,13 @@ const mock = vi.hoisted(() => ({ gateway: vi.fn(), database: vi.fn(), reserve: v
 vi.mock('@/lib/payments/stripeGateway', () => ({ getStripeGatewayOrNull: mock.gateway }));
 vi.mock('./database', () => ({ getAvatarDatabase: mock.database }));
 vi.mock('./webhookPreflight', () => ({ ensureAvatarStripeWebhook: vi.fn() }));
-vi.mock('./config', () => ({ AVATAR_PRICE_CZK: 1000, AVATAR_TERMS_VERSION: '2026-11-17-v1', AVATAR_TERMS_PATH: '/avatar/legal/terms/2026-11-17-v1', getAvatarAvailability: () => ({ billingEnabled: true, isTest: true, limits: { full: 500 } }), getAvatarOrigin: () => 'https://pavolhejny.cz' }));
-vi.mock('@/lib/legal/productLegalAvatar', () => ({ avatarLegalContractSnapshot: () => ({ terms: 'Accepted edition' }) }));
+vi.mock('./config', async importOriginal => ({ ...await importOriginal<typeof import('./config')>(), getAvatarAvailability: () => ({ billingEnabled: true, isTest: true, limits: { full: 500 } }) }));
 vi.mock('@/lib/promptbook-billing/billingIdentity', () => ({ resolvePromptbookCheckoutIdentity: async (value: AvatarCheckoutInput) => ({ name: value.billingName, address: value.billingAddress, companyId: null, vatId: null, taxTreatment: 'domestic' }) }));
 vi.mock('@/lib/discounts/discountCodeDatabase', () => ({ reserveSubscriptionDiscountCode: mock.reserve, settleSubscriptionDiscountReservation: mock.settle }));
 
 const id = '91ec27cd-498f-4e29-bf6e-4e5aa2f0a2d0';
 const principal = { id: 'eaa62e24-25f9-42bd-93af-63127dd50001', email: 'buyer@example.test' };
-const input = (): AvatarCheckoutInput => ({ requestId: id, fullname: 'Buyer', country: 'CZ', customerType: 'individual', billingName: 'Buyer', billingAddress: { line1: 'Street 1', city: 'Praha', postal_code: '11000', country: 'CZ' }, termsAccepted: true, immediateStartAccepted: true, termsVersion: '2026-11-17-v1', discountCode: ' letní 30 ', expectedDiscount: { percent: 30, months: 3 } });
+const input = (): AvatarCheckoutInput => ({ requestId: id, fullname: 'Buyer', country: 'CZ', customerType: 'individual', billingName: 'Buyer', billingAddress: { line1: 'Street 1', city: 'Praha', postal_code: '11000', country: 'CZ' }, termsAccepted: true, immediateStartAccepted: true, termsVersion: '2026-12-03-v1', discountCode: ' letní 30 ', expectedDiscount: { percent: 30, months: 3 } });
 const request = new Request('https://pavolhejny.cz/api/pavol-avatar/checkout');
 type Row = Record<string, unknown>;
 function database() {
@@ -74,12 +74,38 @@ describe('avatar shared discount checkout', () => {
         const f = fixture();
         expect(await createAvatarCheckout(request, principal, input())).toBe('https://checkout.stripe.com/avatar');
         expect(mock.reserve).toHaveBeenCalledWith('LETNI_30', 'pavol-avatar-full', id);
-        expect(f.rows[0]).toMatchObject({ base_amount: 100000, discount_code: 'LETNI_30', discount_percent: 30, discount_months: 3, terms_version: '2026-11-17-v1' });
+        expect(f.rows[0]).toMatchObject({ base_amount: 700000, discount_code: 'LETNI_30', discount_percent: 30, discount_months: 3, terms_version: '2026-12-03-v1' });
+        expect(f.rows[0].legal_snapshot).toMatchObject({ version: '2026-12-03-v1', terms: { markdown: expect.stringContaining('7 000 Kč za měsíc') } });
         expect(f.coupon).toHaveBeenCalledWith(expect.objectContaining({ percent_off: 30, duration: 'repeating', duration_in_months: 3 }), { idempotencyKey: 'avatar-coupon-' + id });
         const parameters = f.create.mock.calls[0][0];
-        expect(parameters).toMatchObject({ mode: 'subscription', discounts: [{ coupon: 'coupon_avatar' }], payment_method_collection: 'always', line_items: [{ quantity: 1, price_data: { unit_amount: 100000, currency: 'czk' } }] });
+        expect(parameters).toMatchObject({ mode: 'subscription', discounts: [{ coupon: 'coupon_avatar' }], payment_method_collection: 'always', line_items: [{ quantity: 1, price_data: { unit_amount: 700000, currency: 'czk', recurring: { interval: 'month' }, product_data: { name: 'Pavolův AI avatar · Agent' } } }] });
         expect(parameters).not.toHaveProperty('allow_promotion_codes');
         expect(mock.settle).not.toHaveBeenCalled();
+    });
+    it('does not charge the new price to a stale tab displaying the old offer', async () => {
+        const f = fixture();
+        await expect(createAvatarCheckout(request, principal, { ...input(), termsVersion: '2026-11-17-v1' }))
+            .rejects.toMatchObject({ status: 409, code: 'offer_changed' });
+        expect(f.rows).toHaveLength(0);
+        expect(f.create).not.toHaveBeenCalled();
+    });
+    it('resumes an already accepted legacy attempt using its original price and Stripe request', async () => {
+        const f = fixture();
+        const legacy: AvatarCheckoutInput = { ...input(), termsVersion: '2026-11-17-v1', discountCode: undefined, expectedDiscount: undefined };
+        const fingerprint = createHash('sha256').update(JSON.stringify({ ...legacy, requestId: undefined })).digest('hex');
+        f.rows.push({
+            id, principal_id: principal.id, request_fingerprint: fingerprint, status: 'pending', is_test: true,
+            terms_version: legacy.termsVersion, base_amount: 100000, billing_name: legacy.billingName,
+            billing_address: legacy.billingAddress, created_at: new Date().toISOString(),
+        });
+        await expect(createAvatarCheckout(request, principal, legacy)).resolves.toBe('https://checkout.stripe.com/avatar');
+        expect(f.rows).toHaveLength(1);
+        expect(f.customer.mock.calls[0][0].invoice_settings).toMatchObject({
+            footer: expect.stringContaining('/avatar/legal/terms/2026-11-17-v1'),
+        });
+        expect(f.create.mock.calls[0][0].line_items[0].price_data).toMatchObject({
+            unit_amount: 100000, product_data: { name: 'Pavolův AI avatar · Full' },
+        });
     });
     it.each([
         ['changed percentage', active(20)], ['changed duration', active(30, 1)],
@@ -134,20 +160,20 @@ describe('avatar shared discount checkout', () => {
     });
     it('does not consume a code or create an order for a nonzero amount below the CZK card minimum', async () => {
         const f = fixture();
-        await expect(createAvatarCheckout(request, principal, { ...input(), expectedDiscount: { percent: 99, months: null } })).rejects.toMatchObject({ status: 422 });
+        await expect(createAvatarCheckout(request, principal, { ...input(), expectedDiscount: { percent: 99.9, months: null } })).rejects.toMatchObject({ status: 422 });
         expect(f.rows).toHaveLength(0); expect(mock.reserve).not.toHaveBeenCalled(); expect(f.create).not.toHaveBeenCalled();
     });
     it.each([
-        [{ kind: 'fixed', amount: 20, currency: 'CZK' }, 2000, 98000],
-        [{ kind: 'amount', amount: 200, currency: 'CZK' }, 80000, 20000],
-        [{ kind: 'formula', expression: 'price * 0.1 + 1', currency: 'CZK' }, 10100, 89900],
+        [{ kind: 'fixed', amount: 20, currency: 'CZK' }, 2000, 698000],
+        [{ kind: 'amount', amount: 200, currency: 'CZK' }, 680000, 20000],
+        [{ kind: 'formula', expression: 'price * 0.1 + 1', currency: 'CZK' }, 70100, 629900],
     ] as const)('freezes and charges a custom rule %j at the displayed amount', async (rule, finalAmount, amountOff) => {
         const f = fixture();
         const discount = { ...active().activeDiscount, priceRule: rule as DiscountPriceRule, definitionVersion: 7 };
         mock.reserve.mockResolvedValue({ status: 'applied', activeDiscount: discount, errorMessage: null });
-        const expectedDiscount = createExpectedDiscount(discount, 100000);
+        const expectedDiscount = createExpectedDiscount(discount, 700000);
         await createAvatarCheckout(request, principal, { ...input(), expectedDiscount });
-        expect(f.rows[0].discount_snapshot).toMatchObject({ version: 1, definitionVersion: 7, priceRule: rule, baseAmount: 100000, finalAmount, months: 3, currency: 'CZK' });
+        expect(f.rows[0].discount_snapshot).toMatchObject({ version: 1, definitionVersion: 7, priceRule: rule, baseAmount: 700000, finalAmount, months: 3, currency: 'CZK' });
         expect(f.coupon).toHaveBeenCalledWith(expect.objectContaining({ amount_off: amountOff, currency: 'czk', duration: 'repeating', duration_in_months: 3 }), expect.anything());
         expect(f.coupon.mock.calls[0][0]).not.toHaveProperty('percent_off');
     });
@@ -155,21 +181,21 @@ describe('avatar shared discount checkout', () => {
         const f = fixture();
         const discount = { ...active().activeDiscount, priceRule: { kind: 'fixed', amount: 20, currency: 'CZK' } as const, definitionVersion: 2 };
         mock.reserve.mockResolvedValue({ status: 'applied', activeDiscount: discount, errorMessage: null });
-        const expectedDiscount = createExpectedDiscount({ ...discount, priceRule: { ...discount.priceRule, amount: 30 } }, 100000);
+        const expectedDiscount = createExpectedDiscount({ ...discount, priceRule: { ...discount.priceRule, amount: 30 } }, 700000);
         await expect(createAvatarCheckout(request, principal, { ...input(), expectedDiscount })).rejects.toMatchObject({ code: 'discount_changed' });
         expect(f.create).not.toHaveBeenCalled();
     });
     it('keeps a 1 CZK rule definable but never raises or charges its below-minimum price', async () => {
         const f = fixture();
         const discount = { ...active().activeDiscount, priceRule: { kind: 'fixed', amount: 1, currency: 'CZK' } as const };
-        await expect(createAvatarCheckout(request, principal, { ...input(), expectedDiscount: createExpectedDiscount(discount, 100000) })).rejects.toMatchObject({ status: 422 });
+        await expect(createAvatarCheckout(request, principal, { ...input(), expectedDiscount: createExpectedDiscount(discount, 700000) })).rejects.toMatchObject({ status: 422 });
         expect(f.rows).toHaveLength(0); expect(mock.reserve).not.toHaveBeenCalled(); expect(f.create).not.toHaveBeenCalled();
     });
     it.each([null, 3])('uses a fixed zero price without a card only when it is permanent (%s)', async months => {
         const f = fixture();
         const discount = { ...active(30, months).activeDiscount, priceRule: { kind: 'fixed', amount: 0, currency: 'CZK' } as const };
         mock.reserve.mockResolvedValue({ status: 'applied', activeDiscount: discount, errorMessage: null });
-        await createAvatarCheckout(request, principal, { ...input(), expectedDiscount: createExpectedDiscount(discount, 100000) });
+        await createAvatarCheckout(request, principal, { ...input(), expectedDiscount: createExpectedDiscount(discount, 700000) });
         expect(f.create.mock.calls[0][0].payment_method_collection).toBe(months === null ? 'if_required' : 'always');
     });
 

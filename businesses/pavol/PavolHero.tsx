@@ -32,10 +32,18 @@ export function PavolHero({ content, onPrimaryAction }: { readonly content: Pavo
                                 <ArrowUpRight aria-hidden="true" className="ml-2 h-5 w-5" />
                             </a>
                         </Button>
-                            <a href="#projects" className="inline-flex min-h-11 items-center justify-center gap-2 px-2 text-sm font-medium underline underline-offset-4">
-                                {content.secondaryAction}
-                                <ArrowDown aria-hidden="true" className="ml-2 h-4 w-4" />
-                            </a>
+                        <Button
+                            asChild
+                            size="lg"
+                            variant="outline"
+                            className="h-14 whitespace-normal rounded-full border-[var(--pavol-accent)] bg-transparent px-6 text-center text-sm text-[var(--pavol-ink)] hover:bg-[var(--pavol-warm)]"
+                        >
+                            <a href="/avatar">{content.avatarAction}</a>
+                        </Button>
+                        <a href="#projects" className="inline-flex min-h-11 items-center justify-center gap-2 px-2 text-sm font-medium underline underline-offset-4">
+                            {content.secondaryAction}
+                            <ArrowDown aria-hidden="true" className="ml-2 h-4 w-4" />
+                        </a>
                     </div>
                     <p className="mt-6 text-xs text-[var(--pavol-muted)]">{content.badges.at(-1)}</p>
                 </div>

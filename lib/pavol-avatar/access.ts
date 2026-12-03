@@ -2,6 +2,7 @@ import 'server-only';
 import type { AvatarPrincipal } from './auth';
 import { AvatarError, getAvatarAvailability } from './config';
 import { getAvatarDatabase } from './database';
+import { isUnrefundedAvatarInvoice } from './paidInvoice';
 
 export type AvatarPlan = 'free' | 'light' | 'full';
 export type AvatarAccess = {
@@ -27,7 +28,7 @@ export async function getAvatarAccess(principal: AvatarPrincipal): Promise<Avata
         const invoices = await db.from('avatar_invoices').select('order_id,amount_paid,refunded_amount,paid_through')
             .in('order_id', candidates.map(order => order.id)).gt('paid_through', now);
         if (invoices.error) throw new AvatarError('Úhradu předplatného teď nelze ověřit.');
-        fullOrder = candidates.find(order => invoices.data?.some(invoice => invoice.order_id === order.id && invoice.amount_paid > invoice.refunded_amount)) ?? null;
+        fullOrder = candidates.find(order => invoices.data?.some(invoice => invoice.order_id === order.id && isUnrefundedAvatarInvoice(invoice))) ?? null;
     }
     let plan: AvatarPlan = fullOrder ? 'full' : 'free';
     if (!fullOrder) {

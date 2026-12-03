@@ -6,7 +6,7 @@ vi.mock('@/lib/legal/productLegalAvatar', () => ({ avatarLegalContractSnapshot: 
 const mocks = vi.hoisted(() => ({ database: vi.fn(), availability: vi.fn(), settle: vi.fn() }));
 vi.mock('@/lib/discounts/discountCodeDatabase', () => ({ reserveSubscriptionDiscountCode: vi.fn(), settleSubscriptionDiscountReservation: mocks.settle }));
 vi.mock('./database', () => ({ getAvatarDatabase: mocks.database }));
-vi.mock('./config', () => ({ AVATAR_PRICE_CZK: 1000, AVATAR_TERMS_VERSION: '2026-11-17-v1', AVATAR_TERMS_PATH: '/avatar/legal/terms/2026-11-17-v1', getAvatarAvailability: mocks.availability, getAvatarOrigin: () => 'https://pavolhejny.cz' }));
+vi.mock('./config', async importOriginal => ({ ...await importOriginal<typeof import('./config')>(), getAvatarAvailability: mocks.availability, getAvatarOrigin: () => 'https://pavolhejny.cz' }));
 import { applyAvatarStripeEvent, avatarCheckoutSchema, avatarOrderHasAccess, refreshAvatarOrder, type AvatarOrder } from './billing';
 const id = '7c97aabc-a109-4d83-b0fa-a14f13208fe1';
 const end = Math.floor(Date.now() / 1000) + 86400;
@@ -73,7 +73,7 @@ const event = (type: string, object: unknown, eventId = 'evt_avatar') => ({ id: 
 beforeEach(() => { vi.clearAllMocks(); mocks.settle.mockResolvedValue({ errorMessage: null }); });
 describe('avatar billing boundaries', () => {
     it('requires the avatar terms and explicit immediate-start choice', () => {
-        const input = { requestId: id, fullname: 'Owner', country: 'CZ', customerType: 'individual', billingName: 'Owner', billingAddress: { line1: 'Street 1', city: 'Prague', postal_code: '10000', country: 'CZ' }, termsVersion: '2026-11-17-v1', termsAccepted: true, immediateStartAccepted: true };
+        const input = { requestId: id, fullname: 'Owner', country: 'CZ', customerType: 'individual', billingName: 'Owner', billingAddress: { line1: 'Street 1', city: 'Prague', postal_code: '10000', country: 'CZ' }, termsVersion: '2026-12-03-v1', termsAccepted: true, immediateStartAccepted: true };
         expect(avatarCheckoutSchema.safeParse(input).success).toBe(true);
         expect(avatarCheckoutSchema.safeParse({ ...input, termsVersion: '2026-11-13-online-v3' }).success).toBe(false);
         expect(avatarCheckoutSchema.safeParse({ ...input, immediateStartAccepted: false }).success).toBe(false);

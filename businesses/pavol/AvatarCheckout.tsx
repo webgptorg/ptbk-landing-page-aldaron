@@ -45,7 +45,7 @@ export function AvatarCheckout({cs,limit,onCancel,slovakiaEnabled=false}:{cs:boo
   }catch(failure){setError(failure instanceof Error?failure.message:'Checkout unavailable');setBusy(false);}
  }
  return <form id={REGISTRATION_SECTION_ID} className="avatar-checkout avatar-form" onSubmit={event=>void submit(event)} aria-busy={busy}>
-  <div className="avatar-section-heading"><h2>{cs?'Objednat Full':'Subscribe to Full'}</h2><button type="button" disabled={busy} onClick={onCancel}>{cs?'Zpět':'Back'}</button></div>
+  <div className="avatar-section-heading"><h2>{cs?'Objednat Agent':'Subscribe to Agent'}</h2><button type="button" disabled={busy} onClick={onCancel}>{cs?'Zpět':'Back'}</button></div>
   <div aria-live="polite">
    <p className="avatar-price">{activeDiscount&&<del className="avatar-original-price">{AVATAR_PUBLIC_PRICE_CZK.toLocaleString(cs?'cs-CZ':'en-GB')} Kč</del>} <strong>{(amount/100).toLocaleString(cs?'cs-CZ':'en-GB')} Kč</strong> / {cs?'měsíc':'month'}</p>
    {activeDiscount&&<p className="avatar-small">{duration===null
@@ -69,7 +69,7 @@ export function AvatarCheckout({cs,limit,onCancel,slovakiaEnabled=false}:{cs:boo
    <label>{cs?'PSČ':'Postal code'}<input required autoComplete="billing postal-code" maxLength={16} value={address.postal_code} onChange={e=>setAddress({...address,postal_code:e.target.value})}/></label></div>
    <label className="avatar-check"><input type="checkbox" required checked={terms} onChange={e=>setTerms(e.target.checked)}/><span>{cs?'Souhlasím s ':'I accept the '}<a href={AVATAR_PUBLIC_TERMS_PATH} target="_blank" rel="noopener noreferrer">{cs?'podmínkami avatara':'avatar terms'}</a>{cs?' a beru na vědomí ':' and acknowledge the '}<a href={AVATAR_PUBLIC_PRIVACY_PATH} target="_blank" rel="noopener noreferrer">{cs?'informace o soukromí':'privacy notice'}</a>.</span></label>
    <label className="avatar-check"><input type="checkbox" required checked={immediate} onChange={e=>setImmediate(e.target.checked)}/><span>{cs?'Žádám o okamžité zpřístupnění služby. Moje zákonné právo odstoupit tím nezaniká.':'I request immediate access. This does not waive my statutory withdrawal rights.'}</span></label>
-   <button className="avatar-button" type="submit" disabled={busy||!terms||!immediate||!discountReady||belowMinimum}>{busy?(cs?'Otevírám platbu…':'Opening checkout…'):free?(cs?'Aktivovat Full zdarma':'Activate Full for free'):(cs?'Objednat s povinností platby':'Order with obligation to pay')}</button>
+   <button className="avatar-button" type="submit" disabled={busy||!terms||!immediate||!discountReady||belowMinimum}>{busy?(cs?'Otevírám platbu…':'Opening checkout…'):free?(cs?'Aktivovat Agent zdarma':'Activate Agent for free'):(cs?'Objednat s povinností platby':'Order with obligation to pay')}</button>
   </fieldset>
   {error&&<p className="avatar-error" role="alert">{error}</p>}
   <p className="avatar-small">{cs?'Prodávající: AI Web s.r.o., IČO 21012288. Neplátce DPH. Konečnou částku potvrdíš před platbou ve Stripe. Předplatné lze zrušit ke konci uhrazeného období.':'Seller: AI Web s.r.o., company no. 21012288. Not a Czech VAT payer. Confirm the final total in Stripe before payment. Cancel renewal at the end of your paid period.'}</p>

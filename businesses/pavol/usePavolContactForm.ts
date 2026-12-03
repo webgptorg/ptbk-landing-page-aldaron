@@ -2,6 +2,7 @@
 
 import { PAVOL_PAGE_CONTENT } from '@/businesses/pavol/pavolContent';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
+import { AVATAR_FULL_TIME_INQUIRY_ID } from '@/lib/pavol-avatar/presentation';
 import { subscribeToWaitlist } from '@/lib/subscription/subscribeToWaitlist';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
@@ -13,6 +14,20 @@ type ContactFormFields = {
 };
 
 const EMPTY_FORM_FIELDS: ContactFormFields = { name: '', email: '', company: '', message: '' };
+const SPECIAL_INQUIRIES = {
+    'intro-call': {
+        cs: 'Dobrý den, Pavole. Rád bych si domluvil úvodní hovor.',
+        en: 'Hi Pavol, I would like to arrange an introductory call.',
+    },
+    [AVATAR_FULL_TIME_INQUIRY_ID]: {
+        cs: 'Dobrý den, Pavole. Rád bych probral agentní full-time pro náš tým. První věc, se kterou bychom chtěli pomoct, je ',
+        en: 'Hi Pavol, I would like to discuss bringing your agent into our team. The first thing we need help with is ',
+    },
+} as const;
+function getInquiryMessage(inquiry: string, language: SupportedHomepageLanguage): string | undefined {
+    if (inquiry === 'intro-call' || inquiry === AVATAR_FULL_TIME_INQUIRY_ID) return SPECIAL_INQUIRIES[inquiry][language];
+    return PAVOL_PAGE_CONTENT[language].services.items.find(item => item.id === inquiry)?.prefillMessage;
+}
 
 /** Keeps service selection, a visitor's draft, and submission status in one place. */
 export function usePavolContactForm(language: SupportedHomepageLanguage) {
@@ -24,30 +39,26 @@ export function usePavolContactForm(language: SupportedHomepageLanguage) {
     const [isReady, setIsReady] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const IS_REQUEST_PENDING = useRef(false);
-    const callMessage = language === 'cs' ? 'Dobrý den, Pavole. Rád bych si domluvil úvodní hovor.' : 'Hi Pavol, I would like to arrange an introductory call.';
-
     useEffect(() => {
         setIsReady(true);
         const inquiry = new URLSearchParams(window.location.search).get('inquiry');
-        const service = CONTENT.services.items.find(item => item.id === inquiry);
-        if (inquiry === 'intro-call' || service) {
-            setSelectedServiceId(inquiry === 'intro-call' ? inquiry : service!.id);
-            setFields(current => current.message.trim() ? current : {
-                ...current, message: inquiry === 'intro-call' ? callMessage : service!.prefillMessage,
-            });
-        }
-    }, [callMessage, CONTENT.services.items]);
+        const message = inquiry && getInquiryMessage(inquiry, language);
+        if (!inquiry || !message) return;
+        setSelectedServiceId(inquiry);
+        setFields(current => current.message.trim() ? current : { ...current, message });
+    }, [language]);
 
     function selectService(serviceId: string) {
         if (IS_REQUEST_PENDING.current) return;
-        const SERVICE = CONTENT.services.items.find((ITEM) => ITEM.id === serviceId);
-        setSelectedServiceId(serviceId === 'intro-call' ? serviceId : SERVICE?.id ?? '');
+        const message = getInquiryMessage(serviceId, language);
+        setSelectedServiceId(message ? serviceId : '');
         setIsSubmitted(false);
         setError(null);
         setFields((CURRENT) => {
-            const IS_TEMPLATE_MESSAGE = CURRENT.message === callMessage || CONTENT.services.items.some((ITEM) => ITEM.prefillMessage === CURRENT.message);
+            const IS_TEMPLATE_MESSAGE = Object.values(SPECIAL_INQUIRIES).some(copy => copy[language] === CURRENT.message)
+                || CONTENT.services.items.some((ITEM) => ITEM.prefillMessage === CURRENT.message);
             if (CURRENT.message.trim() && !IS_TEMPLATE_MESSAGE) return CURRENT;
-            return { ...CURRENT, message: serviceId === 'intro-call' ? callMessage : SERVICE?.prefillMessage ?? '' };
+            return { ...CURRENT, message: message ?? '' };
         });
     }
 

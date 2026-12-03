@@ -1,11 +1,11 @@
 import 'server-only';
-import { AVATAR_PUBLIC_PRICE_CZK } from './presentation';
+import { AVATAR_PUBLIC_PRICE_CZK, AVATAR_PUBLIC_TERMS_PATH, AVATAR_PUBLIC_TERMS_VERSION } from './presentation';
 import { getPublicRequestHostname, normalizeHostname } from '@/lib/domains/publicDomainRouting';
 import { getStripeConfigurationOrNull } from '@/lib/payments/stripeConfiguration';
 
 export const AVATAR_PRICE_CZK = AVATAR_PUBLIC_PRICE_CZK;
-export const AVATAR_TERMS_VERSION = '2026-11-17-v1';
-export const AVATAR_TERMS_PATH = '/avatar/legal/terms/2026-11-17-v1';
+export const AVATAR_TERMS_VERSION = AVATAR_PUBLIC_TERMS_VERSION;
+export const AVATAR_TERMS_PATH = AVATAR_PUBLIC_TERMS_PATH;
 export const AVATAR_PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' };
 const PERSONAL_HOSTS = ['pavolhejny.cz', 'www.pavolhejny.cz', 'pavolhejny.com', 'www.pavolhejny.com'];
 

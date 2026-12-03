@@ -39,8 +39,8 @@ describe('avatar discount checkout UI', () => {
         render(<AvatarCheckout cs={false} limit={500} onCancel={vi.fn()} />);
         expect(await screen.findByDisplayValue('LETNI_30')).toBeVisible();
         expect(await screen.findByText('Active discount: 30%. Remaining uses: 1.')).toBeVisible();
-        expect(screen.getByText('700 Kč')).toBeVisible();
-        expect(screen.getByText('Discount for the first 3 months, then 1,000 Kč per month.')).toBeVisible();
+        expect(screen.getByText('4,900 Kč')).toBeVisible();
+        expect(screen.getByText('Discount for the first 3 months, then 7,000 Kč per month.')).toBeVisible();
         const [, options] = fetchMock.mock.calls.find(([url]) => url === '/api/discount-codes/validate')!;
         expect(JSON.parse(options.body)).toEqual({ discountCode: 'LETNI_30', discountPlaceId: 'pavol-avatar-full' });
         expect(submissions()).toEqual([]);
@@ -54,7 +54,7 @@ describe('avatar discount checkout UI', () => {
         await screen.findByText('This code is not active for this purchase.');
         expect(pay()).toBeDisabled(); expect(screen.getByLabelText('Discount code')).toHaveAttribute('aria-invalid', 'true');
         fireEvent.change(screen.getByLabelText('Discount code'), { target: { value: '' } });
-        expect(pay()).toBeEnabled(); expect(screen.getByText('1,000 Kč')).toBeVisible();
+        expect(pay()).toBeEnabled(); expect(screen.getByText('7,000 Kč')).toBeVisible();
     });
     it('submits the normalized code and visible quote, and retains the attempt after an ambiguous failure', async () => {
         render(<AvatarCheckout cs={false} limit={500} onCancel={vi.fn()} />); fillPayer(); await enterCode();
@@ -77,7 +77,7 @@ describe('avatar discount checkout UI', () => {
         fireEvent.click(pay());
         await screen.findByText('Discount changed; review the price');
         expect(pay()).toBeDisabled();
-        await screen.findByText('800 Kč'); await waitFor(() => expect(pay()).toBeEnabled());
+        await screen.findByText('5,600 Kč'); await waitFor(() => expect(pay()).toBeEnabled());
         fireEvent.click(pay()); await waitFor(() => expect(submissions()).toHaveLength(2));
         expect(submissions()[1].expectedDiscount).toEqual({ percent: 20, months: 3 });
         expect(submissions()[1].requestId).not.toBe(submissions()[0].requestId);
@@ -88,14 +88,14 @@ describe('avatar discount checkout UI', () => {
         expect(screen.getByText('0 Kč')).toBeVisible();
         if (duration === null) {
             expect(screen.getByText('Free for the lifetime of this subscription. No payment card is required.')).toBeVisible();
-            expect(screen.getByRole('button', { name: 'Activate Full for free' })).toBeEnabled();
+            expect(screen.getByRole('button', { name: 'Activate Agent for free' })).toBeEnabled();
         } else {
-            expect(screen.getByText('Discount for the first 3 months, then 1,000 Kč per month.')).toBeVisible();
+            expect(screen.getByText('Discount for the first 3 months, then 7,000 Kč per month.')).toBeVisible();
             expect(screen.queryByText(/No payment card/)).not.toBeInTheDocument(); expect(pay()).toBeEnabled();
         }
     });
     it('blocks a price below the provider minimum before creating an order', async () => {
-        percent = 99;
+        percent = 99.9;
         render(<AvatarCheckout cs={false} limit={500} onCancel={vi.fn()} />); fillPayer(); await enterCode();
         expect(await screen.findByRole('alert')).toHaveTextContent('15 Kč minimum card payment');
         expect(pay()).toBeDisabled(); expect(submissions()).toEqual([]);
@@ -116,13 +116,13 @@ describe('avatar discount checkout UI', () => {
     it('keeps an undefined formula result from crashing the page or enabling checkout', async () => {
         const original = fetchMock.getMockImplementation()!;
         fetchMock.mockImplementation(async (url: string, options: RequestInit) => url === '/api/discount-codes/validate' ? Response.json({ activeDiscount: {
-            code: 'FORMULA', percent: 30, priceRule: { kind: 'formula', expression: '1 / (price - 1000)', currency: 'CZK' }, definitionVersion: 1, remainingUseCount: null, subscriptionDiscountDurationMonths: 3,
+            code: 'FORMULA', percent: 30, priceRule: { kind: 'formula', expression: '1 / (price - 7000)', currency: 'CZK' }, definitionVersion: 1, remainingUseCount: null, subscriptionDiscountDurationMonths: 3,
         } }) : original(url, options));
         render(<AvatarCheckout cs={false} limit={500} onCancel={vi.fn()} />); fillPayer();
         fireEvent.change(screen.getByLabelText('Discount code'), { target: { value: 'FORMULA' } });
         await screen.findByText('The code could not be checked. Please try again.');
         expect(pay()).toBeDisabled(); expect(submissions()).toEqual([]);
-        expect(screen.getByText('1,000 Kč')).toBeVisible();
+        expect(screen.getByText('7,000 Kč')).toBeVisible();
     });
 
 });

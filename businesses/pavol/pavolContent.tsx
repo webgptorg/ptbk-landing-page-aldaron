@@ -37,6 +37,7 @@ export type PavolPageContent = {
         description: string;
         badges: string[];
         primaryAction: string;
+        avatarAction: string;
         secondaryAction: string;
     };
     services: {
@@ -130,6 +131,7 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
                 'Vyvíjím Promptbook a pomáhám firmám zapojit AI agenty do každodenní práce.',
             badges: ['AI konzultace', 'Workshopy a přednášky', '15+ let vývoje'],
             primaryAction: 'Domluvit hovor',
+            avatarAction: 'Spolupracovat s mým AI avatarem',
             secondaryAction: 'Moje projekty',
         },
         services: {
@@ -266,6 +268,7 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
             description: 'I develop Promptbook and help companies put AI agents to work.',
             badges: ['AI consulting', 'Workshops and talks', '15+ years building software'],
             primaryAction: "Let's talk",
+            avatarAction: 'Work with my AI avatar',
             secondaryAction: 'See my projects',
         },
         services: {

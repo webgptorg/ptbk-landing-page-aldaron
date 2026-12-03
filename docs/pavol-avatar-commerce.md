@@ -13,15 +13,19 @@ Set PAVOL_AVATAR_BILLING_ENABLED=true to open new monthly purchases after testin
 The server uses the existing Stripe key and signed shared webhook. It provisions and persists its own portal configuration lazily; it never changes the Promptbook portal.
 An optional PAVOL_AVATAR_PORTAL_CONFIGURATION_ID can select an already-created avatar-only portal.
 
-The first edition costs CZK 1,000 monthly. Its licence covers one person, including a company-funded purchase.
+New Agent orders cost CZK 7,000 monthly and accept terms edition 2026-12-03-v1. The first Full edition
+cost CZK 1,000 monthly. Existing orders and Stripe subscriptions keep their original price and accepted terms.
+The Agent licence covers one person, including a company-funded purchase.
 There are no device, IP-count, session-count or seat-enforcement restrictions.
-The provisional included monthly allowances are Free 5, Light 50 and Full 500 successful text consultations.
+The public tiers are Chatbot (free web chat), Agent (self-service web chat, MCP and SKILL.md), and Agentní
+full-time (a separate enquiry for project-specific onboarding with human oversight, never a Stripe order).
+The internal monthly allowances remain free 5, light 50 and full 500 successful text consultations.
 Web, MCP and Telegram share the account allowance. Failed calls release their reservation once.
 Allowances use UTC calendar months and do not carry over; subscriptions renew on Stripe's payment schedule.
 Paid orders record the accepted allowance; changing defaults must not retroactively change it.
 No automatic overage charge is implemented. Usage cannot be reset by deleting a conversation.
 
-Light is derived read-only from the same verified mailbox's active paid Developers membership.
+Light is a retained membership benefit, not a public offer. It is derived read-only from the same verified mailbox's active paid Developers membership.
 The free Promptbook community does not grant Light in this edition.
 A community benefit never creates an avatar Stripe subscription and cancelling Full never cancels a community membership.
 
@@ -46,7 +50,7 @@ Current provider state and paid invoice periods are reconciled; duplicate delive
 Cancellation preserves the paid period; full refund removes the corresponding access.
 The customer can download the original accepted contract and invoice ledger and open the exact avatar order's payment portal.
 
-Full accepts the shared ecosystem discount codes through the same field, validation endpoint and administration.
+Agent accepts the shared ecosystem discount codes through the same field, validation endpoint and administration.
 Select `Pavolův AI avatar – Full` (`pavol-avatar-full`) in `/admin/discount-codes` to limit a code to this product;
 existing global codes also apply. Explicitly scoped codes retain their scope, including Promptbook's explicit opt-in rule.
 Links such as `https://pavolhejny.cz/avatar?code=MY_CODE#registrace` prefill the code and retain it through verification;

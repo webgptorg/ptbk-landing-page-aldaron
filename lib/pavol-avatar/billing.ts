@@ -17,6 +17,8 @@ import { createStripeSubscriptionCouponParameters } from '@/lib/payments/stripeS
 import { STRIPE_CZK_MINIMUM_CHARGE_AMOUNT } from '@/lib/payments/stripeAmount';
 import { getAvatarDatabase } from './database';
 import { AVATAR_PRICE_CZK, AVATAR_TERMS_PATH, AVATAR_TERMS_VERSION, getAvatarAvailability, getAvatarOrigin } from './config';
+import { AVATAR_LEGACY_TERMS_VERSION } from './presentation';
+import { isUnrefundedAvatarInvoice } from './paidInvoice';
 import type { AvatarPrincipal } from './auth';
 export const AVATAR_ORDER_METADATA = 'avatarOrderId';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -25,7 +27,8 @@ const address = z.object({ line1: z.string().trim().min(1).max(200), city: z.str
 export const avatarCheckoutSchema = z.object({
     requestId: z.string().uuid().regex(uuid), fullname: z.string().trim().min(1).max(160), country: z.enum(['CZ', 'SK']), customerType: z.enum(['individual', 'business']),
     companyId: z.string().trim().max(16).optional(), vatId: z.string().trim().max(24).optional(), billingName: z.string().trim().min(1).max(200), billingAddress: address,
-    termsAccepted: z.literal(true), immediateStartAccepted: z.literal(true), termsVersion: z.literal(AVATAR_TERMS_VERSION),
+    termsAccepted: z.literal(true), immediateStartAccepted: z.literal(true),
+    termsVersion: z.enum([AVATAR_TERMS_VERSION, AVATAR_LEGACY_TERMS_VERSION]),
     discountCode: z.string().trim().max(MAXIMAL_DISCOUNT_CODE_INPUT_LENGTH).transform(normalizeDiscountCode).optional().default(''),
     expectedDiscount: expectedDiscountSchema.nullable().optional().default(null),
 }).refine(value => Boolean(value.discountCode) === Boolean(value.expectedDiscount));
@@ -62,7 +65,7 @@ export type AvatarOrder = {
     created_at: string;
 };
 export class AvatarBillingError extends Error {
-    constructor(message: string, readonly status = 503, readonly code?: 'discount_changed' | 'checkout_expired' | 'checkout_rejected') { super(message); this.name = 'AvatarBillingError'; }
+    constructor(message: string, readonly status = 503, readonly code?: 'discount_changed' | 'checkout_expired' | 'checkout_rejected' | 'offer_changed') { super(message); this.name = 'AvatarBillingError'; }
 }
 
 async function settleAvatarDiscount(order: AvatarOrder, isRedeemed: boolean) {
@@ -146,8 +149,7 @@ export async function refreshAvatarOrder(db: SupabaseClient, stripe: Stripe, ord
     if (invoices.error)
         throw new AvatarBillingError('Historii plateb se nepodařilo načíst.');
     // A verified paid zero-total invoice is valid too (for example during a 100% discount).
-    const valid = (invoices.data ?? []).find(i => i.paid_through &&
-        (i.amount_paid > i.refunded_amount || (i.amount_paid === 0 && i.refunded_amount === 0)));
+    const valid = (invoices.data ?? []).find(i => i.paid_through && isUnrefundedAvatarInvoice(i));
     const saved = await db.from('avatar_orders').update({ stripe_customer_id: customer, stripe_subscription_id: sub.id, stripe_session_id: options.session?.id ?? order.stripe_session_id, status: sub.status,
         paid_through: valid?.paid_through ?? null, cancel_at_period_end: sub.cancel_at_period_end, invoice_url: valid?.invoice_url ?? latest?.hosted_invoice_url ?? null, revision: order.revision + 1, updated_at: new Date().toISOString() })
         .eq('id', order.id).eq('revision', order.revision).select('id');
@@ -260,6 +262,8 @@ export async function createAvatarCheckout(request: Request, principal: AvatarPr
     const existing = await loadAvatarOrder(db, input.requestId);
     if (existing && (existing.principal_id !== principal.id || existing.request_fingerprint !== fingerprint))
         throw new AvatarBillingError('Objednávka se změnila. Odešlete nový formulář.', 409);
+    if (!existing && input.termsVersion !== AVATAR_TERMS_VERSION)
+        throw new AvatarBillingError('Nabídka se změnila. Obnovte stránku a zkontrolujte aktuální cenu a podmínky.', 409, 'offer_changed');
     const current = await db.from('avatar_orders').select('*').eq('principal_id', principal.id).eq('is_test', availability.isTest).in('status', openStatuses).order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (current.error)
         throw new AvatarBillingError('Předplatné se nepodařilo ověřit.');
@@ -297,7 +301,7 @@ export async function createAvatarCheckout(request: Request, principal: AvatarPr
         throw new AvatarBillingError('Cena po této slevě je pod minimální částkou 15 Kč pro platbu kartou.', 422);
     if (!existing) {
         const inserted = await db.from('avatar_orders').insert({ id: input.requestId, principal_id: principal.id, email: principal.email, fullname: input.fullname, customer_type: input.customerType, billing_name: identity.name,
-            company_id: identity.companyId, vat_id: identity.vatId, billing_address: identity.address, country: input.country, base_amount: AVATAR_PRICE_CZK * 100,
+            company_id: identity.companyId, vat_id: identity.vatId, billing_address: identity.address, country: input.country, base_amount: baseAmount,
             discount_snapshot: quotedSnapshot,
             discount_code: submittedDiscountCode || null, discount_percent: expectedDiscount?.percent ?? null, discount_months: expectedDiscount?.months ?? null,
             currency: 'czk', terms_version: AVATAR_TERMS_VERSION, immediate_start_accepted: true, request_fingerprint: fingerprint, legal_snapshot: avatarLegalContractSnapshot('cs'), usage_limits: availability.limits,
@@ -318,6 +322,9 @@ export async function createAvatarCheckout(request: Request, principal: AvatarPr
         throw new AvatarBillingError('Sleva už není dostupná za zobrazených podmínek. Ověřte kód znovu.', 409, 'discount_changed');
     }
     const origin = getAvatarOrigin(request);
+    // Replaying an older in-flight attempt must keep the original Stripe idempotency parameters.
+    const productName = 'Pavolův AI avatar · ' + (order.terms_version === AVATAR_LEGACY_TERMS_VERSION ? 'Full' : 'Agent');
+    const termsPath = '/avatar/legal/terms/' + encodeURIComponent(order.terms_version);
     const metadata = { [AVATAR_ORDER_METADATA]: order.id, product: 'pavol-avatar' };
     const reverse = identity.taxTreatment === 'reverse_charge';
     const supplierVat = process.env.PAVOL_AVATAR_SUPPLIER_VAT_ID?.trim();
@@ -327,15 +334,15 @@ export async function createAvatarCheckout(request: Request, principal: AvatarPr
     try {
     const customer = await gateway.stripe.customers.create({ name: order.billing_name, email: principal.email, address: order.billing_address, preferred_locales: ['cs'], metadata, tax_exempt: reverse ? 'reverse' : 'none',
         ...(identity.companyId && identity.vatId ? { tax_id_data: [{ type: 'eu_vat' as const, value: identity.vatId }] } : {}),
-        invoice_settings: { ...(template ? { rendering_options: { template } } : {}), custom_fields: [{ name: 'IČO dodavatele', value: '21012288' }, ...(identity.companyId ? [{ name: 'IČO odběratele', value: identity.companyId }] : []), { name: 'Podmínky avatara', value: AVATAR_TERMS_VERSION }],
-            footer: (reverse ? 'DIČ dodavatele: ' + supplierVat + '. Daň odvede zákazník (reverse charge).' : 'Dodavatel není plátcem DPH.') + '\nPavolův AI avatar. Podmínky: ' + origin + AVATAR_TERMS_PATH } }, { idempotencyKey: 'avatar-customer-' + order.id });
+        invoice_settings: { ...(template ? { rendering_options: { template } } : {}), custom_fields: [{ name: 'IČO dodavatele', value: '21012288' }, ...(identity.companyId ? [{ name: 'IČO odběratele', value: identity.companyId }] : []), { name: 'Podmínky avatara', value: order.terms_version }],
+            footer: (reverse ? 'DIČ dodavatele: ' + supplierVat + '. Daň odvede zákazník (reverse charge).' : 'Dodavatel není plátcem DPH.') + '\nPavolův AI avatar. Podmínky: ' + origin + termsPath } }, { idempotencyKey: 'avatar-customer-' + order.id });
     const couponParameters = discount && createStripeSubscriptionCouponParameters(discount, order.base_amount);
     const coupon = couponParameters ? await gateway.stripe.coupons.create(couponParameters, { idempotencyKey: 'avatar-coupon-' + order.id }) : null;
     const session = await gateway.stripe.checkout.sessions.create({ mode: 'subscription', customer: customer.id, locale: 'cs', client_reference_id: order.id, payment_method_types: ['card'], payment_method_collection: isSubscriptionDiscountFullAndPermanent(discount, order.base_amount) ? 'if_required' : 'always', adaptive_pricing: { enabled: false },
         success_url: origin + '/api/pavol-avatar/return?session_id={CHECKOUT_SESSION_ID}', cancel_url: origin + '/avatar?payment=cancelled', expires_at: Math.floor((Date.parse(order.created_at) + 3600000) / 1000),
-        line_items: [{ quantity: 1, price_data: { currency: 'czk', unit_amount: order.base_amount, tax_behavior: 'exclusive', recurring: { interval: 'month' }, product_data: { name: 'Pavolův AI avatar · Full', description: 'Měsíční předplatné pro jednoho člověka', metadata: { product: 'pavol-avatar' } } } }],
+        line_items: [{ quantity: 1, price_data: { currency: 'czk', unit_amount: order.base_amount, tax_behavior: 'exclusive', recurring: { interval: 'month' }, product_data: { name: productName, description: 'Měsíční předplatné pro jednoho člověka', metadata: { product: 'pavol-avatar' } } } }],
         ...(coupon ? { discounts: [{ coupon: coupon.id }] } : {}),
-        metadata, subscription_data: { metadata, description: 'Pavolův AI avatar · Full' } }, { idempotencyKey: 'avatar-checkout-' + order.id });
+        metadata, subscription_data: { metadata, description: productName } }, { idempotencyKey: 'avatar-checkout-' + order.id });
     const saved = await db.from('avatar_orders').update({ stripe_customer_id: customer.id, stripe_session_id: session.id, updated_at: new Date().toISOString() }).eq('id', order.id).eq('status', 'pending');
     if (saved.error || !session.url)
         throw new AvatarBillingError('Platební relaci se nepodařilo uložit. Zkuste stejnou objednávku znovu.');
