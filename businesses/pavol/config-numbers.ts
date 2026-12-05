@@ -8,16 +8,18 @@ export type PavolNumber = {
     label: string;
 };
 
+export const PAVOL_EXPERIENCE_YEARS = { development: 16, appliedAi: 4 } as const;
+
 export const pavolNumbers: Record<SupportedHomepageLanguage, PavolNumber[]> = {
     cs: [
         {
             icon: BriefcaseBusiness,
-            value: '15+',
+            value: String(PAVOL_EXPERIENCE_YEARS.development) + '+',
             label: 'let vývoje',
         },
         {
             icon: Bot,
-            value: '3+',
+            value: String(PAVOL_EXPERIENCE_YEARS.appliedAi) + '+',
             label: 'roky s AI v praxi',
         },
         {
@@ -29,12 +31,12 @@ export const pavolNumbers: Record<SupportedHomepageLanguage, PavolNumber[]> = {
     en: [
         {
             icon: BriefcaseBusiness,
-            value: '15+',
+            value: String(PAVOL_EXPERIENCE_YEARS.development) + '+',
             label: 'years building software',
         },
         {
             icon: Bot,
-            value: '3+',
+            value: String(PAVOL_EXPERIENCE_YEARS.appliedAi) + '+',
             label: 'years applying AI',
         },
         {
