@@ -1,5 +1,5 @@
 import { Cable, Code, FileText, MessagesSquare, Send, UserRoundCheck, Users, type LucideIcon } from 'lucide-react';
-import { AVATAR_FULL_TIME_CONTACT_HREF, AVATAR_PUBLIC_PRICE_CZK, type AvatarAvailability } from '@/lib/pavol-avatar/presentation';
+import { AVATAR_FULL_TIME_CONTACT_HREF, AVATAR_PUBLIC_PRICE_CZK, AVATAR_WORKING_CONTEXT_HREF, type AvatarAvailability } from '@/lib/pavol-avatar/presentation';
 
 type Props = {
     language: 'cs' | 'en';
@@ -34,8 +34,10 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                 <h3 id="avatar-plan-agent">Agent</h3>
                 <p className="avatar-plan-price"><strong>{AVATAR_PUBLIC_PRICE_CZK.toLocaleString(cs ? 'cs-CZ' : 'en-GB')} Kč</strong> <span>/ {cs ? 'měsíc' : 'month'}</span></p>
                 <p className="avatar-plan-description">{cs
-                    ? 'Můj průběžně aktualizovaný pracovní kontext ve vašich nástrojích. Zapojíte si ho sami, bez mé osobní účasti.'
-                    : 'My continually updated working context in your tools. Integrate it yourself, without my personal involvement.'}</p>
+                    ? 'Můj kompletní, průběžně aktualizovaný pracovní kontext ve vašich nástrojích. Avatara si zapojíte sami, bez mé osobní účasti.'
+                    : 'My full, continually updated working context in your tools. You integrate the avatar yourself, without my personal involvement.'}{' '}
+                    <a className="avatar-text-link" href={AVATAR_WORKING_CONTEXT_HREF}>{cs ? 'Co pracovní kontext obsahuje' : 'What the working context includes'}</a>
+                </p>
                 <button className="avatar-plan-action" type="button" disabled={busy || !availability.billingEnabled || currentPlan === 'full'}
                     aria-haspopup={currentPlan ? undefined : 'dialog'} onClick={event => onFull(event.currentTarget)}>
                     {currentPlan === 'full' ? (cs ? 'Váš tarif' : 'Your plan') : (cs ? 'Koupit agenta' : 'Get Agent')}

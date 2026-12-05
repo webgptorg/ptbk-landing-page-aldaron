@@ -86,6 +86,7 @@ const PAVOL_PUBLIC_PATH_SUFFIXES: PublicDomainRoute['publicPathSuffixes'] = [
     { path: '', isIndexed: true },
     { path: '/avatar' },
     { path: '/avatar/full-time' },
+    { path: '/avatar/context' },
     { path: '/articles', isIndexed: true },
     { path: '/podcasts', isIndexed: true },
     { path: '/projects', isIndexed: true },

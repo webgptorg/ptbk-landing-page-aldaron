@@ -12,7 +12,7 @@ function createRequest(url: string, headers: HeadersInit = {}): NextRequest {
 describe('domain middleware', () => {
     it('serves unlisted avatar pages with private response headers and leaves them out of each sitemap', async () => {
         for (const [host, language] of [['pavolhejny.cz', 'cs'], ['www.pavolhejny.com', 'en']]) {
-            for (const suffix of ['', '/full-time']) {
+            for (const suffix of ['', '/full-time', '/context']) {
                 const response = await middleware(createRequest(`https://${host}/avatar${suffix}?from=test`));
                 expect(response.headers.get('x-middleware-rewrite')).toBe(`https://${host}/${language}/pavol/avatar${suffix}?from=test`);
                 expect(response.headers.get('x-middleware-request-x-promptbook-private-avatar')).toBe('1');

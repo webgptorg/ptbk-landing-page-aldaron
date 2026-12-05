@@ -236,6 +236,7 @@ describe('avatar account and subscription boundaries', () => {
         }
         expect(full).toHaveTextContent('500 questions per calendar month');
         expect(full).toHaveTextContent('Claude Code, Codex, OpenCode');
+        expect(within(full).getByRole('link', { name: 'What the working context includes' })).toHaveAttribute('href', '/avatar/context');
         expect(full).not.toHaveTextContent('Telegram');
         expect(document.body).not.toHaveTextContent('Full is licensed');
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
