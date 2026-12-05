@@ -30,7 +30,7 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                 : 'My AI avatar helps you find where AI makes sense, design a solution and put it to work.'}</p>
         </div>
         <div className="avatar-plan-grid">
-            <article className="avatar-plan" data-plan="agent" aria-labelledby="avatar-plan-agent">
+            <article className="avatar-plan avatar-plan--primary" data-plan="agent" aria-labelledby="avatar-plan-agent">
                 <h3 id="avatar-plan-agent">Agent</h3>
                 <p className="avatar-plan-price"><strong>{AVATAR_PUBLIC_PRICE_CZK.toLocaleString(cs ? 'cs-CZ' : 'en-GB')} Kč</strong> <span>/ {cs ? 'měsíc' : 'month'}</span></p>
                 <p className="avatar-plan-description">{cs
@@ -47,7 +47,7 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                     {availability.telegramEnabled && <Feature icon={Send} label={cs ? 'Chat přes Telegram' : 'Chat on Telegram'} />}
                 </ul>
             </article>
-            <article className="avatar-plan" data-plan="full-time" aria-labelledby="avatar-plan-full-time">
+            <article className="avatar-plan avatar-plan--primary" data-plan="full-time" aria-labelledby="avatar-plan-full-time">
                 <h3 id="avatar-plan-full-time">{cs ? 'Agentní full-time' : 'Full-time AI agent'}</h3>
                 <p className="avatar-plan-price avatar-plan-inquiry"><strong>{cs ? 'Na poptávku' : 'By enquiry'}</strong></p>
                 <p className="avatar-plan-description">{cs
@@ -60,7 +60,7 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                     <Feature icon={Code} label={cs ? 'Integrace AI, úpravy kódu a review' : 'AI integration, code changes and reviews'} detail={cs ? 'Rozsah práce domluvíme na úvodním hovoru' : 'We agree on the scope in an introductory call'} />
                 </ul>
             </article>
-            <article className="avatar-plan" data-plan="chatbot" aria-labelledby="avatar-plan-chatbot">
+            <article className="avatar-plan avatar-plan--secondary" data-plan="chatbot" aria-labelledby="avatar-plan-chatbot">
                 <h3 id="avatar-plan-chatbot">Chatbot</h3>
                 <p className="avatar-plan-price"><strong>{cs ? 'Zdarma' : 'Free'}</strong></p>
                 <p className="avatar-plan-description">{cs

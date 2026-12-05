@@ -220,6 +220,9 @@ describe('avatar account and subscription boundaries', () => {
         const cards = screen.getAllByRole('article');
         expect(cards.map(card => within(card).getByRole('heading').textContent)).toEqual(['Agent', 'Full-time AI agent', 'Chatbot']);
         const [full, fullTime, free] = cards;
+        expect(full).toHaveClass('avatar-plan--primary');
+        expect(fullTime).toHaveClass('avatar-plan--primary');
+        expect(free).toHaveClass('avatar-plan--secondary');
         expect(full).toHaveTextContent('7,000 Kč / month');
         expect(fullTime).toHaveTextContent('By enquiry');
         expect(fullTime).not.toHaveTextContent('Kč');
