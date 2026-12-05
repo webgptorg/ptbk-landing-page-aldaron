@@ -51,13 +51,13 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                 <h3 id="avatar-plan-full-time">{cs ? 'Agentní full-time' : 'Full-time AI agent'}</h3>
                 <p className="avatar-plan-price avatar-plan-inquiry"><strong>{cs ? 'Na poptávku' : 'By enquiry'}</strong></p>
                 <p className="avatar-plan-description">{cs
-                    ? 'Agent pracuje přímo ve vašem týmu. Nastavím ho pro váš projekt a osobně na něj dohlížím.'
-                    : 'The agent works directly in your team. I set it up for your project and personally oversee its work.'}</p>
+                    ? 'Agent pracuje přímo ve vašem týmu. Bere si zadání z Jiry, spolupracuje ve Slacku, na GitHubu připravuje změny kódu i review a pracuje s vašimi dokumenty.'
+                    : 'The agent works as part of your team. It picks up tasks in Jira, collaborates in Slack, prepares code changes and reviews on GitHub, and works with your documents.'}</p>
                 <a className="avatar-plan-action" href={AVATAR_FULL_TIME_CONTACT_HREF}>{cs ? 'Domluvit úvodní hovor' : 'Arrange an introductory call'}</a>
                 <ul className="avatar-plan-features">
                     <Feature icon={Users} label={cs ? 'Vlastní projekt v Promptbooku' : 'Your own Promptbook project'} detail={cs ? 'Váš pracovní kontext oddělený od ostatních klientů' : 'Your working context stays separate from other clients'} />
-                    <Feature icon={Cable} label={cs ? 'Práce ve vašich nástrojích' : 'Works in your tools'} detail="Slack, Jira, GitHub" />
-                    <Feature icon={Code} label={cs ? 'Integrace AI, úpravy kódu a review' : 'AI integration, code changes and reviews'} detail={cs ? 'Rozsah práce domluvíme na úvodním hovoru' : 'We agree on the scope in an introductory call'} />
+                    <Feature icon={Cable} label={cs ? 'Práce ve vašich nástrojích' : 'Works in your tools'} detail={cs ? 'Slack, Jira, GitHub a vaše dokumenty' : 'Slack, Jira, GitHub and your documents'} />
+                    <Feature icon={Code} label={cs ? 'Integrace AI, úpravy kódu a review' : 'AI integration, code changes and reviews'} detail={cs ? 'První úkol a rozsah práce si domluvíme společně' : 'We agree on the first task and scope together'} />
                 </ul>
             </article>
             <article className="avatar-plan avatar-plan--secondary" data-plan="chatbot" aria-labelledby="avatar-plan-chatbot">
