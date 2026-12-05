@@ -130,7 +130,7 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
             portraitCaption: 'Vývojář · AI konzultant · Lektor',
             description:
                 'Vyvíjím Promptbook a pomáhám firmám zapojit AI agenty do každodenní práce.',
-            badges: ['AI konzultace', 'Workshopy a přednášky', PAVOL_EXPERIENCE_YEARS.development + '+ let vývoje'],
+            badges: ['AI konzultace', 'Workshopy a přednášky', PAVOL_EXPERIENCE_YEARS.development + '+ let vývoje · ' + PAVOL_EXPERIENCE_YEARS.appliedAi + '+ roky s AI v praxi'],
             primaryAction: 'Domluvit hovor',
             avatarAction: 'Spolupracovat s mým AI avatarem',
             secondaryAction: 'Moje projekty',
@@ -267,7 +267,7 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
             introduction: 'I design AI agent teams.\nAnd build products with them.',
             portraitCaption: 'Developer · AI consultant · Educator',
             description: 'I develop Promptbook and help companies put AI agents to work.',
-            badges: ['AI consulting', 'Workshops and talks', PAVOL_EXPERIENCE_YEARS.development + '+ years building software'],
+            badges: ['AI consulting', 'Workshops and talks', PAVOL_EXPERIENCE_YEARS.development + '+ years building software · ' + PAVOL_EXPERIENCE_YEARS.appliedAi + '+ years applying AI'],
             primaryAction: "Let's talk",
             avatarAction: 'Work with my AI avatar',
             secondaryAction: 'See my projects',
