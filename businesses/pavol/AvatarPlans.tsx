@@ -53,8 +53,8 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                 <h3 id="avatar-plan-full-time">{cs ? 'Agentní full-time' : 'Full-time AI agent'}</h3>
                 <p className="avatar-plan-price avatar-plan-inquiry"><strong>{cs ? 'Na poptávku' : 'By enquiry'}</strong></p>
                 <p className="avatar-plan-description">{cs
-                    ? 'Agent pracuje přímo ve vašem týmu. Bere si zadání z Jiry, spolupracuje ve Slacku, na GitHubu připravuje změny kódu i review a pracuje s vašimi dokumenty.'
-                    : 'The agent works as part of your team. It picks up tasks in Jira, collaborates in Slack, prepares code changes and reviews on GitHub, and works with your documents.'}</p>
+                    ? 'Agent pracuje přímo ve vašem týmu. Bere si zadání z Jiry, spolupracuje ve Slacku, na GitHubu připravuje změny kódu i review a pracuje s vašimi dokumenty. Takhle už s agenty pracuju v Promptbooku i na projektech u klientů.'
+                    : 'The agent works as part of your team. It picks up tasks in Jira, collaborates in Slack, prepares code changes and reviews on GitHub, and works with your documents. I already work this way with agents in Promptbook and on client projects.'}</p>
                 <a className="avatar-plan-action" href={AVATAR_FULL_TIME_CONTACT_HREF}>{cs ? 'Domluvit' : 'Get in touch'}</a>
                 <ul className="avatar-plan-features">
                     <Feature icon={Users} label={cs ? 'Vlastní projekt v Promptbooku' : 'Your own Promptbook project'} detail={cs ? 'Váš pracovní kontext oddělený od ostatních klientů' : 'Your working context stays separate from other clients'} />
