@@ -228,10 +228,17 @@ describe('avatar account and subscription boundaries', () => {
         expect(fullTime).not.toHaveTextContent('Kč');
         expect(free).toHaveTextContent('Free');
         expect(free).not.toHaveTextContent('MCP');
-        expect(within(fullTime).getByRole('link')).toHaveAttribute('href', '/avatar/full-time');
+        expect(within(fullTime).getByRole('link', { name: 'Get in touch' })).toHaveAttribute('href', '/avatar/full-time');
+        expect(fullTime).toHaveTextContent('prepares code changes and reviews on GitHub');
+        expect(fullTime).toHaveTextContent('I already work this way with agents in Promptbook and on client projects');
+        expect(within(fullTime).getByRole('link', { name: 'How we work together' })).toHaveAttribute('href', '#full-time-workflow');
+        const workflow = screen.getByRole('region', { name: 'Working with your agent' });
+        expect(workflow).toHaveAttribute('id', 'full-time-workflow');
+        expect(workflow).toHaveTextContent('What a person approves');
+        expect(workflow).toHaveTextContent('agree on a concrete fix');
         await waitFor(() => expect(within(full).getByRole('button')).toBeEnabled());
         for (const card of cards) {
-            const action = within(card).queryByRole('button') ?? within(card).getByRole('link');
+            const action = within(card).queryByRole('button') ?? within(card).getByRole('link', { name: 'Get in touch' });
             expect(action.compareDocumentPosition(within(card).getByRole('list')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         }
         expect(full).toHaveTextContent('500 questions per calendar month');

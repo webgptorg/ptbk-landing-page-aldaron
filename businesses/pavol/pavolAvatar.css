@@ -116,6 +116,16 @@
 .avatar-plan--secondary > :not(.avatar-plan-action) { grid-column: 1; }
 .avatar-plan--secondary .avatar-plan-action { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
 .avatar-plan--secondary .avatar-plan-features { margin-top: .65rem; padding-top: 0; border-top: 0; }
+.avatar-full-time-workflow {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--pavol-border);
+    scroll-margin-top: 5.5rem;
+}
+.avatar-full-time-workflow h3 { font-size: 1.25rem; font-weight: 600; }
+.avatar-full-time-workflow dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.25rem; margin-top: 1rem; }
+.avatar-full-time-workflow dt { font-weight: 600; }
+.avatar-full-time-workflow dd { margin-top: .35rem; color: var(--pavol-muted); line-height: 1.55; }
 .avatar-button{display:inline-flex;justify-content:center;align-items:center;gap:.4rem;border-radius:.55rem;padding:.7rem 1rem;background:var(--pavol-accent);color:var(--pavol-paper)!important;text-decoration:none;font-weight:500;border:1px solid var(--pavol-accent)}
 .avatar-small{font-size:.75rem!important;line-height:1.6;color:var(--pavol-muted);margin-top:.65rem}.avatar-error,.avatar-notice{padding:.7rem 1rem;border-radius:.5rem;font-size:.85rem;line-height:1.5;flex-shrink:0}.avatar-error{background:#fff1ef;color:#8d2920;border:1px solid #dfb1aa}.avatar-notice{background:var(--pavol-warm);color:var(--pavol-ink);border:1px solid var(--pavol-border)}
 .avatar-form{display:grid;gap:1rem}.avatar-form label{display:flex;flex-direction:column;gap:.35rem;font-size:.85rem}.avatar-form input:not([type=checkbox]),.avatar-form select{width:100%;padding:.6rem .75rem;border:1px solid var(--pavol-border);border-radius:.4rem;background:var(--pavol-paper);color:var(--pavol-ink)}.avatar-form input[type=checkbox]{width:1rem;height:1rem;flex-shrink:0;accent-color:var(--pavol-accent)}.avatar-form label.avatar-check{flex-direction:row;align-items:flex-start;gap:.6rem;line-height:1.6}.avatar-form fieldset{display:grid;gap:.85rem;min-width:0}.avatar-form legend{margin-bottom:.7rem;font-weight:500}.avatar-form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.avatar-form a{text-decoration:underline;text-underline-offset:3px}
