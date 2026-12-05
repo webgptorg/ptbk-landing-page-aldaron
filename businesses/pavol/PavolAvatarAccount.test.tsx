@@ -71,7 +71,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe('avatar account and subscription boundaries', () => {
     it('requires verified access before checkout and does not make a purchase or enrol in marketing from the guest offer', async () => {
         render(<PavolAvatarAccount language="cs" availability={availability} />);
-        const buy = await screen.findByRole('button', { name: 'Objednat Agent' });
+        const buy = await screen.findByRole('button', { name: 'Koupit agenta' });
         await waitFor(() => expect(buy).toBeEnabled());
         fireEvent.click(buy);
         expect(await screen.findByRole('dialog')).toHaveAccessibleDescription('Po ověření e-mailu se otevře objednávka tarifu Agent.');
@@ -114,7 +114,7 @@ describe('avatar account and subscription boundaries', () => {
         expect(await screen.findByText(principal.email)).toBeVisible();
         expect(document.body).not.toHaveTextContent('3 / 5');
         expect(screen.getByTestId('account-chat')).toBeVisible();
-        expect(screen.queryByRole('button', { name: 'Objednat Agent' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Koupit agenta' })).not.toBeInTheDocument();
         const chat = screen.getByTestId('account-chat');
         expect(chat).toHaveAttribute('data-source', 'avatar-account-' + principal.id + '-cs');
         expect(chat).toHaveAttribute('data-endpoint', '/api/pavol-avatar/chat');
@@ -131,7 +131,7 @@ describe('avatar account and subscription boundaries', () => {
         render(<PavolAvatarAccount language="cs" availability={availability} />);
         await screen.findByText(principal.email);
         fireEvent.click(screen.getByRole('button', { name: 'Předplatné' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Objednat Agent' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Koupit agenta' }));
         expect(await screen.findByRole('heading', { name: 'Objednat Agent' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Objednat s povinností platby' })).toBeDisabled();
         expect(screen.getByRole('link', { name: 'podmínkami avatara' })).toHaveAttribute('href', '/avatar/legal/terms/2026-12-03-v1');
@@ -244,7 +244,7 @@ describe('avatar account and subscription boundaries', () => {
     it.each([
         ['Vyzkoušet zdarma', 'chat'],
         ['Přihlásit', 'chat'],
-        ['Objednat Agent', 'full'],
+        ['Koupit agenta', 'full'],
     ])('keeps the destination for %s through both email and code verification', async (action, intent) => {
         window.history.replaceState(null, '', '/avatar?ref=post#plans');
         const original = fetchMock.getMockImplementation()!;

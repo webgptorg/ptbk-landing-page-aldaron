@@ -38,7 +38,7 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                     : 'My continually updated working context in your tools. Integrate it yourself, without my personal involvement.'}</p>
                 <button className="avatar-plan-action" type="button" disabled={busy || !availability.billingEnabled || currentPlan === 'full'}
                     aria-haspopup={currentPlan ? undefined : 'dialog'} onClick={event => onFull(event.currentTarget)}>
-                    {currentPlan === 'full' ? (cs ? 'Váš tarif' : 'Your plan') : (cs ? 'Objednat Agent' : 'Get Agent')}
+                    {currentPlan === 'full' ? (cs ? 'Váš tarif' : 'Your plan') : (cs ? 'Koupit agenta' : 'Get Agent')}
                 </button>
                 <ul className="avatar-plan-features">
                     <Feature icon={MessagesSquare} label={cs ? 'Webový chat s přílohami' : 'Web chat with attachments'} detail={monthlyQuestions(limits.full, cs)} />
