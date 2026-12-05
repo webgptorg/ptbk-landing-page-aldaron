@@ -1,4 +1,4 @@
-import { Cable, Code, FileText, MessagesSquare, Send, Users, type LucideIcon } from 'lucide-react';
+import { Cable, Code, FileText, MessagesSquare, Send, UserRoundCheck, Users, type LucideIcon } from 'lucide-react';
 import { AVATAR_FULL_TIME_CONTACT_HREF, AVATAR_PUBLIC_PRICE_CZK, type AvatarAvailability } from '@/lib/pavol-avatar/presentation';
 
 type Props = {
@@ -58,6 +58,9 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                     <Feature icon={Users} label={cs ? 'Vlastní projekt v Promptbooku' : 'Your own Promptbook project'} detail={cs ? 'Váš pracovní kontext oddělený od ostatních klientů' : 'Your working context stays separate from other clients'} />
                     <Feature icon={Cable} label={cs ? 'Práce ve vašich nástrojích' : 'Works in your tools'} detail={cs ? 'Slack, Jira, GitHub a vaše dokumenty' : 'Slack, Jira, GitHub and your documents'} />
                     <Feature icon={Code} label={cs ? 'Integrace AI, úpravy kódu a review' : 'AI integration, code changes and reviews'} detail={cs ? 'První úkol a rozsah práce si domluvíme společně' : 'We agree on the first task and scope together'} />
+                    <Feature icon={UserRoundCheck} label={cs ? 'Moje průběžné vedení' : 'My ongoing oversight'} detail={cs
+                        ? 'Agenta nastavím pro váš projekt, průběžně ho vedu a s vámi řeším kvalitu domluvených výstupů i případnou nápravu.'
+                        : 'I set up the agent for your project, guide its work, and work with you on the quality of agreed deliverables and any fixes.'} />
                 </ul>
             </article>
             <article className="avatar-plan avatar-plan--secondary" data-plan="chatbot" aria-labelledby="avatar-plan-chatbot">
