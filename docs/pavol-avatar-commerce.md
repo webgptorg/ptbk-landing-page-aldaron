@@ -18,7 +18,9 @@ cost CZK 1,000 monthly. Existing orders and Stripe subscriptions keep their orig
 The Agent licence covers one person, including a company-funded purchase.
 There are no device, IP-count, session-count or seat-enforcement restrictions.
 The public tiers are Chatbot (free web chat), Agent (self-service web chat, MCP and SKILL.md), and Agentní
-full-time (a separate enquiry for project-specific onboarding with human oversight, never a Stripe order).
+full-time (no listed price, never a Stripe order). The Full-time card links to the localized /avatar/full-time
+page. Only email is required and phone and task description are optional. The shared contact pipeline stores it as a
+personal website enquiry with the agent-full-time tag. It does not create an account or a marketing opt-in.
 The internal monthly allowances remain free 5, light 50 and full 500 successful text consultations.
 Web, MCP and Telegram share the account allowance. Failed calls release their reservation once.
 Allowances use UTC calendar months and do not carry over; subscriptions renew on Stripe's payment schedule.

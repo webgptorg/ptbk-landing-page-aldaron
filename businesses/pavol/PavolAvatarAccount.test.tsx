@@ -228,7 +228,7 @@ describe('avatar account and subscription boundaries', () => {
         expect(fullTime).not.toHaveTextContent('Kč');
         expect(free).toHaveTextContent('Free');
         expect(free).not.toHaveTextContent('MCP');
-        expect(within(fullTime).getByRole('link')).toHaveAttribute('href', '/?inquiry=agent-full-time#contact');
+        expect(within(fullTime).getByRole('link')).toHaveAttribute('href', '/avatar/full-time');
         await waitFor(() => expect(within(full).getByRole('button')).toBeEnabled());
         for (const card of cards) {
             const action = within(card).queryByRole('button') ?? within(card).getByRole('link');
@@ -309,6 +309,6 @@ describe('avatar account and subscription boundaries', () => {
         expect(await screen.findByRole('button', { name: 'Get Agent' })).toBeDisabled();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         await waitFor(() => expect(screen.getByRole('button', { name: 'Try for free' })).toBeEnabled());
-        expect(screen.getByRole('link', { name: 'Arrange an introductory call' })).toBeVisible();
+        expect(screen.getByRole('link', { name: 'Get in touch' })).toBeVisible();
     });
 });

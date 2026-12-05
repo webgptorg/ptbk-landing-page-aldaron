@@ -1134,8 +1134,9 @@ pages keep their existing chrome. Stateful account/chat controls use PavolChrome
 in the header; history, subscription, connections, new chat and exports are in its menu. Since 3 December 2026 guests
 see the three current offers with Agent first and without waiting for account loading. Chatbot and the header
 open the existing email sign-in for chat. Agent sign-in resumes the order form after either verification method,
-including an email opened in another browser. Agentní full-time opens a dedicated enquiry in the existing personal
-contact form, has no listed price and never enters automated checkout.
+including an email opened in another browser. Agentní full-time opens a short, blank enquiry at
+the avatar’s full-time subpage. Only email is required. Optional phone and task text use the existing personal
+contact pipeline with the agent-full-time enquiry tag. It has no listed price and never enters automated checkout.
 The Promptbook member area uses the same dialog with its own billing session. Ordinary verified visits open
 chat directly. Preserve mounted drafts across section changes, confirmations, existing auth/payment boundaries
 and file validation. No duplicate title/subtitle, remaining-question banner, generic disclosure paragraph or

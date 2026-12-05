@@ -53,7 +53,7 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                 <p className="avatar-plan-description">{cs
                     ? 'Agent pracuje přímo ve vašem týmu. Bere si zadání z Jiry, spolupracuje ve Slacku, na GitHubu připravuje změny kódu i review a pracuje s vašimi dokumenty.'
                     : 'The agent works as part of your team. It picks up tasks in Jira, collaborates in Slack, prepares code changes and reviews on GitHub, and works with your documents.'}</p>
-                <a className="avatar-plan-action" href={AVATAR_FULL_TIME_CONTACT_HREF}>{cs ? 'Domluvit úvodní hovor' : 'Arrange an introductory call'}</a>
+                <a className="avatar-plan-action" href={AVATAR_FULL_TIME_CONTACT_HREF}>{cs ? 'Domluvit' : 'Get in touch'}</a>
                 <ul className="avatar-plan-features">
                     <Feature icon={Users} label={cs ? 'Vlastní projekt v Promptbooku' : 'Your own Promptbook project'} detail={cs ? 'Váš pracovní kontext oddělený od ostatních klientů' : 'Your working context stays separate from other clients'} />
                     <Feature icon={Cable} label={cs ? 'Práce ve vašich nástrojích' : 'Works in your tools'} detail={cs ? 'Slack, Jira, GitHub a vaše dokumenty' : 'Slack, Jira, GitHub and your documents'} />
