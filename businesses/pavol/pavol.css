@@ -670,3 +670,21 @@
 .pavol-home .pavol-primary-button:hover { background: linear-gradient(180deg, var(--pavol-accent), #24433a); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 18px 34px -14px rgb(32 57 50 / .65); }
 .pavol-home .pavol-hero-avatar-button { border-color: rgb(154 114 49 / .55); background: rgb(255 255 255 / .5); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
 .pavol-home .pavol-hero-avatar-button:hover { border-color: #9a7231; background: #fffdf8; transform: translateY(-1px); }
+
+/* Featured recordings and services as raised ivory cards. */
+.pavol-home .pavol-recording-features .pavol-featured-recording,
+.pavol-home #services article {
+    border: 1px solid rgb(32 57 50 / .08);
+    border-radius: 1.5rem;
+    background: linear-gradient(180deg, #fffdf8, #f6f4ec);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 24px 48px -34px rgb(32 57 50 / .4);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.pavol-home .pavol-recording-features .pavol-featured-recording:hover,
+.pavol-home #services article:hover { transform: translateY(-2px); border-color: rgb(154 114 49 / .3); box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 30px 56px -32px rgb(32 57 50 / .5); }
+.pavol-home #services .grid { counter-reset: pavol-service; }
+.pavol-home #services article { counter-increment: pavol-service; padding: clamp(1.5rem, 2.6vw, 2rem); }
+.pavol-home #services article::before { margin-bottom: 1.25rem; color: #9a7231; font-size: .75rem; font-weight: 700; letter-spacing: .16em; content: counter(pavol-service, decimal-leading-zero); }
+@media (prefers-reduced-motion: reduce) {
+    .pavol-home :is(.pavol-primary-button, .pavol-hero-avatar-button, .pavol-featured-recording, #services article):hover { transform: none; }
+}
