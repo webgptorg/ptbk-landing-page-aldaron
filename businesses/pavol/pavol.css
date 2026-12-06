@@ -707,3 +707,18 @@
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 30px 60px -36px rgb(0 0 0 / .5);
 }
 .pavol-home #projects .pavol-project-mark { border-radius: 1rem; background: rgb(228 188 112 / .12); box-shadow: inset 0 0 0 1px rgb(228 188 112 / .22); }
+
+/* Selected testimonials as quote cards; the contact form as a raised panel. */
+.pavol-home .pavol-home-testimonial,
+.pavol-home .pavol-contact-form {
+    border: 1px solid rgb(32 57 50 / .08);
+    background: linear-gradient(180deg, #fffdf8, #f6f4ec);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 24px 48px -36px rgb(32 57 50 / .4);
+}
+.pavol-home .pavol-home-testimonial { padding: clamp(1.75rem, 3vw, 2.5rem); border-radius: 1.5rem; }
+.pavol-home .pavol-home-testimonial::before { display: block; height: 2.25rem; color: var(--pavol-gold); font-family: Georgia, 'Times New Roman', serif; font-size: 4.5rem; line-height: 1; content: '“'; }
+.pavol-home .pavol-home-testimonial blockquote { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.2rem, 1.8vw, 1.4rem); line-height: 1.5; letter-spacing: -.01em; }
+.pavol-home .pavol-home-testimonial figcaption img { box-shadow: 0 0 0 3px #fffdf8, 0 0 0 4px rgb(154 114 49 / .35); }
+.pavol-home .pavol-contact-form { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: 1.75rem; box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 40px 80px -48px rgb(32 57 50 / .5); }
+.pavol-home .pavol-contact-form :is(input, textarea) { transition: border-color .2s ease, box-shadow .2s ease; }
+.pavol-home .pavol-contact-form :is(input, textarea):focus { border-color: #9a7231; box-shadow: 0 0 0 4px rgb(228 188 112 / .2); }

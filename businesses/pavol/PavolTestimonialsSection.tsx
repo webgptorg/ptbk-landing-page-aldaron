@@ -26,8 +26,8 @@ export function PavolTestimonialsSection({ language }: { readonly language: Supp
                     {SELECTED_NAMES.map((NAME, index) => {
                         const TESTIMONIAL = TESTIMONIALS.find(item => item.name === NAME);
                         if (!TESTIMONIAL) return null;
-                        return <figure key={TESTIMONIAL.name} className="flex flex-col border-t border-[var(--pavol-border)] pt-6">
-                            <blockquote className="mb-6 text-lg leading-relaxed">{language === 'cs' ? '„' : '“'}{EXCERPTS[index]}{language === 'cs' ? '“' : '”'}</blockquote>
+                        return <figure key={TESTIMONIAL.name} className="pavol-home-testimonial flex flex-col border-t border-[var(--pavol-border)] pt-6">
+                            <blockquote className="mb-6 text-lg leading-relaxed">{EXCERPTS[index]}</blockquote>
                             <figcaption className="mt-auto flex items-center gap-3">
                                 {TESTIMONIAL.avatar && (
                                     <Image
