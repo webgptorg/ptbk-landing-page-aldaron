@@ -139,3 +139,42 @@
     .heroActions > .enquiry { border-color: ButtonText; }
     .resources { border-color: GrayText; }
 }
+
+/* Premium finish: a deep navy pill with an inner highlight, a lifted shadow and a gentle rise on hover. */
+.purchaseActions > a.primary,
+.heroActions > .enquiry {
+    background: linear-gradient(180deg, #2a3d61 0%, #1c2b46 55%, #16223a 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 2px rgb(22 34 58 / .2), 0 14px 30px -14px rgb(22 34 58 / .55);
+    transition: background .2s, box-shadow .2s, transform .2s;
+}
+
+.purchaseActions > a.primary:hover,
+.heroActions > .enquiry:hover {
+    background: linear-gradient(180deg, #36507d 0%, #26395c 55%, #1d2c48 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 1px 2px rgb(22 34 58 / .2), 0 18px 36px -14px rgb(22 34 58 / .6);
+    transform: translateY(-1px);
+}
+
+.purchaseActions > a.secondary {
+    background: linear-gradient(180deg, #fff, #f6f8fc);
+    border-color: #d3dbe7;
+    box-shadow: inset 0 1px 0 #fff, 0 10px 24px -18px rgb(22 34 58 / .35);
+    transition: background .2s, border-color .2s, box-shadow .2s, transform .2s;
+}
+
+.purchaseActions > a.secondary:hover {
+    background: #fff;
+    border-color: #9bacbf;
+    box-shadow: inset 0 1px 0 #fff, 0 14px 28px -18px rgb(22 34 58 / .45);
+    transform: translateY(-1px);
+}
+
+.resources {
+    border-top-color: transparent;
+    border-image: linear-gradient(90deg, transparent, #cfd9e6 20%, #cfd9e6 80%, transparent) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .purchaseActions > a.action:hover,
+    .heroActions > .enquiry:hover { transform: none; }
+}
