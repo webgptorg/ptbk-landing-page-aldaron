@@ -638,3 +638,35 @@
 @media (max-width: 359px) {
     .pavol-podcast-card > .pavol-podcast-identity { width: 2.5rem; height: 2.5rem; }
 }
+
+/* ── Homepage premium finish. Scoped to .pavol-home so archives keep their quieter look. ── */
+.pavol-home .pavol-hero { background: radial-gradient(34rem 22rem at 74% 38%, rgb(228 188 112 / .2), transparent 70%); }
+.pavol-home .pavol-hero-name { background: linear-gradient(180deg, var(--pavol-ink) 30%, #2f5446); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pavol-home .pavol-portrait-frame {
+    background: linear-gradient(160deg, #eef0e6, #e1e5d8);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 40px 80px -40px rgb(32 57 50 / .45), 0 18px 36px -24px rgb(32 57 50 / .3);
+}
+.pavol-home .pavol-portrait-frame::after { border-color: rgb(154 114 49 / .28); }
+.pavol-home .pavol-portrait-disc { background: radial-gradient(circle at 35% 30%, #f1d395, var(--pavol-gold) 60%, #d6a957); }
+.pavol-home .pavol-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .45rem .9rem;
+    border: 1px solid var(--pavol-border);
+    border-radius: 999px;
+    background: rgb(255 255 255 / .55);
+    color: var(--pavol-ink);
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+}
+.pavol-home .pavol-hero-badge::before { width: .4rem; height: .4rem; border-radius: 50%; background: var(--pavol-gold); box-shadow: 0 0 0 3px rgb(228 188 112 / .25); content: ''; }
+.pavol-home .pavol-primary-button {
+    background: linear-gradient(180deg, #2b4b41, var(--pavol-ink));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 14px 28px -14px rgb(32 57 50 / .6);
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.pavol-home .pavol-primary-button:hover { background: linear-gradient(180deg, var(--pavol-accent), #24433a); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 18px 34px -14px rgb(32 57 50 / .65); }
+.pavol-home .pavol-hero-avatar-button { border-color: rgb(154 114 49 / .55); background: rgb(255 255 255 / .5); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+.pavol-home .pavol-hero-avatar-button:hover { border-color: #9a7231; background: #fffdf8; transform: translateY(-1px); }

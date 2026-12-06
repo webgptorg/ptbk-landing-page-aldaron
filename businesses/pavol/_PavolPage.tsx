@@ -19,7 +19,7 @@ export function PavolPage({ language, media }: { readonly language: SupportedHom
     const FORM = usePavolContactForm(language);
 
     return (
-        <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]" style={PAVOL_SITE_STYLE}>
+        <div className="pavol-site pavol-home min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]" style={PAVOL_SITE_STYLE}>
             <PavolHeader language={language} onPrimaryAction={() => FORM.selectService('intro-call')} />
             <main id="main-content" tabIndex={-1} className="outline-none">
                 <PavolHero content={PAVOL_PAGE_CONTENT[language].hero} onPrimaryAction={() => FORM.selectService('intro-call')} />

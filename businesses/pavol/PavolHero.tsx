@@ -36,7 +36,7 @@ export function PavolHero({ content, onPrimaryAction }: { readonly content: Pavo
                             asChild
                             size="lg"
                             variant="outline"
-                            className="h-14 whitespace-normal rounded-full border-[var(--pavol-accent)] bg-transparent px-6 text-center text-sm text-[var(--pavol-ink)] hover:bg-[var(--pavol-warm)]"
+                            className="pavol-hero-avatar-button h-14 whitespace-normal rounded-full border-[var(--pavol-accent)] bg-transparent px-6 text-center text-sm text-[var(--pavol-ink)] hover:bg-[var(--pavol-warm)]"
                         >
                             <a href="/avatar">{content.avatarAction}</a>
                         </Button>
@@ -45,7 +45,7 @@ export function PavolHero({ content, onPrimaryAction }: { readonly content: Pavo
                             <ArrowDown aria-hidden="true" className="ml-2 h-4 w-4" />
                         </a>
                     </div>
-                    <p className="mt-6 text-xs text-[var(--pavol-muted)]">{content.badges.at(-1)}</p>
+                    <p className="pavol-hero-badge mt-6">{content.badges.at(-1)}</p>
                 </div>
                 <figure className="pavol-portrait relative mx-auto w-full max-w-[500px]">
                     <div className="pavol-portrait-frame">
