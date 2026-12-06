@@ -26,6 +26,7 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
     const { limits } = availability;
     return <>
         <div className="avatar-offer-intro">
+            <p className="avatar-offer-eyebrow">{cs ? 'AI avatar Pavla Hejného' : 'Pavol Hejný’s AI avatar'}</p>
             <h2>{cs ? 'Zapojte AI do produktu i vývoje' : 'Put AI to work in your product and development'}</h2>
             <p>{cs
                 ? 'Můj AI avatar pomáhá vybrat, kde AI dává smysl, navrhnout řešení a dostat ho do praxe.'
