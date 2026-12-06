@@ -31,8 +31,8 @@ export function RulesSection() {
     const { locale, path } = useSiteLocale();
     const en = locale === 'en';
     return (
-        <section className={s.section} id="pravidla">
-            <div className={s.sectionTitle}>
+        <section className={`${s.section} ${x.rules}`} id="pravidla">
+            <div className={`${s.sectionTitle} ${x.rulesTitle}`}>
                 <h2>
                     {en ? 'Your rules. A team that works by them.' : 'Vaše pravidla. Tým, který podle nich pracuje.'}
                 </h2>
@@ -52,7 +52,7 @@ export function QuickStartTeaser() {
     const { locale, path } = useSiteLocale();
     const en = locale === 'en';
     return (
-        <section className={x.quickStart}>
+        <section className={`${x.quickStart} ${x.quickStartCard}`}>
             <div>
                 <h2>{en ? 'Start with one ongoing responsibility' : 'Jak rychle začít'}</h2>
                 <p>
@@ -83,7 +83,7 @@ export function LaunchFaq() {
             <div className={s.sectionTitle}>
                 <h2>{locale === 'en' ? 'Before your first agenda' : 'Než předáte první agendu'}</h2>
             </div>
-            <div className={s.faq}>
+            <div className={`${s.faq} ${x.faqPanel}`}>
                 {[...trialFaq[locale], ...selected].map(([q, a]) => (
                     <details key={q}>
                         <summary>{t(q)}</summary>
@@ -100,7 +100,7 @@ export function LaunchFaq() {
 export function LaunchClosing() {
     const { locale } = useSiteLocale();
     return (
-        <section className={s.ctaBand}>
+        <section className={`${s.ctaBand} ${x.closing}`}>
             <div>
                 <h2>
                     {locale === 'en'
