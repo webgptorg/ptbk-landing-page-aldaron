@@ -274,3 +274,41 @@
         gap: 14px;
     }
 }
+
+/* Premium finish: raised paper cards; Business carries a soft blue glow and a highlighted top edge. */
+.plan {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-color: #dfe5ef;
+    background: linear-gradient(180deg, #fff 0%, #fbfcfe 100%);
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(23 44 88 / .04), 0 24px 48px -36px rgb(23 44 88 / .35);
+}
+
+.business {
+    border-color: #b4c3dc;
+    background:
+        radial-gradient(90% 60% at 100% 0%, rgb(120 152 214 / .16), transparent 60%),
+        linear-gradient(160deg, #f3f6fd 0%, #fff 70%);
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(23 44 88 / .06), 0 34px 64px -38px rgb(29 54 123 / .5);
+}
+
+.business::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #4a6bb0 30%, #7e9bd6 70%, transparent);
+}
+
+.features svg {
+    box-sizing: content-box;
+    padding: 3px;
+    margin-top: 0;
+    border-radius: 50%;
+    background: rgb(49 81 140 / .08);
+}
+
+@media (forced-colors: active) {
+    .business::before { display: none; }
+}
