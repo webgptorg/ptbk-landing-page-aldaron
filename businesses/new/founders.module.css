@@ -190,3 +190,22 @@
  .founder:not(.reverse) .action{justify-content:flex-end;text-align:right}
 }
 @media(max-width:500px){.founder:not(.reverse) .content{padding-left:12px}}
+
+/* Premium finish: a raised card with a soft light source behind each portrait. */
+.founder::before {
+    border-color: #dfe5ef;
+    background:
+        radial-gradient(70% 90% at var(--founder-light, 22%) 100%, rgb(255 255 255 / .95), transparent 70%),
+        linear-gradient(160deg, #f5f7fc 0%, #e8eef8 100%);
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(23 44 88 / .05), 0 30px 60px -40px rgb(23 44 88 / .45);
+}
+
+.reverse { --founder-light: 78%; }
+
+.founder h3 { color: #172c58; }
+
+.founder .role {
+    color: #4a6bb0;
+    font-weight: 600;
+    letter-spacing: .02em;
+}
