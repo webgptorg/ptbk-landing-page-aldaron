@@ -236,6 +236,8 @@ describe('avatar account and subscription boundaries', () => {
         expect(workflow).toHaveAttribute('id', 'full-time-workflow');
         expect(workflow).toHaveTextContent('What a person approves');
         expect(workflow).toHaveTextContent('agree on a concrete fix');
+        expect(workflow).toHaveTextContent('The supplier is AI Web s.r.o.');
+        expect(workflow).toHaveTextContent('an aggregate damages cap of CZK 50,000 for the entire pilot');
         await waitFor(() => expect(within(full).getByRole('button')).toBeEnabled());
         for (const card of cards) {
             const action = within(card).queryByRole('button') ?? within(card).getByRole('link', { name: 'Get in touch' });

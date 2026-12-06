@@ -1,6 +1,7 @@
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 
 export const FULL_TIME_WORKFLOW_ID = 'full-time-workflow';
+const PILOT_LIABILITY_CAP_CZK = 50_000;
 
 const workflow = {
     cs: {
@@ -18,6 +19,10 @@ const workflow = {
                 title: 'Co když výstup nesedí',
                 detail: 'Ozvěte se mi. Projdeme, co neodpovídá zadání, a domluvíme konkrétní opravu.',
             },
+            {
+                title: 'Smluvní odpovědnost a limity',
+                detail: `Dodavatelem je AI Web s.r.o. Ve smlouvě sjednáváme souhrnný limit náhrady škody ${PILOT_LIABILITY_CAP_CZK.toLocaleString('cs-CZ')} Kč za celý pilot. Limit platí od prvního dne v rozsahu dovoleném zákonem.`,
+            },
         ],
     },
     en: {
@@ -34,6 +39,10 @@ const workflow = {
             {
                 title: 'What if a deliverable misses the brief',
                 detail: 'Let me know. We’ll review what doesn’t match the brief and agree on a concrete fix.',
+            },
+            {
+                title: 'Contractual liability and limits',
+                detail: `The supplier is AI Web s.r.o. The agreement sets an aggregate damages cap of CZK ${PILOT_LIABILITY_CAP_CZK.toLocaleString('en-GB')} for the entire pilot. The cap applies from day one to the extent permitted by law.`,
             },
         ],
     },

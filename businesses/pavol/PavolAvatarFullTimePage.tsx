@@ -1,6 +1,8 @@
+import Link from 'next/link';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import { AVATAR_FULL_TIME_CONTACT_HREF } from '@/lib/pavol-avatar/presentation';
 import { AvatarFullTimeInquiry } from './AvatarFullTimeInquiry';
+import { FULL_TIME_WORKFLOW_ID } from './AvatarFullTimeWorkflow';
 import { PavolAvatarOfferPage } from './PavolAvatarOfferPage';
 
 export const FULL_TIME_ENQUIRY_COPY = {
@@ -18,6 +20,11 @@ export function PavolAvatarFullTimePage({ language }: { readonly language: Suppo
     return (
         <PavolAvatarOfferPage language={language} path={AVATAR_FULL_TIME_CONTACT_HREF} {...FULL_TIME_ENQUIRY_COPY[language]}>
             <AvatarFullTimeInquiry language={language} />
+            <p className="mt-5 text-sm">
+                <Link className="pavol-source-link" href={`/avatar#${FULL_TIME_WORKFLOW_ID}`}>
+                    {language === 'cs' ? 'Smluvní odpovědnost a limity' : 'Contractual liability and limits'}
+                </Link>
+            </p>
         </PavolAvatarOfferPage>
     );
 }
