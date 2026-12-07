@@ -18,6 +18,7 @@ import { CHAT_QUESTION_MAX_CHARACTERS } from '@/lib/messages/messageChatLimits';
 import { selectMessageChatContext } from '@/lib/messages/messageChatContext';
 import { BrowserVoiceChat, type VoiceStatus } from '@/lib/voice-chat/BrowserVoiceChat';
 import { voicePlaybackDescription } from '@/lib/voice-chat/voicePlaybackDescription';
+import { getChatBrowserSignal, type ChatBrowserMode } from '@/lib/chats/chatBrowserTelemetry';
 
 export type FloatingAgentChatProps = {
     readonly sourceKey: string; readonly endpoint: string; readonly attachmentEndpoint?: string;
@@ -34,6 +35,7 @@ export type FloatingAgentChatProps = {
     readonly showComposerHelp?: boolean;
     readonly showIntroduction?: boolean;
     readonly suggestionsLabel?: string;
+    readonly browserTelemetry?: ChatBrowserMode;
 };
 
 /** Shared chat behavior; each embed has its own server endpoint and browser conversation. */
@@ -72,7 +74,7 @@ function ChatTurn({ turn, title, cs, introduction = false }: {
 
 function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introduction = '', language = 'cs',
     title, icon, launcherLabel, conversationTitle, id = sourceKey, brandLabel, variant = 'floating', subtitle, suggestions = [], onResponse, onNewChat, enableVoice = true,
-    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel }: FloatingAgentChatProps) {
+    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry }: FloatingAgentChatProps) {
     const cs = language === 'cs';
     const [open, setOpen] = useState(false);
     const visible = variant === 'page' || open;
@@ -208,7 +210,8 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
         try {
             const response = await fetch(endpoint, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: history, conversationId: current.conversationId, requestId: retry.id, ...(voiceSession ? { voiceSession } : {}) }),
+                body: JSON.stringify({ messages: history, conversationId: current.conversationId, requestId: retry.id,
+                    ...(browserTelemetry ? { browser: getChatBrowserSignal(browserTelemetry) } : {}), ...(voiceSession ? { voiceSession } : {}) }),
                 signal: controller.signal,
             });
             if (response.ok && response.headers.get('Content-Type')?.includes('application/x-ndjson') && voice.current) {
@@ -345,6 +348,9 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
             {showComposerHelp && <div className="message-chat-composer-help" id={`${id}-composer-help`}><span className="message-chat-keyboard-hint">{cs ? 'Enter odešle · Shift + Enter nový řádek' : 'Enter to send · Shift + Enter for a new line'}</span>
                 {!pending && draft.length > 0 && <span className={draft.length >= CHAT_QUESTION_MAX_CHARACTERS ? 'message-chat-limit' : ''} aria-label={cs ? 'Délka otázky' : 'Question length'}>{draft.length.toLocaleString(cs ? 'cs-CZ' : 'en-GB')} / 4 000</span>}
             </div>}
+            {browserTelemetry && <details className="message-chat-privacy"><summary>{cs ? 'Co se ukládá' : 'What is saved'}</summary><p>{cs
+                ? 'Oprávnění správci si mohou přečíst odeslaný chat a přílohy. Záznam obsahuje základní údaje o prohlížeči a jeho náhodné ID v rámci tohoto webu.'
+                : 'Authorized admins can read the submitted chat and attachments. Its record includes basic browser details and a random browser ID for this site.'}</p></details>}
             {storageFailed && <p className="message-chat-error" role="status">{cs ? 'Konverzaci se nepodařilo uložit v tomto prohlížeči. Před zavřením si ji stáhni.' : 'This browser could not save the conversation. Download it before closing.'}</p>}
         </div>
     </div>;

@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AdminEditorDialog } from '@/components/admin/AdminEditorDialog';
@@ -11,6 +12,8 @@ import { getMessageUrl, type ManagedMessage, type MessageListItem } from '@/lib/
 import type { ManagedAgent } from '@/lib/agents/agentModel';
 import { requestAdminJson } from '@/lib/admin/requestAdminJson';
 import { runAfterAdminSaves } from '@/lib/admin/adminPendingSaves';
+import { useCanAccessAdminPath } from '@/components/admin/AdminAccessProvider';
+import { adminChatsHref } from '@/lib/chats/adminChatModel';
 import { ExternalLink, MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react';
 
 type State = { messages: MessageListItem[]; agents: Pick<ManagedAgent, 'id' | 'name' | 'isEnabled'>[]; audioConfigured: boolean; transcriptionConfigured: boolean };
@@ -22,7 +25,8 @@ export function MessagesAdmin() {
     const [query, setQuery] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const [siteChat, setSiteChat] = useState<'cs' | 'en' | null>(null);
+    const canReadChats = useCanAccessAdminPath('/admin/chats');
+    const selectedMessageId = search.get('messageId');
     const load = useCallback(async () => {
         try { setState(await requestAdminJson<State>('/api/admin/messages')); setError(''); }
         catch (e) { setError(e instanceof Error ? e.message : 'Zprávy se nepodařilo načíst.'); }
@@ -52,29 +56,27 @@ export function MessagesAdmin() {
         catch (e) { setError(e instanceof Error ? e.message : 'Zprávu se nepodařilo odstranit.'); }
         finally { setBusy(false); }
     }
+    const visibleMessages = state?.messages.filter(message => selectedMessageId ? message.id === selectedMessageId
+        : `${message.title} ${message.shortcode}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
     return <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-bold text-slate-950">Messages</h1><p className="mt-2 text-sm text-slate-500">Krátká zpráva, celý kontext a prostor pro otázky.</p></div>
             <Button disabled={!state || busy} onClick={() => void runAfterAdminSaves(() => setEditing(null))}><Plus className="mr-2 h-4 w-4" />Nová zpráva</Button></header>
-        <Input aria-label="Hledat zprávy" placeholder="Hledat zprávy…" value={query} onChange={(e) => setQuery(e.target.value)} className="max-w-md" />
-        <section className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4" aria-label="Konverzace z osobního webu">
-            <span className="mr-auto text-sm font-medium">Chat na osobním webu</span>
-            {(['cs', 'en'] as const).map(language => <Button key={language} variant="outline" onClick={() => void runAfterAdminSaves(() => setSiteChat(language))}>
-                <MessageCircle className="mr-2 h-4 w-4" />{language === 'cs' ? 'Český web' : 'Anglický web'}</Button>)}
-        </section>
-        <AdminEditorDialog isOpen={siteChat !== null} onClose={() => setSiteChat(null)} title={`Chat na osobním webu · ${siteChat?.toUpperCase() ?? ''}`} className="max-w-4xl">
-            {siteChat && <MessageConversations key={siteChat} language={siteChat} />}
-        </AdminEditorDialog>
+        {selectedMessageId ? <Button variant="outline" size="sm" asChild><Link href="/admin/messages">Zobrazit všechny zprávy</Link></Button>
+            : <Input aria-label="Hledat zprávy" placeholder="Hledat zprávy…" value={query} onChange={(e) => setQuery(e.target.value)} className="max-w-md" />}
         {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error} <button className="underline" onClick={() => void load()}>Zkusit znovu</button></p>}
         {!state && !error && <p role="status">Načítám zprávy…</p>}
         <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            {state?.messages.filter((message) => `${message.title} ${message.shortcode}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map((message) => <article key={message.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
+            {visibleMessages?.map((message) => <article key={message.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
                 <div className="min-w-0"><h2 className="font-semibold text-slate-900">{message.title}</h2><div className="mt-1 flex items-center gap-1 text-sm"><a className="break-all text-cyan-700 hover:underline" target="_blank" rel="noreferrer" href={getMessageUrl(message)}>{message.domain}/{message.shortcode}</a><CopyTextButton text={getMessageUrl(message)} label={`Kopírovat odkaz: ${message.title}`} /></div></div>
-                <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={busy} onClick={() => void runAfterAdminSaves(() => setConversationMessage(message))}><MessageCircle className="mr-2 h-4 w-4" />Konverzace</Button><Button variant="ghost" size="sm" asChild><a href={getMessageUrl(message)} target="_blank" rel="noreferrer" aria-label={`Otevřít: ${message.title}`}><ExternalLink className="h-4 w-4" /></a></Button><Button variant="outline" size="sm" disabled={busy} onClick={() => void runAfterAdminSaves(() => openMessage(message))}><Pencil className="mr-2 h-4 w-4" />Upravit</Button><Button variant="ghost" size="sm" disabled={busy} aria-label={`Odstranit: ${message.title}`} onClick={() => void remove(message)}><Trash2 className="h-4 w-4" /></Button></div>
+                <div className="flex flex-wrap gap-2">{canReadChats && <Button variant="outline" size="sm" disabled={busy} onClick={() => void runAfterAdminSaves(() => setConversationMessage(message))}><MessageCircle className="mr-2 h-4 w-4" />Konverzace</Button>}<Button variant="ghost" size="sm" asChild><a href={getMessageUrl(message)} target="_blank" rel="noreferrer" aria-label={`Otevřít: ${message.title}`}><ExternalLink className="h-4 w-4" /></a></Button><Button variant="outline" size="sm" disabled={busy} onClick={() => void runAfterAdminSaves(() => openMessage(message))}><Pencil className="mr-2 h-4 w-4" />Upravit</Button><Button variant="ghost" size="sm" disabled={busy} aria-label={`Odstranit: ${message.title}`} onClick={() => void remove(message)}><Trash2 className="h-4 w-4" /></Button></div>
             </article>)}
-            {state?.messages.length === 0 && <p className="p-8 text-center text-slate-500">Zatím tu není žádná zpráva.</p>}
+            {visibleMessages?.length === 0 && <p className="p-8 text-center text-slate-500">{selectedMessageId ? 'Tato zpráva už tu není.' : query ? 'Žádná zpráva neodpovídá hledání.' : 'Zatím tu není žádná zpráva.'}</p>}
         </div>
         <AdminEditorDialog isOpen={conversationMessage !== null} onClose={() => setConversationMessage(null)} title={`Konverzace: ${conversationMessage?.title ?? ''}`} className="max-w-4xl">
-            {conversationMessage && <MessageConversations key={conversationMessage.id} messageId={conversationMessage.id} />}
+            {conversationMessage && canReadChats && <div className="space-y-4">
+                <Button variant="outline" size="sm" asChild><Link href={adminChatsHref({ messageId: conversationMessage.id })}>Zobrazit v přehledu Chaty</Link></Button>
+                <MessageConversations key={conversationMessage.id} messageId={conversationMessage.id} />
+            </div>}
         </AdminEditorDialog>
         <AdminEditorDialog isOpen={editing !== undefined && state !== null} onClose={() => { setEditing(undefined); if (search.has('shortcodeLinkId')) window.history.replaceState(null, '', '/admin/messages'); }} canClose={() => !busy}
             title={editing ? 'Upravit zprávu' : 'Nová zpráva'} className="max-w-4xl">

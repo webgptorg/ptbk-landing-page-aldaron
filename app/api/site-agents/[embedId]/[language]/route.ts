@@ -27,5 +27,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ emb
         introduction: embed.introduction[language], markdown: embedId === 'comparison' ? 'Promptbook versus' : embed.title[language], context: behavior.context(language),
         instructions: behavior.instructions(language),
         includeSourceBook: embedId === 'pavol-avatar',
+        captureBrowserTelemetry: embedId === 'pavol-avatar',
     });
 }

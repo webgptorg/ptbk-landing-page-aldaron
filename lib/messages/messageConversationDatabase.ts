@@ -5,6 +5,7 @@ import { getAgentDatabase } from '@/lib/agents/agentDatabase';
 import type { MessageChatTurn } from './messageTypes';
 import type { MessageConversationPage, MessageConversationTurnsPage, RecordedMessageChatTurn } from './messageConversationTypes';
 import type { VoicePlayback } from '@/lib/voice-chat/types';
+import type { RecordedChatBrowser } from '@/lib/chats/readChatBrowserTelemetry';
 
 type TurnRow = {
     id: string; question: string; introduction: string; reply: string | null;
@@ -24,13 +25,15 @@ function mapTurn(row: TurnRow): RecordedMessageChatTurn {
 
 /** Save before calling the model, including questions whose generation fails or is interrupted. */
 export async function beginMessageChatTurn(messageId: ChatConversationSource, conversationId: string, requestId: string,
-    introduction: string, turns: readonly MessageChatTurn[], voice = false): Promise<{ turn: RecordedMessageChatTurn; isNew: boolean }> {
+    introduction: string, turns: readonly MessageChatTurn[], voice: boolean, recording: { agentId: string; browser?: RecordedChatBrowser }): Promise<{ turn: RecordedMessageChatTurn; isNew: boolean }> {
     const client = getAgentDatabase();
     const requestHash = createHash('sha256').update(JSON.stringify(turns)).digest('hex');
     const { data, error } = await client.from('message_chat_turns').insert({
         ...sourceFields(messageId), conversation_id: conversationId, request_id: requestId,
         request_hash: requestHash, question: turns[turns.length - 1].content, introduction,
         attachments: turns[turns.length - 1].attachments ?? [],
+        agent_id: recording.agentId, browser_id: recording.browser?.browserId ?? null,
+        browser_telemetry: recording.browser?.telemetry ?? null,
         ...(voice ? { voice_status: 'streaming', spoken_reply: '' } : {}),
     }).select(turnColumns).single();
     if (!error && data) return { turn: mapTurn(data as TurnRow), isNew: true };

@@ -175,7 +175,7 @@ export function PavolAvatarAccount({language,availability}:{language:'cs'|'en';a
    {state.access?.subscription&&<div className="avatar-subscription"><p>{state.access.subscription.cancelAtPeriodEnd?(cs?'Obnovování je zrušené. Přístup trvá do konce uhrazeného období.':'Renewal is cancelled. Access continues through the paid period.'):(cs?'Předplatné se měsíčně obnovuje.':'Your subscription renews monthly.')}</p><a href={'/api/pavol-avatar/confirmation?id='+encodeURIComponent(state.access.subscription.id)} className="avatar-text-link">{cs?'Stáhnout potvrzení a přijaté podmínky':'Download confirmation and accepted terms'}</a><br/><button disabled={busy} onClick={()=>void managePayment()}>{cs?'Spravovat platbu a zrušení':'Manage payment and cancellation'}</button></div>}
   </section>)}
   {state.principal&&<div className="avatar-chat-holder" hidden={tab!=='chat'}>
-   <FloatingAgentChat key={source+':'+mount} variant="page" pageLayout="plain" showComposerHelp={false} showIntroduction={false} enableVoice={false} sourceKey={source} endpoint="/api/pavol-avatar/chat" attachmentEndpoint="/api/pavol-avatar/attachments"
+   <FloatingAgentChat key={source+':'+mount} variant="page" pageLayout="plain" showComposerHelp={false} showIntroduction={false} enableVoice={false} browserTelemetry="account" sourceKey={source} endpoint="/api/pavol-avatar/chat" attachmentEndpoint="/api/pavol-avatar/attachments"
     introduction={embed.introduction[language]} language={language} title="Pavol Hejný AI" launcherLabel={embed.launcher[language]}
     conversationTitle="Pavol Hejný AI" suggestionsLabel={cs?'S čím ti můžu pomoct?':'How can I help?'}
     renderPageTools={tools=><PavolChromeSlot slot="chatTools">{tools}</PavolChromeSlot>}

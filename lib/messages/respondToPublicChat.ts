@@ -13,6 +13,7 @@ import { CHAT_REPLY_MAX_CHARACTERS } from './messageChatLimits';
 import { handleVoiceAction } from '@/lib/voice-chat/voiceActions';
 import { verifyVoiceSession } from '@/lib/voice-chat/voiceSession';
 import { streamVoiceReply } from '@/lib/voice-chat/streamVoiceReply';
+import { readChatBrowserTelemetry } from '@/lib/chats/readChatBrowserTelemetry';
 
 async function boundedJson(request: Request): Promise<unknown> {
     const reader = request.body?.getReader();
@@ -34,6 +35,7 @@ async function boundedJson(request: Request): Promise<unknown> {
 export async function respondToPublicChat(request: Request, subject: {
     source: ChatConversationSource; rateKey: string; agentId: string; introduction: string;
     markdown: string; context: string; instructions: string; unavailableMessage?: string;
+    captureBrowserTelemetry?: boolean;
     /** Opt in only for reviewed public Books: this compiler does not inline prose KNOWLEDGE. */
     includeSourceBook?: boolean;
 }) {
@@ -64,7 +66,10 @@ export async function respondToPublicChat(request: Request, subject: {
     let saved: Awaited<ReturnType<typeof beginMessageChatTurn>>;
     try {
         saved = await beginMessageChatTurn(subject.source, conversationId,
-            ids.data.requestId ?? randomUUID(), subject.introduction, turns, !!voice);
+            ids.data.requestId ?? randomUUID(), subject.introduction, turns, !!voice, {
+                agentId: subject.agentId,
+                ...(subject.captureBrowserTelemetry ? { browser: readChatBrowserTelemetry(request, body?.browser) } : {}),
+            });
     } catch { return json({ error: 'Otázku se nepodařilo uložit. Zkus to prosím znovu.' }, 503); }
     if (!saved.isNew) {
         if (saved.turn.status === 'completed' && saved.turn.reply) return json({ reply: saved.turn.reply });

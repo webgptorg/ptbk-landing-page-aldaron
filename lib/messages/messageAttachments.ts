@@ -10,7 +10,7 @@ export const messageAttachmentSchema = z.object({
     contentType: z.enum(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf', 'text/plain']),
 });
 export type MessageChatAttachment = z.infer<typeof messageAttachmentSchema>;
-export const chatAttachmentHref = (id: string, admin = false) => `${admin ? '/api/admin/messages/attachments' : '/api/chat/attachments'}/${encodeURIComponent(id)}`;
+export const chatAttachmentHref = (id: string, admin = false) => `${admin ? '/api/admin/chats/attachments' : '/api/chat/attachments'}/${encodeURIComponent(id)}`;
 
 /** The server validates actual bytes instead of trusting a browser-supplied MIME type or extension. */
 export function inspectChatAttachment(name: string, bytes: Uint8Array): MessageChatAttachment['contentType'] {

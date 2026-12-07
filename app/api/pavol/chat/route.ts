@@ -20,7 +20,7 @@ export async function POST(request: Request) {
         if (agents.length !== 1) throw new Error('The personal agent must be uniquely configured.');
         const content = PAVOL_PAGE_CONTENT[language];
         return respondToPublicChat(request, {
-            source: { sourceKey: `pavol-${language}` }, rateKey: `pavol-${language}`, agentId: agents[0].id,
+            source: { sourceKey: `pavol-${language}` }, rateKey: `pavol-${language}`, agentId: agents[0].id, captureBrowserTelemetry: true,
             introduction: language === 'cs' ? 'Ptej se na moje projekty, AI agenty nebo spolupráci. Odpovídá můj AI asistent; konverzaci si mohu později přečíst.' : 'Ask about my projects, AI agents or working together. My AI assistant replies; I can read this conversation later.',
             markdown: content.hero.description,
             context: JSON.stringify({ website: host, hero: content.hero, services: content.services, projects: pavolProjects[language], contact: 'pavol@ptbk.io' }),

@@ -46,6 +46,9 @@
 .message-chat-form .message-chat-stop { border-radius: 12px; }
 .message-chat-composer-help { display: flex; justify-content: space-between; flex-wrap: wrap; column-gap: .7rem; margin-inline: .25rem; color: var(--article-muted); font-size: .65rem; }
 .message-chat-composer-help > span { margin-top: .5rem; }
+.message-chat-privacy { padding: .3rem .25rem 0; color: var(--article-muted); font-size: .65rem; }
+.message-chat-privacy summary { cursor: pointer; width: fit-content; }
+.message-chat-privacy p { margin: .25rem 0 0; }
 .message-chat-limit { color: #a53b32; font-weight: 600; }
 .message-chat-uploading { display: flex; align-items: center; gap: .4rem; margin: 0 0 .5rem; color: var(--article-muted); font-size: .75rem; }
 .message-chat-composer .message-chat-draft-files { padding: 0; margin-bottom: .5rem; }

@@ -36,6 +36,11 @@ function accessError(error: string, status: number): NextResponse {
 async function getRequestPermission(request: NextRequest, identity: AdminIdentity): Promise<AdminPermission | null> {
     const pathname = request.nextUrl.pathname;
     if (isPathWithin(pathname, '/api/contacts')) return 'contacts';
+    if (isPathWithin(pathname, '/api/admin/chats')
+        || /^\/api\/admin\/messages\/(?:[^/]+\/conversations|personal\/[^/]+\/conversations|attachments\/[^/]+)\/?$/.test(pathname)
+        || /^\/api\/admin\/agents\/embeds\/[^/]+\/[^/]+\/conversations\/?$/.test(pathname)) {
+        return request.method === 'GET' || request.method === 'HEAD' ? 'chats' : null;
+    }
     if (isPathWithin(pathname, '/api/admin/shortener')) {
         if (/^\/api\/admin\/shortener\/[1-9]\d*\/clicks$/.test(pathname)) {
             return request.method === 'GET' || request.method === 'HEAD' ? 'shortener:clicks' : null;

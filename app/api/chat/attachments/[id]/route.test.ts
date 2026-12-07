@@ -39,12 +39,20 @@ describe('durable attachment links', () => {
         expect((await GET(request(), params)).status).toBe(404);
         expect(mocks.sign).not.toHaveBeenCalled();
     });
-    it('requires messages administration permission for attachment links in the recorded report', async () => {
+    it('requires Chaty permission and an actual recorded turn before signing an administrative attachment', async () => {
         mocks.denied.mockResolvedValueOnce(new Response(null, { status: 403 }));
         const admin = new NextRequest(`https://ptbk.io/api/admin/messages/attachments/${id}`);
         expect((await adminGet(admin, params)).status).toBe(403);
         expect(mocks.load).not.toHaveBeenCalled(); expect(mocks.sign).not.toHaveBeenCalled();
+        const query = { select: vi.fn().mockReturnThis(), match: vi.fn().mockReturnThis(), contains: vi.fn().mockReturnThis(),
+            limit: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValueOnce({ data: null, error: null }).mockResolvedValueOnce({ data: { id }, error: null }) };
+        mocks.db.mockReturnValue({ from: () => query });
+        mocks.load.mockResolvedValue({ id, message_id: null, source_key: 'avatar-account-en', conversation_id: 'signed-in-chat', object_key: 'private/original' });
+        expect((await adminGet(admin, params)).status).toBe(404);
+        expect(mocks.sign).not.toHaveBeenCalled();
         expect((await adminGet(admin, params)).status).toBe(307);
+        expect(query.match).toHaveBeenCalledWith({ source_key: 'avatar-account', conversation_id: 'signed-in-chat' });
+        expect(query.contains).toHaveBeenCalledWith('attachments', JSON.stringify([{ id }]));
     });
     it('keeps full-avatar attachments on their language domain and refuses unknown sources', async () => {
         for (const [source, host, other] of [['site-pavol-avatar-cs', 'pavolhejny.cz', 'pavolhejny.com'], ['site-pavol-avatar-en', 'pavolhejny.com', 'pavolhejny.cz']]) {

@@ -53,7 +53,8 @@ The migration changes no existing record, source, agent, authorization or grant.
 
 `SITE_AGENT_EMBEDS['pavol-avatar']` selects the dedicated managed agent
 `cad89f1a-21bf-47f0-a93e-72bc33f5fe3f`, named **Pavol Hejný · plný avatar**. Edit its Book or disable it
-in `/admin/agents`. The same row serves both languages; each has separate conversation history buttons.
+in `/admin/agents`. The same row serves both languages and links to the [agent-filtered Chaty list](admin-website-chats.md),
+including the separate account-avatar web conversations for administrators with the `chats` permission.
 The public endpoint never accepts an arbitrary agent UUID. Existing deletion protection also covers this agent.
 
 Migration `2026-11-1600-pavol-full-avatar.sql` seeds a detailed public conversational edition derived from

@@ -12,6 +12,7 @@ import { createPavolAvatarContext, pavolAvatarInstructions } from '@/lib/site-ag
 import { getAvatarAccess } from './access';
 import type { AvatarPrincipal } from './auth';
 import { getAvatarDatabase } from './database';
+import type { RecordedChatBrowser } from '@/lib/chats/readChatBrowserTelemetry';
 
 export class AvatarServiceError extends Error {
     constructor(message: string, public readonly status = 503) { super(message); this.name = 'AvatarServiceError'; }
@@ -26,7 +27,7 @@ const inputSchema = z.object({
 });
 export type AvatarQuestion = {
     prompt: string; conversationId?: string; requestId?: string; channel: 'web'|'mcp'|'telegram';
-    language?: 'cs'|'en'; attachments?: readonly MessageChatAttachment[]; signal?: AbortSignal;
+    language?: 'cs'|'en'; attachments?: readonly MessageChatAttachment[]; signal?: AbortSignal; browser?: RecordedChatBrowser;
 };
 export type AvatarTurnRow = {
     id: string; conversation_id: string; request_id: string; question: string; reply: string|null;
@@ -77,10 +78,15 @@ export async function askAvatar(principal: AvatarPrincipal, question: AvatarQues
             files=resolved.files; attachments=[...(resolved.turns[0]?.attachments??[])];
         } catch { throw new AvatarServiceError('Některá příloha nepatří k tomuto chatu nebo už není dostupná.',400); }
     }
-    const reserved = await db.rpc('avatar_begin_chat_turn',{
+    const reservation = {
         p_principal_id:principal.id,p_conversation_id:conversationId,p_request_id:requestId,p_question:input.prompt,
-        p_channel:input.channel,p_language:input.language,p_period_start:access.periodStart,p_limit:access.limit,p_attachments:attachments,
-    });
+        p_language:input.language,p_period_start:access.periodStart,p_limit:access.limit,p_attachments:attachments,
+    };
+    const avatarAgentId = SITE_AGENT_EMBEDS['pavol-avatar'].agentId;
+    const reserved = input.channel === 'web'
+        ? await db.rpc('avatar_begin_website_chat_turn', { ...reservation, p_agent_id: avatarAgentId,
+            p_browser_id: question.browser?.browserId ?? null, p_browser_telemetry: question.browser?.telemetry ?? null })
+        : await db.rpc('avatar_begin_chat_turn', { ...reservation, p_channel: input.channel });
     if (reserved.error) {
         const message = reserved.error.message ?? '';
         if (message.includes('avatar_quota_exceeded')) throw new AvatarServiceError('Zahrnutou spotřebu pro toto období máš vyčerpanou. Další poplatky automaticky neúčtujeme.',429);
@@ -103,7 +109,7 @@ export async function askAvatar(principal: AvatarPrincipal, question: AvatarQues
         p_id:saved.turn.id,p_reply:reply,p_error:error,p_model:metrics.model||null,p_input_tokens:metrics.inputTokens,p_output_tokens:metrics.outputTokens,
     });
     try {
-        const agent = await loadManagedAgent(SITE_AGENT_EMBEDS['pavol-avatar'].agentId);
+        const agent = await loadManagedAgent(avatarAgentId);
         if (!agent?.isEnabled) throw new AvatarServiceError('Avatar teď není dostupný. Zkus to prosím později.',503);
         const previous = await db.from('avatar_chat_turns').select('question,reply').eq('principal_id',principal.id)
             .eq('conversation_id',conversationId).eq('status','completed').order('created_at',{ascending:false}).limit(8);

@@ -48,13 +48,14 @@ English greetings use English wording, with the personal domain deciding when th
 composer supplies the admin preview, clipboard and all short-message export formats. The full context is exported unchanged. Public chat
 combines the current shared Book with the current message and wider context; every new submitted question and actual server reply is stored privately in `message_chat_turns`. The Messages list
 offers **Konverzace** for each message, with separate anonymous conversations, Prague timestamps, full paginated
-transcripts, generation failures and copying. The public UI and anonymous access stay the same. Each opened page
-gets a random chat identifier; closing/reopening its floating chat keeps the conversation, while reloading the page
-starts a new one. No identity, IP address or account is recorded with the transcript. Client history is only model
+transcripts, generation failures and copying. The public UI and anonymous access stay the same. Each thread gets a
+random chat identifier. Reloading restores the stored local chat when available. Starting a new chat creates a new
+thread. Admin history also appears in [Chaty](admin-website-chats.md), and new turns include an origin-local random
+browser ID and coarse browser details, not a person, IP address or account. Client history is only model
 input: its assistant turns are never imported as genuine replies. Questions are committed before generation and
 replies before returning success; interrupted requests remain visibly incomplete. Request IDs deduplicate uncertain
-network retries without calling the model again. Histories are available only to the existing `messages` admin
-permission; neither public chat nor public Supabase roles expose a history-reading API. The additive migration
+network retries without calling the model again. Admin histories require the independent `chats` permission.
+Neither public chat nor public Supabase roles expose a history-reading API. The additive migration
 `2026-11-0200-message-chat-history.sql` runs through the existing startup runner. Deleting a message also deletes
 its conversations. Conversations made before this feature was deployed cannot be recovered.
 `/admin/agents` edits the same definitions used by workshop assignments, with no public agent endpoint.

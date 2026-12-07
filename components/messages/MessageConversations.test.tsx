@@ -47,7 +47,7 @@ describe('message conversation viewer', () => {
         mocks.request.mockResolvedValueOnce({ turns: [{ ...turn, attachments: [attachment] }], hasMore: false });
         render(<MessageConversations messageId="message" />);
         fireEvent.click(await screen.findByRole('button', { name: /Anonymní konverzace/ }));
-        expect(await screen.findByRole('link', { name: /screen.png/ })).toHaveAttribute('href', `/api/admin/messages/attachments/${attachment.id}`);
-        expect(screen.getByRole('img', { name: 'screen.png' })).toHaveAttribute('src', `/api/admin/messages/attachments/${attachment.id}`);
+        expect(await screen.findByRole('link', { name: /screen.png/ })).toHaveAttribute('href', `/api/admin/chats/attachments/${attachment.id}`);
+        expect(screen.getByRole('img', { name: 'screen.png' })).toHaveAttribute('src', `/api/admin/chats/attachments/${attachment.id}`);
     });
 });

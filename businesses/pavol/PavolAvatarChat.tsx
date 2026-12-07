@@ -7,7 +7,7 @@ import { PavolChromeSlot } from './PavolPageChrome';
 export function PavolAvatarChat({ language }: { readonly language: SiteAgentLanguage }) {
     const embed = SITE_AGENT_EMBEDS['pavol-avatar'];
     const endpoint = `/api/site-agents/pavol-avatar/${language}`;
-    return <FloatingAgentChat variant="page" pageLayout="plain" showComposerHelp={false} showIntroduction={false} sourceKey={siteAgentSourceKey('pavol-avatar', language)}
+    return <FloatingAgentChat variant="page" pageLayout="plain" showComposerHelp={false} showIntroduction={false} browserTelemetry="anonymous" sourceKey={siteAgentSourceKey('pavol-avatar', language)}
         endpoint={endpoint} attachmentEndpoint={`${endpoint}/attachments`} introduction={embed.introduction[language]}
         language={language} title="Pavol Hejný AI" launcherLabel={embed.launcher[language]}
         renderPageTools={tools=><PavolChromeSlot slot="chatTools">{tools}</PavolChromeSlot>}

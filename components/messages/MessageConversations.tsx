@@ -5,11 +5,7 @@ import { Button } from '@/components/ui/button';
 import { CopyTextButton } from '@/components/shortener/CopyTextButton';
 import { requestAdminJson } from '@/lib/admin/requestAdminJson';
 import type { MessageConversation, MessageConversationPage, MessageConversationTurnsPage, RecordedMessageChatTurn } from '@/lib/messages/messageConversationTypes';
-import { MessageAttachments } from './MessageAttachments';
-import { chatAttachmentHref } from '@/lib/messages/messageAttachments';
-import { voicePlaybackDescription } from '@/lib/voice-chat/voicePlaybackDescription';
-
-const date = (value: string) => new Intl.DateTimeFormat('cs-CZ', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Europe/Prague' }).format(new Date(value));
+import { AdminChatTranscript, chatDate, formatAdminChatTranscript } from '@/components/chats/AdminChatTranscript';
 
 /** Read-only histories never share or replace the message editor's autosaved draft. */
 export function MessageConversations({ messageId, language, endpoint, assistantName = 'Pavol Hejný' }: { readonly messageId?: string; readonly language?: 'cs' | 'en'; readonly endpoint?: string; readonly assistantName?: string }) {
@@ -50,9 +46,8 @@ export function MessageConversations({ messageId, language, endpoint, assistantN
             if (mounted.current && request === generation.current) setError(failure instanceof Error ? failure.message : 'Rozhovor se nepodařilo načíst.');
         } finally { if (mounted.current && request === generation.current) setLoading(false); }
     }
-    const copy = [turns[0]?.introduction ? `${assistantName}: ${turns[0].introduction}` : '', ...turns.map((turn) =>
-        `${date(turn.createdAt)}\nNávštěvník: ${turn.question}\n${(turn.attachments ?? []).map((file) => `${file.name}: ${typeof window === 'undefined' ? '' : window.location.origin}${chatAttachmentHref(file.id, true)}`).join('\n')}\n${turn.reply ? `${assistantName}: ${turn.reply}` : turn.status === 'failed' ? `Chyba: ${turn.errorMessage}` : 'Odpověď není dokončená.'}${turn.voice ? '\n' + voicePlaybackDescription(turn.voice, 'cs') : ''}`,
-    )].filter(Boolean).join('\n\n');
+    const name = () => assistantName;
+    const copy = formatAdminChatTranscript(turns, 'Návštěvník', name, typeof window === 'undefined' ? '' : window.location.origin);
 
     return <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -65,23 +60,15 @@ export function MessageConversations({ messageId, language, endpoint, assistantN
                 <Button variant="outline" size="sm" onClick={() => { generation.current++; setLoading(false); setSelected(null); setTurns([]); setError(''); }}>Zpět na konverzace</Button>
                 {turns.length > 0 && !moreTurns && <CopyTextButton text={copy} label="Kopírovat konverzaci" />}
             </div>
-            {turns[0]?.introduction && <div className="rounded-xl bg-slate-50 p-4"><p className="mb-1 text-xs font-semibold text-slate-500">{assistantName} · úvod chatu</p><p className="whitespace-pre-wrap break-words text-sm">{turns[0].introduction}</p></div>}
-            <ol className="space-y-5" aria-label="Zaznamenaný rozhovor">
-                {turns.map((turn) => <li key={turn.id} className="space-y-3 border-b border-slate-200 pb-5">
-                    <div className="rounded-xl bg-cyan-50 p-4"><p className="mb-1 text-xs font-semibold text-slate-500">Návštěvník · <time dateTime={turn.createdAt}>{date(turn.createdAt)}</time></p><p className="whitespace-pre-wrap break-words text-sm">{turn.question}</p><MessageAttachments files={turn.attachments} admin /></div>
-                    {turn.reply ? <div className="rounded-xl bg-slate-50 p-4"><p className="mb-1 text-xs font-semibold text-slate-500">{assistantName}{turn.completedAt && <> · <time dateTime={turn.completedAt}>{date(turn.completedAt)}</time></>}</p><p className="whitespace-pre-wrap break-words text-sm">{turn.reply}</p></div>
-                        : <p className="text-sm text-slate-500">{turn.status === 'failed' ? `Odpověď se nezdařila: ${turn.errorMessage}` : 'Odpověď se připravuje nebo byla přerušena. Dotaz je uložený.'}</p>}
-                    {turn.voice && <p className="text-xs text-slate-500">{voicePlaybackDescription(turn.voice, 'cs')}</p>}
-                </li>)}
-            </ol>
+            <AdminChatTranscript turns={turns} assistantName={name} />
             {!loading && !error && turns.length === 0 && <p className="text-sm text-slate-500">V této konverzaci nejsou žádné dotazy.</p>}
             {moreTurns && <Button variant="outline" disabled={loading} onClick={() => void loadTurns(selected, turns.length)}>Načíst další část rozhovoru</Button>}
         </> : <>
             <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
                 {conversations.map((conversation) => <button key={conversation.conversationId} type="button" className="block w-full space-y-2 p-4 text-left hover:bg-slate-50 focus-visible:outline-cyan-600" disabled={loading} onClick={() => void loadTurns(conversation.conversationId)}>
-                    <span className="block text-sm font-semibold">Anonymní konverzace · {date(conversation.startedAt)}</span>
+                    <span className="block text-sm font-semibold">Anonymní konverzace · {chatDate(conversation.startedAt)}</span>
                     <span className="block whitespace-pre-wrap break-words text-sm text-slate-700">{conversation.preview}</span>
-                    <span className="block text-xs text-slate-500">Dotazy: {conversation.turnCount} · Poslední aktivita: {date(conversation.lastActivityAt)}{conversation.failedCount > 0 && ` · Nezdařené odpovědi: ${conversation.failedCount}`}</span>
+                    <span className="block text-xs text-slate-500">Dotazy: {conversation.turnCount} · Poslední aktivita: {chatDate(conversation.lastActivityAt)}{conversation.failedCount > 0 && ` · Nezdařené odpovědi: ${conversation.failedCount}`}</span>
                 </button>)}
                 {!loading && !error && conversations.length === 0 && <p className="p-5 text-sm text-slate-500">Zatím žádná zaznamenaná konverzace. Nové rozhovory se tu objeví po první odeslané otázce.</p>}
             </div>

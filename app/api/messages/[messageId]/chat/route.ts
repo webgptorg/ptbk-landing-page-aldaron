@@ -13,5 +13,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ mes
     const { messageId } = await params;
     const message = await loadMessageByShortcode(messageId, getPublicRequestHostname(request.headers));
     if (!message) return Response.json({ error: 'Zpráva nebyla nalezena.' }, { status: 404, headers: MESSAGE_RESPONSE_HEADERS });
-    return respondToPublicChat(request, { ...message, source: message.id, rateKey: messageId, instructions });
+    return respondToPublicChat(request, { ...message, source: message.id, rateKey: messageId, instructions, captureBrowserTelemetry: true });
 }

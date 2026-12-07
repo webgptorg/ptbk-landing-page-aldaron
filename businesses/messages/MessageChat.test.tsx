@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import { CHAT_BROWSER_ID, type ChatBrowserSignal } from '@/lib/chats/chatBrowserTelemetry';
 
 vi.mock('next/image', () => ({ default: (props: { src: string; alt: string }) => <img {...props} /> }));
 vi.mock('@/hooks/useFixedControlClearance', () => ({ useFixedControlClearance: () => ({ clearance: 80, height: 50 }) }));
@@ -13,7 +14,7 @@ vi.mock('@/components/markdown-content', () => ({
 import { MessageChat } from './MessageChat';
 
 const fetchMock = vi.fn();
-const sent = (index: number) => JSON.parse(fetchMock.mock.calls[index][1].body) as { conversationId: string; requestId: string; messages: unknown[] };
+const sent = (index: number) => JSON.parse(fetchMock.mock.calls[index][1].body) as { conversationId: string; requestId: string; messages: unknown[]; browser?: ChatBrowserSignal };
 describe('floating message conversation', () => {
     beforeEach(() => {
         vi.stubGlobal('fetch', fetchMock);
@@ -28,6 +29,7 @@ describe('floating message conversation', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Otevřít chat s Pavolem' }));
         expect(screen.getByRole('log')).toHaveTextContent('Můžeme probrat registraci nebo první použití.');
         expect(fetchMock).not.toHaveBeenCalled();
+        expect(localStorage.getItem('pavol-chat:browser:v1:anonymous')).toBeNull();
     });
 
     it.each([
@@ -105,7 +107,8 @@ describe('floating message conversation', () => {
         expect(await screen.findByText('Chci jeden dotažený průchod od instalace k prvnímu použití.')).toBeVisible();
         expect(screen.getByRole('textbox')).toHaveValue('');
         const body = sent(0);
-        expect(body).toEqual({ messages: [{ role: 'user', content: 'Co má zvládnout první verze?' }], conversationId: expect.any(String), requestId: expect.any(String) });
+        expect(body).toEqual({ messages: [{ role: 'user', content: 'Co má zvládnout první verze?' }], conversationId: expect.any(String), requestId: expect.any(String),
+            browser: { id: expect.stringMatching(CHAT_BROWSER_ID), language: navigator.language, viewport: 'wide' } });
     });
 
     it('preserves a failed question for retry without inventing a conversation turn', async () => {
@@ -121,7 +124,7 @@ describe('floating message conversation', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Odeslat otázku' }));
         expect(await screen.findByText('Odpověď po opakování.')).toBeVisible();
         const first = sent(0), second = sent(1);
-        expect(second).toEqual({ messages: [{ role: 'user', content: 'Proč?' }], conversationId: first.conversationId, requestId: expect.any(String) });
+        expect(second).toEqual({ messages: [{ role: 'user', content: 'Proč?' }], conversationId: first.conversationId, requestId: expect.any(String), browser: first.browser });
         expect(second.requestId).not.toBe(first.requestId);
     });
     it('reuses an uncertain network request and keeps the same chat for subsequent questions', async () => {

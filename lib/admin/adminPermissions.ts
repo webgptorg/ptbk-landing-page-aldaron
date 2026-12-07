@@ -10,6 +10,7 @@ export const ADMIN_PERMISSION_DEFINITIONS = [
     { id: 'shortener', label: 'Zkracovač odkazů', path: '/admin/shortener' },
     { id: 'messages', label: 'Messages', path: '/admin/messages' },
     { id: 'agents', label: 'Agents', path: '/admin/agents' },
+    { id: 'chats', label: 'Chaty', path: '/admin/chats' },
     { id: 'discount-codes', label: 'Slevové kódy', path: '/admin/discount-codes' },
     { id: 'promptbook-licensing', label: 'Licence', path: '/admin/promptbook-licensing' },
     { id: 'promptbook-subscriptions', label: 'Předplatná a objednávky', path: '/admin/promptbook-subscriptions' },

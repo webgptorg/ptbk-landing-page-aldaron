@@ -155,8 +155,8 @@ use cases, and audiences. Keep these rules current when behavior changes.
   article components and existing design. Chat combines the current agent Book and this message's current context;
   it cannot claim new decisions or a live connection to the author. New anonymous chat questions and actual server
   replies are persisted in private `message_chat_turns`, grouped by a browser-local random conversation ID and shown
-  through the Messages row's Konverzace action. Request IDs deduplicate retries; questions save before generation,
-  replies before success. Failure/interruption stays visible. History APIs require the existing messages permission;
+  through the Messages row's Konverzace action and the unified Chaty list. Request IDs deduplicate retries; questions save before generation,
+  replies before success. Failure/interruption stays visible. Admin history APIs require the independent `chats` permission;
   public/database anonymous roles cannot read transcripts. Pagination retains complete history independently of the
   model context window. One current conversation per message or personal-homepage language, its draft and uncertain
   retry IDs survive refresh in localStorage. New chat replaces only that local conversation with a new ID; it never
@@ -175,19 +175,20 @@ use cases, and audiences. Keep these rules current when behavior changes.
   before question recording or model use. Draft and sent-file metadata persist locally; original files appear on
   their recorded admin question even after generation failure. Images/PDFs are actual Responses media inputs,
   text is quoted input; the bounded model window retains at most eight files / 16 MiB. Never persist signed URLs.
-  Public random file-ID links recheck source domain; admin links require messages permission. Export links use
+  Public random file-ID links recheck source domain; admin links require `chats` and an associated recorded turn. Export links use
   durable IDs. No account or storage/API credential changes are introduced.
   Message deletion cascades to its history. No login is introduced. See `docs/messages.md` for configuration.
-- The comparison overview `/cs/srovnani` and `/en/srovnani` offers a page-selected Book adviser through the allowlisted `SiteAgentChat` registry. It shares the existing floating chat behavior and private turn storage, with separate `site-comparison-cs/en` sources. Its ordinary Book and histories live in `/admin/agents`; homepage and Messages placements retain their behavior. The adviser can recommend competitors and uses the current comparison catalogue server-side. See `specs/new-comparisons.md`.
+- The comparison overview `/cs/srovnani` and `/en/srovnani` offers a page-selected Book adviser through the allowlisted `SiteAgentChat` registry. It shares the existing floating chat behavior and private turn storage, with separate `site-comparison-cs/en` sources. Its ordinary Book lives in `/admin/agents` and links to its history in Chaty. The adviser can recommend competitors and uses the current comparison catalogue server-side. See `specs/new-comparisons.md`.
 - `/admin/agents` administers the existing shared `workshop_agents` Books, including Pavol Hejný. Internal UUIDs
   have no public agent route. Editing reuses the workshop Book editor; room assignments remain separate. Used agents
   cannot be deleted out from under messages/history; they can be disabled or reassigned. Separate `messages` and
   `agents` delegated permissions guard their pages and APIs.
+- `/admin/chats` uses one private read model for homepage, Messages, anonymous and account avatar web chats, and the already recorded comparison adviser. `chats` is independently delegable and guards list, detail, attachments and legacy transcript endpoints. It never grants access to editing agents or Messages. Account avatar shows the verified account, preserves customer ownership, deletion and usage rules, and excludes MCP/Telegram threads. Agents links apply an agent-ID filter. Messages keeps only the per-message shortcut. New turns record the server-selected agent. Older inferred assignments are marked. The personal-site browser sends a random first-party ID and coarse browser context with a submitted question. Anonymous and account IDs use separate origin-local storage keys. No page-view tracking, IP retention in transcripts, cross-domain ID, or fingerprinting. See `docs/admin-website-chats.md`.
 - `/avatar` on both personal domains is linked from the personal homepage hero. It keeps noindex/no-store/no-referrer
   responses, no analytics or cookie controls, and stays out of feeds and sitemaps. With account mode off it
   preserves the legacy no-login chat with Pavol's public avatar. Reuse `FloatingAgentChat` in page mode, including files, paste/drop,
   browser-local draft/history, new chat and exports. The separate ordinary Book `Pavol Hejný · plný avatar`
-  and CS/EN histories live in `/admin/agents`; `site-pavol-avatar-cs/en` never reuse the lightweight homepage
+  and CS/EN histories are linked from `/admin/agents` to Chaty; `site-pavol-avatar-cs/en` never reuse the lightweight homepage
   or Messages sessions. Only the redacted public edition of the private avatar is seeded. Never add private
   source conversations, family details or internal agreements to this public context. The original agent and
   homepage chat stay unchanged. Domain and language checks apply to chat, file upload and durable file reads.

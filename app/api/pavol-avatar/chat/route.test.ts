@@ -18,6 +18,13 @@ describe('account chat authorization boundary',()=>{
   expect(mocks.ask.mock.calls[0]?.[1]).not.toHaveProperty('messages');expect(response.headers.get('cache-control')).toContain('no-store');
  });
  it('rejects a malformed question before spending usage',async()=>{expect((await POST(request({messages:[{role:'user',content:'x'.repeat(48001)}],conversationId,requestId}))).status).toBe(400);expect(mocks.ask).not.toHaveBeenCalled();});
+ it('adds only allowed browser metadata alongside the verified principal',async()=>{
+  const browserId='f0000000-0000-4000-8000-000000000001';
+  const response=await POST(request({messages:[{role:'user',content:'Dotaz'}],conversationId,requestId,
+   browser:{id:browserId,language:'cs-CZ',viewport:'wide',email:'forged@example.test'},email:'forged@example.test'}));
+  expect(response.status).toBe(200);
+  expect(mocks.ask).toHaveBeenCalledWith(principal,expect.objectContaining({browser:{browserId,telemetry:{host:'pavolhejny.cz',language:'cs-CZ',viewport:'wide'}}}));
+ });
  it('returns an explicit exhausted allowance rather than charging overage',async()=>{mocks.ask.mockRejectedValue(new AvatarServiceError('Limit vyčerpaný.',429));const response=await POST(request({messages:[{role:'user',content:'Hi'}],conversationId,requestId}));expect(response.status).toBe(429);expect(await response.json()).toEqual({error:'Limit vyčerpaný.'});});
  it('does not expose provider errors or private diagnostics',async()=>{mocks.ask.mockRejectedValue(new Error('private provider credential'));const response=await POST(request({messages:[{role:'user',content:'Hi'}],conversationId,requestId}));expect(response.status).toBe(503);expect(await response.text()).not.toContain('credential');});
 });
