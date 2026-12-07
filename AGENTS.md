@@ -314,6 +314,9 @@ use cases, and audiences. Keep these rules current when behavior changes.
   with admin APIs still authenticated. Only the primary domain redirects the legacy branded
   paths across sites; a same-brand nested path normalizes to that brand's public path.
   Cross-site navigation uses canonical absolute URLs from `createPublicUrl`.
+  Tab icons are emitted in the initial HTML head for the current site. Promptbook uses the same symbol as
+  the dashboard, with separate blue and white SVGs for light and dark browser chrome. The conventional
+  `/favicon.ico` request also resolves to the current brand, not to a shared Promptbook icon.
 - `/cs` publishes the Czech website from `businesses/new`; `/en` is its full English localization.
   `/` and unprefixed marketing pages redirect to `/cs` or `/en` according to `Accept-Language`, preserving queries.
   Language-dependent redirects are temporary and private; explicit language URLs stay stable.

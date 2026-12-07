@@ -3,7 +3,11 @@ import { AudioPlayerProvider } from '@/components/audio-player/AudioPlayerProvid
 import { GlobalAudioPlayer } from '@/components/audio-player/GlobalAudioPlayer';
 import { SiteStructuredData } from '@/components/site-structured-data';
 import { SITE_METADATA, SITE_VIEWPORT } from '@/lib/metadata/site-metadata';
-import { getPublicDomainRouteByHostname, getPublicRequestHostname } from '@/lib/domains/publicDomainRouting';
+import {
+    getPublicDomainRouteByHostname,
+    getPublicRequestHostname,
+    PUBLIC_SITE_FAVICON_PATH_HEADER,
+} from '@/lib/domains/publicDomainRouting';
 import { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import { Inter, Outfit } from 'next/font/google';
@@ -29,6 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const publicHostname = getPublicRequestHostname(requestHeaders);
     const publicDomainRoute = getPublicDomainRouteByHostname(publicHostname);
     const isBrandedSite = publicDomainRoute !== undefined;
+    const brandedFaviconPath = requestHeaders.get(PUBLIC_SITE_FAVICON_PATH_HEADER) || publicDomainRoute?.notFound.logoPath;
     const marketingLanguage = requestHeaders.get('x-promptbook-page-language');
     const isPrivatePage = requestHeaders.get('x-promptbook-private-message') === '1'
         || requestHeaders.get('x-promptbook-private-story') === '1'
@@ -38,6 +43,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     return (
         <html lang={publicDomainRoute?.notFound.language ?? (marketingLanguage === 'cs' ? 'cs' : 'en')} suppressHydrationWarning>
             <head>
+                {/* Include the tab icons in the initial head, even when Next streams the page metadata. */}
+                {brandedFaviconPath ? (
+                    <link rel="icon" type="image/svg+xml" sizes="any" href={brandedFaviconPath} />
+                ) : (
+                    <>
+                        <link
+                            rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: light)"
+                            href="/brand/promptbook-symbol-blue.svg"
+                        />
+                        <link
+                            rel="icon" type="image/svg+xml" sizes="any" media="(prefers-color-scheme: dark)"
+                            href="/brand/promptbook-symbol-white.svg"
+                        />
+                    </>
+                )}
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
 

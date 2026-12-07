@@ -5,6 +5,8 @@ const BRANDED_HOSTS = [
     {
         hostname: 'ai-ta-krajta.cz',
         canonicalHome: 'https://ai-ta-krajta.cz/',
+        faviconPath: '/logo.svg',
+        faviconTitle: 'AI ta Krajta',
         siteName: 'AI ta Krajta',
         language: 'cs',
         notFoundTitle: 'Stránka nenalezena',
@@ -14,6 +16,8 @@ const BRANDED_HOSTS = [
     {
         hostname: 'pavolhejny.cz',
         canonicalHome: 'https://pavolhejny.cz/',
+        faviconPath: '/logo/pavol-hejny-ph.svg',
+        faviconTitle: 'Pavol Hejny monogram',
         siteName: 'Pavol Hejný',
         language: 'cs',
         notFoundTitle: 'Stránka nenalezena',
@@ -23,6 +27,8 @@ const BRANDED_HOSTS = [
     {
         hostname: 'pavolhejny.com',
         canonicalHome: 'https://pavolhejny.com/',
+        faviconPath: '/logo/pavol-hejny-ph.svg',
+        faviconTitle: 'Pavol Hejny monogram',
         siteName: 'Pavol Hejný',
         language: 'en',
         notFoundTitle: 'Page not found',
@@ -82,6 +88,14 @@ test.describe('isolated public domains', () => {
                 await expect(page.locator('main').first()).toBeVisible();
                 await expect(page.locator('html')).toHaveAttribute('lang', site.language);
                 expect(await page.title()).toContain(site.siteName);
+                const favicon = page.locator('head link[rel~="icon"]');
+                await expect(favicon).toHaveCount(1);
+                await expect(favicon).toHaveAttribute('href', site.faviconPath);
+
+                const subpage = hostname.endsWith('ai-ta-krajta.cz') ? '/episodes' : '/avatar';
+                expect((await page.goto(localDomainUrl(hostname, subpage), { waitUntil: 'domcontentloaded' }))?.status()).toBe(200);
+                await expect(favicon).toHaveCount(1);
+                await expect(favicon).toHaveAttribute('href', site.faviconPath);
 
                 for (const path of ['/a-missing-page?source=check', '/cs', site.foreignPath]) {
                     const requestedUrl = localDomainUrl(hostname, path);
@@ -98,6 +112,8 @@ test.describe('isolated public domains', () => {
                         site.canonicalHome,
                     );
                     expect(await page.title()).toBe(`${site.notFoundTitle} | ${site.siteName}`);
+                    await expect(favicon).toHaveCount(1);
+                    await expect(favicon).toHaveAttribute('href', site.faviconPath);
                     expect(await page.locator('body').innerText()).not.toContain('Go Home to AI Agents');
                 }
             });
@@ -217,6 +233,32 @@ test.describe('isolated public domains', () => {
         const languageDestination = new URL(languageResponse.headers()['location'], LOCAL_SERVER_URL);
         expect(languageDestination.pathname).toBe('/en/pavol');
         expect(languageDestination.search).toBe('?from=entry');
+    });
+
+    test('the favicon assets and conventional ICO resolve to each site’s own brand', async ({ request }) => {
+        for (const site of BRANDED_HOSTS) {
+            const response = await getHosted(request, site.hostname, site.faviconPath);
+            expect(response.status()).toBe(200);
+            expect(response.headers()['content-type']).toContain('image/svg+xml');
+            expect(await response.text()).toContain(site.faviconTitle);
+        }
+
+        const icons = new Map<string, string>();
+        for (const hostname of ALL_HOSTNAMES) {
+            const response = await getHosted(request, hostname, '/favicon.ico');
+            expect(response.status(), hostname).toBe(200);
+            expect(response.headers()['content-type']).toContain('image/vnd.microsoft.icon');
+            const ico = await response.body();
+            expect(Array.from(ico.subarray(0, 8))).toEqual([0, 0, 1, 0, 1, 0, 48, 48]);
+            expect(ico.subarray(22, 30).toString('hex')).toBe('89504e470d0a1a0a');
+            icons.set(hostname, ico.toString('base64'));
+        }
+
+        for (const site of ['ptbk.io', ...BRANDED_HOSTS.map((site) => site.hostname)]) {
+            expect(icons.get(site)).toBe(icons.get(`www.${site}`));
+        }
+        expect(icons.get('pavolhejny.cz')).toBe(icons.get('pavolhejny.com'));
+        expect(new Set(icons.values()).size).toBe(3);
     });
 
     test('site metadata, shared files and required APIs remain available on their domains', async ({ request }) => {

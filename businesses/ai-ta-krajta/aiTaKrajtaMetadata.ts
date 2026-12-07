@@ -158,20 +158,6 @@ export const AI_TA_KRAJTA_METADATA: Metadata = {
         },
     },
     icons: {
-        // Note: A browser which cannot draw the scalable icon falls back to the raster one below it.
-        icon: [
-            {
-                url: AI_TA_KRAJTA_APP_ICONS.SCALABLE.path,
-                sizes: AI_TA_KRAJTA_APP_ICONS.SCALABLE.sizes,
-                type: AI_TA_KRAJTA_APP_ICONS.SCALABLE.type,
-            },
-            {
-                url: AI_TA_KRAJTA_APP_ICONS.RASTER.path,
-                sizes: AI_TA_KRAJTA_APP_ICONS.RASTER.sizes,
-                type: AI_TA_KRAJTA_APP_ICONS.RASTER.type,
-            },
-        ],
-
         // Note: iOS ignores a scalable touch icon and rounds the raster one itself.
         apple: [
             {

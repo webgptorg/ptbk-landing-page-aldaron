@@ -1,6 +1,9 @@
 import { SHARED_PUBLIC_ASSET_PATHS } from './sharedPublicAssetPaths';
 import PUBLIC_DOMAIN_HOSTS from './publicDomainHosts.json';
 
+/** Preserves the favicon path selected by middleware before Next rewrites a request. */
+export const PUBLIC_SITE_FAVICON_PATH_HEADER = 'x-promptbook-site-favicon-path';
+
 /**
  * Canonical origin of the main Promptbook site.
  */
@@ -230,6 +233,19 @@ export function getPublicDomainRouteByInternalPathname(pathname: string): Public
     return PUBLIC_DOMAIN_ROUTES.find((publicDomainRoute) =>
         isPathnameWithinPath(pathname, publicDomainRoute.internalPath),
     );
+}
+
+/**
+ * Resolves the tab icon on an independent domain and on local previews of its internal page routes.
+ */
+export function getBrandedFaviconPath(publicDomainRoute: PublicDomainRoute | undefined, pathname: string): string | undefined {
+    if (publicDomainRoute) return publicDomainRoute.notFound.logoPath;
+
+    const previewRoute = getPublicDomainRouteByInternalPathname(pathname);
+    if (previewRoute?.notFound.appearance === 'podcast') {
+        return `${previewRoute.internalPath}${previewRoute.notFound.logoPath}`;
+    }
+    return previewRoute?.notFound.logoPath;
 }
 
 /**

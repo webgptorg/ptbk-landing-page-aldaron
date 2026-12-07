@@ -38,6 +38,7 @@ const nextConfig = {
     outputFileTracingIncludes: {
         '/*': ['./migrations/**/*.sql', './legal/**/*.md', './legal/**/*.json'],
         '/api/ai-ta-krajta/episodes/search': ['./podcasts/transcripts/**/*.vtt'],
+        '/api/site-favicon/*': ['./public/brand/promptbook-symbol-blue.svg', './public/logo/pavol-hejny-ph.svg'],
         '/book/**': ['./knowledge/**/*.book'],
         '/cs/pavol': ['./articles/**/*'],
         '/en/pavol': ['./articles/**/*'],

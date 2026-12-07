@@ -88,15 +88,12 @@ export const PAVOL_METADATA: Readonly<Record<SupportedHomepageLanguage, Metadata
 };
 
 /**
- * Personal branding of the page, which replaces the Promptbook favicon
+ * Personal metadata without the Promptbook manifest or home-screen icon
  */
 export const PAVOL_LAYOUT_METADATA: Metadata = {
     manifest: null,
     other: { 'msapplication-TileColor': PAVOL_COLORS.PAPER },
-    icons: {
-        icon: [{ url: '/logo/pavol-hejny-ph.svg', type: 'image/svg+xml' }],
-        shortcut: ['/logo/pavol-hejny-ph.svg'],
-    },
+    icons: { apple: [] },
 };
 
 export const PAVOL_VIEWPORT: Viewport = { themeColor: PAVOL_COLORS.PAPER, colorScheme: 'light' };

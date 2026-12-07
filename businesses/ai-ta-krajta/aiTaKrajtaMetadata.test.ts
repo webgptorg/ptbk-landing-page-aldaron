@@ -37,7 +37,6 @@ describe('AI ta Krajta metadata', () => {
                 },
             },
             icons: {
-                icon: [{ url: AI_TA_KRAJTA_APP_ICONS.SCALABLE.path }, { url: AI_TA_KRAJTA_APP_ICONS.RASTER.path }],
                 apple: [{ url: AI_TA_KRAJTA_APP_ICONS.RASTER.path }],
             },
             openGraph: {

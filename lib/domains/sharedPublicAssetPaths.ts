@@ -101,7 +101,6 @@ export const SHARED_PUBLIC_ASSET_PATHS: readonly string[] = [
     '/backgrounds/generic.svg',
     '/backgrounds/hackathon-factory.svg',
     '/backgrounds/pro-mesta.svg',
-    '/favicon.ico',
     '/favicon.svg',
     '/fonts/promptbook/Barlow-Bold.woff2',
     '/fonts/promptbook/Barlow-Medium.woff2',

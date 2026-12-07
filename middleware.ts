@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLegacyLegalRedirect } from '@/lib/legal/legalRedirects';
 import {
+    getBrandedFaviconPath,
     getInternalPathname,
     getPublicRequestHostname,
     getPublicDomainRouteByHostname,
@@ -8,6 +9,7 @@ import {
     getPublicPathname,
     isPrimarySiteHostname,
     isSharedDeploymentAssetPath,
+    PUBLIC_SITE_FAVICON_PATH_HEADER,
     type PublicDomainRoute,
 } from './lib/domains/publicDomainRouting';
 import { createPublicDomainNotFoundHtml } from './lib/domains/publicDomainNotFound';
@@ -40,6 +42,14 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set('x-promptbook-private-billing', '0');
     requestHeaders.set('x-promptbook-private-avatar', '0');
     const publicDomainRoute = getPublicDomainRouteByHostname(requestHostname);
+    requestHeaders.set(PUBLIC_SITE_FAVICON_PATH_HEADER, getBrandedFaviconPath(publicDomainRoute, request.nextUrl.pathname) ?? '');
+
+    // Browsers and crawlers can ask for the conventional ICO without reading the HTML.
+    if (request.nextUrl.pathname === '/favicon.ico') {
+        const rewriteUrl = request.nextUrl.clone();
+        rewriteUrl.pathname = `/api/site-favicon/${publicDomainRoute?.notFound.appearance ?? 'promptbook'}`;
+        return NextResponse.rewrite(rewriteUrl);
+    }
 
     // A custom domain keeps its concise public path in the address bar while Next renders the existing nested route.
     if (publicDomainRoute) {
@@ -215,5 +225,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/((?!api(?:/|$)|_next/static|_next/image|favicon.ico).*)'],
+    matcher: ['/((?!api(?:/|$)|_next/static|_next/image).*)'],
 };

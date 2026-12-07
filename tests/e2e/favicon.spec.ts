@@ -10,7 +10,8 @@ test('the Business trial tab selects one transparent favicon for the current bro
         const active = await page.evaluate(() => Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]'))
             .filter(link => !link.media || window.matchMedia(link.media).matches)
             .map(link => ({ url: link.href, type: link.type })));
-        const url = new URL(`/favicon.svg?scheme=${scheme}`, page.url()).href;
+        const symbolColor = scheme === 'dark' ? 'white' : 'blue';
+        const url = new URL(`/brand/promptbook-symbol-${symbolColor}.svg`, page.url()).href;
         expect(active).toEqual([{ url, type: 'image/svg+xml' }]);
 
         await iconPage.emulateMedia({ colorScheme: scheme });
