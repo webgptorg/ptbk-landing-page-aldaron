@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentProps } from 'react';
+import { isSharedDeploymentAssetPath } from '@/lib/domains/publicDomainRouting';
 import { PavolProjectIndex } from './PavolProjectIndex';
 import { PavolProjectsSection } from './PavolProjectsSection';
 
@@ -42,6 +43,7 @@ describe('personal project page', () => {
             expect(image).toHaveAttribute('alt', expect.stringMatching(/\S/));
             expect(image).toHaveAttribute('src', src);
             expect(existsSync(path.join(process.cwd(), 'public', src))).toBe(true);
+            expect(isSharedDeploymentAssetPath(src)).toBe(true);
         }
 
         const directory = screen.getByRole('region', { name: catalogue });
