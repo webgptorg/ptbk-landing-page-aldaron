@@ -24,7 +24,7 @@ export function PavolProjectCatalog({ language }: { readonly language: Supported
     const filtered = rankContent(projects).filter(project => isTextMatchingSearchWords(`${project.title} ${project.category} ${categories[project.category] ?? ''}`, words));
     const groups = Array.from(new Set(filtered.map(project => project.category)));
     return <>
-        <h2 className="mb-6 text-3xl font-medium">{cs ? 'Všechny projekty' : 'All projects'}</h2>
+        <h2 id="project-catalog-heading" className="mb-6 text-3xl font-medium">{cs ? 'Všechny projekty' : 'All projects'}</h2>
         <ArchiveSearchField value={query} onChange={setQuery} label={cs ? 'Hledat projekt' : 'Search projects'} placeholder={cs ? 'Název nebo oblast' : 'Name or category'} className="border-[var(--pavol-border)]" />
         <p role="status" className="my-5 text-sm text-[var(--pavol-muted)]">{filtered.length} / {projects.length}</p>
         {!filtered.length && <p>{cs ? 'Žádný projekt neodpovídá hledání.' : 'No projects match your search.'}</p>}

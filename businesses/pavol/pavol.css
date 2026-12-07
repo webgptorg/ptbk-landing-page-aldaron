@@ -130,70 +130,24 @@
     color: var(--pavol-gold);
 }
 
-.pavol-projects .pavol-section-description,
-.pavol-project-description {
+.pavol-projects .pavol-section-description {
     color: #c4d0c6;
 }
 
-.pavol-project {
-    background: rgb(255 255 255 / 3%);
+.pavol-showcase-spotlight {
+    background: radial-gradient(ellipse at 90% 6%, #34594c 0%, transparent 64%), var(--pavol-ink);
 }
 
-.pavol-project-number {
-    color: #c4d0c6;
+.pavol-site .pavol-showcase-spotlight :is(a, summary):focus-visible {
+    outline-color: var(--pavol-gold);
 }
 
-.pavol-project-featured {
-    min-height: 26rem;
-    color: var(--pavol-ink);
-    background: var(--pavol-gold);
-    border-color: var(--pavol-gold);
+.pavol-showcase-details > summary::-webkit-details-marker {
+    display: none;
 }
 
-.pavol-project-featured h3 {
-    margin-top: 1.5rem;
-    padding-top: 0;
-    font-size: clamp(2.25rem, 4vw, 3.5rem);
-    line-height: 1.1;
-}
-
-.pavol-project-featured .pavol-project-description {
-    max-width: 24rem;
-    color: var(--pavol-ink);
-}
-
-.pavol-project-featured .pavol-project-number {
-    color: var(--pavol-ink);
-}
-
-.pavol-project-featured .pavol-project-mark {
-    background: var(--pavol-ink);
-}
-
-.pavol-project-watermark {
-    opacity: 0.07;
-}
-
-.pavol-project-link {
-    border-color: rgb(255 255 255 / 30%);
-}
-
-.pavol-project-link:hover {
-    background: rgb(255 255 255 / 10%);
-}
-
-.pavol-project-featured .pavol-project-link {
-    color: white;
-    background: var(--pavol-ink);
-    border-color: var(--pavol-ink);
-}
-
-.pavol-project-featured .pavol-project-link:hover {
-    background: var(--pavol-accent);
-}
-
-.pavol-project-featured > div:last-child {
-    margin-top: 0;
+.pavol-showcase-details[open] > summary svg {
+    transform: rotate(180deg);
 }
 
 .pavol-testimonial {
@@ -236,10 +190,6 @@
     outline-color: var(--pavol-gold);
 }
 
-.pavol-project-featured a:focus-visible {
-    outline-color: var(--pavol-ink);
-}
-
 .pavol-site :is(main, section) {
     scroll-margin-top: 6rem;
 }
@@ -272,21 +222,6 @@
     .pavol-numbers > div:first-child {
         padding-left: 0;
         border-left: 0;
-    }
-
-    .pavol-project-grid {
-        grid-template-columns: 1.05fr 1fr;
-    }
-
-    .pavol-project-featured {
-        grid-row: auto;
-    }
-
-    .pavol-project-watermark {
-        top: 14%;
-        right: -2rem;
-        width: 23rem;
-        height: 23rem;
     }
 
     .pavol-testimonials {
@@ -616,13 +551,6 @@
 @media (prefers-reduced-motion: reduce) { .pavol-menu-icon span, .pavol-mobile-menu::details-content { transition: none; } }
 
 .pavol-site { --article-paper: var(--pavol-paper); --article-ink: var(--pavol-ink); --article-muted: var(--pavol-muted); --article-soft: var(--pavol-warm); --article-line: var(--pavol-border); --article-accent: var(--pavol-accent); }
-.pavol-education-preview { padding: 20px; background: #e8f2f0; color: #203932; }
-.pavol-education-caption { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
-.pavol-education-caption > span { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: #606b63; }
-.pavol-education-caption strong { font-family: var(--font-outfit), sans-serif; font-size: 22px; font-weight: 500; }
-.pavol-education-preview img { border-radius: 8px; box-shadow: 0 6px 22px #20393218; transform: rotate(-1deg); }
-.pavol-education-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.pavol-education-links span { border: 1px solid #cbded7; padding: 5px 10px; border-radius: 30px; background: #ffffff90; font-size: 11px; }
 
 /* The personal homepage leads with recognisable shows and visible playback. */
 .pavol-featured-recording { display: flex; min-width: 0; flex-direction: column; padding: clamp(1.25rem, 2.5vw, 1.75rem); border: 1px solid var(--pavol-border); border-radius: 1rem; background: #f1f3ec; }

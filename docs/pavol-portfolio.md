@@ -10,6 +10,9 @@ Both personal domains use the approved charcoal-blazer portrait through `compone
 
 ## Real images
 
+- `public/pavol/projects/promptbook-preview.webp` crops the agenda prompt from the real Promptbook Console recording at `public/terminal-tour/04-agenda.webp`. It is a demo agenda, not a browser dashboard mockup.
+- `public/pavol/projects/collboard-preview.webp` uses the board side of the official Collboard SDK screenshot listed below, without the adjacent template picker.
+- `public/pavol/projects/h-edu-preview.webp` uses the public [classroom presentation example](https://www.h-edu.cz/media/Obrazky/obrazek1.gif), framed without fake product controls.
 - public/pavol/projects/collboard-ui.png: https://raw.githubusercontent.com/collboard/modules-sdk/main/media/collboard.png
 - public/pavol/projects/h-edu-ui.png: https://www.h-edu.cz/media/Obrazky/PodobneUlohy.png, product context https://www.h-edu.cz/matematika
 - public/pavol/gallery/talk-{1,2,3}.jpg: the existing author website, https://github.com/hejny/pavolhejny-old/tree/master/assets/background/free-spirit-{1,2,3}.jpg, commit 9604bf4fae0e198125aa19591850140acd3472bd. These show one talk from different views. Exact event/date/photographer are not established, so no such attribution is invented.
@@ -54,6 +57,13 @@ One writing/speaking section selects at most three items, preserves article and 
 section hash aliases and links to complete article, podcast and event archives. English homepage selection uses
 matching-language content; the archives retain original Czech recordings and language labels. Press coverage is
 still accessible in a native disclosure. Footer links include podcast subscriptions and cookie settings.
+
+## Project archive presentation, 7 December 2026
+
+Both `/projects` pages separate Promptbook as current work from earlier Collboard and H-edu case studies.
+The three real interface previews open their full-size local images directly, so they remain readable on mobile.
+AI Supervize appears as a compact methodology entry instead of an image card. The searchable catalogue and
+the homepage project selection are unchanged.
 
 ## Curated media revision, 15 November 2026
 
