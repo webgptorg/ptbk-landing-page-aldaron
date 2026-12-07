@@ -46,7 +46,7 @@ export function MessageExportActions({ label, subject, loadDocument, language = 
             const title = action === 'download' ? cs ? 'Stáhnout' : 'Download' : cs ? 'Kopírovat' : 'Copy';
             const copied = action === 'copy' && copyStatus === 'copied' && !failed;
             return <DropdownMenu key={action}>
-                <DropdownMenuTrigger asChild><button type="button" className="message-export-button" disabled={pending || disabled} aria-label={`${title} ${subject}`}>
+                <DropdownMenuTrigger asChild><button type="button" className="message-export-button" disabled={pending || disabled} aria-label={`${title} ${subject}`} title={`${title} ${subject}`}>
                     {pending ? <LoaderCircle size={14} className="message-chat-loading" aria-hidden="true" /> : action === 'download' ? <Download size={14} aria-hidden="true" /> : copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                     <span className="message-export-button-label">{title}</span>
                 </button></DropdownMenuTrigger>

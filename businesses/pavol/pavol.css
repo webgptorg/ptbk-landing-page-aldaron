@@ -3,6 +3,8 @@
     --pavol-section-space: clamp(3rem, 5vw, 4.5rem);
 }
 
+.pavol-home { --message-chat-top-clearance: 5.5rem; }
+
 .pavol-site ::selection {
     color: var(--pavol-ink);
     background: var(--pavol-gold);

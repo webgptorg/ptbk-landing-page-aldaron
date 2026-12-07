@@ -7,10 +7,11 @@ import './floatingConversation.css';
 
 /** Shared visual shell. Conversation, consent and persistence remain the caller's responsibility. */
 export function FloatingConversation({ id, open, onOpenChange, title, icon, launcherLabel, closeLabel, compact = false,
-    side = 'right', children, panelClassName = '' }: {
+    side = 'right', children, panelClassName = '', headerActions }: {
     readonly id: string; readonly open: boolean; readonly onOpenChange: (open: boolean) => void;
     readonly title: string; readonly icon: ReactNode; readonly launcherLabel: string; readonly closeLabel: string;
     readonly compact?: boolean; readonly side?: 'left' | 'right'; readonly children: ReactNode; readonly panelClassName?: string;
+    readonly headerActions?: ReactNode;
 }) {
     const root = useRef<HTMLDivElement>(null);
     const launcher = useRef<HTMLButtonElement>(null);
@@ -35,6 +36,7 @@ export function FloatingConversation({ id, open, onOpenChange, title, icon, laun
                 if (event.key === 'Escape') { event.stopPropagation(); change(false); }
             }}>
             <header className="floating-conversation-header"><span className="floating-conversation-avatar">{icon}</span><h2>{title}</h2>
+                {headerActions}
                 <button type="button" onClick={() => change(false)} aria-label={closeLabel}><X size={19} aria-hidden="true" /></button>
             </header>
             {children}

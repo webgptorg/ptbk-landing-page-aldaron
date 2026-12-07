@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 
 vi.mock('next/image', () => ({ default: (props: { src: string; alt: string }) => <img {...props} /> }));
@@ -28,6 +28,26 @@ describe('floating message conversation', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Otevřít chat s Pavolem' }));
         expect(screen.getByRole('log')).toHaveTextContent('Můžeme probrat registraci nebo první použití.');
         expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        { language: 'cs', open: 'Otevřít chat s Pavolem', close: 'Zavřít chat', actions: ['Nový chat', 'Stáhnout konverzaci', 'Kopírovat konverzaci'], attach: 'Přiložit soubor' },
+        { language: 'en', open: 'Chat with Pavol', close: 'Close chat', actions: ['New chat', 'Download conversation', 'Copy conversation'], attach: 'Attach file' },
+    ] as const)('keeps the $language floating chat actions in the header without inline upload instructions', (labels) => {
+        render(<MessageChat language={labels.language} introduction="Welcome" />);
+        const launcher = screen.getByRole('button', { name: labels.open });
+        expect(launcher).toHaveAttribute('aria-expanded', 'false');
+        fireEvent.click(launcher);
+
+        const dialog = within(screen.getByRole('dialog', { name: 'Pavol Hejný' }));
+        const header = within(dialog.getByRole('heading', { name: 'Pavol Hejný' }).closest('header')!);
+        for (const name of labels.actions) expect(header.getByRole('button', { name })).toBeVisible();
+        expect(dialog.getByRole('button', { name: labels.attach })).toBeEnabled();
+        expect(dialog.queryByText(/(?:Obrázky|Images), PDF/)).not.toBeInTheDocument();
+
+        fireEvent.click(header.getByRole('button', { name: labels.close }));
+        expect(launcher).toHaveAttribute('aria-expanded', 'false');
+        expect(launcher).toHaveFocus();
     });
 
     it('passes raw Markdown to the renderer without changing chat request data', async () => {

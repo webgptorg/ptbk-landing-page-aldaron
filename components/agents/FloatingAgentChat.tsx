@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, Check, ChevronRight, Copy, LoaderCircle, Maximize2, MessageSquarePlus, Mic, MicOff, Minimize2, Paperclip, PhoneOff, RotateCcw, Square } from 'lucide-react';
+import { ArrowDown, Check, ChevronRight, Copy, LoaderCircle, Maximize2, MessageSquarePlus, Mic, MicOff, Minimize2, Paperclip, PhoneOff, RotateCcw, Send, Square } from 'lucide-react';
 import { FloatingConversation } from '@/components/floating/FloatingConversation';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import '@/businesses/messages/messageChat.css';
@@ -278,7 +278,6 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
         onDragLeave={event => { if (event.currentTarget.contains(event.relatedTarget as Node | null)) return; dragDepth.current = 0; setDragging(false); }}
         onDragOver={event => { if (attachmentEndpoint && event.dataTransfer.types.includes('Files')) event.preventDefault(); }}
         onDrop={event => { if (attachmentEndpoint && event.dataTransfer.files.length) { event.preventDefault(); dragDepth.current = 0; setDragging(false); void uploadFiles(Array.from(event.dataTransfer.files)); } }}>
-        {variant !== 'page' && tools}
         {dragging && <div className="message-chat-drop-target" aria-hidden="true"><Paperclip size={28} /><strong>{cs ? 'Pusť soubory sem' : 'Drop files here'}</strong>{showComposerHelp && <span>{cs ? 'Obrázky, PDF nebo text · až 4 soubory po 4 MB' : 'Images, PDFs or text · up to 4 files, 4 MB each'}</span>}</div>}
         {confirmReset && <div className="message-chat-reset" role="group" aria-label={cs ? 'Začít nový chat?' : 'Start a new chat?'}>
             <p>{cs ? 'Začít znovu? Tato konverzace zmizí z tohoto okna. Rozepsaný text a přílohy se vyprázdní.' : 'Start fresh? This conversation will leave this window. Your draft and attached files will be cleared.'}</p>
@@ -340,10 +339,10 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                         </button>}
                     </div>
                     {pending ? <button type="button" className="message-chat-stop" onClick={stopWaiting} aria-label={cs ? 'Zastavit čekání' : 'Stop waiting'} title={cs ? 'Zastavit čekání' : 'Stop waiting'}><Square size={15} fill="currentColor" aria-hidden="true" /></button>
-                        : <button type="submit" disabled={uploading || !ready || (!draft.trim() && !attachments.length)} aria-label={cs ? 'Odeslat otázku' : 'Send question'} title={cs ? 'Odeslat otázku' : 'Send question'}><ArrowUp size={19} aria-hidden="true" /></button>}
+                        : <button type="submit" disabled={uploading || !ready || (!draft.trim() && !attachments.length)} aria-label={cs ? 'Odeslat otázku' : 'Send question'} title={cs ? 'Odeslat otázku' : 'Send question'}><Send size={19} aria-hidden="true" /></button>}
                 </div>
             </form>
-            {showComposerHelp && <div className="message-chat-composer-help" id={`${id}-composer-help`}><span className="message-chat-keyboard-hint">{cs ? 'Enter odešle · Shift + Enter nový řádek' : 'Enter to send · Shift + Enter for a new line'}</span><span className="message-chat-touch-hint">{cs ? 'Obrázky, PDF nebo text · až 4 × 4 MB' : 'Images, PDF or text · up to 4 × 4 MB'}</span>
+            {showComposerHelp && <div className="message-chat-composer-help" id={`${id}-composer-help`}><span className="message-chat-keyboard-hint">{cs ? 'Enter odešle · Shift + Enter nový řádek' : 'Enter to send · Shift + Enter for a new line'}</span>
                 {!pending && draft.length > 0 && <span className={draft.length >= CHAT_QUESTION_MAX_CHARACTERS ? 'message-chat-limit' : ''} aria-label={cs ? 'Délka otázky' : 'Question length'}>{draft.length.toLocaleString(cs ? 'cs-CZ' : 'en-GB')} / 4 000</span>}
             </div>}
             {storageFailed && <p className="message-chat-error" role="status">{cs ? 'Konverzaci se nepodařilo uložit v tomto prohlížeči. Před zavřením si ji stáhni.' : 'This browser could not save the conversation. Download it before closing.'}</p>}
@@ -354,7 +353,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
         {content}
     </section>;
     return <FloatingConversation id={id} open={open} onOpenChange={setOpen} title={title} icon={icon}
-        launcherLabel={launcherLabel} closeLabel={cs ? 'Zavřít chat' : 'Close chat'} panelClassName="message-chat">
+        launcherLabel={launcherLabel} closeLabel={cs ? 'Zavřít chat' : 'Close chat'} panelClassName="message-chat" headerActions={tools}>
         {content}
     </FloatingConversation>;
 }
