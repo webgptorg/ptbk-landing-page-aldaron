@@ -10,6 +10,19 @@ function createRequest(url: string, headers: HeadersInit = {}): NextRequest {
 }
 
 describe('domain middleware', () => {
+    it('serves the independent Pavol quiz on both personal domains only', async () => {
+        for (const host of ['www.pavolhejny.cz', 'www.pavolhejny.com']) {
+            const quiz = await middleware(createRequest(`https://${host}/pavol-nebo-ai?from=post`));
+            expect(quiz.headers.get('x-middleware-rewrite')).toBe(`https://${host}/cs/pavol/pavol-nebo-ai?from=post`);
+            expect(quiz.headers.get('x-middleware-request-x-pavol-nebo-ai-page')).toBe('1');
+            const home = await middleware(createRequest(`https://${host}/`, { 'x-pavol-nebo-ai-page': '1' }));
+            expect(home.headers.get('x-middleware-request-x-pavol-nebo-ai-page')).toBeNull();
+        }
+        const podcast = await middleware(createRequest('https://ai-ta-krajta.cz/pavol-nebo-ai'));
+        expect(podcast.status).toBe(404);
+        const primary = await middleware(createRequest('https://ptbk.io/pavol-nebo-ai'));
+        expect(primary.headers.get('x-middleware-rewrite')).toBeNull();
+    });
     it('serves unlisted avatar pages with private response headers and leaves them out of each sitemap', async () => {
         for (const [host, language] of [['pavolhejny.cz', 'cs'], ['www.pavolhejny.com', 'en']]) {
             for (const suffix of ['', '/full-time', '/context']) {

@@ -1,5 +1,6 @@
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import { getPersonalDataConsentNote } from '@/lib/legal/personalDataConsentNotes';
+import { PAVOL_QUIZ_CONTACT_SOURCE } from '@/businesses/pavol/quiz/quizPaths';
 
 export const CONTACT_NOTICE_VERSION = '2026-11-03.1';
 export type ContactPurpose = 'request' | 'pdf' | 'registration' | 'order' | 'promptbook-newsletter' | 'podcast-newsletter';
@@ -15,6 +16,7 @@ const SOURCES: Readonly<Record<string, ContactPurpose>> = {
     'new-calculator-pdf': 'pdf',
     'PavolPersonalPage-cs': 'request',
     'PavolPersonalPage-en': 'request',
+    [PAVOL_QUIZ_CONTACT_SOURCE]: 'request',
     AiTaKrajtaSpoluprace: 'request',
     OnlineWorkshopRegistration: 'registration',
     AiSupervizeMiniWorkshopInterest: 'request',

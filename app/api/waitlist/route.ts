@@ -1,6 +1,7 @@
 import { readContactSubmissionEvidence } from '@/lib/contacts/contactSubmissionPolicy';
 // app/api/waitlist/route.ts
 import { APP_NAME } from '@/config';
+import { PAVOL_QUIZ_CONTACT_SOURCE } from '@/businesses/pavol/quiz/quizPaths';
 import { readClientIpAddress } from '@/lib/api/readClientIpAddress';
 import { readJsonObjectOrNull } from '@/lib/api/readJsonObjectOrNull';
 import { CONTACT_SUBMISSION_FIELD_NAMES } from '@/lib/contacts/Contact';
@@ -44,7 +45,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Please enter a valid email address' }, { status: 400 });
     }
 
-    const submissionEvidence = readContactSubmissionEvidence(body, contactTextFields.placeName ?? '');
+    // A quiz enquiry has to be attached atomically to the completed run which produced it.
+    const submissionEvidence = contactTextFields.placeName === PAVOL_QUIZ_CONTACT_SOURCE
+        ? null
+        : readContactSubmissionEvidence(body, contactTextFields.placeName ?? '');
     if (!submissionEvidence) {
         return NextResponse.json({ error: 'The form has changed. Reload the page and confirm your choice. / Formulář se změnil. Obnovte stránku a potvrďte svou volbu.' }, { status: 400 });
     }

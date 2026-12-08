@@ -21,6 +21,7 @@ import { SHORTCODE_LINK_HOST_HEADER } from './lib/shortener/shortcodeLinkDomains
 import { STORY_ROOM_PATH } from './lib/workshops/storyRoomPaths';
 import { COMMUNITIES_PATH, COMMUNITY_PATH, LEGACY_COMMUNITY_PATH } from './businesses/community/config';
 import { TERMINAL_TOUR_PATH } from './businesses/terminal-tour/terminalTour';
+import { getPavolQuizHost, PAVOL_QUIZ_HEADER, PAVOL_QUIZ_INTERNAL_PATH, PAVOL_QUIZ_PATH } from './businesses/pavol/quiz/quizPaths';
 
 /**
  * Builds a redirect to an independently branded site's public URL while retaining the browser's query parameters.
@@ -41,8 +42,18 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set('x-promptbook-private-story', '0');
     requestHeaders.set('x-promptbook-private-billing', '0');
     requestHeaders.set('x-promptbook-private-avatar', '0');
+    requestHeaders.delete(PAVOL_QUIZ_HEADER);
     const publicDomainRoute = getPublicDomainRouteByHostname(requestHostname);
     requestHeaders.set(PUBLIC_SITE_FAVICON_PATH_HEADER, getBrandedFaviconPath(publicDomainRoute, request.nextUrl.pathname) ?? '');
+
+    // Both personal domains serve the same independent Czech quiz. Other paths keep their normal routing.
+    if (request.nextUrl.pathname.replace(/\/+$/, '') === PAVOL_QUIZ_PATH &&
+        getPavolQuizHost(request.headers, request.nextUrl.hostname)) {
+        requestHeaders.set(PAVOL_QUIZ_HEADER, '1');
+        const url = request.nextUrl.clone();
+        url.pathname = PAVOL_QUIZ_INTERNAL_PATH;
+        return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    }
 
     // Browsers and crawlers can ask for the conventional ICO without reading the HTML.
     if (request.nextUrl.pathname === '/favicon.ico') {

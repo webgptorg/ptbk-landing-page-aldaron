@@ -1,4 +1,5 @@
 import { COMMUNITY_ADMIN_PATH } from '@/businesses/community/config';
+import { PAVOL_QUIZ_ADMIN_PATH } from '@/businesses/pavol/quiz/quizPaths';
 import {
     ADMIN_CONTACTS_PATH,
     ADMIN_DASHBOARD_PATH,
@@ -9,7 +10,7 @@ import {
 import { ADMIN_SHORTENER_PATH } from '@/lib/shortener/shortcodeLinkConstants';
 import { STUDIO_PATH } from '@/lib/recording-studio/studioProjectTypes';
 import { ADMIN_USERS_PATH } from '@/lib/admin/adminUserSchemas';
-import { Bot, KeyRound, MessageCircle, MessageSquareText, ContactRound, FileText, LayoutDashboard, Link2, Radio, Rss, ShieldCheck, TicketPercent, UsersRound, Video, type LucideIcon } from 'lucide-react';
+import { Bot, CircleHelp, KeyRound, MessageCircle, MessageSquareText, ContactRound, FileText, LayoutDashboard, Link2, Radio, Rss, ShieldCheck, TicketPercent, UsersRound, Video, type LucideIcon } from 'lucide-react';
 
 export type AdminNavigationItem = {
     readonly path: string;
@@ -88,6 +89,7 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     { path: '/admin/messages', label: 'Messages', description: 'Zprávy s širším kontextem, hlasem a rozhovorem.', icon: MessageSquareText },
     { path: '/admin/agents', label: 'Agents', description: 'Sdílení Book agenti pro zprávy i workshopy.', icon: Bot },
     { path: '/admin/chats', label: 'Chaty', description: 'Konverzace na webu, přepisy a přílohy podle agenta a zdroje.', icon: MessageCircle },
+    { path: PAVOL_QUIZ_ADMIN_PATH, label: 'Pavol nebo AI?', description: 'Všechny průchody kvízem, skóre a dobrovolně zanechané kontakty.', icon: CircleHelp },
     {
         path: ADMIN_USERS_PATH,
         label: 'Administrátoři',

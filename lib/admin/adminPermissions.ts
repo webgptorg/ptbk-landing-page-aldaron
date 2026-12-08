@@ -1,4 +1,5 @@
 import { ADMIN_DASHBOARD_PATH, ADMIN_FEEDS_PATH } from './adminConstants';
+import { PAVOL_QUIZ_ADMIN_PATH } from '@/businesses/pavol/quiz/quizPaths';
 
 /** One registry for delegated access, navigation and the account editor. Users never grant access themselves. */
 export const ADMIN_PERMISSION_DEFINITIONS = [
@@ -11,6 +12,7 @@ export const ADMIN_PERMISSION_DEFINITIONS = [
     { id: 'messages', label: 'Messages', path: '/admin/messages' },
     { id: 'agents', label: 'Agents', path: '/admin/agents' },
     { id: 'chats', label: 'Chaty', path: '/admin/chats' },
+    { id: 'pavol-quiz', label: 'Pavol nebo AI?', path: PAVOL_QUIZ_ADMIN_PATH },
     { id: 'discount-codes', label: 'Slevové kódy', path: '/admin/discount-codes' },
     { id: 'promptbook-licensing', label: 'Licence', path: '/admin/promptbook-licensing' },
     { id: 'promptbook-subscriptions', label: 'Předplatná a objednávky', path: '/admin/promptbook-subscriptions' },

@@ -1,0 +1,122 @@
+[
+  {
+    "text": "Celé se to bude odehrávat v Plzni v Moving Station - kulturní prostor. Je to naprosto parádní místo přímo na vlakové zastávce Plzeň - Jižní Předměstí. Pokud se vám nechce vstávat, děláme před akcí přespávačku v HUB 2.0",
+    "source": {
+      "platform": "Facebook",
+      "date": "2019-11-05",
+      "url": "https://www.facebook.com/hejny/posts/10215968614554318"
+    }
+  },
+  {
+    "text": "Díky moc za možnost vystoupit na téhle skvělé konferenci Kateřina & Petra! #ceskenadeje",
+    "source": {
+      "platform": "LinkedIn",
+      "date": "2020-02-18",
+      "url": "https://cz.linkedin.com/posts/hejny_ceskenadeje-activity-6635498669594427392-rGsI"
+    }
+  },
+  {
+    "text": "Máte nějaký dobrý tip na aplikaci (nebo jakýkoliv jiný hack), jak bych mohl jednoduchým způsobem zadávat poznámky hlasem?",
+    "source": {
+      "platform": "LinkedIn",
+      "date": "2020-05-24",
+      "url": "https://cz.linkedin.com/posts/hejny_m%C3%A1te-n%C4%9Bjak%C3%BD-dobr%C3%BD-tip-na-aplikaci-nebo-jak%C3%BDkoliv-activity-6670364043041091584-0HIU"
+    }
+  },
+  {
+    "text": "Rozhodně vypadá, co se týče privacy, mnooohem lépe než její první verze. Opravdu skvělá práce, popravdě jsem takový posun ani nečekal. Má veškerá kritika verze 1 je do velké míry zastaralá.",
+    "source": {
+      "platform": "Facebook",
+      "date": "2020-09-22",
+      "url": "https://www.facebook.com/hejny/posts/10218642548681000"
+    }
+  },
+  {
+    "text": "Ale já se ptám za sebe, je neslušné volat skrytým číslem? 🕶️ Jsou nějaké případy, kdy se to vysloveně hodí?",
+    "source": {
+      "platform": "LinkedIn",
+      "date": "2021-02-16",
+      "url": "https://cz.linkedin.com/posts/hejny_komunikace-activity-6767476123531014144-Y91U"
+    }
+  },
+  {
+    "text": "Vytvořili jsme volební kalkulačku offline. Je to perfektní nástroj na přinesení diskuse o politických tématech na veřejná místa.",
+    "source": {
+      "platform": "GitHub",
+      "date": "2018-06-10",
+      "url": "https://github.com/hejny/pavolhejny-old/blob/0c7417e1e1e7b5bf3e56ed22ca01280f948ca099/src/content/articles/code-for-czechia.md#L7"
+    }
+  },
+  {
+    "text": "Jak vyvíjet hry na webu? Ukážu vám, jak začít a které frameworky a knihovny použít.",
+    "source": {
+      "platform": "GitHub",
+      "date": "2018-06-07",
+      "url": "https://github.com/hejny/pavolhejny-old/blob/89afd5a16589a7bca05880544e26cb2454803693/other/prezentations/vyvoj_her_na_webu/vyvoj_her_na_webu.md#L3"
+    }
+  },
+  {
+    "text": "Díky WebGL se dá vytvářet pokročilá 3D grafika běžící přímo ve webovém prohlížeči.  Čisté WebGl je však velmi nízkoúrovňové a práce s ním bez knihoven velmi složitá. Ukážu vám několik nadstaveb nad WebGL (Babylon.js, Three.js, A-Frame) a srovnám je mezi sebou a s čistým WebGL.",
+    "source": {
+      "platform": "GitHub",
+      "date": "2018-06-08",
+      "url": "https://github.com/hejny/pavolhejny-old/blob/89afd5a16589a7bca05880544e26cb2454803693/other/prezentations/3d_on_web/3d_on_web.md#L3"
+    }
+  },
+  {
+    "text": "3D na webu je dnes docela běžná věc díky WebGL. Věděli jste, že existuje JavaScriptové API pro Virtuální realitu na webu? V praxi se zatím jedná spíše o experiment, než o novinku připravenou pro běžné uživatele. Ukážu vám technologii, která může být v budoucnu běžná, ale dnes s ní pracuje pár nadšenců.",
+    "source": {
+      "platform": "GitHub",
+      "date": "2018-06-08",
+      "url": "https://github.com/hejny/pavolhejny-old/blob/89afd5a16589a7bca05880544e26cb2454803693/other/prezentations/vr_on_web/vr_on_web.md#L3"
+    }
+  },
+  {
+    "text": "Jak psát doplňky pro prohlížeč? Ukážu vám na příkladu jednoho jednoduchého doplňku od napsání první řádky kódu až po umístění na Add-ons for Firefox a Chrome Web Store.",
+    "source": {
+      "platform": "GitHub",
+      "date": "2018-06-08",
+      "url": "https://github.com/hejny/pavolhejny-old/blob/89afd5a16589a7bca05880544e26cb2454803693/other/prezentations/webextensions/webextensions.md#L3"
+    }
+  },
+  {
+    "text": "Nahrávky toho, jak se uživatelé na webu chovají. Jsou prvky uzpůsobené tak, aby je uživatel našel a pochopil co znamenají?",
+    "source": {
+      "platform": "GitHub",
+      "date": "2019-05-09",
+      "url": "https://github.com/hejny/slides/blob/1d04769d081933d90f6bf2143f3232b43146e798/content/published/testovani-v-praxi/testovani-v-praxi.md#L68-L69"
+    }
+  },
+  {
+    "text": "Towns vám právě otevřelo svoje brány. Vítejte ve světě, kde váš úspěch závisí pouze na vás a na tom, jaké budovy postavíte a jak budete interagovat se spoluhráči.",
+    "source": {
+      "platform": "GitHub",
+      "date": "2013-10-16",
+      "url": "https://github.com/townsgame/Towns4-A/blob/5bb4e34940c4c0c87fb056af7ef1f7791f749fdb/data/help/cz/tutorial.html#L3-L14"
+    }
+  },
+  {
+    "text": "Pokud se tato složka smaže nic se nestane, jen je systém bude chvíli pomalejší, neý se soubory stihnou znovu vytvořit.",
+    "source": {
+      "platform": "GitHub",
+      "date": "2015-02-10",
+      "url": "https://github.com/townsgame/Towns4/blob/9c238758ff3b8aa445471beb10a90996392ce897/README.md#L34"
+    }
+  },
+  {
+    "text": "V tomto adresáři jsou funkce a aplikace, které přímo nesouvisí s během Towns např. editory, adminer, apod.",
+    "source": {
+      "platform": "GitHub",
+      "date": "2015-02-21",
+      "url": "https://github.com/townsgame/Towns4/blob/9c238758ff3b8aa445471beb10a90996392ce897/app/README.md#L3"
+    }
+  },
+  {
+    "text": "Některé problémy se vyskytnou při přechodu mezi jednou a druhou úlohou pomocí šipek nahoře v H-edu.",
+    "source": {
+      "platform": "GitHub",
+      "date": "2022-09-06",
+      "url": "https://github.com/collboard/hedu-collboard-integration/issues/1"
+    }
+  }
+]

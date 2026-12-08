@@ -5,6 +5,14 @@ function identity(permissions: AdminIdentity['permissions'], isSuperAdmin = fals
     return { id: 'user', username: 'user', isSuperAdmin, permissions };
 }
 
+it('allows Pavol quiz administration independently without exposing unrelated contacts', () => {
+    expect(canAccessAdminPath(identity(['pavol-quiz']), '/admin/pavol-nebo-ai')).toBe(true);
+    expect(canAccessAdminPath(identity(['pavol-quiz']), '/admin/pavol-nebo-ai/run-id')).toBe(true);
+    expect(canAccessAdminPath(identity(['pavol-quiz']), '/admin/contacts')).toBe(false);
+    expect(canAccessAdminPath(identity(['contacts']), '/admin/pavol-nebo-ai')).toBe(false);
+    expect(canAccessAdminPath(identity([], true), '/admin/pavol-nebo-ai')).toBe(true);
+});
+
 describe('shortener action permissions', () => {
     it('preserves full section grants and the permanent superadmin', () => {
         for (const definition of ADMIN_SHORTENER_PERMISSION_DEFINITIONS) {

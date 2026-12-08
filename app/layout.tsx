@@ -2,6 +2,8 @@ import { Analytics } from '@/components/analytics';
 import { AudioPlayerProvider } from '@/components/audio-player/AudioPlayerProvider';
 import { GlobalAudioPlayer } from '@/components/audio-player/GlobalAudioPlayer';
 import { SiteStructuredData } from '@/components/site-structured-data';
+import { PublicSiteNavigationProvider } from '@/components/public-site-navigation-provider';
+import { PAVOL_QUIZ_HEADER } from '@/businesses/pavol/quiz/quizPaths';
 import { SITE_METADATA, SITE_VIEWPORT } from '@/lib/metadata/site-metadata';
 import {
     getPublicDomainRouteByHostname,
@@ -34,6 +36,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const publicDomainRoute = getPublicDomainRouteByHostname(publicHostname);
     const isBrandedSite = publicDomainRoute !== undefined;
     const brandedFaviconPath = requestHeaders.get(PUBLIC_SITE_FAVICON_PATH_HEADER) || publicDomainRoute?.notFound.logoPath;
+    if (requestHeaders.get(PAVOL_QUIZ_HEADER) === '1') {
+        return (
+            <html lang="cs" className="pavol-nebo-ai-document">
+                <head>{brandedFaviconPath && <link rel="icon" type="image/svg+xml" href={brandedFaviconPath} />}</head>
+                <body>
+                    <PublicSiteNavigationProvider hostname={publicHostname}>{children}</PublicSiteNavigationProvider>
+                </body>
+            </html>
+        );
+    }
     const marketingLanguage = requestHeaders.get('x-promptbook-page-language');
     const isPrivatePage = requestHeaders.get('x-promptbook-private-message') === '1'
         || requestHeaders.get('x-promptbook-private-story') === '1'
