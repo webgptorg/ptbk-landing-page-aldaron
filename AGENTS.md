@@ -371,7 +371,8 @@ use cases, and audiences. Keep these rules current when behavior changes.
   service options, Promptbook and H-edu, two faithful testimonial excerpts and contact. The media selection contains
   at most five items, ordered by the editable homepage-only interest scores in `pavolHomepageSelection.ts`, with date
   breaking ties. Defaults prioritize the latest credited AI ta Krajta episode, Data Talk, the native code-generation
-  article, Euro.cz and the Domin interview. Syndicated articles default to zero interest; archives and
+  article and Euro.cz. Ordinary articles share one default score whether local or external, ahead of other podcast
+  shows. New external articles need no individual override. Syndicated articles default to zero interest; archives and
   feeds retain all eligible publications. One episode per show and canonical URL deduplication keep the selection diverse.
   Both languages retain important Czech recordings with explicit original-audio labels. The first two shows have
   prominent actual logos, playback buttons and real durations; missing enclosures keep a publisher listening link.

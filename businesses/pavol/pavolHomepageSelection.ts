@@ -25,7 +25,8 @@ export const PAVOL_HOMEPAGE_INTEREST: {
     readonly podcastShows: Readonly<Record<string, number>>;
     readonly items: Readonly<Record<string, number>>;
 } = {
-    defaults: { article: 40, syndicatedArticle: 0, podcast: 60, media: 20 },
+    // Keep ordinary local and external articles ahead of unfeatured podcasts, newest first at equal interest.
+    defaults: { article: 65, syndicatedArticle: 0, podcast: 60, media: 20 },
     podcastShows: {
         'AI ta Krajta': 100,
         'Data Talk': 90,
@@ -34,7 +35,6 @@ export const PAVOL_HOMEPAGE_INTEREST: {
         'article:spec-driven-anchoring-cs': 80,
         'article:spec-driven-anchoring-en': 80,
         'media:https://euro.cz/clanky/digitalni-skamny-pandemie-rozpohybovala-zkostnatele-ceske-skolstvi': 70,
-        'article:domin-github-streak': 65,
     },
 };
 

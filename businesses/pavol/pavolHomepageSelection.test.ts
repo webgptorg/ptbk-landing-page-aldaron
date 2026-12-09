@@ -56,6 +56,32 @@ describe('curated personal homepage selection', () => {
         expect(selected.filter(item => item.kind === 'podcast').every(item => item.item.language === 'cs')).toBe(true);
     });
 
+    it.each(['cs', 'en'] as const)('automatically shows the newest ordinary article, whether external or local, in %s', language => {
+        const sources = personalSources(language);
+        const internal = article('new-local-article', { language, publishedAt: '2026-12-01' });
+        const external = article('new-external-article', {
+            language, publishedAt: '2026-12-02', canonicalUrl: 'https://example.org/new-story',
+            authorId: 'publisher', author: { ...internal.author, id: 'publisher', name: 'Publisher' },
+            external: { sourceLanguage: 'en' },
+        });
+
+        const mix = (local: ArticleListing) => selectPavolHomepageItems({
+            ...sources, articles: [...sources.articles, local, external],
+        });
+        const withNewExternal = mix(internal);
+        expect(withNewExternal).toHaveLength(5);
+        expect(withNewExternal.slice(0, 4)).toEqual(selectPavolHomepageItems(sources).slice(0, 4));
+        expect(withNewExternal[4]).toMatchObject({
+            key: 'article:new-external-article', kind: 'article', item: external,
+        });
+
+        const newerInternal = { ...internal, publishedAt: '2026-12-03' };
+        expect(mix(newerInternal)[4]).toMatchObject({
+            key: 'article:new-local-article', kind: 'article', item: newerInternal,
+            interest: withNewExternal[4].interest,
+        });
+    });
+
     it('uses publication date within one interest level and explicit interest ahead of recency', () => {
         const input = { language: 'cs' as const, articles: [], appearances: [], podcasts: [
             podcast('older', 'First show', '2025-01-01T12:00:00Z'),
