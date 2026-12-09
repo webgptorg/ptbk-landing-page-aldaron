@@ -54,11 +54,29 @@ describe('personal project page', () => {
         expect(within(directory).queryByRole('heading', { name: 'H-edu' })).not.toBeInTheDocument();
     });
 
-    it('does not replace the two selected projects on the homepage', () => {
-        const { container } = render(<PavolProjectsSection language="cs" />);
-        expect(screen.getByRole('heading', { name: 'Promptbook' })).toBeVisible();
-        expect(screen.getByRole('heading', { name: 'H-edu' })).toBeVisible();
-        expect(container.querySelector('figure')).not.toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Všechny projekty →' })).toHaveAttribute('href', '/projects');
+    it.each([
+        { language: 'cs', title: 'Projekty', more: 'Více', moreLabel: 'Více projektů' },
+        { language: 'en', title: 'Projects', more: 'More', moreLabel: 'More projects' },
+    ] as const)('shows a compact homepage logo strip in $language', ({ language, title, more, moreLabel }) => {
+        render(<PavolProjectsSection language={language} />);
+        const strip = screen.getByRole('region', { name: title });
+        expect(strip).toHaveAttribute('id', 'projects');
+
+        const content = within(strip);
+        expect(content.queryByRole('article')).not.toBeInTheDocument();
+        expect(content.queryByRole('heading')).not.toBeInTheDocument();
+        expect(content.getAllByRole('link')).toHaveLength(1);
+        const link = content.getByRole('link', { name: moreLabel });
+        expect(link).toHaveTextContent(more);
+        expect(link).toHaveAttribute('href', '/projects');
+
+        const marks = content.getAllByRole('listitem');
+        expect(marks.map(mark => mark.textContent)).toEqual(['Promptbook', 'Collboard', 'H-edu']);
+        for (const mark of marks) {
+            const image = mark.querySelector('img');
+            expect(image).toHaveAttribute('alt', '');
+            const src = image?.getAttribute('src') ?? '';
+            expect(isSharedDeploymentAssetPath(src)).toBe(true);
+        }
     });
 });

@@ -80,3 +80,9 @@ Both languages show the curated podcasts, labelling original Czech audio on Engl
 identities, actual logos, real duration and playback controls are prominent. Missing public audio exposes a
 publisher listening link. AI ta Krajta reuses the same snake drawing as its own site, including in the personal
 podcast archive. Personal logo and portrait-background concepts remain preview proposals, not deployed changes.
+
+## Homepage project strip, 9 December 2026
+
+Both homepages replace the large project cards with a compact monochrome Promptbook, Collboard and H-edu logo strip
+under services. The existing `#projects` anchor remains and its only action is the localized More link to
+`/projects`. The detail page, its case studies and searchable catalogue are unchanged.

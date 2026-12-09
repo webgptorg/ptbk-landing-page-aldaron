@@ -368,7 +368,9 @@ use cases, and audiences. Keep these rules current when behavior changes.
   rewrite to the existing localized routes.
 - Pavol's Czech and English personal sites share the same layout and localized content in `businesses/pavol`.
   Their compact homepages lead with introduction and a curated `#writing` selection, followed by three concise
-  service options, Promptbook and H-edu, two faithful testimonial excerpts and contact. The media selection contains
+  service options, a compact project logo strip, two faithful testimonial excerpts and contact. The `#projects` strip
+  shows the Promptbook, Collboard and H-edu marks with one localized More link to `/projects`; it has no project
+  cards or claim. The media selection contains
   at most five items, ordered by the editable homepage-only interest scores in `pavolHomepageSelection.ts`, with date
   breaking ties. Defaults prioritize the latest credited AI ta Krajta episode, Data Talk, the native code-generation
   article and Euro.cz. Ordinary articles share one default score whether local or external, ahead of other podcast
@@ -393,8 +395,8 @@ use cases, and audiences. Keep these rules current when behavior changes.
   Small covers, short excerpts and native full-description disclosures sit in simple separator rows, without
   show-specific groups, archives or nested cards. Full descriptions also remain readable without JavaScript.
   Provenance and unresolved research are documented in `businesses/pavol/pavolPodcastSources.md`.
-  Their shared ivory, forest-green and gold design uses the existing portrait and project marks, with a featured
-  project, static editorial testimonials and responsive section layouts; visual tokens stay in `layout.ts` and `pavol.css`.
+  Their shared ivory, forest-green and gold design uses the existing portrait, project marks, static editorial
+  testimonials and responsive section layouts; visual tokens stay in `layout.ts` and `pavol.css`.
   `/projects` lists the verified public project catalogue; private Sites and unresolved authorship stay out of the publication.
   Three plain service columns cover agent delivery with colleagues, consulting and training. `/training` owns the approved training formats and AI Supervize link, with reciprocal language metadata. Introductory-call and training actions preselect their inquiry while preserving custom drafts. The introduction keeps only the 15+ years of development label; no separate metrics section is rendered. The project archive separates current Promptbook work from earlier Collboard and H-edu case studies. Their real Console, whiteboard and textbook previews open full-size assets. AI Supervize is a methodology entry without a screenshot. Project feature selection, articles, media and podcasts
   accept editorial `prominence` (1 neutral, 0 omitted from homepage); two years halves temporal rank. Chronological

@@ -53,9 +53,9 @@ export type PavolPageContent = {
         description: string;
     };
     projects: {
-        eyebrow: string;
         title: string;
-        description: string;
+        more: string;
+        moreLabel: string;
     };
     numbers: {
         eyebrow: string;
@@ -187,9 +187,9 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
             description: '',
         },
         projects: {
-            eyebrow: '',
-            title: 'Co stavím',
-            description: '',
+            title: 'Projekty',
+            more: 'Více',
+            moreLabel: 'Více projektů',
         },
         numbers: {
             eyebrow: 'Čísla',
@@ -324,9 +324,9 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
             description: '',
         },
         projects: {
-            eyebrow: '',
-            title: 'What I build',
-            description: '',
+            title: 'Projects',
+            more: 'More',
+            moreLabel: 'More projects',
         },
         numbers: {
             eyebrow: 'By the numbers',
