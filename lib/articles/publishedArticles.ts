@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { getArticleOpeningParagraph } from '@/businesses/articles/articleDocument';
 import { canReadCommunityMemberArticle } from '@/lib/community-membership/communityMembershipArticleAccess';
 import { getArticleAuthor } from './authors';
+import { getExternalPersonalArticleListings } from './externalPersonalArticles';
 import { getAllArticles } from './load';
 import { applyLegacyArticlePlacements, getLegacyArticlePlacements } from './legacyArticlePlacements';
 import { isArticleCommunity, type ArticleCommunity, type ManagedArticleDestination, type ManagedArticlePlacement } from './managedArticleInput';
@@ -86,7 +87,9 @@ export async function getPersonalArticleListings(language: ArticleLanguage): Pro
         getPublishedArticles(language, 'personal'),
         readPublishedManagedArticles(language, 'promptbook', false, PAVOL_AUTHOR_ID),
     ]);
-    const listings = new Map<string, ArticleListing>(personal.map((article) => [article.id, article]));
+    const listings = new Map<string, ArticleListing>(
+        [...getExternalPersonalArticleListings(language), ...personal].map((article) => [article.id, article]),
+    );
     for (const row of community) {
         if (!row.published_at || !row.canonical_destination || row.author_id !== PAVOL_AUTHOR_ID
             || row.language !== language || listings.has(row.id)) continue;

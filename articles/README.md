@@ -91,7 +91,9 @@ A publication is a Git commit and deployment, without a database, CMS, user acco
 | Pavol Hejný CZ | `https://pavolhejny.cz/articles` | `https://pavolhejny.cz/articles/podcast.xml` |
 | Pavol Hejný EN | `https://pavolhejny.com/articles` | `https://pavolhejny.com/articles/podcast.xml` |
 
-Only actual ready recordings appear as episodes. Empty feeds remain valid. Equal GUIDs across independent podcasts do not promise client deduplication or synchronized listening history. Browser positions remain local to each domain. AI ta Krajta continues to use its existing feed and does not publish these articles.
+For links to articles hosted elsewhere, add the publisher's canonical URL, source language, attribution and localized previews to `lib/articles/externalPersonalArticles.ts`. One stable ID covers all previews of the same original. The personal article archives, homepage selection and RSS use the same entries. All card links and the RSS item lead directly to the publisher. There is no local detail page, sitemap entry or mirrored article body. Use the existing homepage editorial scores to feature a particular article.
+
+Only actual ready recordings appear as audio episodes. The combined personal RSS can also include readable articles without an audio enclosure. Empty feeds remain valid. Equal GUIDs across independent podcasts do not promise client deduplication or synchronized listening history. Browser positions remain local to each domain. AI ta Krajta continues to use its existing feed and does not publish these articles.
 
 Before publishing, check source fidelity, canonical metadata, real PDF/audio downloads, RSS validity, desktop/mobile layout and the shared player's navigation and paused refresh behavior. Relevant automated checks:
 

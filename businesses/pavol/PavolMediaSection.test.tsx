@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ArticleIndex } from '@/businesses/articles/ArticleIndex';
+import { getExternalPersonalArticleListings } from '@/lib/articles/externalPersonalArticles';
 import type { ArticleListing } from '@/lib/articles/types';
 import { getPersonalArticleListings } from '@/lib/articles/publishedArticles';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
@@ -54,6 +56,35 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('personal homepage previews and archives', () => {
+    it.each(['cs', 'en'] as const)('reuses the article cards for the Domin story and links straight to the publisher in %s', async (language) => {
+        const story = getExternalPersonalArticleListings(language).find(({ id }) => id === 'domin-github-streak')!;
+        const listings = [story, ...articleListings(language)];
+        vi.mocked(getPersonalArticleListings).mockResolvedValue(listings);
+
+        const { container: homepage } = render(await PavolMediaSection({ language, revalidateSeconds: 3600 }));
+        const featured = within(homepage).getByRole('heading', { name: story.title }).closest('article')!;
+        expect(featured.className).toBe(within(homepage).getByRole('heading', { name: 'Native 50-year article' }).closest('article')!.className);
+        expect(featured.dataset.homepageKind).toBe('article');
+        expect(within(featured).getByText('Domin')).toBeTruthy();
+
+        const { container: archive } = render(<ArticleIndex articles={listings.slice(0, 2)} language={language} publication="personal" />);
+        const card = within(archive).getByRole('heading', { name: story.title }).closest('article')!;
+        expect(card.className).toBe('article-index-card');
+        expect(card.className).toBe(within(archive).getByRole('heading', { name: 'Native 50-year article' }).closest('article')!.className);
+        expect(within(card).getByText(language === 'cs' ? '10 min čtení' : '10 min read')).toBeTruthy();
+        expect(within(card).getByText(story.perex)).toBeTruthy();
+
+        for (const [surface, count] of [[featured, 2], [card, 3]] as const) {
+            const links = within(surface).getAllByRole('link');
+            expect(links).toHaveLength(count);
+            for (const link of links) {
+                expect(link.getAttribute('href')).toBe('https://www.thedomin.com/story-github-streak.html');
+                expect(link.getAttribute('hreflang')).toBe('en');
+            }
+            expect(surface.querySelector('button')).toBeNull();
+        }
+    });
+
     it.each(['cs', 'en'] as const)('features Krajta and Data Talk before the native article, Euro and another show in %s', async (language) => {
         vi.mocked(getPersonalArticleListings).mockResolvedValue(articleListings(language));
         const { container } = render(await PavolMediaSection({ language, revalidateSeconds: 3600 }));

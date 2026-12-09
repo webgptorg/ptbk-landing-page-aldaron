@@ -43,11 +43,16 @@ export type Article = {
     readonly translations: readonly { readonly language: ArticleLanguage; readonly url: string; readonly title: string }[];
 };
 
-/** A public card can link to a member preview without carrying the private article body or audio. */
+/** A public card can link to a member preview or an outside publisher without carrying the article body. */
 export type ArticleListing = Pick<Article, 'id' | 'managed' | 'authorId' | 'author' | 'language' | 'slug' | 'title'
     | 'perex' | 'publishedAt' | 'prominence' | 'canonicalUrl' | 'coverImage' | 'audio'> & {
     readonly markdown?: string;
     readonly syndicated?: true;
+    readonly external?: {
+        /** The publisher's language can differ from the language of the local editorial preview. */
+        readonly sourceLanguage: ArticleLanguage;
+        readonly readingMinutes?: number;
+    };
 };
 
 /** Human-authored editorial metadata; technical recording provenance lives separately in metadata.json. */

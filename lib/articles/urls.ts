@@ -14,7 +14,7 @@ export function getArticleUrl(article: Pick<Article, 'language' | 'slug'>, publi
 }
 
 export function getArticleListingHref(article: ArticleListing, publication: ArticlePublication): string {
-    return article.syndicated ? article.canonicalUrl : new URL(getArticleUrl(article, publication)).pathname;
+    return article.external || article.syndicated ? article.canonicalUrl : new URL(getArticleUrl(article, publication)).pathname;
 }
 
 export function getArticlePodcastUrl(language: ArticleLanguage, publication: ArticlePublication): string {

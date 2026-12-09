@@ -371,8 +371,8 @@ use cases, and audiences. Keep these rules current when behavior changes.
   service options, Promptbook and H-edu, two faithful testimonial excerpts and contact. The media selection contains
   at most five items, ordered by the editable homepage-only interest scores in `pavolHomepageSelection.ts`, with date
   breaking ties. Defaults prioritize the latest credited AI ta Krajta episode, Data Talk, the native code-generation
-  article, Euro.cz and a different external podcast show. Syndicated articles default to zero interest; archives and
-  feeds retain all publications. One episode per show and canonical URL deduplication keep the selection diverse.
+  article, Euro.cz and the Domin interview. Syndicated articles default to zero interest; archives and
+  feeds retain all eligible publications. One episode per show and canonical URL deduplication keep the selection diverse.
   Both languages retain important Czech recordings with explicit original-audio labels. The first two shows have
   prominent actual logos, playback buttons and real durations; missing enclosures keep a publisher listening link.
   AI ta Krajta reuses its canonical snake artwork. Logo and hero restyling remain proposals awaiting selection. Legacy `#articles`, `#podcasts`,
@@ -404,6 +404,8 @@ use cases, and audiences. Keep these rules current when behavior changes.
   captioned without an invented venue, date or photographer. The event gallery now uses three varied real photographs from AI Tinkerers and CASSINI in 2024 and Rakathon in 2025, linking to documented events/posts rather than image files. Public sources are in docs/pavol-portfolio.md.
   Personal articles/podcast.xml subscriptions now combine matching-language articles with Pavol's filtered appearances,
   refresh hourly, preserve article GUIDs and canonical source audio, and identify original recording languages.
+  External articles use editorial previews in `lib/articles/externalPersonalArticles.ts` with the same cards and RSS
+  entries as local text articles. Links go directly to the publisher, with no local reader, sitemap entry or invented audio.
   Their AI ta Krajta items prefix the topic with the show name and the published number, including split parts. Unnumbered specials use the show name alone.
   These items use the matching YouTube episode thumbnail in a 1400-pixel square JPEG that preserves the whole frame.
   Missing videos or thumbnails use the publisher's full-bleed square show cover. The artwork route is scoped to the personal domains.

@@ -36,14 +36,16 @@ function getPodcastFeedImageUrl(podcast: PavolPodcast, websiteUrl: string): stri
 export function createPavolFeed(articles: readonly ArticleListing[], podcasts: readonly PavolPodcast[], language: ArticleLanguage): string {
     const definition = getArticlePodcastDefinition(language, 'personal');
     const items = [
-        ...articles.filter(article => (article.managed || article.authorId === 'pavol-hejny') && article.language === language
+        ...articles.filter(article => (article.external || article.managed || article.authorId === 'pavol-hejny') && article.language === language
             && (!article.syndicated || hasPublishableAudio(article))).map(article => ({
             id: article.id, title: article.title, href: article.canonicalUrl, description: article.perex,
-            publishedAt: article.publishedAt, language: article.language, author: article.author.name, imageUrl: undefined,
+            publishedAt: article.publishedAt, language: article.external?.sourceLanguage ?? article.language, author: article.author.name, imageUrl: undefined,
             audioUrl: article.audio?.url, byteLength: article.audio?.byteLength, duration: article.audio?.duration, subtitlesUrl: article.audio?.subtitlesUrl,
         })),
         ...podcasts.map(podcast => ({
-            id: podcast.id, title: getPodcastFeedTitle(podcast), href: podcast.href, description: podcast.description,
+            id: podcast.id, title: getPodcastFeedTitle(podcast), href: podcast.href,
+            description: podcast.language === language ? podcast.description
+                : `${podcast.description} (${podcast.language === 'cs' ? 'Audio in Czech' : 'Audio in English'})`,
             publishedAt: podcast.publishedAt, language: podcast.language, author: podcast.source, imageUrl: getPodcastFeedImageUrl(podcast, definition.websiteUrl),
             audioUrl: podcast.audioUrl, byteLength: podcast.audioByteLength, duration: podcast.durationInSeconds, subtitlesUrl: undefined,
         })),
@@ -56,7 +58,7 @@ export function createPavolFeed(articles: readonly ArticleListing[], podcasts: r
 <description>${language === 'cs' ? 'Články, jejich audioverze a podcasty s Pavolem Hejným.' : 'Articles, narrated articles, and podcast appearances with Pavol Hejný. Original recording languages are marked.'}</description>
 <atom:link href="${xml(definition.feedUrl)}" rel="self" type="application/rss+xml" />
 <itunes:author>Pavol Hejný</itunes:author><itunes:explicit>false</itunes:explicit><itunes:type>episodic</itunes:type><itunes:category text="Technology" /><itunes:image href="${xml(definition.imageUrl)}" />
-${unique.map(item => `<item><title>${xml(item.title)}</title><link>${xml(item.href)}</link><guid isPermaLink="false">${xml(item.id)}</guid><pubDate>${xml(new Date(item.publishedAt).toUTCString())}</pubDate><description>${xml(`${item.description}${item.language !== language ? ` (${item.language === 'cs' ? 'Audio in Czech' : 'Audio in English'})` : ''}`)}</description><dc:language>${item.language}</dc:language><itunes:author>${xml(item.author)}</itunes:author>${
+${unique.map(item => `<item><title>${xml(item.title)}</title><link>${xml(item.href)}</link><guid isPermaLink="false">${xml(item.id)}</guid><pubDate>${xml(new Date(item.publishedAt).toUTCString())}</pubDate><description>${xml(item.description)}</description><dc:language>${item.language}</dc:language><itunes:author>${xml(item.author)}</itunes:author>${
         publicUrl(item.audioUrl) ? `<enclosure url="${xml(item.audioUrl!)}" length="${item.byteLength ?? 0}" type="audio/mpeg" />` : ''}${
         item.duration && item.duration > 0 ? `<itunes:duration>${Math.round(item.duration)}</itunes:duration>` : ''}${
         item.imageUrl ? `<itunes:image href="${xml(item.imageUrl)}" />` : ''}${publicUrl(item.subtitlesUrl) ? `<podcast:transcript url="${xml(item.subtitlesUrl!)}" type="text/vtt" language="${item.language}" rel="captions" />` : ''}</item>`).join('\n')}

@@ -26,13 +26,28 @@ import { getLegacyArticlePlacements } from './legacyArticlePlacements';
 import { getManagedArticleContentHash, readPublishedManagedArticle, readPublishedManagedArticles, type ManagedArticleRow } from './managedArticles';
 import {
     getLegacyArticleSitemapEntries, getManagedPublicCanonicalArticles, getPublishedArticle,
-    getCommunityArticleCards, getCommunityArticleDetail, getPersonalArticleListings, getPublishedCommunityArticle,
+    getCommunityArticleCards, getCommunityArticleDetail, getPersonalArticleListings, getPublishedArticles, getPublishedCommunityArticle,
 } from './publishedArticles';
 import { getArticleListingHref } from './urls';
 
 afterEach(() => vi.resetAllMocks());
 
 describe('article destination resolution', () => {
+    it.each(['cs', 'en'] as const)('lists the Domin story exactly once on the %s personal site without publishing a local copy', async (language) => {
+        vi.mocked(getLegacyArticlePlacements).mockResolvedValue({});
+        vi.mocked(readPublishedManagedArticles).mockResolvedValue([]);
+
+        const listings = await getPersonalArticleListings(language);
+        const story = listings.filter((article) => article.id === 'domin-github-streak');
+        expect(story).toHaveLength(1);
+        expect(listings[0]).toBe(story[0]);
+        expect(story[0]).toMatchObject({ language, external: { sourceLanguage: 'en', readingMinutes: 10 } });
+        expect(story[0]).not.toHaveProperty('markdown');
+        expect(getArticleListingHref(story[0], 'personal')).toBe('https://www.thedomin.com/story-github-streak.html');
+        expect(await getPublishedArticle(language, story[0].slug, 'personal')).toBeUndefined();
+        expect((await getPublishedArticles(language, 'promptbook')).some((article) => article.id === story[0].id)).toBe(false);
+    });
+
     it('adds a Git article to both communities with its existing source and recording', async () => {
         const slug = 'co-prichazi-po-generovani-kodu';
         const legacy = getArticle(slug, 'cs')!;

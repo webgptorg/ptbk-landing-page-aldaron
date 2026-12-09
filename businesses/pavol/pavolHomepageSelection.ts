@@ -34,6 +34,7 @@ export const PAVOL_HOMEPAGE_INTEREST: {
         'article:spec-driven-anchoring-cs': 80,
         'article:spec-driven-anchoring-en': 80,
         'media:https://euro.cz/clanky/digitalni-skamny-pandemie-rozpohybovala-zkostnatele-ceske-skolstvi': 70,
+        'article:domin-github-streak': 65,
     },
 };
 

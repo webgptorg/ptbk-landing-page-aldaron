@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect } from 'vitest';
 import { parsePodcastRssFeed } from '@/lib/podcast/parsePodcastRssFeed';
+import { getExternalPersonalArticleListings } from '@/lib/articles/externalPersonalArticles';
 import { createPavolFeed } from './pavolFeed';
 import { getArticles } from '@/lib/articles/load';
 import { PAVOL_KRAJTA_SHOW_ARTWORK_URL } from './pavolPodcastArtwork';
@@ -95,5 +96,22 @@ describe('combined personal RSS', () => {
         expect(xml).not.toContain('unsafe');
         const article = Array.from(doc.querySelectorAll('item')).find(item => item.querySelector('guid')?.textContent === 'spec-driven-anchoring-en');
         expect(article?.querySelector('enclosure')).toBeNull();
+    });
+
+    it.each(['cs', 'en'] as const)('includes the external story as a text article in the %s feed', (language) => {
+        const story = getExternalPersonalArticleListings(language).find(({ id }) => id === 'domin-github-streak')!;
+        const articles = [...getArticles(language, 'personal'), story, story];
+        const doc = new DOMParser().parseFromString(createPavolFeed(articles, [appearance], language), 'application/xml');
+        expect(doc.querySelector('parsererror')).toBeNull();
+        const storyItems = Array.from(doc.querySelectorAll('item'))
+            .filter((item) => item.querySelector('guid')?.textContent === story.id);
+        expect(storyItems).toHaveLength(1);
+        const [item] = storyItems;
+        expect(item.querySelector('title')?.textContent).toBe(story.title);
+        expect(item.querySelector('description')?.textContent).toBe(story.perex);
+        expect(item.querySelector('link')?.textContent).toBe('https://www.thedomin.com/story-github-streak.html');
+        expect(item.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'language')[0]?.textContent).toBe('en');
+        expect(item.getElementsByTagNameNS('http://www.itunes.com/dtds/podcast-1.0.dtd', 'author')[0]?.textContent).toBe('Domin');
+        expect(item.querySelector('enclosure')).toBeNull();
     });
 });

@@ -62,17 +62,19 @@ function SelectedItem({ selected, language }: {
     const article = selected.kind === 'article' ? selected.item : null;
     const media = selected.kind === 'media' ? selected.item : null;
     const href = article ? getArticleListingHref(article, 'personal') : media!.href;
+    const hrefLang = article?.external?.sourceLanguage;
     const title = article?.title ?? media!.title;
+    const source = article ? (article.external ? article.author.name : cs ? 'Moje myšlenky' : 'My writing') : media!.source;
     return <article className="pavol-selected-story" data-homepage-kind={selected.kind}>
         <div className="flex items-center gap-3 text-sm font-medium text-[var(--pavol-accent)]">
             <FileText size={19} aria-hidden="true" />
-            <span>{article ? (cs ? 'Moje myšlenky' : 'My writing') : media!.source}</span>
+            <span>{source}</span>
             {article && <time dateTime={article.publishedAt} className="text-xs font-normal text-[var(--pavol-muted)]">{dateLabel(article.publishedAt, language)}</time>}
         </div>
-        <h3 className="mt-3 text-xl font-medium leading-snug tracking-tight"><Link href={href}>{title}</Link></h3>
+        <h3 className="mt-3 text-xl font-medium leading-snug tracking-tight"><Link href={href} hrefLang={hrefLang}>{title}</Link></h3>
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
             {article && <ArticleAudioButton article={{ id: article.id, title: article.title, language: article.language, coverImage: article.coverImage, audio: article.audio, author: { name: article.author.name, photoUrl: article.author.photoUrl } }} href={href} publication="personal" />}
-            <Link href={href} className="pavol-source-link">{cs ? 'Číst článek' : 'Read article'}<ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <Link href={href} hrefLang={hrefLang} className="pavol-source-link">{cs ? 'Číst článek' : 'Read article'}<ArrowUpRight size={15} aria-hidden="true" /></Link>
         </div>
     </article>;
 }
