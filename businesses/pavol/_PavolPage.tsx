@@ -1,7 +1,6 @@
 'use client';
 
 import { PavolFooter } from '@/businesses/pavol/_PavolFooter';
-import { PAVOL_SITE_STYLE } from '@/businesses/pavol/layout';
 import { PAVOL_PAGE_CONTENT } from '@/businesses/pavol/pavolContent';
 import { PavolContactSection } from '@/businesses/pavol/PavolContactSection';
 import { PavolHeader } from '@/businesses/pavol/PavolHeader';
@@ -13,13 +12,15 @@ import { usePavolContactForm } from '@/businesses/pavol/usePavolContactForm';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import type { ReactNode } from 'react';
 import './pavol.css';
+import './pavolHomeFonts.css';
+import './pavolHome.css';
 import { MessageChat } from '@/businesses/messages/MessageChat';
 
 export function PavolPage({ language, media }: { readonly language: SupportedHomepageLanguage; readonly media: ReactNode }) {
     const FORM = usePavolContactForm(language);
 
     return (
-        <div className="pavol-site pavol-home min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]" style={PAVOL_SITE_STYLE}>
+        <div className="pavol-site pavol-home min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]">
             <PavolHeader language={language} onPrimaryAction={() => FORM.selectService('intro-call')} />
             <main id="main-content" tabIndex={-1} className="outline-none">
                 <PavolHero content={PAVOL_PAGE_CONTENT[language].hero} onPrimaryAction={() => FORM.selectService('intro-call')} />

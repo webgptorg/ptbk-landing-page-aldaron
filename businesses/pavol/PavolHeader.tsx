@@ -42,7 +42,7 @@ export function PavolHeader({ language, pagePath = '/', onPrimaryAction }: { rea
             <div className={`${PAVOL_CONTAINER_CLASS_NAME} flex h-20 items-center justify-between gap-3`}>
                 <Link
                     href={createPublicUrl(language === 'cs' ? PAVOL_CZECH_INTERNAL_PATH : PAVOL_ENGLISH_INTERNAL_PATH)}
-                    className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-md font-[family-name:var(--font-outfit)] text-base font-medium tracking-tight sm:text-xl"
+                    className="pavol-wordmark flex min-w-0 shrink-0 items-center gap-2.5 rounded-md font-[family-name:var(--font-outfit)] text-base font-medium tracking-tight sm:text-xl"
                 >
                     <Image src="/logo/pavol-hejny-ph.svg" alt="" width={32} height={32} className="h-8 w-8" />
                     <span>{chrome?.title ?? 'Pavol Hejný'}</span>

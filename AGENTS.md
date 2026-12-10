@@ -378,7 +378,7 @@ use cases, and audiences. Keep these rules current when behavior changes.
   feeds retain all eligible publications. One episode per show and canonical URL deduplication keep the selection diverse.
   Both languages retain important Czech recordings with explicit original-audio labels. The first two shows have
   prominent actual logos, playback buttons and real durations; missing enclosures keep a publisher listening link.
-  AI ta Krajta reuses its canonical snake artwork. Logo and hero restyling remain proposals awaiting selection. Legacy `#articles`, `#podcasts`,
+  AI ta Krajta reuses its canonical snake artwork. Legacy `#articles`, `#podcasts`,
   `#talks` and `#media` remain anchor aliases. Complete original testimonials remain in a native disclosure; selected press links are directly visible. Header navigation has four links; archives return to the homepage anchors and preserve
   playback and language paths. `/articles` and `/podcasts` retain their complete type-specific archives. Podcast
   sources refresh hourly, retain the shared player, localized metadata and sitemap entries. Reviewed external episodes
@@ -395,8 +395,10 @@ use cases, and audiences. Keep these rules current when behavior changes.
   Small covers, short excerpts and native full-description disclosures sit in simple separator rows, without
   show-specific groups, archives or nested cards. Full descriptions also remain readable without JavaScript.
   Provenance and unresolved research are documented in `businesses/pavol/pavolPodcastSources.md`.
-  Their shared ivory, forest-green and gold design uses the existing portrait, project marks, static editorial
-  testimonials and responsive section layouts; visual tokens stay in `layout.ts` and `pavol.css`.
+  Both homepages use the selected lined cyan drop with the existing portrait, two inner contours, no eyebrow,
+  local Fraunces and Manrope, and a paper-and-cyan palette scoped to the personal homepage. Keep localized
+  introduction, navigation and inquiry links intact. The personal PH drop monogram supplies the header, footer
+  and tab icon. Other personal layouts keep their own visual tokens.
   `/projects` lists the verified public project catalogue; private Sites and unresolved authorship stay out of the publication.
   Three plain service columns cover agent delivery with colleagues, consulting and training. `/training` owns the approved training formats and AI Supervize link, with reciprocal language metadata. Introductory-call and training actions preselect their inquiry while preserving custom drafts. The introduction keeps only the 15+ years of development label; no separate metrics section is rendered. The project archive separates current Promptbook work from earlier Collboard and H-edu case studies. Their real Console, whiteboard and textbook previews open full-size assets. AI Supervize is a methodology entry without a screenshot. Project feature selection, articles, media and podcasts
   accept editorial `prominence` (1 neutral, 0 omitted from homepage); two years halves temporal rank. Chronological

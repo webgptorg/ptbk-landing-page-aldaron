@@ -3,8 +3,6 @@
     --pavol-section-space: clamp(3rem, 5vw, 4.5rem);
 }
 
-.pavol-home { --message-chat-top-clearance: 5.5rem; }
-
 .pavol-site ::selection {
     color: var(--pavol-ink);
     background: var(--pavol-gold);
@@ -36,48 +34,6 @@
 
 .pavol-section-description {
     color: var(--pavol-muted);
-}
-
-.pavol-hero-name {
-    font-size: clamp(3.2rem, 7.4vw, 6.5rem);
-    line-height: 1.04;
-    letter-spacing: -0.06em;
-}
-
-.pavol-portrait-frame {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    aspect-ratio: 0.93;
-    border-radius: 1.25rem 8rem 1.25rem 1.25rem;
-    background: #e6e8dd;
-}
-
-.pavol-portrait-frame::after {
-    position: absolute;
-    inset: 1.25rem;
-    z-index: -1;
-    border: 1px solid rgb(32 57 50 / 12%);
-    border-radius: 0.25rem 6.75rem 0.25rem 0.25rem;
-    content: '';
-}
-
-.pavol-portrait-disc {
-    position: absolute;
-    top: 10%;
-    left: 4%;
-    width: 92%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--pavol-gold);
-}
-
-.pavol-portrait-image {
-    position: absolute;
-    top: 6%;
-    left: 0;
-    width: 100%;
-    height: 94%;
 }
 
 .pavol-primary-button {
@@ -559,68 +515,3 @@
 @media (max-width: 359px) {
     .pavol-podcast-card > .pavol-podcast-identity { width: 2.5rem; height: 2.5rem; }
 }
-
-/* ── Homepage premium finish. Scoped to .pavol-home so archives keep their quieter look. ── */
-.pavol-home .pavol-hero { background: radial-gradient(34rem 22rem at 74% 38%, rgb(228 188 112 / .2), transparent 70%); }
-.pavol-home .pavol-hero-name { background: linear-gradient(180deg, var(--pavol-ink) 30%, #2f5446); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.pavol-home .pavol-portrait-frame {
-    background: linear-gradient(160deg, #eef0e6, #e1e5d8);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 40px 80px -40px rgb(32 57 50 / .45), 0 18px 36px -24px rgb(32 57 50 / .3);
-}
-.pavol-home .pavol-portrait-frame::after { border-color: rgb(154 114 49 / .28); }
-.pavol-home .pavol-portrait-disc { background: radial-gradient(circle at 35% 30%, #f1d395, var(--pavol-gold) 60%, #d6a957); }
-.pavol-home .pavol-hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: .6rem;
-    padding: .45rem .9rem;
-    border: 1px solid var(--pavol-border);
-    border-radius: 999px;
-    background: rgb(255 255 255 / .55);
-    color: var(--pavol-ink);
-    font-size: .75rem;
-    font-weight: 500;
-    letter-spacing: .02em;
-}
-.pavol-home .pavol-hero-badge::before { width: .4rem; height: .4rem; border-radius: 50%; background: var(--pavol-gold); box-shadow: 0 0 0 3px rgb(228 188 112 / .25); content: ''; }
-.pavol-home .pavol-primary-button {
-    background: linear-gradient(180deg, #2b4b41, var(--pavol-ink));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 14px 28px -14px rgb(32 57 50 / .6);
-    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
-}
-.pavol-home .pavol-primary-button:hover { background: linear-gradient(180deg, var(--pavol-accent), #24433a); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 18px 34px -14px rgb(32 57 50 / .65); }
-.pavol-home .pavol-hero-avatar-button { border-color: rgb(154 114 49 / .55); background: rgb(255 255 255 / .5); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
-.pavol-home .pavol-hero-avatar-button:hover { border-color: #9a7231; background: #fffdf8; transform: translateY(-1px); }
-
-/* Featured recordings and services as raised ivory cards. */
-.pavol-home .pavol-recording-features .pavol-featured-recording,
-.pavol-home #services article {
-    border: 1px solid rgb(32 57 50 / .08);
-    border-radius: 1.5rem;
-    background: linear-gradient(180deg, #fffdf8, #f6f4ec);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 24px 48px -34px rgb(32 57 50 / .4);
-    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-}
-.pavol-home .pavol-recording-features .pavol-featured-recording:hover,
-.pavol-home #services article:hover { transform: translateY(-2px); border-color: rgb(154 114 49 / .3); box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 30px 56px -32px rgb(32 57 50 / .5); }
-.pavol-home #services .grid { counter-reset: pavol-service; }
-.pavol-home #services article { counter-increment: pavol-service; padding: clamp(1.5rem, 2.6vw, 2rem); }
-.pavol-home #services article::before { margin-bottom: 1.25rem; color: #9a7231; font-size: .75rem; font-weight: 700; letter-spacing: .16em; content: counter(pavol-service, decimal-leading-zero); }
-@media (prefers-reduced-motion: reduce) {
-    .pavol-home :is(.pavol-primary-button, .pavol-hero-avatar-button, .pavol-featured-recording, #services article):hover { transform: none; }
-}
-
-/* Selected testimonials as quote cards; the contact form as a raised panel. */
-.pavol-home .pavol-home-testimonial,
-.pavol-home .pavol-contact-form {
-    border: 1px solid rgb(32 57 50 / .08);
-    background: linear-gradient(180deg, #fffdf8, #f6f4ec);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 24px 48px -36px rgb(32 57 50 / .4);
-}
-.pavol-home .pavol-home-testimonial { padding: clamp(1.75rem, 3vw, 2.5rem); border-radius: 1.5rem; }
-.pavol-home .pavol-home-testimonial::before { display: block; height: 2.25rem; color: var(--pavol-gold); font-family: Georgia, 'Times New Roman', serif; font-size: 4.5rem; line-height: 1; content: '“'; }
-.pavol-home .pavol-home-testimonial blockquote { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.2rem, 1.8vw, 1.4rem); line-height: 1.5; letter-spacing: -.01em; }
-.pavol-home .pavol-home-testimonial figcaption img { box-shadow: 0 0 0 3px #fffdf8, 0 0 0 4px rgb(154 114 49 / .35); }
-.pavol-home .pavol-contact-form { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: 1.75rem; box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 40px 80px -48px rgb(32 57 50 / .5); }
-.pavol-home .pavol-contact-form :is(input, textarea) { transition: border-color .2s ease, box-shadow .2s ease; }
-.pavol-home .pavol-contact-form :is(input, textarea):focus { border-color: #9a7231; box-shadow: 0 0 0 4px rgb(228 188 112 / .2); }

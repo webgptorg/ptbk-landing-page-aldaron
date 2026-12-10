@@ -23,8 +23,8 @@ export function PavolFooter({ language, isHomepage = true, showCookieSettings = 
         <footer className="border-t border-[var(--pavol-border)] bg-[var(--pavol-ink)] text-white">
             <div className={`${PAVOL_CONTAINER_CLASS_NAME} py-8 sm:py-10`}>
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                    <Link href={homeHref} className="inline-flex w-fit items-center gap-2.5 rounded-md font-[family-name:var(--font-outfit)] text-lg font-medium">
-                        <Image src="/logo/pavol-hejny-ph.svg" alt="" width={28} height={28} className="h-7 w-7 invert" />
+                    <Link href={homeHref} className="pavol-wordmark inline-flex w-fit items-center gap-2.5 rounded-md font-[family-name:var(--font-outfit)] text-lg font-medium">
+                        <Image src="/logo/pavol-hejny-ph.svg" alt="" width={28} height={28} className="h-7 w-7" />
                         Pavol Hejný
                     </Link>
                     <nav aria-label={CONTENT.footer.connectTitle}>
