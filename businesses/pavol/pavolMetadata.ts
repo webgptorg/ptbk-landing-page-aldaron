@@ -38,13 +38,13 @@ const PAVOL_LANGUAGE_ALTERNATES: Readonly<Record<SupportedHomepageLanguage, stri
 };
 
 /**
- * Warmer palette which sets the personal page apart from the product pages
+ * The personal brand's ink and cyan also identify shared page previews.
  */
 const PAVOL_PALETTE_SEED: SocialPreviewPaletteSeed = {
-    backgroundStart: '#0c0a14',
-    backgroundEnd: '#2f2440',
-    accent: '#ffd97a',
-    accentSoft: '#7aebff',
+    backgroundStart: PAVOL_COLORS.DEEP,
+    backgroundEnd: PAVOL_COLORS.INK,
+    accent: PAVOL_COLORS.HIGHLIGHT,
+    accentSoft: PAVOL_COLORS.OFFSET,
 };
 
 export const PAVOL_PAGE_DEFINITIONS: Readonly<Record<SupportedHomepageLanguage, PageMetadataDefinition>> = {

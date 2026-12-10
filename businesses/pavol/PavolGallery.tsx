@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
-import { PAVOL_CONTAINER_CLASS_NAME, PAVOL_SITE_STYLE } from './layout';
+import { PAVOL_CONTAINER_CLASS_NAME } from './layout';
 import { PavolHeader } from './PavolHeader';
 import { PavolFooter } from './_PavolFooter';
 import photos from './pavolGallery.json';
@@ -10,7 +10,7 @@ export function PavolGallery({ language }: { readonly language: SupportedHomepag
     const isCzech = language === 'cs';
 
     return (
-        <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]" style={PAVOL_SITE_STYLE}>
+        <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]">
             <PavolHeader language={language} pagePath="/gallery" />
             <main id="main-content" tabIndex={-1} className={`${PAVOL_CONTAINER_CLASS_NAME} pb-16 pt-28 outline-none`}>
                 <h1 className="mb-8 text-4xl font-semibold tracking-tight">{isCzech ? 'Fotogalerie' : 'Photo gallery'}</h1>

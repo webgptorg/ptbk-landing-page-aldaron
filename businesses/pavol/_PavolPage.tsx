@@ -12,7 +12,6 @@ import { usePavolContactForm } from '@/businesses/pavol/usePavolContactForm';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import type { ReactNode } from 'react';
 import './pavol.css';
-import './pavolHomeFonts.css';
 import './pavolHome.css';
 import { MessageChat } from '@/businesses/messages/MessageChat';
 

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArticleRssLink } from '@/businesses/articles/ArticleRssLink';
 import { getArticlePodcastUrl } from '@/lib/articles/urls';
 import { ArrowLeft } from 'lucide-react';
-import { PAVOL_CONTAINER_CLASS_NAME, PAVOL_SITE_STYLE } from './layout';
+import { PAVOL_CONTAINER_CLASS_NAME } from './layout';
 import { PavolHeader } from './PavolHeader';
 import { PavolFooter } from './_PavolFooter';
 import { PavolSectionHeading } from './PavolSectionHeading';
@@ -19,7 +19,7 @@ export async function PavolPodcastIndex({ language, revalidateSeconds }: {
     const podcasts = await fetchPavolPodcasts(language, revalidateSeconds);
     const cs = language === 'cs';
 
-    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]" style={PAVOL_SITE_STYLE}>
+    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]">
         <PavolHeader language={language} pagePath="/podcasts" />
         <main id="main-content" tabIndex={-1} className="pt-20 outline-none">
             <section className="pavol-section">

@@ -5,7 +5,7 @@
 
 .pavol-site ::selection {
     color: var(--pavol-ink);
-    background: var(--pavol-gold);
+    background: var(--pavol-highlight);
 }
 
 .pavol-header {
@@ -36,19 +36,21 @@
     color: var(--pavol-muted);
 }
 
-.pavol-primary-button {
-    background: var(--pavol-ink);
+.pavol-site .pavol-primary-button {
+    border-radius: .375rem;
+    background: var(--pavol-accent);
     color: white;
-    box-shadow: 0 4px 10px rgb(32 57 50 / 8%);
+    font-weight: 750;
+    transition: background-color .18s ease;
 }
 
-.pavol-primary-button:hover {
-    background: var(--pavol-accent);
+.pavol-site .pavol-primary-button:hover {
+    background: var(--pavol-ink);
 }
 
 .pavol-numbers > div {
     padding-inline: 1.25rem;
-    border-left: 1px solid rgb(32 57 50 / 15%);
+    border-left: 1px solid var(--pavol-border);
 }
 
 .pavol-numbers > div:nth-child(odd) {
@@ -62,8 +64,8 @@
 }
 
 .pavol-service:nth-child(even) {
-    background: #f0f4ef;
-    border-color: #e4ebe2;
+    background: var(--pavol-panel);
+    border-color: var(--pavol-border);
 }
 
 .pavol-link-arrow {
@@ -73,7 +75,7 @@
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid rgb(32 57 50 / 20%);
+    border: 1px solid var(--pavol-border);
     border-radius: 50%;
     transition: background 180ms, color 180ms, transform 180ms;
 }
@@ -85,11 +87,11 @@
 }
 
 .pavol-showcase-spotlight {
-    background: radial-gradient(ellipse at 90% 6%, #34594c 0%, transparent 64%), var(--pavol-ink);
+    background: radial-gradient(ellipse at 90% 6%, color-mix(in srgb, var(--pavol-accent) 70%, transparent), transparent 64%), var(--pavol-ink);
 }
 
 .pavol-site .pavol-showcase-spotlight :is(a, summary):focus-visible {
-    outline-color: var(--pavol-gold);
+    outline-color: var(--pavol-highlight);
 }
 
 .pavol-showcase-details > summary::-webkit-details-marker {
@@ -102,28 +104,40 @@
 
 .pavol-testimonial {
     padding-block: 1.5rem 0.5rem;
-    border-top: 1px solid rgb(32 57 50 / 20%);
+    border-top: 1px solid var(--pavol-border);
 }
 
 .pavol-testimonial:first-child {
     padding: clamp(1.5rem, 3vw, 2.5rem);
     border: 0;
     border-radius: 1rem;
-    background: #e9eee5;
+    background: var(--pavol-warm);
 }
 
 .pavol-testimonial:first-child blockquote {
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--pavol-display);
     font-size: 1.5rem;
     line-height: 1.5;
     letter-spacing: -0.025em;
 }
 
+.pavol-contact-form {
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border: 1px solid var(--pavol-border);
+    border-radius: 1.5rem;
+    background: linear-gradient(180deg, var(--pavol-raised), var(--pavol-panel));
+}
+
 .pavol-contact-form :is(input, select, textarea) {
     border-color: var(--pavol-border);
     border-radius: 0.625rem;
-    background: #fdfdfb;
+    background: var(--pavol-raised);
     color: var(--pavol-ink);
+}
+
+.pavol-contact-form :is(input, select, textarea):focus {
+    border-color: var(--pavol-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--pavol-highlight) 24%, transparent);
 }
 
 .pavol-contact-form :is(input, textarea)::placeholder {
@@ -136,7 +150,7 @@
 }
 
 .pavol-site footer :is(a, button):focus-visible {
-    outline-color: var(--pavol-gold);
+    outline-color: var(--pavol-highlight);
 }
 
 .pavol-site :is(main, section) {
@@ -165,7 +179,7 @@
     .pavol-numbers > div,
     .pavol-numbers > div:nth-child(odd) {
         padding-inline: 2rem;
-        border-left: 1px solid rgb(32 57 50 / 15%);
+        border-left: 1px solid var(--pavol-border);
     }
 
     .pavol-numbers > div:first-child {
@@ -253,9 +267,9 @@
     justify-content: center;
     gap: 0.5rem;
     padding: 0.65rem 1rem;
-    border: 1px solid var(--pavol-ink);
-    border-radius: 999px;
-    background: var(--pavol-ink);
+    border: 1px solid var(--pavol-accent);
+    border-radius: .375rem;
+    background: var(--pavol-accent);
     color: white;
     font-size: 0.8rem;
     font-weight: 600;
@@ -264,7 +278,8 @@
 
 .pavol-play-button:hover,
 .pavol-site .article-button:hover {
-    background: var(--pavol-accent);
+    background: var(--pavol-ink);
+    border-color: var(--pavol-ink);
 }
 
 .pavol-source-link {
@@ -502,7 +517,7 @@
 .pavol-site { --article-paper: var(--pavol-paper); --article-ink: var(--pavol-ink); --article-muted: var(--pavol-muted); --article-soft: var(--pavol-warm); --article-line: var(--pavol-border); --article-accent: var(--pavol-accent); }
 
 /* The personal homepage leads with recognisable shows and visible playback. */
-.pavol-featured-recording { display: flex; min-width: 0; flex-direction: column; padding: clamp(1.25rem, 2.5vw, 1.75rem); border: 1px solid var(--pavol-border); border-radius: 1rem; background: #f1f3ec; }
+.pavol-featured-recording { display: flex; min-width: 0; flex-direction: column; padding: clamp(1.25rem, 2.5vw, 1.75rem); border: 1px solid var(--pavol-border); border-radius: 1rem; background: var(--pavol-panel); }
 .pavol-featured-recording h3, .pavol-selected-story h3 { overflow-wrap: anywhere; }
 .pavol-featured-recording h3 a:hover, .pavol-selected-story h3 a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .pavol-podcast-identity { background: var(--pavol-warm); color: var(--pavol-accent); }

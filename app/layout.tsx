@@ -4,6 +4,7 @@ import { GlobalAudioPlayer } from '@/components/audio-player/GlobalAudioPlayer';
 import { SiteStructuredData } from '@/components/site-structured-data';
 import { PublicSiteNavigationProvider } from '@/components/public-site-navigation-provider';
 import { PAVOL_QUIZ_HEADER } from '@/businesses/pavol/quiz/quizPaths';
+import { PAVOL_SITE_STYLE } from '@/businesses/pavol/layout';
 import { SITE_METADATA, SITE_VIEWPORT } from '@/lib/metadata/site-metadata';
 import {
     getPublicDomainRouteByHostname,
@@ -35,12 +36,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const publicHostname = getPublicRequestHostname(requestHeaders);
     const publicDomainRoute = getPublicDomainRouteByHostname(publicHostname);
     const isBrandedSite = publicDomainRoute !== undefined;
+    const isPersonalSite = publicDomainRoute?.notFound.appearance === 'personal';
     const brandedFaviconPath = requestHeaders.get(PUBLIC_SITE_FAVICON_PATH_HEADER) || publicDomainRoute?.notFound.logoPath;
     if (requestHeaders.get(PAVOL_QUIZ_HEADER) === '1') {
         return (
             <html lang="cs" className="pavol-nebo-ai-document">
                 <head>{brandedFaviconPath && <link rel="icon" type="image/svg+xml" href={brandedFaviconPath} />}</head>
-                <body>
+                <body className={isPersonalSite ? 'pavol-theme' : undefined} style={isPersonalSite ? PAVOL_SITE_STYLE : undefined}>
                     <PublicSiteNavigationProvider hostname={publicHostname}>{children}</PublicSiteNavigationProvider>
                 </body>
             </html>
@@ -75,7 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
                 <SiteStructuredData isBrandedSite={isBrandedSite} />
             </head>
-            <body className={`${inter.variable} ${outfit.variable} font-sans`}>
+            <body className={`${inter.variable} ${outfit.variable} font-sans${isPersonalSite ? ' pavol-theme' : ''}`} style={isPersonalSite ? PAVOL_SITE_STYLE : undefined}>
                 <ClientWrapper publicHostname={publicHostname}>
                     <AudioPlayerProvider>
                         {!isPrivatePage && <Analytics />}

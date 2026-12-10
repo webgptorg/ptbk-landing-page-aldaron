@@ -41,6 +41,9 @@ describe('Full-time enquiry', () => {
             placeName: 'PavolPersonalPage-cs',
             userNote: 'Language: cs\nSelected inquiry: agent-full-time',
         });
+        if (!body || typeof body !== 'object' || !('placeName' in body) || typeof body.placeName !== 'string') {
+            throw new Error('Expected the personal contact submission source');
+        }
         expect(readContactSubmissionEvidence(body, body.placeName)).toMatchObject({ purpose: 'request', marketingConsent: false });
     });
 

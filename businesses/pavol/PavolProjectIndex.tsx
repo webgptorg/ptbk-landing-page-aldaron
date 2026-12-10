@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowDown } from 'lucide-react';
-import { PAVOL_CONTAINER_CLASS_NAME, PAVOL_SITE_STYLE } from './layout';
+import { PAVOL_CONTAINER_CLASS_NAME } from './layout';
 import { PavolHeader } from './PavolHeader';
 import { PavolFooter } from './_PavolFooter';
 import { PavolProjectCatalog } from './PavolProjectCatalog';
@@ -10,7 +10,7 @@ import './pavol.css';
 
 export function PavolProjectIndex({ language }: { readonly language: SupportedHomepageLanguage }) {
     const cs = language === 'cs';
-    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]" style={PAVOL_SITE_STYLE}>
+    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]">
         <PavolHeader language={language} pagePath="/projects" />
         <main id="main-content" tabIndex={-1} className="pt-20 outline-none">
             <div className={`${PAVOL_CONTAINER_CLASS_NAME} pb-8 pt-12`}>

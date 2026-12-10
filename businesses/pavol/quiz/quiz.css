@@ -1,19 +1,19 @@
 .pavol-nebo-ai-document { scroll-behavior: auto; }
 .pavol-nebo-ai {
   color-scheme: light;
-  --canvas: #edf1f7;
-  --surface: #fff;
-  --ink: #1b2537;
-  --muted: #58667e;
-  --stroke: #e2e8f2;
-  --blue: #3453bc;
-  --blue-dark: #233d9e;
-  --soft-blue: #eef2ff;
+  --canvas: var(--pavol-paper);
+  --surface: var(--pavol-raised);
+  --ink: var(--pavol-ink);
+  --muted: var(--pavol-muted);
+  --stroke: var(--pavol-border);
+  --blue: var(--pavol-accent);
+  --blue-dark: var(--pavol-ink);
+  --soft-blue: var(--pavol-warm);
   min-height: 100vh;
   min-height: 100svh;
   color: var(--ink);
-  background: radial-gradient(ellipse at 50% 0%, #f7f9fd 0, var(--canvas) 61%);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: radial-gradient(ellipse at 50% 0%, var(--soft-blue) 0, var(--canvas) 61%);
+  font-family: var(--pavol-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -57,12 +57,12 @@
   margin: 0 .25rem .9rem;
   min-height: 2.2rem;
 }
-.pavol-nebo-ai .feed-mark { display: grid; place-items: center; width: 2.125rem; height: 2.125rem; border-radius: .7rem; color: var(--blue); background: #e7edff; }
+.pavol-nebo-ai .feed-mark { display: grid; place-items: center; width: 2.125rem; height: 2.125rem; border-radius: .7rem; color: var(--blue); background: var(--pavol-offset); }
 .pavol-nebo-ai .progress-bars { display: flex; gap: .25rem; align-items: center; height: 1.5rem; }
-.pavol-nebo-ai .progress-bars > span { flex: 1; background: #dce4f1; height: 4px; border-radius: 999px; transition: background .2s ease; }
-.pavol-nebo-ai .progress-bars > [data-progress="done"] { background: #a4b7f5; }
+.pavol-nebo-ai .progress-bars > span { flex: 1; background: var(--stroke); height: 4px; border-radius: 999px; transition: background .2s ease; }
+.pavol-nebo-ai .progress-bars > [data-progress="done"] { background: var(--pavol-highlight); }
 .pavol-nebo-ai .progress-bars > [data-progress="now"] { background: var(--blue); }
-.pavol-nebo-ai .progress-bars > .progress-linear { background: linear-gradient(90deg, var(--blue) var(--filled), #dce4f1 var(--filled)); }
+.pavol-nebo-ai .progress-bars > .progress-linear { background: linear-gradient(90deg, var(--blue) var(--filled), var(--stroke) var(--filled)); }
 .pavol-nebo-ai .progress-number { white-space: nowrap; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; min-width: 3rem; text-align: right; }
 .pavol-nebo-ai .progress-number strong { color: var(--blue-dark); font-weight: 720; }
 

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { PAVOL_CONTAINER_CLASS_NAME, PAVOL_SITE_STYLE } from './layout';
+import { PAVOL_CONTAINER_CLASS_NAME } from './layout';
 import { PAVOL_PAGE_CONTENT } from './pavolContent';
 import { PavolHeader } from './PavolHeader';
 import { PavolFooter } from './_PavolFooter';
@@ -10,7 +10,7 @@ import './pavol.css';
 export function PavolTrainingPage({ language }: { readonly language: SupportedHomepageLanguage }) {
     const cs = language === 'cs';
     const service = PAVOL_PAGE_CONTENT[language].services.items.find(item => item.id === 'ai-workshops-talks')!;
-    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]" style={PAVOL_SITE_STYLE}>
+    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]">
         <PavolHeader language={language} pagePath="/training" />
         <main id="main-content" tabIndex={-1} className="pb-16 pt-28 outline-none sm:pt-36">
             <div className={`${PAVOL_CONTAINER_CLASS_NAME} max-w-4xl`}>

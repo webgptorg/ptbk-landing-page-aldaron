@@ -69,7 +69,7 @@ function ProjectLinks({ project, featured = false }: { readonly project: PavolPr
                 <a key={href} href={href} className={cn(
                     'inline-flex min-h-11 items-center gap-2 text-sm font-medium',
                     featured
-                        ? 'rounded-full bg-[var(--pavol-gold)] px-5 text-[var(--pavol-ink)] hover:bg-[#f1cf8a]'
+                        ? 'rounded-md bg-[var(--pavol-highlight)] px-5 text-[var(--pavol-ink)] hover:bg-[var(--pavol-offset)]'
                         : 'text-[var(--pavol-accent)] underline decoration-[var(--pavol-border)] underline-offset-4 hover:decoration-current',
                 )}>
                     {label}
@@ -149,12 +149,12 @@ export function PavolProjectShowcase({ language }: { readonly language: Supporte
             {promptbook && (
                 <section id="projects" aria-labelledby="pavol-current-project" className="pavol-showcase-spotlight grid items-start gap-7 rounded-3xl p-5 text-[var(--pavol-paper)] sm:p-8 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-10 lg:p-10">
                     <div className="min-w-0 self-center">
-                        <p className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--pavol-gold)]">{content.current}</p>
+                        <p className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--pavol-highlight)]">{content.current}</p>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                             <ProjectLogo project={promptbook} />
                             <h2 id="pavol-current-project" className="text-4xl font-medium tracking-tight sm:text-5xl">{promptbook.title}</h2>
                         </div>
-                        <p className="my-5 max-w-md text-base leading-relaxed text-[#dce7df]">{content.intro}</p>
+                        <p className="my-5 max-w-md text-base leading-relaxed text-[var(--pavol-on-dark-muted)]">{content.intro}</p>
                         <ProjectLinks project={promptbook} featured />
                         <div className="mt-5"><ProjectDetails project={promptbook} language={language} /></div>
                     </div>

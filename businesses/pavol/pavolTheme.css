@@ -1,0 +1,59 @@
+/* Only personal route trees and the two personal-domain bodies opt in. */
+.pavol-theme {
+    --pavol-display: 'Pavol Fraunces', Georgia, serif;
+    --pavol-sans: 'Pavol Manrope', system-ui, sans-serif;
+    --font-outfit: var(--pavol-display);
+    --font-inter: var(--pavol-sans);
+    --article-paper: var(--pavol-paper);
+    --article-ink: var(--pavol-ink);
+    --article-muted: var(--pavol-muted);
+    --article-accent: var(--pavol-accent);
+    --article-soft: var(--pavol-warm);
+    --article-line: var(--pavol-border);
+    --article-highlight: var(--pavol-highlight);
+    --article-sentence-highlight: var(--pavol-offset);
+    background-color: var(--pavol-paper);
+    color: var(--pavol-ink);
+    color-scheme: light;
+    font-family: var(--pavol-sans);
+}
+
+.pavol-theme .article-site[data-publication='personal'] {
+    --article-paper: var(--pavol-paper);
+    --article-ink: var(--pavol-ink);
+    --article-muted: var(--pavol-muted);
+    --article-accent: var(--pavol-accent);
+    --article-soft: var(--pavol-warm);
+    --article-line: var(--pavol-border);
+    --article-highlight: var(--pavol-highlight);
+    --article-sentence-highlight: var(--pavol-offset);
+}
+
+.pavol-theme .pavol-site :is(h1, h2, .pavol-section-title, .pavol-wordmark):not(.message-chat *) {
+    font-family: var(--pavol-display);
+    font-weight: 520;
+}
+
+.pavol-theme .pavol-header .pavol-wordmark {
+    gap: .375rem;
+    font-size: 1.0625rem;
+    line-height: 1.15;
+    letter-spacing: -.025em;
+}
+
+.pavol-theme .pavol-header .pavol-wordmark img { width: 2.25rem; height: 2.25rem; }
+.pavol-theme .article-button { border-radius: .375rem; }
+.pavol-theme .article-button-primary {
+    background: var(--pavol-accent);
+    border-color: var(--pavol-accent);
+    color: white;
+}
+.pavol-theme .article-button-primary:hover {
+    background: var(--pavol-ink);
+    border-color: var(--pavol-ink);
+}
+
+@media (max-width: 639px) {
+    .pavol-theme .pavol-header .pavol-wordmark { font-size: .9375rem; }
+    .pavol-theme .pavol-header .pavol-wordmark img { width: 1.9375rem; height: 1.9375rem; }
+}

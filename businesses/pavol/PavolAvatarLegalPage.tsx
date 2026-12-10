@@ -3,7 +3,7 @@ import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import { loadAvatarLegalDocument, AVATAR_TERMS_PATH, AVATAR_PRIVACY_PATH, type AvatarLegalKind } from '@/lib/legal/productLegalAvatar';
 import { AVATAR_LEGACY_TERMS_VERSION, AVATAR_PUBLIC_PRIVACY_VERSION, AVATAR_PUBLIC_TERMS_VERSION } from '@/lib/pavol-avatar/presentation';
 import { PavolHeader } from './PavolHeader';
-import { PAVOL_CONTAINER_CLASS_NAME, PAVOL_SITE_STYLE } from './layout';
+import { PAVOL_CONTAINER_CLASS_NAME } from './layout';
 import './pavol.css';
 
 const linkStyle = 'underline underline-offset-4 hover:opacity-75';
@@ -11,7 +11,7 @@ export function PavolAvatarLegalPage({ language, kind, version }: { language: Su
     const cs = language === 'cs';
     const value = loadAvatarLegalDocument(kind, language, version);
     const document = value.document;
-    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]" style={PAVOL_SITE_STYLE}>
+    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]">
         <PavolHeader language={language} pagePath={value.path} />
         <main id="main-content" tabIndex={-1} className={`${PAVOL_CONTAINER_CLASS_NAME} py-12 outline-none`}>
             <nav className="mb-8 flex flex-wrap gap-5 text-sm">
@@ -40,7 +40,7 @@ export function PavolAvatarLegalPage({ language, kind, version }: { language: Su
 }
 export function PavolAvatarLegalHub({ language }: { language: SupportedHomepageLanguage }) {
     const cs = language === 'cs';
-    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]" style={PAVOL_SITE_STYLE}>
+    return <div className="pavol-site min-h-screen bg-[var(--pavol-paper)] text-[var(--pavol-ink)]">
         <PavolHeader language={language} pagePath="/avatar/legal" />
         <main id="main-content" tabIndex={-1} className={`${PAVOL_CONTAINER_CLASS_NAME} max-w-3xl py-16 outline-none`}>
             <Link href="/avatar" className={linkStyle}>{cs ? '← Zpět k avatarovi' : '← Back to the avatar'}</Link>

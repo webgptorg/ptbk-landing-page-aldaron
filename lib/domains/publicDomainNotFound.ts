@@ -1,4 +1,5 @@
 import { getLegalLinks } from '@/lib/legal/legalLinks';
+import { PAVOL_COLORS } from '@/businesses/pavol/layout';
 import { createPublicUrl, type PublicDomainRoute } from './publicDomainRouting';
 
 const HTML_ENTITIES: Readonly<Record<string, string>> = {
@@ -30,6 +31,11 @@ export function createPublicDomainNotFoundHtml(publicDomainRoute: PublicDomainRo
     const legalLinks = getLegalLinks(content.language)
         .map((item) => `<a href="${escapeHtml(createPublicUrl(item.href))}">${escapeHtml(item.text)}</a>`)
         .join('');
+    const personalStyles = content.appearance === 'personal' ? `
+        body.personal { --surface: ${PAVOL_COLORS.PAPER}; --ink: ${PAVOL_COLORS.INK}; --muted: ${PAVOL_COLORS.MUTED}; --accent: ${PAVOL_COLORS.ACCENT}; --header: ${PAVOL_COLORS.PAPER}; }
+        body.personal :is(h1, .brand) { font-family: Georgia, serif; }
+        body.personal .home { border-radius: .375rem; }
+` : '';
 
     return `<!doctype html>
 <html lang="${content.language}">
@@ -68,7 +74,7 @@ export function createPublicDomainNotFoundHtml(publicDomainRoute: PublicDomainRo
         .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
         .footer-inner p { margin: 0; color: var(--muted); font-size: 14px; }
         @media (max-width: 680px) { .header-inner { align-items: flex-start; flex-direction: column; padding-block: 16px; } main { padding-block: 72px; } }
-    </style>
+${personalStyles}    </style>
 </head>
 <body class="${content.appearance}">
     <header><div class="wrap header-inner">

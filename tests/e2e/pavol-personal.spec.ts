@@ -30,6 +30,16 @@ for (const SITE of PERSONAL_SITES) {
     const SITE_URL = new URL(LOCAL_SERVER_URL);
     SITE_URL.hostname = SITE.hostname;
 
+    test(`${SITE.hostname} shares the lined drop palette across personal subpages`, async ({ page }) => {
+        for (const path of ['/articles', '/podcasts', '/projects', '/talks', '/gallery', '/training', '/avatar', '/avatar/full-time', '/avatar/context', '/avatar/legal']) {
+            const response = await page.goto(new URL(path, SITE_URL).toString(), { waitUntil: 'domcontentloaded' });
+            expect(response?.status(), path).toBe(200);
+            await expect(page.locator('body')).toHaveClass(/\bpavol-theme\b/);
+            await expect(page.locator('.pavol-site, .article-site[data-publication="personal"]')).toHaveCSS('background-color', 'rgb(250, 248, 243)');
+            await expect(page.getByRole('heading', { level: 1, includeHidden: true }).first()).toHaveCSS('font-family', /Pavol Fraunces/);
+        }
+    });
+
     test(`${SITE.hostname} shows the lined cyan drop on desktop and mobile`, async ({ page }) => {
         await page.goto(SITE_URL.toString());
         const HERO = page.getByRole('region', { name: CONTENT.hero.title, exact: true });

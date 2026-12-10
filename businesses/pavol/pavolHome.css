@@ -1,35 +1,5 @@
-/* The selected personal homepage treatment. Archive and avatar layouts keep their own theme. */
-.pavol-home {
-    --pavol-paper: #faf8f3;
-    --pavol-ink: #163b48;
-    --pavol-accent: #006474;
-    --pavol-muted: #426872;
-    --pavol-border: #d1e0e1;
-    --pavol-warm: #eaf2ef;
-    --pavol-drop-fill: #69dce3;
-    --pavol-drop-offset: #c0e9ed;
-    --pavol-gold: var(--pavol-drop-fill);
-    --pavol-display: 'Pavol Fraunces', Georgia, serif;
-    --message-chat-top-clearance: 5.5rem;
-    font-family: 'Pavol Manrope', var(--font-inter), system-ui, sans-serif;
-}
-
-.pavol-home :is(.pavol-hero-name, .pavol-wordmark, .pavol-section-title) {
-    font-family: var(--pavol-display);
-    font-weight: 520;
-}
-
-.pavol-home .pavol-header .pavol-wordmark {
-    gap: .375rem;
-    font-size: 1.0625rem;
-    line-height: 1.15;
-    letter-spacing: -.025em;
-}
-
-.pavol-home .pavol-header .pavol-wordmark img {
-    width: 2.25rem;
-    height: 2.25rem;
-}
+/* Layout for the selected portrait and the homepage sections. Palette tokens live in layout.ts. */
+.pavol-home { --message-chat-top-clearance: 5.5rem; }
 
 .pavol-home .pavol-hero {
     padding-block: calc(5rem + clamp(1.65rem, 4.5vw, 4rem)) clamp(1.5rem, 4vw, 3.5rem);
@@ -77,18 +47,10 @@
     margin-top: 1.25rem;
 }
 
-.pavol-home :is(.pavol-hero-button, .pavol-header .pavol-primary-button) {
+.pavol-home .pavol-hero-button {
     border-radius: .375rem;
     font-weight: 750;
 }
-
-.pavol-home .pavol-primary-button {
-    background: var(--pavol-accent);
-    box-shadow: none;
-    transition: background-color .18s ease;
-}
-
-.pavol-home .pavol-primary-button:hover { background: var(--pavol-ink); }
 
 .pavol-home .pavol-hero-avatar-button {
     border-color: color-mix(in srgb, var(--pavol-accent) 48%, var(--pavol-paper));
@@ -135,14 +97,14 @@
 }
 
 .pavol-drop-cast {
-    background: var(--pavol-drop-offset);
+    background: var(--pavol-offset);
     transform: translate(1%, 3%) rotate(-7deg);
 }
 
 .pavol-drop-face {
     isolation: isolate;
     border-radius: 32% 54% 46% 31%;
-    background: var(--pavol-drop-fill);
+    background: var(--pavol-highlight);
 }
 
 .pavol-drop-face::before,
@@ -189,16 +151,11 @@
     .pavol-hero-badge { margin-top: 1.15rem; }
 }
 
-@media (max-width: 639px) {
-    .pavol-home .pavol-header .pavol-wordmark { font-size: .9375rem; }
-    .pavol-home .pavol-header .pavol-wordmark img { width: 1.9375rem; height: 1.9375rem; }
-}
-
 /* Preserve the existing homepage sections while carrying the new paper and ink through them. */
-.pavol-home :is(.pavol-recording-features .pavol-featured-recording, #services article, .pavol-home-testimonial, .pavol-contact-form) {
+.pavol-home :is(.pavol-recording-features .pavol-featured-recording, #services article, .pavol-home-testimonial) {
     border: 1px solid var(--pavol-border);
-    background: linear-gradient(180deg, #fffdfa, #f1f5f2);
-    box-shadow: 0 24px 48px -36px rgb(22 59 72 / 22%);
+    background: linear-gradient(180deg, var(--pavol-raised), var(--pavol-panel));
+    box-shadow: 0 24px 48px -36px color-mix(in srgb, var(--pavol-ink) 22%, transparent);
 }
 
 .pavol-home :is(.pavol-recording-features .pavol-featured-recording, #services article) {
@@ -209,7 +166,7 @@
 .pavol-home :is(.pavol-recording-features .pavol-featured-recording, #services article):hover {
     transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--pavol-accent) 30%, var(--pavol-paper));
-    box-shadow: 0 30px 56px -32px rgb(22 59 72 / 28%);
+    box-shadow: 0 30px 56px -32px color-mix(in srgb, var(--pavol-ink) 28%, transparent);
 }
 
 .pavol-home #services .grid { counter-reset: pavol-service; }
@@ -242,14 +199,7 @@
 }
 
 .pavol-home .pavol-home-testimonial figcaption img {
-    box-shadow: 0 0 0 3px #fffdfa, 0 0 0 4px var(--pavol-border);
-}
-
-.pavol-home .pavol-contact-form { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: 1.75rem; }
-.pavol-home .pavol-contact-form :is(input, textarea) { transition: border-color .2s ease, box-shadow .2s ease; }
-.pavol-home .pavol-contact-form :is(input, textarea):focus {
-    border-color: var(--pavol-accent);
-    box-shadow: 0 0 0 4px rgb(105 220 227 / 24%);
+    box-shadow: 0 0 0 3px var(--pavol-raised), 0 0 0 4px var(--pavol-border);
 }
 
 @media (prefers-reduced-motion: reduce) {

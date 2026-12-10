@@ -1,11 +1,11 @@
 .appearance {
-    --cookie-surface: #fff;
-    --cookie-text: #0f172a;
-    --cookie-muted: #526176;
-    --cookie-border: #dce4eb;
-    --cookie-accent: #087c98;
+    --cookie-surface: var(--pavol-paper, #fff);
+    --cookie-text: var(--pavol-ink, #0f172a);
+    --cookie-muted: var(--pavol-muted, #526176);
+    --cookie-border: var(--pavol-border, #dce4eb);
+    --cookie-accent: var(--pavol-accent, #087c98);
     --cookie-accent-text: #fff;
-    --cookie-hover: #f1f5f9;
+    --cookie-hover: var(--pavol-warm, #f1f5f9);
     color: var(--cookie-text);
     color-scheme: light;
 }
