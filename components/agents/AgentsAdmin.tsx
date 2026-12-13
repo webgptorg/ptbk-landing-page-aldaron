@@ -61,7 +61,12 @@ export function AgentsAdmin({ selectedAgentId }: { selectedAgentId?: string }) {
             {selectedAgentId && visibleAgents?.length === 0 && <p className="p-5 text-sm text-slate-600">Tento agent už není v katalogu.</p>}
         </div>
         <AdminEditorDialog isOpen={editing !== undefined} onClose={() => setEditing(undefined)} canClose={() => !busy} title={editing ? editing.name : 'Nový agent'} errorMessage={error}>
-            {editing !== undefined && <WorkshopAgentEditor key={editing?.id ?? 'new'} initialValues={editing ? { ...DEFAULT_WORKSHOP_AGENT_VALUES, ...editing } : null} globalOnly isListeningOffered={false} isSaving={busy} onSave={save} onCancel={() => setEditing(undefined)} />}
+            {editing !== undefined && <WorkshopAgentEditor key={editing?.id ?? 'new'} initialValues={editing ? {
+                ...DEFAULT_WORKSHOP_AGENT_VALUES,
+                name: editing.name,
+                bookSource: editing.bookSource,
+                isEnabled: editing.isEnabled,
+            } : null} globalOnly isListeningOffered={false} isSaving={busy} onSave={save} onCancel={() => setEditing(undefined)} />}
         </AdminEditorDialog>
     </div>;
 }
