@@ -66,6 +66,11 @@ referenced agent returns a conflict; disable it or change the reference first.
 
 ## Storage
 
+The shared agent editor and workshop assignments use the same Book validation. Migration
+`2026-12-1300-agent-book-length.sql` removes the upper character limit on `workshop_agents.book_source`
+and keeps the minimum of three characters after trimming. Existing Books and assignments stay intact.
+Request size and model context limits still apply. The short-message length setting is independent.
+
 The existing Supabase project's Storage service is the shared object store. `site-assets` is a private bucket.
 The app uses its Storage API via the existing server-side service key; Supabase also exposes an interoperable S3
 endpoint for other clients. This does not require a second storage subscription or a Vercel Blob store.

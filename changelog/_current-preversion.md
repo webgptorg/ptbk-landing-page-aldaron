@@ -1,5 +1,7 @@
 # Current preversion
 
+- Removed the 50,000-character limit on agent Books in the shared catalogue and workshop editor.
+
 - Added a gated Twenty CRM worker for committed website contacts, community membership, and workshop activity.
   Source records retain their origin and recorded purpose. The worker tracks retries in Supabase independently of
   the existing form writes. The production connection and schedule are configured separately.

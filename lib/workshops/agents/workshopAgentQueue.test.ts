@@ -1,7 +1,8 @@
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { WorkshopAgentJob } from './workshopAgentTypes';
+import { AGENT_VALUES_SCHEMA } from '@/lib/agents/agentModel';
+import { DEFAULT_WORKSHOP_AGENT_VALUES, WORKSHOP_AGENT_WRITE_SCHEMA, type WorkshopAgentJob } from './workshopAgentTypes';
 
 const ROOM_ID = '11111111-1111-4111-8111-111111111111';
 const PARTICIPANT_ID = '22222222-2222-4222-8222-222222222222';
@@ -32,6 +33,7 @@ describe('durable Book agent queue in PostgreSQL', () => {
         await database.exec(BASE_SCHEMA);
         await database.exec(MIGRATION_SQL);
         await database.exec(LIVE_SESSION_PUBLICATION_MIGRATION_SQL);
+        await database.exec(readFileSync('migrations/2026-12-1300-agent-book-length.sql', 'utf8'));
         expect((await database.query<{ origin: string }>('SELECT origin FROM workshop_comments')).rows[0]?.origin).toBe('artificial');
     }, 30_000);
     afterAll(async () => { await database?.close(); });
@@ -71,6 +73,32 @@ describe('durable Book agent queue in PostgreSQL', () => {
         await database.query('INSERT INTO workshop_agent_transcripts (workshop_id, session_id, sequence, body) VALUES ($1, $2, 0, $3)', [ROOM_ID, SESSION_ID, 'We are now writing a unit test.']);
         return (await claimJob())!;
     }
+
+    it('preserves long Books across shared creation, workshop edits and job snapshots', async () => {
+        const bookSource = `Jana\nPERSONA ${'Český text na zkoušku. '.repeat(5_000)}\nRULE Zachovej konec.`;
+        const agent = AGENT_VALUES_SCHEMA.parse({ name: 'Jana', bookSource, isEnabled: true });
+        const created = await database.query<{ id: string; book_source: string }>(
+            'INSERT INTO workshop_agents (name, book_source, is_enabled) VALUES ($1, $2, $3) RETURNING id, book_source',
+            [agent.name, agent.bookSource, agent.isEnabled],
+        );
+        expect(created.rows[0]!.book_source).toBe(bookSource);
+        const updatedSource = `${bookSource}\nRULE Doplněno na workshopu.`;
+        const edit = WORKSHOP_AGENT_WRITE_SCHEMA.parse({ ...DEFAULT_WORKSHOP_AGENT_VALUES, ...agent, bookSource: updatedSource });
+        await database.query('SELECT save_workshop_agent($1, $2, $3, $4, $5, $6, $7, $8, $9)', [
+            ROOM_ID, created.rows[0]!.id, edit.name, edit.bookSource, edit.isEnabled, edit.isReplyEnabled,
+            edit.isListening, edit.replyCooldownSeconds, edit.questionIntervalSeconds,
+        ]);
+        await createComment();
+        expect((await claimJob())?.book_source).toBe(updatedSource);
+    });
+
+    it('still rejects Books with fewer than three characters after trimming', async () => {
+        const agent = { name: 'Jana', bookSource: '  ab  ', isEnabled: true };
+        expect(AGENT_VALUES_SCHEMA.safeParse(agent).success).toBe(false);
+        expect(WORKSHOP_AGENT_WRITE_SCHEMA.safeParse({ ...DEFAULT_WORKSHOP_AGENT_VALUES, ...agent }).success).toBe(false);
+        await expect(database.query('INSERT INTO workshop_agents (name, book_source) VALUES ($1, $2)', [agent.name, agent.bookSource]))
+            .rejects.toMatchObject({ code: '23514' });
+    });
 
     it('queues only approval, in both room kinds, without backfilling history', async () => {
         await createComment();

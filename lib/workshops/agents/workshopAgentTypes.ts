@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AGENT_VALUES_SCHEMA } from '@/lib/agents/agentModel';
 
 export const WORKSHOP_AGENT_TABLE_NAME = 'workshop_agents';
 export const WORKSHOP_AGENT_ASSIGNMENT_TABLE_NAME = 'workshop_agent_assignments';
@@ -9,10 +10,7 @@ export const WORKSHOP_AGENT_AUDIO_CHUNK_MILLISECONDS = 15_000;
 export const MAXIMAL_WORKSHOP_AGENT_AUDIO_BYTES = 2 * 1024 * 1024;
 export const WORKSHOP_AGENT_AUDIO_MIME_TYPES = ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav'] as const;
 
-export const WORKSHOP_AGENT_WRITE_SCHEMA = z.object({
-    name: z.string().trim().min(1).max(200),
-    bookSource: z.string().trim().min(3).max(50_000),
-    isEnabled: z.boolean(),
+export const WORKSHOP_AGENT_WRITE_SCHEMA = AGENT_VALUES_SCHEMA.extend({
     isReplyEnabled: z.boolean(),
     isListening: z.boolean(),
     replyCooldownSeconds: z.number().int().min(15).max(3600),

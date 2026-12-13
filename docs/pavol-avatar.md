@@ -62,7 +62,7 @@ the owner-requested personal avatar of 16 November 2026. It preserves his voice,
 documented positions, synthetic examples and public reference links. It excludes private source URLs,
 personal/family facts, internal commercial arrangements, infrastructure and client records. Text instructions
 alone cannot protect information given to a public model; the private original is not deployed or sent to it.
-The seed fits the existing 50,000-character editor/validation limit and compiles with the actual site runtime.
+The seed compiles with the site runtime. The avatar uses the [shared Book validation rules](messages.md#storage).
 
 The database Book is the runtime authority, not a bundled fallback. `ON CONFLICT DO NOTHING` preserves
 subsequent admin edits and disabled state. No existing agent is updated. The original uniquely named
