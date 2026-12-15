@@ -9,8 +9,24 @@ import { getPersonalDataConsentNote } from '@/lib/legal/personalDataConsentNotes
 import { useSiteLocale } from './LocaleProvider';
 import s from './inline-contact.module.css';
 
+type ContactFormCopy = {
+    title: string;
+    description: string;
+    messageLabel: string;
+    submitLabel: string;
+    successDetails: string;
+    noteTopic: string;
+};
+
+type InlineContactFormProps = {
+    partnership?: boolean;
+    sectionId?: string;
+    className?: string;
+    copy?: ContactFormCopy;
+};
+
 /** A permanent contact form using the same contact collection as the existing modal. */
-export function InlineContactForm({ partnership = false }: { partnership?: boolean }) {
+export function InlineContactForm({ partnership = false, sectionId, className, copy }: InlineContactFormProps) {
     const { locale, path } = useSiteLocale();
     const en = locale === 'en';
     const id = useId();
@@ -40,7 +56,7 @@ export function InlineContactForm({ partnership = false }: { partnership?: boole
                 placeName: 'new-website-contact',
                 language: locale,
                 note: [
-                    partnership ? 'Partnerství — kontaktní formulář' : 'Promptbook — kontaktní formulář',
+                    copy?.noteTopic ?? (partnership ? 'Partnerství — kontaktní formulář' : 'Promptbook — kontaktní formulář'),
                     message.trim(),
                     'Zájemce požádal o kontakt k tomuto tématu. Nejde o přihlášení k newsletteru.',
                 ].filter(Boolean).join('\n'),
@@ -56,16 +72,16 @@ export function InlineContactForm({ partnership = false }: { partnership?: boole
         }
     }
 
-    return <section className={s.section} aria-labelledby={`${id}-title`}>
+    return <section id={sectionId} tabIndex={sectionId ? -1 : undefined} className={className ? `${s.section} ${className}` : s.section} aria-labelledby={`${id}-title`}>
         <div className={s.intro}>
-            <h2 id={`${id}-title`}>{en ? 'Write to us' : 'Napište nám'}</h2>
-            <p>{en ? 'Tell us what you need help with.' : 'S čím Vám můžeme pomoci?'}</p>
+            <h2 id={`${id}-title`}>{copy?.title ?? (en ? 'Write to us' : 'Napište nám')}</h2>
+            <p>{copy?.description ?? (en ? 'Tell us what you need help with.' : 'S čím Vám můžeme pomoci?')}</p>
         </div>
         <form className={s.form} onSubmit={submit} aria-labelledby={`${id}-title`} aria-busy={busy} data-testid="inline-contact-form">
             {done ? <div className={s.success} role="status">
                 <Check size={26} aria-hidden="true"/>
                 <h3>{en ? 'Thank you. We’ll be in touch.' : 'Děkujeme. Ozveme se Vám.'}</h3>
-                <p>{en ? 'Your message is saved in our contact system.' : 'Vaše zpráva je v našem kontaktním systému.'}</p>
+                <p>{copy?.successDetails ?? (en ? 'Your message is saved in our contact system.' : 'Vaše zpráva je v našem kontaktním systému.')}</p>
             </div> : <>
                 <div className={s.fields}>
                     <label htmlFor={`${id}-name`}>{en ? 'Name (optional)' : 'Jméno (nepovinné)'}
@@ -75,14 +91,14 @@ export function InlineContactForm({ partnership = false }: { partnership?: boole
                         <input id={`${id}-email`} name="email" type="email" autoComplete="email" required maxLength={254} value={email} disabled={busy} onChange={event => setEmail(event.target.value)}/>
                     </label>
                 </div>
-                <label htmlFor={`${id}-message`}>{en ? 'Message (optional)' : 'Zpráva (nepovinné)'}
+                <label htmlFor={`${id}-message`}>{copy?.messageLabel ?? (en ? 'Message (optional)' : 'Zpráva (nepovinné)')}
                     <textarea id={`${id}-message`} name="message" rows={4} maxLength={2000} value={message} disabled={busy} onChange={event => setMessage(event.target.value)}/>
                 </label>
                 <p className={s.consent}>{consent.prefix}<Link href={path('soukromi')}>{consent.privacyPolicyLinkText}</Link>{en ? '. We use your details to respond to this request.' : '. Údaje použijeme k vyřízení této žádosti.'}</p>
                 {error && <p className={s.error} role="alert">{error}</p>}
                 <button type="submit" disabled={busy}>
                     {busy && <Loader2 size={18} className={s.spinner} aria-hidden="true"/>}
-                    {busy ? (en ? 'Sending…' : 'Odesílám…') : (en ? 'Send message' : 'Odeslat zprávu')}
+                    {busy ? (en ? 'Sending…' : 'Odesílám…') : copy?.submitLabel ?? (en ? 'Send message' : 'Odeslat zprávu')}
                     <ArrowUpRight size={18} aria-hidden="true"/>
                 </button>
             </>}

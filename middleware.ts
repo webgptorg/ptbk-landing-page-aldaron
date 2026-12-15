@@ -15,7 +15,7 @@ import {
 import { createPublicDomainNotFoundHtml } from './lib/domains/publicDomainNotFound';
 import { createPublicDomainRobotsText, createPublicDomainSitemapXml } from './lib/domains/publicDomainMetadata';
 import { getPreferredHomepageLanguage } from './lib/homepage-language';
-import { isNewSitePublicPath, isPromptbookBillingPagePath } from './businesses/new/siteConfig';
+import { AUTOMATION_PREVIEW_PATHS, isNewSitePublicPath, isPromptbookBillingPagePath } from './businesses/new/siteConfig';
 import { getPublicShortcodeLinkOnHostname } from './lib/shortener/shortcodeLinkMiddleware';
 import { SHORTCODE_LINK_HOST_HEADER } from './lib/shortener/shortcodeLinkDomains';
 import { STORY_ROOM_PATH } from './lib/workshops/storyRoomPaths';
@@ -200,6 +200,13 @@ export async function middleware(request: NextRequest) {
     }
 
     const { pathname } = request.nextUrl;
+    const automationLocale = pathname === AUTOMATION_PREVIEW_PATHS.cs ? 'cs'
+        : pathname === AUTOMATION_PREVIEW_PATHS.en ? 'en' : null;
+    if (automationLocale) {
+        requestHeaders.set('x-promptbook-page-language', automationLocale);
+        return NextResponse.next({ request: { headers: requestHeaders } });
+    }
+
     if (isPromptbookBillingPagePath(pathname)) {
         requestHeaders.set('x-promptbook-page-language', 'cs');
         requestHeaders.set('x-promptbook-private-billing', '1');
