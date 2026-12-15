@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { LeadCaptureProvider } from './LeadCapture';
 import { NewLandingPage } from './NewLandingPage';
+import { AutomationLandingPage, automationPreviewMetadata } from './AutomationLandingPage';
 import { OpenSourcePage } from './OpenSourcePage';
 import { AgendaPage, ComparisonsPage, ComparisonPage, PricingPage, StoryPage, SecurityPage, FaqPage } from './InformationPages';
 import { NewLegalPage } from './NewLegalPage';
@@ -31,6 +32,24 @@ function text(node: ReactNode) { const element = document.createElement('div'); 
 // People keep their names in either language; only untranslated surrounding prose is a defect.
 const remainingCzech = (value: string) => ['Jiří Jahn', 'Pavol Hejný', 'Jiří', 'Tomáš Studeník', 'Jan Šedo', 'Tereza Texlová', 'VŠEM', 'Šimon Podhajský', 'Šimon', 'Lucie Benešová', 'ŠP'].reduce((text, name) => text.replaceAll(name, ''), value).match(/[^.!?\n]*[čďěňřšťůž][^.!?\n]*/gi) ?? [];
 describe('bilingual launch site', () => {
+    it.each(['cs', 'en'] as const)('shows readable workflow examples and keeps the discovery preview unlisted in %s', locale => {
+        const page = document.createElement('div');
+        page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
+        const examples = page.querySelectorAll('details[name="automation-examples"]');
+        expect(examples).toHaveLength(6);
+        expect(Array.from(examples).filter(item => item.hasAttribute('open'))).toEqual([examples[0]]);
+        for (const example of Array.from(examples)) {
+            const steps = Array.from(example.querySelectorAll('dd'), step => step.textContent?.trim());
+            expect(steps).toHaveLength(3);
+            expect(steps.every(Boolean)).toBe(true);
+        }
+        expect(examples[0].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
+        expect(page.querySelector('[data-promptbook-robot]')).not.toBeNull();
+        expect(page.querySelector('main a[href="#discovery"]')).not.toBeNull();
+        expect(page.querySelector('#discovery input[type=email][required]')).not.toBeNull();
+        expect(page.querySelector('[data-plan], a[href*="/pricing"]')).toBeNull();
+        expect(automationPreviewMetadata(locale).robots).toMatchObject({ index: false, follow: false });
+    });
     it('keeps language paths and complete calculation state across language changes', () => {
         expect(localeFromPath('/en/pricing')).toBe('en');
         expect(localeFromPath('/engine')).toBe('cs');

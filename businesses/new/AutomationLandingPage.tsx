@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ChevronDown } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { SITE_METADATA } from '@/lib/metadata/site-metadata';
 import { OPEN_GRAPH_LOCALE_BY_LANGUAGE, ORGANIZATION_LEGAL_NAME } from '@/lib/metadata/site-config';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
+import { AutomationExamples } from './AutomationExamples';
+import { AutomationIllustration } from './AutomationIllustration';
+import { HeroUnderline } from './HeroUnderline';
 import { InlineContactForm } from './InlineContactForm';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { TechnologyIncubation } from './TechnologyIncubation';
@@ -54,36 +57,18 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
 
                 <main id="automation-content" tabIndex={-1}>
                     <section className={`${s.wrap} ${s.hero}`} aria-labelledby="automation-title">
-                        <h1 id="automation-title">{copy.heroTitle}</h1>
-                        <p>{copy.heroBody}</p>
-                        <a className={s.primary} href="#discovery">{copy.heroAction}<ArrowDown size={17} aria-hidden="true" /></a>
+                        <AutomationIllustration />
+                        <div>
+                            <h1 id="automation-title">
+                                {copy.heroTitle}{' '}
+                                <span className={s.accent}>{copy.heroAccent}<HeroUnderline generation={0} locale={locale} /></span>
+                            </h1>
+                            <p>{copy.heroBody}</p>
+                            <a className={s.primary} href="#discovery">{copy.heroAction}<ArrowDown size={17} aria-hidden="true" /></a>
+                        </div>
                     </section>
 
-                    <section className={`${s.wrap} ${s.examples}`} id="examples" aria-labelledby="examples-title">
-                        <h2 id="examples-title">{copy.examplesTitle}</h2>
-                        {copy.examples.map((example, index) => (
-                            <details className={s.example} key={example.title} name="automation-examples" open={index === 0}>
-                                <summary>
-                                    {example.title}
-                                    <ChevronDown size={20} aria-hidden="true" />
-                                </summary>
-                                <dl className={s.exampleSteps}>
-                                    <div>
-                                        <dt>{copy.exampleLabels.input}</dt>
-                                        <dd>{example.input}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>{copy.exampleLabels.output}</dt>
-                                        <dd>{example.output}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>{copy.exampleLabels.review}</dt>
-                                        <dd>{example.review}</dd>
-                                    </div>
-                                </dl>
-                            </details>
-                        ))}
-                    </section>
+                    <AutomationExamples locale={locale} />
 
                     <div className={s.contactBand}>
                         <InlineContactForm sectionId="discovery" className={`${s.wrap} ${s.contact}`} copy={copy.form} showName={false} />

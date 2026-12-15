@@ -1,0 +1,101 @@
+import {
+    ArrowRight, BookOpen, CalendarDays, ChevronDown, CircleAlert, ClipboardList, FileCheck2, FileText,
+    Globe2, LampDesk, Mail, MessageSquareText, Mic, Paperclip, Podcast, Users, UserRound, UserRoundCheck,
+} from 'lucide-react';
+import { automationCopy } from './automationCopy';
+import type { SiteLocale } from './localization';
+import s from './automation.module.css';
+
+type Example = (typeof automationCopy)[SiteLocale]['examples'][number];
+
+const icons = {
+    order: [FileCheck2, Paperclip, Mail],
+    website: [Globe2, Mail, Globe2],
+    supplier: [BookOpen, FileText, BookOpen],
+    meeting: [Mic, Mic, ClipboardList],
+    proposal: [Users, MessageSquareText, Mail],
+    podcast: [Podcast, Mic, MessageSquareText],
+} as const;
+
+function AudioExcerpt() {
+    const peaks = [3, 5, 2, 6, 9, 4, 8, 3, 5, 10, 7, 4, 6, 2, 3, 7, 10, 5, 3, 6, 8, 2, 5, 3];
+    return (
+        <svg className={s.waveform} viewBox="0 0 96 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            {peaks.map((height, i) => <path key={i} d={`M${2 + 4 * i} ${12 - height}v${2 * height}`} />)}
+        </svg>
+    );
+}
+
+function Result({ example }: { example: Example }) {
+    switch (example.kind) {
+        case 'website':
+            return <div className={s.product}>
+                <LampDesk size={42} strokeWidth={1.3} aria-hidden="true" />
+                <div>{example.output}<span className={s.stock}>{example.availability}</span></div>
+            </div>;
+        case 'supplier':
+            return <>{example.output}
+                <span className={s.change}>
+                    <del>{example.before}</del><ArrowRight size={16} aria-hidden="true" /><ins>{example.after}</ins>
+                </span>
+            </>;
+        case 'meeting':
+            return <>{example.output}
+                <span className={s.task}>
+                    <UserRound size={15} aria-hidden="true" />{example.owner}
+                    <CalendarDays size={15} aria-hidden="true" />{example.due}
+                </span>
+            </>;
+        default:
+            return example.output;
+    }
+}
+
+/** Real text stays readable when the miniature documents stack on narrow screens. */
+export function AutomationExamples({ locale }: { locale: SiteLocale }) {
+    const copy = automationCopy[locale];
+    return (
+        <section className={`${s.wrap} ${s.examples}`} id="examples" aria-labelledby="examples-title">
+            <h2 id="examples-title">{copy.examplesTitle}</h2>
+            {copy.examples.map((example, index) => {
+                const [Icon, Source, Output] = icons[example.kind];
+                return (
+                    <details className={s.example} key={example.kind} name="automation-examples" open={index === 0}>
+                        <summary>
+                            <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+                            {example.title}
+                            <ChevronDown size={20} aria-hidden="true" />
+                        </summary>
+                        <dl className={s.exampleSteps}>
+                            <div className={s.paper}>
+                                <dt>
+                                    <Source size={16} aria-hidden="true" />{example.inputTitle}
+                                    {example.kind === 'meeting' && <span className={s.recording}>08:24</span>}
+                                    {example.kind === 'podcast' && <span className={s.recording}>12:08</span>}
+                                </dt>
+                                <dd>
+                                    {example.kind === 'podcast' && <AudioExcerpt />}
+                                    {example.input}
+                                    {example.kind === 'order' && <span className={s.missing}>
+                                        <CircleAlert size={15} aria-hidden="true" />{example.missing}
+                                    </span>}
+                                </dd>
+                            </div>
+                            <div className={`${s.paper} ${s.result}`}>
+                                <dt>
+                                    <Output size={16} aria-hidden="true" />
+                                    <span>Promptbook · {example.outputTitle}</span>
+                                </dt>
+                                <dd><Result example={example} /></dd>
+                            </div>
+                            <div className={s.review}>
+                                <dt><UserRoundCheck size={18} aria-hidden="true" />{copy.reviewLabel}</dt>
+                                <dd>{example.review}</dd>
+                            </div>
+                        </dl>
+                    </details>
+                );
+            })}
+        </section>
+    );
+}
