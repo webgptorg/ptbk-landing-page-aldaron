@@ -26,7 +26,10 @@ const STATUS = {
 
 const OVERVIEW_FEATURES = [
     { id: 'useCase', label: { cs: 'Hodí se pro', en: 'Best suited for' } },
-    ...COMPARISON_ROWS,
+    ...([
+        'runtime', 'workspace', 'trust', 'credentials', 'integrations', 'model',
+        'harnesses', 'automation', 'continuity', 'remote',
+    ] as const).map(id => COMPARISON_ROWS.find(row => row.id === id)!),
 ] as const;
 
 function MetricCell({ value, locale }: { value: ComparisonValue; locale: SiteLocale }) {
@@ -42,7 +45,7 @@ function MetricCell({ value, locale }: { value: ComparisonValue; locale: SiteLoc
     </td>;
 }
 
-export function ComparisonTable() {
+export function ComparisonTable({ items = COMPARISONS }: { items?: readonly Comparison[] } = {}) {
     const { locale, path } = useSiteLocale();
     const cs = locale === 'cs';
     const appTerms = getPromptbookAppTerms(locale);
@@ -66,12 +69,12 @@ export function ComparisonTable() {
         </p>
         <div className={`${s.tableScroll} ${s.overviewScroll}`} role="region" aria-labelledby="comparison-table-title" aria-describedby="comparison-table-hint" tabIndex={0}>
             <table className={`${s.comparisonTable} ${s.overviewTable}`} aria-labelledby="comparison-table-title"
-                style={{ '--comparison-tool-count': COMPARISONS.length + 2 } as CSSProperties}>
+                style={{ '--comparison-tool-count': items.length + 2 } as CSSProperties}>
                 <thead><tr>
                     <th scope="col">{cs ? 'Parametr' : 'Feature'}</th>
                     <th scope="col"><Link href={path('pricing')}>Promptbook App</Link></th>
                     <th scope="col"><Link href={path('open-source')}>Promptbook Open Source</Link></th>
-                    {COMPARISONS.map(item => <th scope="col" key={item.slug}>
+                    {items.map(item => <th scope="col" key={item.slug}>
                         <Link href={path(`srovnani/${item.slug}`)}>{item.name}<ArrowUpRight size={13} aria-hidden="true" /></Link>
                     </th>)}
                 </tr></thead>
@@ -80,13 +83,13 @@ export function ComparisonTable() {
                         <th scope="row">{row.label[locale]}</th>
                         <MetricCell value={PROMPTBOOK_SUMMARY[row.id]} locale={locale} />
                         <MetricCell value={PUBLIC_ENGINE_SUMMARY[row.id]} locale={locale} />
-                        {COMPARISONS.map(item => <MetricCell key={item.slug} value={item.summary[row.id]} locale={locale} />)}
+                        {items.map(item => <MetricCell key={item.slug} value={item.summary[row.id]} locale={locale} />)}
                     </tr>)}
                     {COMMERCIAL_ROWS.map(row => <tr key={row.id}>
                         <th scope="row">{row[locale]}</th>
                         <MetricCell value={appTerms[row.id]} locale={locale} />
                         <MetricCell value={PUBLIC_ENGINE_TERMS[row.id]} locale={locale} />
-                        {COMPARISONS.map(item => {
+                        {items.map(item => {
                             const terms = ALTERNATIVE_COMMERCIAL_TERMS[item.slug];
                             return <MetricCell key={item.slug} value={row.id === 'price' ? displayComparisonPrice(terms.price, locale, priceMode) : terms[row.id]} locale={locale} />;
                         })}
@@ -112,7 +115,7 @@ export function ComparisonTable() {
             <ul>
                 <li><Link href={path('pricing')}>Promptbook App ↗</Link></li>
                 <li><Link href={getLegalPagePath('engineLicense', locale)}>Promptbook Open Source ↗</Link></li>
-                {COMPARISONS.map(item => <li key={item.slug}><a href={ALTERNATIVE_COMMERCIAL_TERMS[item.slug].source}>{item.name} ↗</a></li>)}
+                {items.map(item => <li key={item.slug}><a href={ALTERNATIVE_COMMERCIAL_TERMS[item.slug].source}>{item.name} ↗</a></li>)}
             </ul>
         </details>
     </section>;

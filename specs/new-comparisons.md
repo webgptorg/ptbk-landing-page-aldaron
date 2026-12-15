@@ -1,5 +1,9 @@
 # Srovnání alternativ
 
+## Revize 16. prosince 2026: firemní automatizace a IT
+
+Přehled i patička staví do popředí alternativy pro automatizaci firemních agend: n8n, Make, Microsoft Copilot Studio, Google Workspace a Paperclip; vlastní řešení a člověk zůstávají samostatné přístupy. Další obecné AI asistenty a vývojářské nástroje lze rozbalit v kartách nebo přidat do tabulky; jejich detailové URL a data poradce se zachovávají. Toto rozdělení je redakční prioritou, nikoli tvrzením, že ostatní nástroje nejsou použitelné ve firmách. Tabulka ve výchozím pohledu upřednostňuje umístění enginu a dat, hranice důvěry, přístupy, integrace a modely; ceny a zdroje odpovídají právě zobrazeným sloupcům. Úvod klade otázky pro prověření nasazení, přístupů, údržby a pilotu, nikoli nedoložené sliby o SSO, auditu nebo SLA. Revize nemění ověřené hodnoty, zdroje ani data jejich kontroly.
+
 Patička webu má v češtině i angličtině sekci **Promptbook versus**. Nadpis přehledu, jeho metadata, první odkaz i návrat z detailu používají název **Promptbook versus**; nejde o úplný seznam nástrojů. První odkaz vede na společnou tabulku `/[locale]/srovnani`, následuje šest přímých odkazů. Každá alternativa má vlastní stránku `/[locale]/srovnani/{slug}`. Z tabulky se na detail přechází přes název nástroje. Záhlaví detailu vede zpět na společnou tabulku.
 
 Detail začíná dvěma konkrétními situacemi, kdy zvolit Promptbook a kdy druhý nástroj. Kompaktní tabulka ukazuje vlastní provoz, práci při vypnutém počítači, umístění dat, AI modely a plánované úlohy. V každém detailu je zvýrazněn jeden doložitelný rozdíl ve prospěch Promptbooku. U alternativ s vlastním provozem porovnává ukládání úkolů a chatů jako souborů projektu v Gitu. Stavy mají ikonu i text a podmínka je vidět přímo v buňce. Delší vysvětlení je rozbalitelné pod tabulkou.

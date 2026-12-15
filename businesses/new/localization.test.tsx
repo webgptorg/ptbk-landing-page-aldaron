@@ -14,7 +14,7 @@ import { NewLegalPage } from './NewLegalPage';
 import { ComparisonTable } from './ComparisonTable';
 import { EconomicsCalculator } from './EconomicsCalculator';
 import { createCalculationPdfDefinition } from './calculationPdf';
-import { COMPARISONS, COMPARISON_ROWS, REBORN_SOURCE } from './comparisons';
+import { BUSINESS_COMPARISONS, OTHER_COMPARISONS, COMPARISONS, COMPARISON_ROWS, REBORN_SOURCE } from './comparisons';
 import { NewSiteShell } from './NewSiteShell';
 import { SCENARIOS, calculateEconomics, type ScenarioId } from './economics';
 import { calculationShareUrl, defaultCalculatorState, parseCalculatorState } from './calculatorState';
@@ -242,6 +242,30 @@ describe('bilingual launch site', () => {
         expect(price.querySelectorAll('a')).toHaveLength(0);
         expect(element.querySelectorAll('details a[href^="https://"]')).toHaveLength(COMPARISONS.length);
     });
+    it.each(['cs', 'en'] as const)('prioritizes company automation and retains other tools on demand in %s', locale => {
+        expect(BUSINESS_COMPARISONS.map(item => item.slug)).toEqual([
+            'n8n', 'make', 'microsoft-copilot-studio', 'google-workspace', 'paperclip',
+        ]);
+        expect(new Set([...BUSINESS_COMPARISONS, ...OTHER_COMPARISONS])).toEqual(new Set(COMPARISONS));
+        const overview = document.createElement('div');
+        overview.innerHTML = html(<ComparisonsPage />, locale);
+        for (const { slug } of BUSINESS_COMPARISONS) {
+            const link = overview.querySelector(`a[href="/${locale}/srovnani/${slug}"]`);
+            expect(link).not.toBeNull();
+            expect(link?.closest('details')).toBeNull();
+        }
+        for (const { slug } of OTHER_COMPARISONS) {
+            const link = overview.querySelector(`a[href="/${locale}/srovnani/${slug}"]`);
+            expect(link?.closest('details:not([open])')).not.toBeNull();
+        }
+        const matrix = document.createElement('div');
+        matrix.innerHTML = html(<ComparisonTable items={BUSINESS_COMPARISONS} />, locale);
+        expect(matrix.querySelectorAll('thead th')).toHaveLength(BUSINESS_COMPARISONS.length + 3);
+        expect(matrix.querySelectorAll('details a[href^="https://"]')).toHaveLength(BUSINESS_COMPARISONS.length);
+        for (const row of matrix.querySelectorAll('tbody tr')) {
+            expect(row.querySelectorAll('td')).toHaveLength(BUSINESS_COMPARISONS.length + 2);
+        }
+    });
     it.each(['cs', 'en'] as const)('mounts the adviser only in the comparison overview in %s', locale => {
         const overview = document.createElement('div'); overview.innerHTML = html(<ComparisonsPage />, locale);
         expect(overview.querySelector('h1')?.textContent).toBe('Promptbook versus');
@@ -250,13 +274,14 @@ describe('bilingual launch site', () => {
         const detail = document.createElement('div'); detail.innerHTML = html(<ComparisonPage slug="n8n" />, locale);
         expect(detail.querySelector(`button[aria-label="${label}"]`)).toBeNull();
     });
-    it('shows six comparisons and an overview link in the footer and renders sourced details in both languages', () => {
+    it('shows business comparisons and an overview link in the footer and renders sourced details in both languages', () => {
         const shell = document.createElement('div');
         shell.innerHTML = renderToStaticMarkup(<NewSiteShell><div /></NewSiteShell>);
         const nav = shell.querySelector('footer nav[aria-label="Promptbook versus"]');
         expect(Array.from(nav?.querySelectorAll('a') ?? [], link => link.getAttribute('href'))).toEqual([
             '/en/srovnani',
-            ...COMPARISONS.slice(0, 6).map(({ slug }) => `/en/srovnani/${slug}`),
+            ...BUSINESS_COMPARISONS.map(({ slug }) => `/en/srovnani/${slug}`),
+            '/en/srovnani/vlastni-reseni',
         ]);
         expect(nav?.querySelector('a[href="/en/srovnani"]')?.textContent).toBe('Promptbook versus');
 

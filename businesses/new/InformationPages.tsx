@@ -123,7 +123,7 @@ export function ComparisonsPage() {
 
     return <>
         <PageIntro title={'Promptbook versus'}>
-            {cs ? 'Vyberte podle práce, kterou potřebujete dlouhodobě zajistit. Podrobné parametry a zdroje najdete o krok dál.' : 'Choose by the ongoing responsibility you need to cover. Detailed parameters and sources are one step away.'}
+            {cs ? 'Srovnejte způsoby automatizace opakovaných firemních procesů. Kdy dává smysl workflow, tým AI agentů nebo vlastní vývoj?' : 'Compare ways to automate recurring business processes. When does a workflow, a team of AI agents or custom development make sense?'}
         </PageIntro>
         <ComparisonOverview />
         <SiteAgentChat embedId="comparison" language={locale} />

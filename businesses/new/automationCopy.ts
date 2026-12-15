@@ -95,7 +95,7 @@ export const automationCopy = {
                 ['Objednávky ze stejného formuláře', 'Pokud stačí přenést položky do skladu a poslat potvrzení, můžete si oba kroky propojit v Make nebo n8n.'],
                 ['Objednávky z různých e-mailů a příloh', 'Ukážete nám pár skutečných objednávek. V Promptbooku nastavíme, kde hledat údaje, co zapsat automaticky a které nejasnosti vám předat.'],
             ],
-            more: 'Všechna srovnání',
+            more: 'Porovnat firemní alternativy',
         },
         references: {
             title: 'Reference',
@@ -285,7 +285,7 @@ export const automationCopy = {
                 ['Orders from a standard form', 'If you just need to copy order items into your inventory system and send a confirmation, you can connect those steps in Make or n8n.'],
                 ['Orders in different emails and attachments', 'Show us a few real orders. We’ll set up Promptbook to find the details, record complete orders and flag anything that needs your judgment.'],
             ],
-            more: 'All comparisons',
+            more: 'Compare business alternatives',
         },
         references: {
             title: 'AI projects and client references',

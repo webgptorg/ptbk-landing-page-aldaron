@@ -1,40 +1,66 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 import { ComparisonTable } from './ComparisonTable';
-import { COMPARISONS, type Comparison } from './comparisons';
+import { BUSINESS_COMPARISONS, OTHER_COMPARISONS, type Comparison } from './comparisons';
 import { useSiteLocale } from './LocaleProvider';
 import s from './site.module.css';
 import x from './launch.module.css';
+
+function ComparisonCards({ items }: { items: readonly Comparison[] }) {
+    const { locale, path } = useSiteLocale();
+    return <div className={s.threeColumns}>
+        {items.map(item => (
+            <article key={item.slug} className={s.card}>
+                <h2>{item.name}</h2>
+                <p>{item.summary.useCase[locale]}</p>
+                <p>{item.rows.fit[locale]}</p>
+                <Link className={s.textLink} href={path('srovnani/' + item.slug)}>
+                    {locale === 'cs' ? 'Porovnat v praxi →' : 'Compare in practice →'}
+                </Link>
+            </article>
+        ))}
+    </div>;
+}
+
 export function ComparisonOverview() {
     const { locale, path } = useSiteLocale();
     const cs = locale === 'cs';
     const [detail, setDetail] = useState(false);
+    const [showAll, setShowAll] = useState(false);
     return (
         <>
+            <section className={s.prose} aria-labelledby="comparison-it">
+                <h2 id="comparison-it">{cs ? 'Co při výběru posoudit s vaším IT' : 'What to evaluate with your IT team'}</h2>
+                <ul>
+                    <li>{cs ? 'Provoz a data: kde běží engine a model, kam putují vstupy a kdo spravuje infrastrukturu.' : 'Hosting and data: where the runtime and model run, where inputs go and who manages the infrastructure.'}</li>
+                    <li>{cs ? 'Přístupy: jaké účty agent používá, kdo povoluje akce a jak se přístup odebere.' : 'Access: which accounts agents use, who authorizes actions and how access can be revoked.'}</li>
+                    <li>{cs ? 'Kontrola a údržba: co lze dohledat, jak řešit chybu, zálohy, aktualizace a integrace.' : 'Control and operations: what can be traced, and how to handle failures, backups, updates and integrations.'}</li>
+                    <li>{cs ? 'Pilot a náklady: ověřit správnost na vzorku, započítat provoz, modely a práci IT.' : 'Pilot and cost: measure correctness on a sample and include hosting, models and IT effort.'}</li>
+                </ul>
+                <div className={s.actions}>
+                    <Link className={s.textLink} href={path('bezpecnost')}>{cs ? 'Architektura a bezpečnost →' : 'Architecture and security →'}</Link>
+                    <Link className={s.textLink} href={path('open-source')}>{cs ? 'Vlastní instalace →' : 'Self-hosting →'}</Link>
+                </div>
+            </section>
             <div className={x.modes}>
-                <button className={s.secondaryButton} aria-pressed={!detail} onClick={() => setDetail(false)}>
+                <button type="button" className={s.secondaryButton} aria-pressed={!detail} onClick={() => setDetail(false)}>
                     {cs ? 'Rychlé rozhodnutí' : 'Quick decision'}
                 </button>
-                <button className={s.secondaryButton} aria-pressed={detail} onClick={() => setDetail(true)}>
+                <button type="button" className={s.secondaryButton} aria-pressed={detail} onClick={() => setDetail(true)}>
                     {cs ? 'Podrobná tabulka' : 'Detailed table'}
                 </button>
             </div>
             {detail ? (
-                <ComparisonTable />
+                <>
+                    <button type="button" className={s.secondaryButton} aria-pressed={showAll} onClick={() => setShowAll(!showAll)}>
+                        {cs ? 'Zahrnout i další AI nástroje' : 'Include other AI tools'}
+                    </button>
+                    <ComparisonTable items={showAll ? [...BUSINESS_COMPARISONS, ...OTHER_COMPARISONS] : BUSINESS_COMPARISONS} />
+                </>
             ) : (
-                <div className={s.threeColumns}>
-                    {COMPARISONS.map((item) => (
-                        <article key={item.slug} className={s.card}>
-                            <h2>{item.name}</h2>
-                            <p>{item.summary.useCase[locale]}</p>
-                            <p>{item.rows.fit[locale]}</p>
-                            <Link className={s.textLink} href={path('srovnani/' + item.slug)}>
-                                {cs ? 'Porovnat v praxi →' : 'Compare in practice →'}
-                            </Link>
-                        </article>
-                    ))}
-                </div>
+                <ComparisonCards items={BUSINESS_COMPARISONS} />
             )}
             <div className={s.actions}>
                 <Link className={s.textLink} href={path('srovnani/vlastni-reseni')}>
@@ -44,6 +70,11 @@ export function ComparisonOverview() {
                     {cs ? 'Promptbook versus člověk / asistent' : 'Promptbook versus human assistant'} →
                 </Link>
             </div>
+            {!detail && <details className={s.comparisonSources}>
+                <summary>{cs ? 'Další srovnání: univerzální AI asistenti a vývojářské nástroje' : 'Other comparisons: general AI assistants and developer tools'}<ChevronDown size={16} aria-hidden="true" /></summary>
+                <p>{cs ? 'Tyto nástroje mohou být užitečné i ve firmě, ale nejsou hlavním výchozím bodem pro výběr automatizace celé agendy.' : 'These tools can also be useful in businesses, but they are not our primary starting point when choosing automation for an entire workflow.'}</p>
+                <ComparisonCards items={OTHER_COMPARISONS} />
+            </details>}
         </>
     );
 }

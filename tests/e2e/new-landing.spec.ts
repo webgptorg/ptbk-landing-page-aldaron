@@ -367,15 +367,39 @@ test('all information and comparison routes stay within the new website',async({
     expect((await visit(page, '/cs/srovnani/not-a-vendor'))?.status()).toBe(404);
 });
 
+test('business comparison defaults and optional alternatives work in both languages', async ({page}) => {
+    for (const locale of ['cs', 'en']) {
+        await visit(page, `/${locale}/srovnani`);
+        const cs = locale === 'cs';
+        const main = page.locator('main');
+        const make = main.locator(`a[href="/${locale}/srovnani/make"]`);
+        const dots = main.locator(`a[href="/${locale}/srovnani/openai-dots"]`);
+        await expect(make).toBeVisible();
+        await expect(dots).toBeHidden();
+        await main.locator('summary').filter({ hasText: cs ? 'Další srovnání:' : 'Other comparisons:' }).click();
+        await expect(dots).toBeVisible();
+        await main.getByRole('button', { name: cs ? 'Podrobná tabulka' : 'Detailed table' }).click();
+        const table = main.getByRole('table');
+        await expect(table.locator('thead th')).toHaveCount(8);
+        await expect(table.getByRole('link', {name:'n8n', exact:true})).toBeVisible();
+        await expect(table.getByRole('link', {name:'OpenAI Dots', exact:true})).toHaveCount(0);
+        const more = main.getByRole('button', {name: cs ? 'Zahrnout i další AI nástroje' : 'Include other AI tools'});
+        await more.click();
+        await expect(table.getByRole('link', {name:'OpenAI Dots', exact:true})).toBeAttached();
+        await more.click();
+        await expect(table.locator('thead th')).toHaveCount(8);
+    }
+});
+
 test('mobile comparison headings stay clear of the navigation after a footer link and scroll', async ({page}) => {
     await page.setViewportSize({width:375,height:812});
     for (const locale of ['cs', 'en']) {
         await visit(page, `/${locale}/licence`);
         const footer = page.getByRole('navigation', {name:'Promptbook versus'});
-        await footer.getByRole('link', {name:'OpenClaw', exact:true}).click();
-        await expect(page).toHaveURL(new RegExp(`/${locale}/srovnani/openclaw$`));
+        await footer.getByRole('link', {name:'n8n', exact:true}).click();
+        await expect(page).toHaveURL(new RegExp(`/${locale}/srovnani/n8n$`));
 
-        const heading = page.getByRole('heading', {name:'Promptbook versus OpenClaw', exact:true});
+        const heading = page.getByRole('heading', {name:'Promptbook versus n8n', exact:true});
         const navigation = page.getByRole('banner');
         const headingTop = async () => (await heading.boundingBox())!.y;
         const navigationBottom = async () => {

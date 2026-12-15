@@ -477,6 +477,18 @@ export const COMPARISONS: readonly Comparison[] = BASIC_COMPARISONS.map(item => 
     };
 });
 
+/** Editorial scope, not a verdict on whether an alternative can be used by a business. */
+export const BUSINESS_COMPARISON_SLUGS = [
+    'n8n', 'make', 'microsoft-copilot-studio', 'google-workspace', 'paperclip',
+] as const satisfies readonly (typeof BASIC_COMPARISONS[number]['slug'])[];
+
+export const BUSINESS_COMPARISONS = BUSINESS_COMPARISON_SLUGS.map(
+    slug => COMPARISONS.find(item => item.slug === slug)!,
+);
+export const OTHER_COMPARISONS = COMPARISONS.filter(
+    item => !BUSINESS_COMPARISONS.includes(item),
+);
+
 /** A specific project-history difference for tools that also run on your own host. */
 export const PROJECT_HISTORY_COMPARISON = {
     label: { cs: 'Úkoly a chaty v Gitu projektu', en: 'Tasks and chats in project Git' },
