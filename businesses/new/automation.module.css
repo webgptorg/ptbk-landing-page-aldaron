@@ -381,47 +381,123 @@
     color: #394e6d;
 }
 
-.technical {
-    margin-block: 20px clamp(36px, 5vw, 54px);
+.details {
+    margin-block: 16px clamp(22px, 3vw, 38px);
+}
+
+.detail:first-child {
     border-top: 0;
 }
 
-.technical summary {
+.detail summary {
     color: var(--ptbk-blue);
     font-size: 1.05rem;
 }
 
-.itContent {
+.detailContent {
     scroll-margin-top: 88px;
-    padding: 8px 4px 0 36px;
+    padding: 8px 4px 12px 36px;
     color: var(--automation-muted);
 }
 
-.itContent dl {
+.detailContent dl {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px 46px;
 }
 
-.itContent dt {
+.detailContent dt {
     font-weight: 600;
     color: var(--ptbk-text);
 }
 
-.itContent dd {
+.detailContent dd {
     margin-top: 4px;
     text-wrap: pretty;
 }
 
-.itContent a {
+.comparisonLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin-top: 12px;
+}
+
+.detailContent a,
+.recommendations {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    margin-top: 12px;
     color: var(--ptbk-blue);
     text-decoration: underline;
     text-underline-offset: 4px;
+}
+
+.detailContent > a,
+.recommendations {
+    margin-top: 14px;
+}
+
+.recommendations svg {
+    flex: none;
+}
+
+.references,
+.team {
+    padding-block: clamp(32px, 5vw, 56px);
+}
+
+.references {
+    border-block: 1px solid var(--automation-rule);
+    background: #f5f8fc;
+}
+
+.intro {
+    margin-top: 12px;
+    color: var(--automation-muted);
+    font-size: 1.06rem;
+    text-wrap: pretty;
+}
+
+.projects {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(22px, 3vw, 40px);
+    margin-top: 28px;
+}
+
+.projects article {
+    border-top: 1px solid #c9d7ea;
+    padding-top: 16px;
+    color: #394e6d;
+    text-wrap: pretty;
+}
+
+.stage {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ptbk-blue);
+    font-size: .94rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.stage svg {
+    flex: none;
+}
+
+.projects h3 {
+    margin-block: 12px 7px;
+    font: 600 1.26rem/1.2 var(--font-promptbook-heading), sans-serif;
+    color: var(--ptbk-text);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+
+.team .intro {
+    margin-bottom: 12px;
 }
 
 .contactBand {
@@ -512,11 +588,12 @@
         margin-left: 4px;
     }
 
-    .itContent {
+    .detailContent {
         padding-left: 4px;
     }
 
-    .itContent dl,
+    .projects,
+    .detailContent dl,
     .exampleSteps,
     .page .contact {
         grid-template-columns: minmax(0, 1fr);

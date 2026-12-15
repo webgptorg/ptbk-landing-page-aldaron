@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, GraduationCap, ListChecks } from 'lucide-react';
 import { SITE_METADATA } from '@/lib/metadata/site-metadata';
 import { OPEN_GRAPH_LOCALE_BY_LANGUAGE, ORGANIZATION_LEGAL_NAME } from '@/lib/metadata/site-config';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
+import { AutomationDetails } from './AutomationDetails';
 import { AutomationExamples } from './AutomationExamples';
 import { AutomationIllustration } from './AutomationIllustration';
-import { AutomationItDetails } from './AutomationItDetails';
+import { Founders } from './Founders';
 import { HeroUnderline } from './HeroUnderline';
 import { InlineContactForm } from './InlineContactForm';
 import { SiteLocaleProvider } from './LocaleProvider';
@@ -17,6 +18,8 @@ import type { SiteLocale } from './localization';
 import { AUTOMATION_PREVIEW_PATHS } from './siteConfig';
 import { promptbookBody, promptbookHeading } from './typography';
 import s from './automation.module.css';
+
+const projectIcons = { grants: GraduationCap, lessons: BookOpen, skills: ListChecks };
 
 export function automationPreviewMetadata(locale: SiteLocale): Metadata {
     const { title, description } = automationCopy[locale];
@@ -73,21 +76,52 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
 
                     <AutomationExamples locale={locale} />
 
-                    <div className={s.wrap}>
-                        <AutomationItDetails title={copy.it.title}>
-                            <dl>
-                                {copy.it.points.map(([title, body]) => (
-                                    <div key={title}>
-                                        <dt>{title}</dt>
-                                        <dd>{body}</dd>
-                                    </div>
-                                ))}
-                            </dl>
+                    <div className={`${s.wrap} ${s.details}`}>
+                        <AutomationDetails id="it" title={copy.it.title} points={copy.it.points}>
                             <Link href={`/${locale}/bezpecnost`} prefetch={false}>
                                 {copy.it.more}<ArrowRight size={16} aria-hidden="true" />
                             </Link>
-                        </AutomationItDetails>
+                        </AutomationDetails>
+                        <AutomationDetails id="vs" title={copy.comparison.title} points={copy.comparison.points}>
+                            <div className={s.comparisonLinks}>
+                                <Link href={`/${locale}/srovnani/make`} prefetch={false}>Promptbook vs. Make</Link>
+                                <Link href={`/${locale}/srovnani/n8n`} prefetch={false}>Promptbook vs. n8n</Link>
+                                <Link href={`/${locale}/srovnani`} prefetch={false}>
+                                    {copy.comparison.more}<ArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            </div>
+                        </AutomationDetails>
                     </div>
+
+                    <section className={s.references} id={locale === 'cs' ? 'reference' : 'projects'} aria-labelledby="projects-heading">
+                        <div className={s.wrap}>
+                            <h2 id="projects-heading">{copy.references.title}</h2>
+                            <p className={s.intro}>{copy.references.intro}</p>
+                            <div className={s.projects}>
+                                {copy.references.projects.map(project => {
+                                    const Icon = projectIcons[project.kind];
+                                    return (
+                                        <article key={project.kind}>
+                                            <p className={s.stage}>
+                                                <Icon size={20} strokeWidth={1.7} aria-hidden="true" />{project.stage}
+                                            </p>
+                                            <h3>{project.title}</h3>
+                                            <p>{project.body}</p>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className={`${s.wrap} ${s.team}`} id={locale === 'cs' ? 'tym' : 'team'} aria-labelledby="team-heading">
+                        <h2 id="team-heading">{copy.team.title}</h2>
+                        <p className={s.intro}>{copy.team.intro}</p>
+                        <Founders compact directContactOnly />
+                        <a className={s.recommendations} href={copy.team.url}>
+                            {copy.team.recommendations}<ArrowUpRight size={16} aria-hidden="true" />
+                        </a>
+                    </section>
 
                     <div className={s.contactBand}>
                         <InlineContactForm sectionId="discovery" className={`${s.wrap} ${s.contact}`} copy={copy.form} showName={false} />

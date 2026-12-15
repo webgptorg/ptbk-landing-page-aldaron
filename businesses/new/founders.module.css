@@ -209,3 +209,82 @@
     font-weight: 600;
     letter-spacing: .02em;
 }
+
+/* The automation preview has one shared call form below the direct contacts. */
+.direct .founder {
+    border-radius: 14px;
+}
+
+.direct .founder::before {
+    top: 28px;
+    box-shadow: none;
+}
+
+.direct .portrait {
+    height: clamp(226px, 28vw, 274px);
+    border-radius: 0 0 0 14px;
+}
+
+.direct .reverse .portrait {
+    border-radius: 0 0 14px 0;
+}
+
+.direct .content {
+    padding-block: 46px 14px;
+}
+
+.direct h3 {
+    font-family: var(--font-promptbook-heading), sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.45rem, 3vw, 1.85rem);
+    margin-bottom: 6px;
+}
+
+.direct .role {
+    font-size: .86rem;
+    color: #445e88;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.direct .contacts {
+    font-size: .94rem;
+    margin: 10px 0 0;
+    gap: 0;
+}
+
+.direct .contacts a {
+    min-height: 44px;
+}
+
+@media (max-width: 820px) {
+    .direct {
+        gap: 8px;
+    }
+
+    .direct .founder:not(.reverse) .contactBlock {
+        padding-top: 0;
+    }
+
+    .direct .founder:not(.reverse) .content {
+        align-self: center;
+    }
+}
+
+@media (max-width: 390px) {
+    .direct .founder {
+        grid-template-columns: minmax(0, 1fr) minmax(163px, 1.25fr);
+    }
+
+    .direct .reverse {
+        grid-template-columns: minmax(163px, 1.25fr) minmax(0, 1fr);
+    }
+
+    .direct .contacts {
+        font-size: .875rem;
+    }
+
+    .direct .portrait {
+        height: 212px;
+    }
+}

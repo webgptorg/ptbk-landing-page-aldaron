@@ -35,11 +35,15 @@ const founders = [
 ] as const;
 
 /** Equal, mirrored cards: both portraits end at the bottom of their card. */
-export function Founders({ compact = false, showPavolHat = true }: { compact?: boolean; showPavolHat?: boolean }) {
+export function Founders({ compact = false, showPavolHat = true, directContactOnly = false }: {
+    compact?: boolean;
+    showPavolHat?: boolean;
+    directContactOnly?: boolean;
+}) {
     const { t } = useSiteLocale();
 
     return (
-        <div className={s.founders}>
+        <div className={directContactOnly ? `${s.founders} ${s.direct}` : s.founders}>
             {founders.map((person, index) => (
                 <article className={`${s.founder} ${index === 1 ? s.reverse : ''}`} key={person.name} data-testid="founder-card">
                     <div className={s.portrait}>
@@ -63,13 +67,15 @@ export function Founders({ compact = false, showPavolHat = true }: { compact?: b
                         <p className={s.role}>{t(person.role)}</p>
                         {!compact && <p className={s.description}>{t(person.description)}</p>}
                         <div className={s.contactBlock}>
-                        <address className={s.contacts}>
-                            <a href={`mailto:${person.email}`}><Mail size={15} aria-hidden="true" />{person.email}</a>
-                            <a href={`tel:${person.phoneHref}`}><Phone size={15} aria-hidden="true" />{person.phone}</a>
-                        </address>
-                        <LeadButton secondary className={s.action} topic={`${person.name} — ${t(person.action)}`}>
-                            {t(person.action)}
-                        </LeadButton>
+                            <address className={s.contacts}>
+                                <a href={`mailto:${person.email}`}><Mail size={15} aria-hidden="true" />{person.email}</a>
+                                <a href={`tel:${person.phoneHref}`}><Phone size={15} aria-hidden="true" />{person.phone}</a>
+                            </address>
+                            {!directContactOnly && (
+                                <LeadButton secondary className={s.action} topic={`${person.name} — ${t(person.action)}`}>
+                                    {t(person.action)}
+                                </LeadButton>
+                            )}
                         </div>
                     </div>
                 </article>

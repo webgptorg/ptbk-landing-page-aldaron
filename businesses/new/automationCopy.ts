@@ -89,6 +89,44 @@ export const automationCopy = {
             ],
             more: 'Podrobnosti o architektuře a datech',
         },
+        comparison: {
+            title: 'Promptbook vs. Make, n8n a další nástroje',
+            points: [
+                ['Objednávky ze stejného formuláře', 'Pokud stačí přenést položky do skladu a poslat potvrzení, můžete si oba kroky propojit v Make nebo n8n.'],
+                ['Objednávky z různých e-mailů a příloh', 'Ukážete nám pár skutečných objednávek. V Promptbooku nastavíme, kde hledat údaje, co zapsat automaticky a které nejasnosti vám předat.'],
+            ],
+            more: 'Všechna srovnání',
+        },
+        references: {
+            title: 'Reference',
+            intro: 'Tyto tři projekty jsme postavili na dřívějších verzích Promptbooku.',
+            projects: [
+                {
+                    kind: 'grants',
+                    title: 'Kontrola grantových žádostí',
+                    stage: 'Nasazení na univerzitě',
+                    body: 'Asistent porovnává návrh žádosti s podmínkami výzvy. Upozorní třeba na nesprávný typ grantu nebo jazyk žádosti.',
+                },
+                {
+                    kind: 'lessons',
+                    title: 'Lekce z učebních textů',
+                    stage: 'Uživatelské testy',
+                    body: 'Do výukové aplikace jsme zapojili agenta, který z podkladů ke kurzu připravil lekci a otázky k procvičení.',
+                },
+                {
+                    kind: 'skills',
+                    title: 'Dovednosti v osnovách',
+                    stage: 'Ověření na reálných datech',
+                    body: 'Náš nástroj navrhl, které profesní dovednosti pokrývají jednotlivé části výuky. Odborníci návrhy prošli a chybné shody vyřadili.',
+                },
+            ],
+        },
+        team: {
+            title: 'Kdo stojí za Promptbookem',
+            intro: 'S Jiřím spočítáte, jestli se vám automatizace vyplatí. S Pavolem projdete, jak ji napojit na vaše systémy.',
+            recommendations: 'Ohlasy na spolupráci s Pavolem',
+            url: 'https://www.pavolhejny.cz/#testimonials',
+        },
         form: {
             title: 'Kterou práci chcete předat?',
             description: 'Za 20 minut projdeme jednu vaši agendu. Odhadneme, kolik času ušetříte. Vybereme kroky, které chcete dál schvalovat. Termín navrhneme e-mailem.',
@@ -188,6 +226,44 @@ export const automationCopy = {
                 ['How to assess the results', 'We can run a sample of past orders in a test environment and check which ones the agent processed correctly and which it referred to a person. Review task logs for the steps taken and Git for changes to project files.'],
             ],
             more: 'Architecture and data handling',
+        },
+        comparison: {
+            title: 'Promptbook vs. Make, n8n and other tools',
+            points: [
+                ['Orders from a standard form', 'If you just need to copy order items into your inventory system and send a confirmation, you can connect those steps in Make or n8n.'],
+                ['Orders in different emails and attachments', 'Show us a few real orders. We’ll set up Promptbook to find the details, record complete orders and flag anything that needs your judgment.'],
+            ],
+            more: 'All comparisons',
+        },
+        references: {
+            title: 'Selected projects',
+            intro: 'We built these three projects with earlier versions of Promptbook.',
+            projects: [
+                {
+                    kind: 'grants',
+                    title: 'Checking grant applications',
+                    stage: 'University deployment',
+                    body: 'The assistant checks proposals against the funding requirements. It flags issues such as choosing the wrong grant type or writing in the wrong language.',
+                },
+                {
+                    kind: 'lessons',
+                    title: 'Turning course material into lessons',
+                    stage: 'User testing',
+                    body: 'We integrated an agent into a learning app. It turned course material into a lesson and practice questions.',
+                },
+                {
+                    kind: 'skills',
+                    title: 'Mapping courses to job skills',
+                    stage: 'Test with real data',
+                    body: 'Our tool suggested which job skills each part of a curriculum covered. Subject experts reviewed the suggestions and rejected incorrect matches.',
+                },
+            ],
+        },
+        team: {
+            title: 'Meet the founders',
+            intro: 'Jiří will help you estimate whether automation is worth the investment. Pavol will work out how to connect it to your systems.',
+            recommendations: 'What it’s like to work with Pavol',
+            url: 'https://www.pavolhejny.com/#testimonials',
         },
         form: {
             title: 'What work would you like to hand over?',

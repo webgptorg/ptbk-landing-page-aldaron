@@ -54,8 +54,30 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('[data-promptbook-robot]')).not.toBeNull();
         expect(page.querySelector('main a[href="#discovery"]')).not.toBeNull();
         expect(page.querySelector('#discovery input[type=email][required]')).not.toBeNull();
-        expect(page.querySelector('[data-plan], a[href*="/pricing"], a[href*="/srovnani"]')).toBeNull();
+        expect(page.querySelector('[data-plan], a[href*="/pricing"]')).toBeNull();
         expect(automationPreviewMetadata(locale).robots).toMatchObject({ index: false, follow: false });
+    });
+    it.each(['cs', 'en'] as const)('shows founders, projects and optional comparisons with one call form in %s', locale => {
+        const page = document.createElement('div');
+        page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
+        expect(page.querySelectorAll('main form')).toHaveLength(1);
+        const founders = page.querySelectorAll('[data-testid="founder-card"]');
+        expect(Array.from(founders, card => card.querySelector('h3')?.textContent)).toEqual(['Jiří Jahn', 'Pavol Hejný']);
+        for (const founder of Array.from(founders)) {
+            expect(founder.querySelector('img')?.alt).toBe(founder.querySelector('h3')?.textContent);
+            expect(founder.querySelector('a[href^="mailto:"]')).not.toBeNull();
+            expect(founder.querySelector('a[href^="tel:"]')).not.toBeNull();
+        }
+        const references = page.querySelector('[aria-labelledby="projects-heading"]')!;
+        expect(references.querySelectorAll('article')).toHaveLength(3);
+        expect(references.textContent).toContain(locale === 'cs' ? 'Uživatelské testy' : 'User testing');
+        expect(references.querySelector('blockquote')).toBeNull();
+        const domain = locale === 'cs' ? 'cz' : 'com';
+        expect(page.querySelector(`a[href="https://www.pavolhejny.${domain}/#testimonials"]`)).not.toBeNull();
+        expect(Array.from(page.querySelectorAll('details:not([open]) #vs a'), a => a.getAttribute('href'))).toEqual([
+            `/${locale}/srovnani/make`, `/${locale}/srovnani/n8n`, `/${locale}/srovnani`,
+        ]);
+        if (locale === 'en') expect(remainingCzech(page.querySelector('main')!.textContent || '')).toEqual([]);
     });
     it('keeps language paths and complete calculation state across language changes', () => {
         expect(localeFromPath('/en/pricing')).toBe('en');
