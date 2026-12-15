@@ -17,7 +17,7 @@ const BRANDED_HOSTS = [
         hostname: 'pavolhejny.cz',
         canonicalHome: 'https://pavolhejny.cz/',
         faviconPath: '/logo/pavol-hejny-ph.svg',
-        faviconTitle: 'Pavol Hejny monogram',
+        faviconTitle: 'Pavol Hejný monogram',
         siteName: 'Pavol Hejný',
         language: 'cs',
         notFoundTitle: 'Stránka nenalezena',
@@ -28,7 +28,7 @@ const BRANDED_HOSTS = [
         hostname: 'pavolhejny.com',
         canonicalHome: 'https://pavolhejny.com/',
         faviconPath: '/logo/pavol-hejny-ph.svg',
-        faviconTitle: 'Pavol Hejny monogram',
+        faviconTitle: 'Pavol Hejný monogram',
         siteName: 'Pavol Hejný',
         language: 'en',
         notFoundTitle: 'Page not found',
@@ -95,7 +95,13 @@ test.describe('isolated public domains', () => {
                 const subpage = hostname.endsWith('ai-ta-krajta.cz') ? '/episodes' : '/avatar';
                 expect((await page.goto(localDomainUrl(hostname, subpage), { waitUntil: 'domcontentloaded' }))?.status()).toBe(200);
                 await expect(favicon).toHaveCount(1);
-                await expect(favicon).toHaveAttribute('href', site.faviconPath);
+                const subpageIcon = subpage === '/avatar' ? '/logo/pavol-hejny-ph-ai.svg' : site.faviconPath;
+                await expect(favicon).toHaveAttribute('href', subpageIcon);
+                if (subpage === '/avatar') {
+                    const logo = page.locator('header .pavol-wordmark img');
+                    await expect(logo).toBeVisible();
+                    await expect(logo).toHaveAttribute('src', subpageIcon);
+                }
 
                 for (const path of ['/a-missing-page?source=check', '/cs', site.foreignPath]) {
                     const requestedUrl = localDomainUrl(hostname, path);

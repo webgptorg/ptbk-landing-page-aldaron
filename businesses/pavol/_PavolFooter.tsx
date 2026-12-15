@@ -8,9 +8,9 @@ import { getArticlePodcastUrl } from '@/lib/articles/urls';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import { COOKIE_SETTINGS_HASH } from '@/lib/legal/cookieSettingsHash';
 import { getLegalHubPath, getLegalPagePath } from '@/lib/legal/legalPagePaths';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePavolPageChrome } from './PavolPageChrome';
+import { PavolWordmark } from './PavolWordmark';
 
 export function PavolFooter({ language, isHomepage = true, showCookieSettings = true }: { language: SupportedHomepageLanguage; readonly isHomepage?: boolean; readonly showCookieSettings?: boolean }) {
     const CONTENT = PAVOL_PAGE_CONTENT[language];
@@ -24,8 +24,7 @@ export function PavolFooter({ language, isHomepage = true, showCookieSettings = 
             <div className={`${PAVOL_CONTAINER_CLASS_NAME} py-8 sm:py-10`}>
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                     <Link href={homeHref} className="pavol-wordmark inline-flex w-fit items-center gap-2.5 rounded-md font-[family-name:var(--font-outfit)] text-lg font-medium">
-                        <Image src="/logo/pavol-hejny-ph.svg" alt="" width={28} height={28} className="h-7 w-7" />
-                        Pavol Hejný
+                        <PavolWordmark avatar={!!chrome} />
                     </Link>
                     <nav aria-label={CONTENT.footer.connectTitle}>
                         <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">

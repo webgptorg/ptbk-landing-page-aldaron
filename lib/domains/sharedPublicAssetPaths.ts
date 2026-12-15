@@ -133,6 +133,7 @@ export const SHARED_PUBLIC_ASSET_PATHS: readonly string[] = [
     '/locale-flags/cs.svg',
     '/locale-flags/en.svg',
     '/logo/og-image.png',
+    '/logo/pavol-hejny-ph-ai.svg',
     '/logo/pavol-hejny-ph.svg',
     '/logo/promptbook-logo-blue-transparent-1024.png',
     '/logo/promptbook-logo-blue-transparent-128.png',

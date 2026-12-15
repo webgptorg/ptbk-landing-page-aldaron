@@ -50,12 +50,20 @@ describe('personal-site application chrome', () => {
             { label: 'Soukromí', href: '/avatar/legal/privacy/2026-11-17-v1' },
             { label: 'AI Web s.r.o.' },
         ]}><PavolHeader language="cs" pagePath="/avatar" /><AppControls /><PavolFooter language="cs" showCookieSettings={false} /></PavolPageChromeProvider>);
-        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Pavol Hejný AI' })).toBeVisible();
+        for (const landmark of ['banner', 'contentinfo']) {
+            const brand = within(screen.getByRole(landmark)).getByRole('link', { name: 'Pavol Hejný AI' });
+            expect(brand).toBeVisible();
+            expect(brand.querySelector('img')).toHaveAttribute('src', '/logo/pavol-hejny-ph-ai.svg');
+        }
         expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Podmínky avatara' })).toHaveAttribute('href', '/avatar/legal/terms/2026-11-17-v1');
         expect(within(screen.getByRole('contentinfo')).getByText('AI Web s.r.o.')).toBeVisible();
         expect(screen.getByRole('main')).not.toHaveTextContent('Podmínky avatara');
         view.rerender(<><PavolHeader language="cs" /><PavolFooter language="cs" /></>);
-        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Pavol Hejný' })).toBeVisible();
+        for (const landmark of ['banner', 'contentinfo']) {
+            const brand = within(screen.getByRole(landmark)).getByRole('link', { name: 'Pavol Hejný' });
+            expect(brand).toBeVisible();
+            expect(brand.querySelector('img')).toHaveAttribute('src', '/logo/pavol-hejny-ph.svg');
+        }
         expect(screen.queryByRole('button', { name: 'Odhlásit' })).not.toBeInTheDocument();
         expect(screen.queryByText('Podmínky avatara')).not.toBeInTheDocument();
         expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Ochrana osobních údajů' })).toBeVisible();

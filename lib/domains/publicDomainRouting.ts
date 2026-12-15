@@ -33,6 +33,13 @@ export const PAVOL_CZECH_INTERNAL_PATH = '/cs/pavol';
  */
 export const PAVOL_ENGLISH_INTERNAL_PATH = '/en/pavol';
 
+export const PAVOL_LOGO = '/logo/pavol-hejny-ph.svg';
+export const PAVOL_AVATAR_LOGO = '/logo/pavol-hejny-ph-ai.svg';
+
+export function isPavolAvatarPath(publicPath: string): boolean {
+    return isPathnameWithinPath(publicPath, '/avatar');
+}
+
 /**
  * One independently branded site which is rendered by a route nested inside the Promptbook application.
  */
@@ -141,7 +148,7 @@ export const PUBLIC_DOMAIN_ROUTES: readonly PublicDomainRoute[] = [
             language: 'cs',
             appearance: 'personal',
             siteName: 'Pavol Hejný',
-            logoPath: '/logo/pavol-hejny-ph.svg',
+            logoPath: PAVOL_LOGO,
             title: 'Stránka nenalezena',
             description: 'Tahle stránka na osobním webu Pavola Hejného není. Vraťte se na úvodní stránku.',
             homeLabel: 'Zpět na úvod',
@@ -163,7 +170,7 @@ export const PUBLIC_DOMAIN_ROUTES: readonly PublicDomainRoute[] = [
             language: 'en',
             appearance: 'personal',
             siteName: 'Pavol Hejný',
-            logoPath: '/logo/pavol-hejny-ph.svg',
+            logoPath: PAVOL_LOGO,
             title: 'Page not found',
             description: "This page is not on Pavol Hejný's personal site. Return to the homepage.",
             homeLabel: 'Back to home',
@@ -239,13 +246,17 @@ export function getPublicDomainRouteByInternalPathname(pathname: string): Public
  * Resolves the tab icon on an independent domain and on local previews of its internal page routes.
  */
 export function getBrandedFaviconPath(publicDomainRoute: PublicDomainRoute | undefined, pathname: string): string | undefined {
-    if (publicDomainRoute) return publicDomainRoute.notFound.logoPath;
+    const route = publicDomainRoute ?? getPublicDomainRouteByInternalPathname(pathname);
+    if (!route) return undefined;
 
-    const previewRoute = getPublicDomainRouteByInternalPathname(pathname);
-    if (previewRoute?.notFound.appearance === 'podcast') {
-        return `${previewRoute.internalPath}${previewRoute.notFound.logoPath}`;
+    if (route.notFound.appearance === 'personal') {
+        const publicPath = publicDomainRoute ? pathname : getPublicPathname(route, pathname);
+        if (isPavolAvatarPath(publicPath)) return PAVOL_AVATAR_LOGO;
     }
-    return previewRoute?.notFound.logoPath;
+    if (!publicDomainRoute && route.notFound.appearance === 'podcast') {
+        return `${route.internalPath}${route.notFound.logoPath}`;
+    }
+    return route.notFound.logoPath;
 }
 
 /**

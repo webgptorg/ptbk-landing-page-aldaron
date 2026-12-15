@@ -7,13 +7,14 @@ import {
     PAVOL_CZECH_INTERNAL_PATH,
     PAVOL_ENGLISH_INTERNAL_PATH,
     createPublicUrl,
+    isPavolAvatarPath,
 } from '@/lib/domains/publicDomainRouting';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRef } from 'react';
 import { usePavolPageChrome } from './PavolPageChrome';
+import { PavolWordmark } from './PavolWordmark';
 
 const LANGUAGE_LINKS = [
     { language: 'cs', label: 'Čeština', shortLabel: 'CS', href: createPublicUrl(PAVOL_CZECH_INTERNAL_PATH) },
@@ -44,8 +45,7 @@ export function PavolHeader({ language, pagePath = '/', onPrimaryAction }: { rea
                     href={createPublicUrl(language === 'cs' ? PAVOL_CZECH_INTERNAL_PATH : PAVOL_ENGLISH_INTERNAL_PATH)}
                     className="pavol-wordmark flex min-w-0 shrink-0 items-center gap-2.5 rounded-md font-[family-name:var(--font-outfit)] text-base font-medium tracking-tight sm:text-xl"
                 >
-                    <Image src="/logo/pavol-hejny-ph.svg" alt="" width={32} height={32} className="h-8 w-8" />
-                    <span>{chrome?.title ?? 'Pavol Hejný'}</span>
+                    <PavolWordmark avatar={isPavolAvatarPath(pagePath)} title={chrome?.title} />
                 </Link>
                 {!chrome && <nav aria-label={CONTENT.navigationLabel} className="hidden items-center gap-1 lg:flex">
                     {CONTENT.navItems.map((ITEM) => (

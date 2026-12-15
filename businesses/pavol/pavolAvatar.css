@@ -40,7 +40,10 @@
     .pavol-header[data-application=true] .pavol-header-actions nav a { width: 1.8rem; }
     .pavol-header[data-application=true] summary { width: 40px; }
 }
-@media (max-width: 380px) { .pavol-header[data-application=true] > div > a img { display: none; } }
+@media (max-width: 350px) {
+    .pavol-header[data-application=true] > div { padding-inline: .5rem; }
+    .pavol-header[data-application=true] .pavol-header-actions { gap: .125rem; }
+}
 
 /* Account styles stay inside the avatar. */
 .avatar-account{display:flex;flex:1;flex-direction:column;min-height:0;overflow:auto;gap:.85rem;padding-bottom:.5rem}
