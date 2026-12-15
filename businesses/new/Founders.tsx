@@ -9,6 +9,7 @@ import { PavolPortrait } from '@/components/people/PavolPortrait';
 
 import jiriPortrait from '@/public/people/jiri-jahn-studio.webp';
 import pavolPortrait from '@/public/people/pavol-hejny-studio-neat.webp';
+import previewPortraits from '@/public/people/promptbook-founders-preview.webp';
 
 /** Verified public contacts and matched, naturally retouched founder portraits. */
 const founders = [
@@ -34,7 +35,7 @@ const founders = [
     },
 ] as const;
 
-/** Equal, mirrored cards: both portraits end at the bottom of their card. */
+/** The automation preview has its own close-up portraits and one shared call form. */
 export function Founders({ compact = false, showPavolHat = true, directContactOnly = false }: {
     compact?: boolean;
     showPavolHat?: boolean;
@@ -43,11 +44,13 @@ export function Founders({ compact = false, showPavolHat = true, directContactOn
     const { t } = useSiteLocale();
 
     return (
-        <div className={directContactOnly ? `${s.founders} ${s.direct}` : s.founders}>
+        <div className={directContactOnly ? s.profiles : s.founders}>
             {founders.map((person, index) => (
-                <article className={`${s.founder} ${index === 1 ? s.reverse : ''}`} key={person.name} data-testid="founder-card">
-                    <div className={s.portrait}>
-                        {index === 1 ? (
+                <article className={directContactOnly ? s.profile : `${s.founder} ${index === 1 ? s.reverse : ''}`} key={person.name} data-testid="founder-card">
+                    <div className={directContactOnly ? s.headshot : s.portrait}>
+                        {directContactOnly ? (
+                            <Image src={previewPortraits} alt={person.name} sizes="400px" />
+                        ) : index === 1 ? (
                             <PavolPortrait
                                 showHat={showPavolHat}
                                 sizes="(max-width: 500px) 40vw, (max-width: 900px) 220px, 240px"
@@ -62,7 +65,7 @@ export function Founders({ compact = false, showPavolHat = true, directContactOn
                             </div>
                         )}
                     </div>
-                    <div className={s.content}>
+                    <div className={directContactOnly ? s.bio : s.content}>
                         <h3>{person.name}</h3>
                         <p className={s.role}>{t(person.role)}</p>
                         {!compact && <p className={s.description}>{t(person.description)}</p>}

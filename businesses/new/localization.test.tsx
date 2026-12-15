@@ -6,6 +6,7 @@ import { SiteLocaleProvider } from './LocaleProvider';
 import { LeadCaptureProvider } from './LeadCapture';
 import { NewLandingPage } from './NewLandingPage';
 import { AutomationLandingPage, automationPreviewMetadata } from './AutomationLandingPage';
+import { brandTestimonials } from './brandTestimonialsData';
 import { OpenSourcePage } from './OpenSourcePage';
 import { AgendaPage, ComparisonsPage, ComparisonPage, PricingPage, StoryPage, SecurityPage, FaqPage } from './InformationPages';
 import { NewLegalPage } from './NewLegalPage';
@@ -57,7 +58,7 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('[data-plan], a[href*="/pricing"]')).toBeNull();
         expect(automationPreviewMetadata(locale).robots).toMatchObject({ index: false, follow: false });
     });
-    it.each(['cs', 'en'] as const)('shows founders, projects and optional comparisons with one call form in %s', locale => {
+    it.each(['cs', 'en'] as const)('shows the founders and optional comparisons with one call form in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         expect(page.querySelectorAll('main form')).toHaveLength(1);
@@ -68,16 +69,35 @@ describe('bilingual launch site', () => {
             expect(founder.querySelector('a[href^="mailto:"]')).not.toBeNull();
             expect(founder.querySelector('a[href^="tel:"]')).not.toBeNull();
         }
-        const references = page.querySelector('[aria-labelledby="projects-heading"]')!;
-        expect(references.querySelectorAll('article')).toHaveLength(3);
-        expect(references.textContent).toContain(locale === 'cs' ? 'Uživatelské testy' : 'User testing');
-        expect(references.querySelector('blockquote')).toBeNull();
-        const domain = locale === 'cs' ? 'cz' : 'com';
-        expect(page.querySelector(`a[href="https://www.pavolhejny.${domain}/#testimonials"]`)).not.toBeNull();
         expect(Array.from(page.querySelectorAll('details:not([open]) #vs a'), a => a.getAttribute('href'))).toEqual([
             `/${locale}/srovnani/make`, `/${locale}/srovnani/n8n`, `/${locale}/srovnani`,
         ]);
         if (locale === 'en') expect(remainingCzech(page.querySelector('main')!.textContent || '')).toEqual([]);
+    });
+    it.each(['cs', 'en'] as const)('separates named projects from verbatim founder recommendations in %s', locale => {
+        const page = document.createElement('div');
+        page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
+        const references = page.querySelector('[aria-labelledby="projects-heading"]')!;
+        const projects = references.querySelectorAll('article');
+        expect(projects).toHaveLength(2);
+        expect(projects[0].textContent).toContain(locale === 'cs' ? 'Slezská univerzita v Opavě' : 'Silesian University in Opava');
+        expect(projects[0].textContent).toContain('PASU');
+        expect(projects[1].textContent).toContain('CHUTOO');
+        expect(projects[1].textContent).toContain('Martin Kotek');
+        expect(references.querySelector('article blockquote')).toBeNull();
+        const source = `https://www.pavolhejny.${locale === 'cs' ? 'cz' : 'com'}/#testimonials`;
+        expect(references.querySelector(`a[href="${source}"]`)).not.toBeNull();
+        const quotes = references.querySelectorAll('figure');
+        expect(quotes).toHaveLength(2);
+        for (const name of ['Tomáš Studeník', 'Jan Šedo']) {
+            const figure = Array.from(quotes).find(el => el.querySelector('figcaption')?.textContent?.includes(name))!;
+            const text = figure.querySelector('blockquote')!;
+            expect(text.cite).toBe(source);
+            const excerpt = text.textContent!.slice(1, -1);
+            expect(excerpt.length).toBeGreaterThan(30);
+            expect(brandTestimonials[locale].find(item => item.name === name)?.testimonial).toContain(excerpt);
+        }
+        expect(references.textContent).toContain('H-edu');
     });
     it('keeps language paths and complete calculation state across language changes', () => {
         expect(localeFromPath('/en/pricing')).toBe('en');
