@@ -24,10 +24,11 @@ function homepageDefinition(language: SupportedHomepageLanguage): PageMetadataDe
         title: copy.title,
         description: copy.description,
         socialTitle: headline,
+        socialDescription: copy.form.description,
         socialPreviewImageAlt: `Promptbook — ${headline}`,
         languageAlternates: HOMEPAGE_LANGUAGE_ALTERNATES,
         isSocialPreviewImageGenerated: true,
-        socialPreviewContentVersion: 'automation-1',
+        socialPreviewContentVersion: 'automation-2',
         sitemapPriority: 1,
         sitemapChangeFrequency: 'weekly',
     };
