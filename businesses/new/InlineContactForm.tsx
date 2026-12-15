@@ -23,10 +23,11 @@ type InlineContactFormProps = {
     sectionId?: string;
     className?: string;
     copy?: ContactFormCopy;
+    showName?: boolean;
 };
 
 /** A permanent contact form using the same contact collection as the existing modal. */
-export function InlineContactForm({ partnership = false, sectionId, className, copy }: InlineContactFormProps) {
+export function InlineContactForm({ partnership = false, sectionId, className, copy, showName = true }: InlineContactFormProps) {
     const { locale, path } = useSiteLocale();
     const en = locale === 'en';
     const id = useId();
@@ -52,7 +53,7 @@ export function InlineContactForm({ partnership = false, sectionId, className, c
         try {
             await subscribeToWaitlist({
                 email: email.trim(),
-                fullname: fullname.trim(),
+                fullname: showName ? fullname.trim() : undefined,
                 placeName: 'new-website-contact',
                 language: locale,
                 note: [
@@ -83,10 +84,10 @@ export function InlineContactForm({ partnership = false, sectionId, className, c
                 <h3>{en ? 'Thank you. We’ll be in touch.' : 'Děkujeme. Ozveme se Vám.'}</h3>
                 <p>{copy?.successDetails ?? (en ? 'Your message is saved in our contact system.' : 'Vaše zpráva je v našem kontaktním systému.')}</p>
             </div> : <>
-                <div className={s.fields}>
-                    <label htmlFor={`${id}-name`}>{en ? 'Name (optional)' : 'Jméno (nepovinné)'}
+                <div className={showName ? s.fields : undefined}>
+                    {showName && <label htmlFor={`${id}-name`}>{en ? 'Name (optional)' : 'Jméno (nepovinné)'}
                         <input id={`${id}-name`} name="fullname" autoComplete="name" maxLength={150} value={fullname} disabled={busy} onChange={event => setFullname(event.target.value)}/>
-                    </label>
+                    </label>}
                     <label htmlFor={`${id}-email`}>{en ? 'Your email' : 'Váš e-mail'}
                         <input id={`${id}-email`} name="email" type="email" autoComplete="email" required maxLength={254} value={email} disabled={busy} onChange={event => setEmail(event.target.value)}/>
                     </label>
