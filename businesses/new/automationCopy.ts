@@ -125,30 +125,12 @@ export const automationCopy = {
                     body: 'Na hackathonech Pavol radí týmům s vývojem prototypů. S Tomášem chceme vyzkoušet, jak by AI mentor pomohl týmům bez vývojáře, když se při práci zaseknou.',
                 },
             ],
-            testimonialsTitle: 'Co o spolupráci s Pavolem říkají Jan Šedo a Tomáš Studeník',
-            testimonials: [
-                {
-                    person: 'jan',
-                    name: 'Jan Šedo',
-                    role: 'Zakladatel H-edu',
-                    quote: 'Pavol vytvořil prototyp naší aplikace H-edu a díky němu jsme hned získali investici.',
-                },
-                {
-                    person: 'tomas',
-                    name: 'Tomáš Studeník',
-                    role: 'Hackathony a inovační projekty',
-                    quote: 'Pavol se vyzná v nových technologiích a umí rychle najít řešení pro průmysl, vzdělávání i rozvoj měst.',
-                },
-            ],
-            more: 'Přečíst celá doporučení',
-            url: 'https://www.pavolhejny.cz/#testimonials',
         },
         team: {
             title: 'Kdo stojí za Promptbookem',
             intro: 'S Jiřím spočítáte, jestli se vám automatizace vyplatí. S Pavolem projdete, jak ji napojit na vaše systémy.',
         },
         form: {
-            title: 'Kterou práci chcete předat?',
             description: 'Za 20 minut projdeme jednu vaši agendu, odhadneme úsporu času a vybereme kroky, které chcete dál schvalovat.',
             agenda: 'Co chcete automatizovat?',
             options: [
@@ -176,7 +158,14 @@ export const automationCopy = {
             close: 'Zavřít',
             purpose: 'Údaje použijeme k domluvě hovoru.',
         },
-        privacy: 'Ochrana osobních údajů',
+        contact: {
+            title: 'Napište nám',
+            description: 'Která práce vám ve firmě zabírá nejvíc času? Popište nám ji vlastními slovy. Ozveme se vám e-mailem.',
+            messageLabel: 'Vaše zpráva (nepovinné)',
+            submitLabel: 'Odeslat',
+            successDetails: 'Vaši zprávu jsme uložili. Odpovíme vám e-mailem.',
+            noteTopic: 'Promptbook – automatizace – kontaktní formulář',
+        },
     },
     en: {
         title: 'AI automation for business workflows | Promptbook',
@@ -304,30 +293,12 @@ export const automationCopy = {
                     body: 'Pavol helps hackathon teams build prototypes. We plan to test how an AI mentor could help teams without a developer when they get stuck.',
                 },
             ],
-            testimonialsTitle: 'Jan Šedo and Tomáš Studeník on working with Pavol',
-            testimonials: [
-                {
-                    person: 'jan',
-                    name: 'Jan Šedo',
-                    role: 'Founder of H-edu',
-                    quote: 'Pavol built the prototype for our H-edu app, which helped us secure investment right away.',
-                },
-                {
-                    person: 'tomas',
-                    name: 'Tomáš Studeník',
-                    role: 'Hackathons and innovation projects',
-                    quote: 'He understands new technology and quickly finds solutions for industry, education, and city development.',
-                },
-            ],
-            more: 'Read the full testimonials',
-            url: 'https://www.pavolhejny.com/#testimonials',
         },
         team: {
             title: 'Meet the founders',
             intro: 'Jiří will help you estimate whether automation is worth the investment. Pavol will work out how to connect it to your systems.',
         },
         form: {
-            title: 'What work would you like to hand over?',
             description: 'In 20 minutes, we’ll walk through one workflow, estimate how much time you could save and identify the steps you want to approve.',
             agenda: 'What would you like to automate?',
             options: [
@@ -355,6 +326,13 @@ export const automationCopy = {
             close: 'Close',
             purpose: 'We use your details to arrange this call.',
         },
-        privacy: 'Privacy policy',
+        contact: {
+            title: 'Write to us',
+            description: 'Which task takes up the most time at your company? Tell us about it in your own words. We’ll reply by email.',
+            messageLabel: 'Your message (optional)',
+            submitLabel: 'Send',
+            successDetails: 'We’ve saved your message. We’ll reply by email.',
+            noteTopic: 'Promptbook – automation – contact form',
+        },
     },
 } as const;

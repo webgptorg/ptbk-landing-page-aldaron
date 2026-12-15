@@ -14,7 +14,7 @@ function easeToward(current: typeof CENTER, target: typeof CENTER, elapsed: numb
     return { x: current.x + dx * smoothing, y: current.y + dy * smoothing };
 }
 
-export function PromptbookRobotHead() {
+export function PromptbookRobotHead({ turnBothWays = false }: { turnBothWays?: boolean }) {
     const head = useRef<SVGGElement>(null);
     const [look, setLook] = useState(REST);
 
@@ -52,13 +52,16 @@ export function PromptbookRobotHead() {
         const trackPosition = (clientX: number, clientY: number) => {
             const bounds = svg.getBoundingClientRect();
             // The center of the head in the neutral 112 × 112 view box.
-            const x = clientX - (bounds.left + bounds.width / 2);
+            const headX = bounds.left + bounds.width / 2;
+            const x = clientX - headX;
+            const available = x < 0 ? headX : window.innerWidth - headX;
+            const horizontalRange = turnBothWays ? Math.min(bounds.width * 1.6, available) : 180;
             const headY = bounds.top + bounds.height * 45.12 / 112;
             const y = clientY - headY;
             // Reach the upward pose in the short gap toward the menu, even near the viewport edge.
             // Keep the existing downward response over one full mascot height.
             const verticalRange = y < 0 ? Math.min(bounds.height * .6, headY) : bounds.height;
-            lookAt({ x: clamp(x / 180), y: clamp(y / Math.max(verticalRange, 1)) });
+            lookAt({ x: clamp(x / Math.max(horizontalRange, 1)), y: clamp(y / Math.max(verticalRange, 1)) });
         };
 
         function trackPointer(event: PointerEvent) {
@@ -138,9 +141,11 @@ export function PromptbookRobotHead() {
             document.removeEventListener('visibilitychange', reset);
             motion.removeEventListener('change', reset);
         };
-    }, []);
+    }, [turnBothWays]);
 
-    const yaw = .55 * look.head.x;
+    // At rest the face points 45° left. A quarter turn is needed for the mirror pose.
+    const yawRange = turnBothWays ? (look.head.x > 0 ? Math.PI / 2 : .28) : .55;
+    const yaw = yawRange * look.head.x;
     // A stronger upward tilt counters the downward-looking isometric view.
     // Stay just below its .615-radian elevation so the top face remains visible.
     const pitch = -(look.head.y < 0 ? .6 : .4) * look.head.y;
@@ -162,8 +167,11 @@ export function PromptbookRobotHead() {
     const frontBottomLeft = project(-.5, 0, .5);
     const frontBottomRight = project(.5, 0, .5);
     const backTopRight = project(.5, 1, -.5);
-    const backBottomRight = project(.5, 0, -.5);
     const backTopLeft = project(-.5, 1, -.5);
+    // Beyond a head-on view, the left wall of the cube replaces its right wall.
+    const side = yaw > Math.PI / 4
+        ? [frontBottomLeft, project(-.5, 0, -.5), backTopLeft, frontTopLeft]
+        : [frontBottomRight, project(.5, 0, -.5), backTopRight, frontTopRight];
     const topCenter = project(0, 1, 0);
 
     const [left, top] = frontTopLeft;
@@ -171,8 +179,9 @@ export function PromptbookRobotHead() {
     const [bottomX, bottom] = frontBottomLeft;
     const faceTransform = `matrix(${right - left} ${rightY - top} ${bottomX - left} ${bottom - top} ${left} ${top})`;
 
-    return <g ref={head} className={s.robotHead} data-promptbook-robot-head>
-        <polygon points={[frontBottomRight, backBottomRight, backTopRight, frontTopRight].join(' ')} fill="#17386C"/>
+    return <g ref={head} className={s.robotHead} data-promptbook-robot-head
+        style={turnBothWays ? { transform: `rotate(${look.head.x * 5}deg)` } : undefined}>
+        <polygon points={side.join(' ')} fill="#17386C"/>
         <polygon points={[frontBottomLeft, frontBottomRight, frontTopRight, frontTopLeft].join(' ')} fill="#FFFFFF"/>
         <g transform={faceTransform} fill="#FFFFFF" stroke="none">
             <rect x=".16" y=".23" width=".68" height=".54" rx=".095" fill="#111318"/>

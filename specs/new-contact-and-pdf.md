@@ -10,6 +10,10 @@ Běžná žádost v modálu i inline formuláři: povinný validní e-mail, nepo
 
 Před odesláním je vidět společné znění o zpracování osobních údajů s odkazem na lokalizovanou stránku `/cs/soukromi` nebo `/en/soukromi` a účelem vyřízení žádosti. Žádný automatický souhlas s newsletterem. Úspěch se zobrazí až po přijetí kontaktního záznamu backendem. Systém tím neslibuje doručený e-mail nebo konkrétní lhůtu odpovědi mimo sjednané SLA.
 
+## Náhled stránky o automatizacích
+
+Na neprolinkovaných stránkách `/cs/automatizace` a `/en/automation` otevře hlavní tlačítko krátký modál pro domluvení dvacetiminutového hovoru. Zvolenou agendu a četnost ukládá společně s kontaktem. Dole zůstává samostatný formulář `#discovery` s povinným e-mailem a nepovinnou zprávou. Obě cesty používají `new-website-contact`. Téma v poznámce kontaktu rozlišuje žádost o hovor od zprávy z kontaktního formuláře.
+
 ## Nezávazný zájem a vlastní instalace
 
 Hero hlavní a partnerské landing page má jedno výrazné tlačítko zájmu a pod ním menší textový odkaz na lokalizovanou `/open-source`. Nejsou to dvě rovnocenné akce vedle sebe. Hlavní tlačítko používá téma Promptbooku nebo nasazování klientům; instalační pomoc zůstává běžným tematickým kontaktem. Závěrečnou sloganovou výzvu nahrazuje samotný viditelný formulář, nikoli druhá kopie hero CTA.

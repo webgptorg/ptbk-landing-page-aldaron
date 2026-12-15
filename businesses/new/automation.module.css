@@ -15,8 +15,10 @@
     text-wrap: balance;
 }
 
-.page h2 {
+.page h2,
+.page .contact h2 {
     font-size: clamp(1.75rem, 3.9vw, 2.5rem);
+    color: var(--ptbk-text);
 }
 
 .page a:focus-visible,
@@ -69,8 +71,7 @@
 }
 
 .itLink,
-.language,
-.company a {
+.language {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -90,8 +91,7 @@
 }
 
 .itLink:hover,
-.language:hover,
-.company a:hover {
+.language:hover {
     color: var(--ptbk-blue);
     text-decoration: underline;
     text-underline-offset: 4px;
@@ -422,8 +422,7 @@
     margin-top: 12px;
 }
 
-.detailContent a,
-.recommendations {
+.detailContent a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -433,13 +432,8 @@
     text-underline-offset: 4px;
 }
 
-.detailContent > a,
-.recommendations {
+.detailContent > a {
     margin-top: 14px;
-}
-
-.recommendations svg {
-    flex: none;
 }
 
 .references,
@@ -459,8 +453,8 @@
     text-wrap: pretty;
 }
 
-.projects,
-.quotes {
+.projects {
+    margin-top: 26px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px clamp(28px, 5vw, 58px);
@@ -468,8 +462,8 @@
     text-wrap: pretty;
 }
 
-.projects {
-    margin-top: 26px;
+.projects article {
+    position: relative;
 }
 
 .projects h3 {
@@ -477,91 +471,59 @@
     color: var(--ptbk-text);
     letter-spacing: -.025em;
     text-wrap: balance;
-    display: flex;
+}
+
+.projects h3 a {
+    display: inline-flex;
     align-items: center;
     gap: 10px;
+    vertical-align: middle;
+}
+
+.projects h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.projects h3 a:hover,
+.projects h3 a:focus-visible {
+    color: var(--ptbk-blue);
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
 .projects h3 svg {
     flex: none;
-    color: var(--ptbk-blue);
+    color: #536d90;
+}
+
+/* Keep each project's own mark. Composite the dark strokes in Promptbook blue. */
+.mark {
+    display: grid;
+    flex: 0 0 34px;
+    background: var(--ptbk-blue);
+    mix-blend-mode: multiply;
+}
+
+.mark img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    background: white;
+    filter: grayscale(1) contrast(3);
+    mix-blend-mode: lighten;
+}
+
+/* The PASU site icon has a white eagle on a solid burgundy background. */
+.mark img[src$="/pasu.png"] {
+    filter: grayscale(1) contrast(3) invert(1);
 }
 
 .focus {
     margin-block: 6px 9px;
     color: var(--ptbk-blue);
     font-weight: 500;
-}
-
-.testimonials {
-    margin-top: 26px;
-    padding-top: 12px;
-    border-top: 1px solid #c9d7ea;
-}
-
-.testimonials summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 44px;
-    cursor: pointer;
-    list-style: none;
-    color: var(--ptbk-blue);
-    font-weight: 500;
-}
-
-.testimonials summary::-webkit-details-marker {
-    display: none;
-}
-
-.testimonials svg {
-    flex: none;
-}
-
-.testimonials[open] summary svg {
-    transform: rotate(180deg);
-}
-
-.quotes {
-    margin-top: 18px;
-}
-
-.quotes figure {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.quotes blockquote {
-    color: var(--ptbk-text);
-    font-size: 1.07rem;
-    line-height: 1.52;
-}
-
-.quotes figcaption {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: auto;
-}
-
-.quotes img {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.quotes strong {
-    color: var(--ptbk-blue);
-    font-weight: 600;
-}
-
-.quotes span {
-    display: block;
-    font-size: .92rem;
-    line-height: 1.4;
 }
 
 .team .intro {
@@ -573,30 +535,64 @@
     background: #f5f8fc;
 }
 
-.contact {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: clamp(22px, 6vw, 72px);
-    align-items: center;
-    justify-items: start;
+.page .contact {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 6vw, 72px);
+    align-items: start;
     padding-block: clamp(38px, 6vw, 64px);
+    border-top: 0;
 }
 
-.footerRow {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px 24px;
-    padding-block: 17px;
+.page .contact > div > p {
+    max-width: 24rem;
+    color: var(--automation-muted);
+    font-size: 1.05rem;
+    text-wrap: pretty;
 }
 
-.company {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px 17px;
-    font-size: .92rem;
+.contact form {
+    gap: 15px;
+}
+
+.contact form label,
+.contact form button {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.contact form input,
+.contact form textarea {
+    min-width: 0;
+    border-radius: 7px;
+    background: var(--ptbk-white);
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.contact form textarea {
+    min-height: 100px;
+}
+
+.page .contact form > p:not([role]) {
+    color: var(--automation-muted);
+    font-size: .85rem;
+    line-height: 1.5;
+}
+
+.contact form button {
+    border-radius: 7px;
+    padding: 10px 20px;
+    min-height: 48px;
+}
+
+.contact form button:hover {
+    background: #204e90;
+}
+
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+    .page .contact {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 /* A portrait phone can report a desktop-sized layout viewport (typically 980px).
@@ -614,7 +610,8 @@
         font-size: 2.4rem;
     }
 
-    .page h2 {
+    .page h2,
+    .page .contact h2 {
         font-size: 1.85rem;
     }
 }
@@ -649,10 +646,8 @@
     }
 
     .projects,
-    .quotes,
     .detailContent dl,
-    .exampleSteps,
-    .contact {
+    .exampleSteps {
         grid-template-columns: minmax(0, 1fr);
     }
 

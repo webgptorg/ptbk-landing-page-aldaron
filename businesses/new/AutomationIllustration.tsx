@@ -52,7 +52,7 @@ export function AutomationIllustration() {
                     <path className={s.check} d="m-9 0 6 6 12-13" stroke="white" strokeWidth="3.5" pathLength="1" />
                 </g>
             </svg>
-            <PromptbookRobot />
+            <PromptbookRobot turnBothWays />
         </div>
     );
 }

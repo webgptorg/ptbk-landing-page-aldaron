@@ -1,0 +1,7 @@
+<!-- Orbital mark from https://www.ceehacks.com/ (#__bundler_thumbnail) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 25 50 50">
+<circle cx="50" cy="50" r="21" fill="none" stroke="#dc1e33" stroke-width="3"/>
+<circle cx="50" cy="50" r="6" fill="#FF1838"/>
+<circle cx="50" cy="29" r="3.2" fill="#dc1e33"/><circle cx="71" cy="50" r="3.2" fill="#dc1e33"/>
+<circle cx="50" cy="71" r="3.2" fill="#dc1e33"/><circle cx="29" cy="50" r="3.2" fill="#dc1e33"/>
+</svg>

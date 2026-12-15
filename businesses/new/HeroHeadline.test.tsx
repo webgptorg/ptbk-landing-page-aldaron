@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AutomationIllustration } from './AutomationIllustration';
 import { HeroHeadline } from './HeroHeadline';
 import { SiteLocaleProvider } from './LocaleProvider';
 
@@ -104,6 +105,35 @@ describe('hero working headline', () => {
         touch('touchcancel', 660);
         expect(getPose()).toBe(rest);
         expect(eyes.getAttribute('transform')).toBe(restingEyes);
+    });
+
+    it('turns the automation robot through a frontal pose and exposes the correct side at each edge', () => {
+        const { container } = render(<AutomationIllustration />);
+        const svg = container.querySelector('[data-promptbook-robot]')!;
+        vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue(new DOMRect(window.innerWidth - 200, 125, 160, 160));
+        const head = svg.querySelector('[data-promptbook-robot-head]')!;
+        const face = head.querySelector('g')!;
+        const idle = face.getAttribute('transform');
+        function move(clientX: number) {
+            act(() => {
+                document.dispatchEvent(Object.assign(new Event('pointermove'), {
+                    pointerType: 'mouse', isPrimary: true, pointerId: 1, clientX, clientY: 125 + 160 * 45.12 / 112,
+                }));
+                vi.advanceTimersByTime(900);
+            });
+            const [dx, , dy, , origin] = face.getAttribute('transform')!.slice(7, -1).split(' ').map(Number);
+            const wall = head.querySelector('polygon')!.getAttribute('points')!.split(' ').map(point => Number(point.split(',')[0]));
+            return { center: origin + (dx + dy) / 2, wall: Math.max(...wall) + Math.min(...wall) };
+        }
+        const left = move(0);
+        const right = move(window.innerWidth - 1);
+        expect(left.center).toBeLessThan(45);
+        expect(left.wall).toBeGreaterThan(112);
+        expect(right.center).toBeGreaterThan(67);
+        expect(right.wall).toBeLessThan(112);
+        act(() => { reduced = true; changeMotion(); });
+        move(window.innerWidth - 1);
+        expect(face.getAttribute('transform')).toBe(idle);
     });
 
     it('looks up above the hero and keeps following the pointer anywhere on the page', () => {

@@ -6,7 +6,8 @@ import { SiteLocaleProvider } from './LocaleProvider';
 import { LeadCaptureProvider } from './LeadCapture';
 import { NewLandingPage } from './NewLandingPage';
 import { AutomationLandingPage, automationPreviewMetadata } from './AutomationLandingPage';
-import { brandTestimonials } from './brandTestimonialsData';
+import { getLegalDocumentLinks } from '@/lib/legal/legalLinks';
+import { getOperatorIdentification } from '@/lib/legal/legalOperator';
 import { OpenSourcePage } from './OpenSourcePage';
 import { AgendaPage, ComparisonsPage, ComparisonPage, PricingPage, StoryPage, SecurityPage, FaqPage } from './InformationPages';
 import { NewLegalPage } from './NewLegalPage';
@@ -55,15 +56,19 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('[data-promptbook-robot]')).not.toBeNull();
         const calls = page.querySelectorAll('main button[aria-haspopup="dialog"]');
         const label = locale === 'cs' ? 'Domluvit 20ti minutový hovor' : 'Arrange a 20-minute call';
-        expect(Array.from(calls, button => button.textContent)).toEqual([label, label]);
-        expect(page.querySelector('main a[href="#discovery"], main form')).toBeNull();
+        expect(Array.from(calls, button => button.textContent)).toEqual([label]);
+        expect(page.querySelector('main a[href="#discovery"]')).toBeNull();
+        expect(page.querySelectorAll('main form')).toHaveLength(1);
+        expect(page.querySelector('#discovery form input[type=email][required]')).not.toBeNull();
+        expect(page.querySelector('#discovery form textarea')).not.toBeNull();
+        expect(page.querySelector('#discovery form button')?.textContent).toBe(locale === 'cs' ? 'Odeslat' : 'Send');
         expect(page.querySelector('[data-plan], a[href*="/pricing"]')).toBeNull();
         expect(automationPreviewMetadata(locale).robots).toMatchObject({ index: false, follow: false });
     });
-    it.each(['cs', 'en'] as const)('shows the founders and optional comparisons before the final call button in %s', locale => {
+    it.each(['cs', 'en'] as const)('shows the founders and optional comparisons before the contact form in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
-        expect(page.querySelector('#discovery button[aria-haspopup="dialog"]')).not.toBeNull();
+        expect(page.querySelector('#discovery form')).not.toBeNull();
         const founders = page.querySelectorAll('[data-testid="founder-card"]');
         expect(Array.from(founders, card => card.querySelector('h3')?.textContent)).toEqual(['Jiří Jahn', 'Pavol Hejný']);
         expect(Array.from(founders, card => card.querySelector('img')?.getAttribute('src'))).toEqual([
@@ -80,7 +85,7 @@ describe('bilingual launch site', () => {
         ]);
         if (locale === 'en') expect(remainingCzech(page.querySelector('main')!.textContent || '')).toEqual([]);
     });
-    it.each(['cs', 'en'] as const)('separates named projects from verbatim founder recommendations in %s', locale => {
+    it.each(['cs', 'en'] as const)('links the four branded AI projects without personal quotes in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const references = page.querySelector('[aria-labelledby="projects-heading"]')!;
@@ -97,21 +102,33 @@ describe('bilingual launch site', () => {
         expect(projects[3].textContent).toContain('Tomáš Studeník');
         expect(projects[3].textContent).toContain(locale === 'cs' ? 'v plánu' : 'planned');
         for (const project of Array.from(projects)) expect(project.textContent).toContain('AI');
-        expect(references.querySelector('details:not([open]) blockquote')).not.toBeNull();
-        expect(references.querySelector('article blockquote')).toBeNull();
-        const source = `https://www.pavolhejny.${locale === 'cs' ? 'cz' : 'com'}/#testimonials`;
-        expect(references.querySelector(`a[href="${source}"]`)).not.toBeNull();
-        const quotes = references.querySelectorAll('figure');
-        expect(quotes).toHaveLength(2);
-        for (const name of ['Tomáš Studeník', 'Jan Šedo']) {
-            const figure = Array.from(quotes).find(el => el.querySelector('figcaption')?.textContent?.includes(name))!;
-            const text = figure.querySelector('blockquote')!;
-            expect(text.cite).toBe(source);
-            const excerpt = text.textContent!.slice(1, -1);
-            expect(excerpt.length).toBeGreaterThan(30);
-            expect(brandTestimonials[locale].find(item => item.name === name)?.testimonial).toContain(excerpt);
+        expect(references.querySelector('details, figure, blockquote, a[href*="testimonials"]')).toBeNull();
+        const sites = [
+            ['https://pasu.ptbk.io/', '/brand/pasu.png'],
+            ['https://chutoo.com/', '/brand/chutoo.svg'],
+            ['https://www.h-edu.cz/', '/pavol/projects/h-edu.svg'],
+            ['https://www.ceehacks.com/', '/brand/cee-hacks.svg'],
+        ];
+        expect(Array.from(projects, project => {
+            const link = project.querySelector('h3 a')!;
+            expect(link.getAttribute('rel')).toContain('noopener');
+            return [link.getAttribute('href'), link.querySelector('img')?.getAttribute('src')];
+        })).toEqual(sites);
+    });
+    it.each(['cs', 'en'] as const)('shows operator details, cookie controls and the localized legal catalogue in %s', locale => {
+        const page = document.createElement('div');
+        page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
+        const footer = page.querySelector('footer')!;
+        expect(footer.textContent).toContain(getOperatorIdentification(locale));
+        for (const { href, text } of getLegalDocumentLinks(locale)) {
+            expect(footer.querySelector(`a[href="${href}"]`)?.textContent).toBe(text);
         }
-        expect(references.textContent).toContain('H-edu');
+        for (const href of [`/${locale}/legal`, `/${locale}/releases`, '#discovery', '#cookies', 'mailto:legal@ptbk.io', 'mailto:privacy@ptbk.io']) {
+            expect(footer.querySelector(`a[href="${href}"]`)).not.toBeNull();
+        }
+        for (const anchor of Array.from(footer.querySelectorAll('a[href^="#"]:not([href="#cookies"])'))) {
+            expect(page.querySelector(anchor.getAttribute('href')!)).not.toBeNull();
+        }
     });
     it('keeps language paths and complete calculation state across language changes', () => {
         expect(localeFromPath('/en/pricing')).toBe('en');

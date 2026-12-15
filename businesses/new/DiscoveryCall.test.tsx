@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { subscribeToWaitlist } from '@/lib/subscription/subscribeToWaitlist';
 import { DiscoveryButton, DiscoveryCall } from './DiscoveryCall';
+import { InlineContactForm } from './InlineContactForm';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
@@ -68,6 +69,33 @@ describe('automation discovery call', () => {
         fireEvent.click(buttons[0]);
         expect(screen.getByText(form.agenda)).toBeTruthy();
         expect(screen.queryByDisplayValue('100 orders')).toBeNull();
+    });
+
+    it.each(['cs', 'en'] as const)('records a standalone message with a distinct lead topic in %s', async locale => {
+        const { contact, form } = automationCopy[locale];
+        render(<SiteLocaleProvider locale={locale}>
+            <InlineContactForm sectionId="discovery" copy={contact} showName={false} />
+        </SiteLocaleProvider>);
+        const element = screen.getByRole('form');
+        const email = element.querySelector('input')!;
+        fireEvent.submit(element);
+        expect(subscribeToWaitlist).not.toHaveBeenCalled();
+        fireEvent.change(email, { target: { value: 'test@example.invalid' } });
+        fireEvent.change(screen.getByLabelText(contact.messageLabel), { target: { value: '100 orders' } });
+        vi.mocked(subscribeToWaitlist).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(undefined);
+        fireEvent.click(screen.getByText(contact.submitLabel));
+        expect(await screen.findByRole('alert')).toBeTruthy();
+        expect(screen.getByDisplayValue('100 orders')).toBeTruthy();
+        fireEvent.submit(element);
+        fireEvent.submit(element);
+        expect(await screen.findByText(contact.successDetails)).toBeTruthy();
+        expect(subscribeToWaitlist).toHaveBeenCalledTimes(2);
+        const [request] = vi.mocked(subscribeToWaitlist).mock.calls[1];
+        expect(request).toMatchObject({ email: 'test@example.invalid', language: locale, placeName: 'new-website-contact' });
+        expect(request.note).toContain(contact.noteTopic);
+        expect(request.note).not.toContain(form.noteTopic);
+        expect(request.note).toContain('100 orders');
+        expect(request.marketingConsent).not.toBe(true);
     });
 
     it('sends a single request while the email-only contact step is pending', async () => {
