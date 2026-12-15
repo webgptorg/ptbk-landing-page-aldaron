@@ -53,15 +53,17 @@ describe('bilingual launch site', () => {
         expect(page.querySelectorAll('details:not([open]) #it dt')).toHaveLength(4);
         expect(page.querySelector(`#it a[href="/${locale}/bezpecnost"]`)).not.toBeNull();
         expect(page.querySelector('[data-promptbook-robot]')).not.toBeNull();
-        expect(page.querySelector('main a[href="#discovery"]')).not.toBeNull();
-        expect(page.querySelector('#discovery input[type=email][required]')).not.toBeNull();
+        const calls = page.querySelectorAll('main button[aria-haspopup="dialog"]');
+        const label = locale === 'cs' ? 'Domluvit 20ti minutový hovor' : 'Arrange a 20-minute call';
+        expect(Array.from(calls, button => button.textContent)).toEqual([label, label]);
+        expect(page.querySelector('main a[href="#discovery"], main form')).toBeNull();
         expect(page.querySelector('[data-plan], a[href*="/pricing"]')).toBeNull();
         expect(automationPreviewMetadata(locale).robots).toMatchObject({ index: false, follow: false });
     });
-    it.each(['cs', 'en'] as const)('shows the founders and optional comparisons with one call form in %s', locale => {
+    it.each(['cs', 'en'] as const)('shows the founders and optional comparisons before the final call button in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
-        expect(page.querySelectorAll('main form')).toHaveLength(1);
+        expect(page.querySelector('#discovery button[aria-haspopup="dialog"]')).not.toBeNull();
         const founders = page.querySelectorAll('[data-testid="founder-card"]');
         expect(Array.from(founders, card => card.querySelector('h3')?.textContent)).toEqual(['Jiří Jahn', 'Pavol Hejný']);
         expect(Array.from(founders, card => card.querySelector('img')?.getAttribute('src'))).toEqual([
@@ -83,11 +85,19 @@ describe('bilingual launch site', () => {
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const references = page.querySelector('[aria-labelledby="projects-heading"]')!;
         const projects = references.querySelectorAll('article');
-        expect(projects).toHaveLength(2);
+        expect(projects).toHaveLength(4);
         expect(projects[0].textContent).toContain(locale === 'cs' ? 'Slezská univerzita v Opavě' : 'Silesian University in Opava');
         expect(projects[0].textContent).toContain('PASU');
         expect(projects[1].textContent).toContain('CHUTOO');
         expect(projects[1].textContent).toContain('Martin Kotek');
+        expect(projects[1].textContent).toContain(locale === 'cs' ? 'otestovali' : 'tested');
+        expect(projects[2].textContent).toContain('H-edu');
+        expect(projects[2].textContent).toContain('Jan Šedo');
+        expect(projects[2].textContent).toContain(locale === 'cs' ? 'prototyp' : 'prototype');
+        expect(projects[3].textContent).toContain('Tomáš Studeník');
+        expect(projects[3].textContent).toContain(locale === 'cs' ? 'v plánu' : 'planned');
+        for (const project of Array.from(projects)) expect(project.textContent).toContain('AI');
+        expect(references.querySelector('details:not([open]) blockquote')).not.toBeNull();
         expect(references.querySelector('article blockquote')).toBeNull();
         const source = `https://www.pavolhejny.${locale === 'cs' ? 'cz' : 'com'}/#testimonials`;
         expect(references.querySelector(`a[href="${source}"]`)).not.toBeNull();

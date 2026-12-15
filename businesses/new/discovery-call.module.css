@@ -1,0 +1,208 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    background: rgb(12 23 40 / 54%);
+}
+
+.panel {
+    position: relative;
+    width: min(100%, 512px);
+    min-width: 0;
+    overflow: clip;
+    margin: auto;
+    padding: 30px clamp(18px, 5vw, 32px) 25px;
+    border-radius: 22px;
+    background: var(--ptbk-white);
+    box-shadow: 0 18px 70px rgb(3 23 52 / 22%);
+    color: var(--ptbk-text);
+    font: 400 1rem/1.45 var(--font-promptbook-body), sans-serif;
+}
+
+.panel button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.panel button:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+.panel :is(a, button, input, textarea):focus-visible {
+    outline: 2px solid var(--ptbk-blue);
+    outline-offset: 3px;
+}
+
+.panel .close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    border-radius: 50%;
+    color: #53647b;
+}
+
+.close:hover {
+    background: #edf3fa;
+}
+
+.progress {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 5px;
+    background: #e5ecf4;
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--ptbk-blue), #178db4);
+    border-radius: 0 5px 5px 0;
+}
+
+.step {
+    margin: 0 34px 18px 0;
+    color: #526279;
+    font-size: .79rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.title {
+    font: 600 1.55rem/1.18 var(--font-promptbook-heading), sans-serif;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+    outline: none;
+}
+
+.description {
+    margin-top: 9px;
+    color: #506079;
+    text-wrap: pretty;
+}
+
+.options,
+.form,
+.form label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: 9px;
+}
+
+.options,
+.form {
+    margin-top: 23px;
+}
+
+.options button {
+    min-height: 50px;
+    justify-content: space-between;
+    border: 1px solid #d6e0ec;
+    border-radius: 11px;
+    padding: 11px 15px;
+    text-align: left;
+    font-weight: 500;
+}
+
+.options svg {
+    flex: none;
+    color: #537098;
+}
+
+.options button:is(:hover, [aria-pressed=true]) {
+    border-color: #9eb4d1;
+    color: var(--ptbk-blue);
+    background: #f3f7fd;
+}
+
+.form {
+    gap: 15px;
+}
+
+.form label {
+    gap: 6px;
+    font-size: .93rem;
+    font-weight: 600;
+}
+
+.form input,
+.form textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #b7c8dc;
+    border-radius: 9px;
+    resize: vertical;
+    font: 400 1rem/1.45 var(--font-promptbook-body), sans-serif;
+}
+
+.privacy {
+    color: #526279;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+
+.privacy a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.error {
+    color: #a12935;
+}
+
+.form .submit {
+    background: var(--ptbk-blue);
+    color: var(--ptbk-white);
+    font-weight: 600;
+    border-radius: 9px;
+    min-height: 48px;
+}
+
+.form .submit:hover {
+    background: #204e90;
+}
+
+.panel .back {
+    margin: 14px 0 -7px;
+    color: #415671;
+}
+
+.back:hover {
+    text-decoration: underline;
+}
+
+.check {
+    color: #11765c;
+    margin: 0 0 12px;
+}
+
+@media (min-width: 900px) and (max-width: 1100px) and (max-aspect-ratio: 2/3) {
+    .panel {
+        zoom: 2.25;
+    }
+}
+
+@media (max-width: 420px) {
+    .panel {
+        padding-block: 25px 20px;
+        border-radius: 18px;
+    }
+
+    .options button {
+        padding: 10px 12px;
+    }
+}

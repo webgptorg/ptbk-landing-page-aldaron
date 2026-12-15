@@ -219,6 +219,7 @@
 
 .profile {
     --photo-width: min(44%, 180px);
+    --inset: 22px;
     position: relative;
     isolation: isolate;
     display: grid;
@@ -226,7 +227,7 @@
     align-items: center;
     gap: 5%;
     min-width: 0;
-    padding-inline: 5%;
+    padding-inline: var(--inset);
 }
 
 .profile::before {
@@ -241,11 +242,20 @@
 
 .profile:last-child {
     grid-template-columns: minmax(0, 1fr) var(--photo-width);
+    overflow: clip;
+    border-bottom-right-radius: 16px;
 }
 
 .profile:last-child .photo {
     grid-column: 2;
     grid-row: 1;
+    transform: translateX(var(--inset));
+}
+
+.profile:last-child .photo img {
+    object-position: right bottom;
+    /* The original photo has a narrow transparent margin along the sleeve. */
+    transform: translateX(1.8%);
 }
 
 .photo {
@@ -300,14 +310,14 @@
 
     .profile {
         --photo-width: min(41%, 180px);
+        --inset: 14px;
         gap: 3%;
-        padding-inline: 4%;
     }
 }
 
 @media (max-width: 365px) {
     .profile {
-        padding-inline: 3%;
+        --inset: 9px;
     }
 
     .bio {

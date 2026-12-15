@@ -21,8 +21,7 @@
 
 .page a:focus-visible,
 .page summary:focus-visible,
-.page button:focus-visible,
-.contact:focus-visible {
+.page button:focus-visible {
     outline: 2px solid var(--ptbk-blue);
     outline-offset: 4px;
 }
@@ -171,10 +170,10 @@
     background: var(--ptbk-blue);
     color: var(--ptbk-white);
     font-weight: 600;
+    cursor: pointer;
 }
 
-.primary:hover,
-.page .contact button:hover {
+.primary:hover {
     background: #204e90;
 }
 
@@ -473,15 +472,11 @@
     margin-top: 26px;
 }
 
-.projects h3,
-.quoteHeading {
+.projects h3 {
     font: 600 1.3rem/1.2 var(--font-promptbook-heading), sans-serif;
     color: var(--ptbk-text);
     letter-spacing: -.025em;
     text-wrap: balance;
-}
-
-.projects h3 {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -498,10 +493,38 @@
     font-weight: 500;
 }
 
-.quoteHeading {
-    margin: 28px 0 18px;
-    padding-top: 24px;
+.testimonials {
+    margin-top: 26px;
+    padding-top: 12px;
     border-top: 1px solid #c9d7ea;
+}
+
+.testimonials summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--ptbk-blue);
+    font-weight: 500;
+}
+
+.testimonials summary::-webkit-details-marker {
+    display: none;
+}
+
+.testimonials svg {
+    flex: none;
+}
+
+.testimonials[open] summary svg {
+    transform: rotate(180deg);
+}
+
+.quotes {
+    margin-top: 18px;
 }
 
 .quotes figure {
@@ -550,45 +573,13 @@
     background: #f5f8fc;
 }
 
-.page .contact {
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+.contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: clamp(22px, 6vw, 72px);
-    align-items: start;
+    align-items: center;
+    justify-items: start;
     padding-block: clamp(38px, 6vw, 64px);
-    border-top: 0;
-}
-
-.page .contact > div > p {
-    max-width: 24rem;
-    color: var(--automation-muted);
-    font-size: 1.05rem;
-    text-wrap: pretty;
-}
-
-.page .contact form {
-    gap: 15px;
-}
-
-.page .contact label {
-    font-size: .96rem;
-    font-weight: 600;
-}
-
-.page .contact input,
-.page .contact textarea {
-    border-radius: 7px;
-    background: var(--ptbk-white);
-    font-size: 1rem;
-}
-
-.page .contact textarea {
-    min-height: 100px;
-}
-
-.page .contact button {
-    border-radius: 7px;
-    font-size: 1rem;
-    font-weight: 600;
 }
 
 .footerRow {
@@ -661,7 +652,7 @@
     .quotes,
     .detailContent dl,
     .exampleSteps,
-    .page .contact {
+    .contact {
         grid-template-columns: minmax(0, 1fr);
     }
 
