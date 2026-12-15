@@ -210,38 +210,61 @@
     letter-spacing: .02em;
 }
 
-/* Keep the discovery page independent of the mirrored, full-height studio cards. */
+/* Original photographs on the automation page, framed to the same height. */
 .profiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 36px;
+    gap: 18px 22px;
 }
 
 .profile {
+    --photo-width: min(44%, 180px);
+    position: relative;
+    isolation: isolate;
     display: grid;
-    grid-template-columns: min(43%, 190px) minmax(0, 1fr);
+    grid-template-columns: var(--photo-width) minmax(0, 1fr);
     align-items: center;
-    gap: clamp(16px, 2vw, 26px);
+    gap: 5%;
     min-width: 0;
+    padding-inline: 5%;
 }
 
-/* The two square headshots share one 2:1 asset. */
-.headshot {
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: 12px;
-    background: #e4e0db;
+.profile::before {
+    content: '';
+    position: absolute;
+    inset: 9% 0 0;
+    z-index: -1;
+    border: 1px solid #dfe6f2;
+    border-radius: 16px;
+    background: linear-gradient(140deg, #f6f8fc, #eaf0fa);
 }
 
-.headshot img {
+.profile:last-child {
+    grid-template-columns: minmax(0, 1fr) var(--photo-width);
+}
+
+.profile:last-child .photo {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.photo {
+    align-self: end;
+    width: 100%;
+    aspect-ratio: 5 / 8;
+}
+
+.photo img {
+    display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: left;
+    object-fit: contain;
+    object-position: bottom;
 }
 
-.profile:last-child .headshot img {
-    object-position: right;
+.bio {
+    min-width: 0;
+    padding-block: 34px 8px;
 }
 
 .bio h3 {
@@ -251,7 +274,8 @@
 
 .bio .role {
     margin-top: 5px;
-    font-size: .94rem;
+    font-size: clamp(.75rem, 3.55vw, .94rem);
+    letter-spacing: -.01em;
     color: #445e78;
     line-height: 1.35;
     text-wrap: balance;
@@ -267,34 +291,30 @@
     min-height: 44px;
 }
 
-@media (min-width: 1025px) and (orientation: landscape) {
-    .profile:last-child {
-        grid-template-columns: minmax(0, 1fr) min(43%, 190px);
-    }
-
-    .profile:last-child .headshot {
-        grid-column: 2;
-        grid-row: 1;
-    }
-}
-
 @media (max-width: 1024px), (orientation: portrait) {
     .profiles {
         grid-template-columns: minmax(0, 1fr);
         max-width: 510px;
+        margin-inline: auto;
     }
 
     .profile {
-        grid-template-columns: min(38%, 168px) minmax(0, 1fr);
-        gap: 5%;
-        padding-top: 20px;
-        border-top: 1px solid var(--automation-rule);
+        --photo-width: min(41%, 180px);
+        gap: 3%;
+        padding-inline: 4%;
     }
 }
 
 @media (max-width: 365px) {
-    .bio .contacts,
-    .bio .role {
+    .profile {
+        padding-inline: 3%;
+    }
+
+    .bio {
+        padding-block: 26px 4px;
+    }
+
+    .bio .contacts {
         font-size: .88rem;
     }
 

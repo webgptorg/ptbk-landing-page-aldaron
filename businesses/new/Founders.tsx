@@ -9,14 +9,16 @@ import { PavolPortrait } from '@/components/people/PavolPortrait';
 
 import jiriPortrait from '@/public/people/jiri-jahn-studio.webp';
 import pavolPortrait from '@/public/people/pavol-hejny-studio-neat.webp';
-import previewPortraits from '@/public/people/promptbook-founders-preview.webp';
+import jiriPhoto from '@/public/people/jiri-jahn-natural.webp';
+import pavolPhoto from '@/public/people/pavol-hejny-natural.webp';
 
-/** Verified public contacts and matched, naturally retouched founder portraits. */
+/** The unlisted automation page uses the founders' original waist-up photos. */
 const founders = [
     {
         name: 'Jiří Jahn',
         role: 'Spoluzakladatel · obchod',
         image: jiriPortrait,
+        photo: jiriPhoto,
         email: 'jiri@ptbk.io',
         phone: '+420 777 090 067',
         phoneHref: '+420777090067',
@@ -27,6 +29,7 @@ const founders = [
         name: 'Pavol Hejný',
         role: 'Spoluzakladatel · technologie',
         image: pavolPortrait,
+        photo: pavolPhoto,
         email: 'pavol@ptbk.io',
         phone: '+420 777 759 767',
         phoneHref: '+420777759767',
@@ -35,7 +38,7 @@ const founders = [
     },
 ] as const;
 
-/** The automation preview has its own close-up portraits and one shared call form. */
+/** The automation preview has one shared call form below the profiles. */
 export function Founders({ compact = false, showPavolHat = true, directContactOnly = false }: {
     compact?: boolean;
     showPavolHat?: boolean;
@@ -47,9 +50,9 @@ export function Founders({ compact = false, showPavolHat = true, directContactOn
         <div className={directContactOnly ? s.profiles : s.founders}>
             {founders.map((person, index) => (
                 <article className={directContactOnly ? s.profile : `${s.founder} ${index === 1 ? s.reverse : ''}`} key={person.name} data-testid="founder-card">
-                    <div className={directContactOnly ? s.headshot : s.portrait}>
+                    <div className={directContactOnly ? s.photo : s.portrait}>
                         {directContactOnly ? (
-                            <Image src={previewPortraits} alt={person.name} sizes="400px" />
+                            <Image src={person.photo} alt={person.name} sizes="(max-width: 500px) 40vw, 180px" />
                         ) : index === 1 ? (
                             <PavolPortrait
                                 showHat={showPavolHat}

@@ -64,6 +64,10 @@ describe('bilingual launch site', () => {
         expect(page.querySelectorAll('main form')).toHaveLength(1);
         const founders = page.querySelectorAll('[data-testid="founder-card"]');
         expect(Array.from(founders, card => card.querySelector('h3')?.textContent)).toEqual(['Jiří Jahn', 'Pavol Hejný']);
+        expect(Array.from(founders, card => card.querySelector('img')?.getAttribute('src'))).toEqual([
+            expect.stringContaining('jiri-jahn-natural.webp'),
+            expect.stringContaining('pavol-hejny-natural.webp'),
+        ]);
         for (const founder of Array.from(founders)) {
             expect(founder.querySelector('img')?.alt).toBe(founder.querySelector('h3')?.textContent);
             expect(founder.querySelector('a[href^="mailto:"]')).not.toBeNull();
