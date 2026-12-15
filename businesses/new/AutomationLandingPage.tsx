@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ChevronDown, Server } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { SITE_METADATA } from '@/lib/metadata/site-metadata';
 import { OPEN_GRAPH_LOCALE_BY_LANGUAGE, ORGANIZATION_LEGAL_NAME } from '@/lib/metadata/site-config';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationExamples } from './AutomationExamples';
 import { AutomationIllustration } from './AutomationIllustration';
+import { AutomationItDetails } from './AutomationItDetails';
 import { HeroUnderline } from './HeroUnderline';
 import { InlineContactForm } from './InlineContactForm';
 import { SiteLocaleProvider } from './LocaleProvider';
@@ -73,27 +74,19 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     <AutomationExamples locale={locale} />
 
                     <div className={s.wrap}>
-                        <details className={`${s.example} ${s.technical}`}>
-                            <summary>
-                                <Server size={20} strokeWidth={1.7} aria-hidden="true" />
-                                {copy.it.title}
-                                <ChevronDown size={20} aria-hidden="true" />
-                            </summary>
-                            {/* Targeting the content lets a shared #it link open the native disclosure. */}
-                            <div id="it" tabIndex={-1} className={s.itContent}>
-                                <dl>
-                                    {copy.it.points.map(([title, body]) => (
-                                        <div key={title}>
-                                            <dt>{title}</dt>
-                                            <dd>{body}</dd>
-                                        </div>
-                                    ))}
-                                </dl>
-                                <Link href={`/${locale}/bezpecnost`} prefetch={false}>
-                                    {copy.it.more}<ArrowRight size={16} aria-hidden="true" />
-                                </Link>
-                            </div>
-                        </details>
+                        <AutomationItDetails title={copy.it.title}>
+                            <dl>
+                                {copy.it.points.map(([title, body]) => (
+                                    <div key={title}>
+                                        <dt>{title}</dt>
+                                        <dd>{body}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                            <Link href={`/${locale}/bezpecnost`} prefetch={false}>
+                                {copy.it.more}<ArrowRight size={16} aria-hidden="true" />
+                            </Link>
+                        </AutomationItDetails>
                     </div>
 
                     <div className={s.contactBand}>
