@@ -2,9 +2,6 @@
 export const NEW_SITE_BASE = '/cs';
 export const sitePath = (path = '') => `${NEW_SITE_BASE}${path ? `/${path.replace(/^\/+/, '')}` : ''}`;
 
-/** Direct review URLs, kept out of the public navigation and sitemap. */
-export const AUTOMATION_PREVIEW_PATHS = { cs: '/cs/automatizace', en: '/en/automation' } as const;
-
 export function isPromptbookBillingPagePath(pathname: string): boolean {
     return /^\/cs\/pricing\/(?:objednat|predplatne|zkouska)(?:\/|$)/.test(pathname);
 }

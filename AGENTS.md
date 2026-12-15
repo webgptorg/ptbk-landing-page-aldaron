@@ -318,7 +318,10 @@ use cases, and audiences. Keep these rules current when behavior changes.
   Tab icons are emitted in the initial HTML head for the current site. Promptbook uses the same symbol as
   the dashboard, with separate blue and white SVGs for light and dark browser chrome. The conventional
   `/favicon.ico` request also resolves to the current brand, not to a shared Promptbook icon.
-- `/cs` publishes the Czech website from `businesses/new`; `/en` is its full English localization.
+- From 16 December 2026, `/cs` and `/en` render `AutomationLandingPage` with a discovery call and inline contact form.
+  The former preview addresses `/cs/automatizace` and `/en/automation` redirect to these homepages.
+  The previous homepages with pricing are at `/cs/licence` and `/en/licence`.
+  Engine licence terms remain at `/cs/legal/licence` and `/en/legal/engine-license`.
   `/` and unprefixed marketing pages redirect to `/cs` or `/en` according to `Accept-Language`, preserving queries.
   Language-dependent redirects are temporary and private; explicit language URLs stay stable.
   `/cs/open-source` and `/en/open-source` open on **Claude Code / Codex / AI**, with readable, copyable local-computer
@@ -341,8 +344,8 @@ use cases, and audiences. Keep these rules current when behavior changes.
   ownership and sales sections.
   Marketing subpages use root paths, canonical/alternate metadata and indexable sitemap entries.
   `/new` and its children permanently redirect to the corresponding public paths, preserving queries.
-  Czech `/cs` routes re-export the shared `app/(marketing)` pages; English uses its dedicated `/en` catch-all;
-  article, workshop, administration and independently branded routes keep their owners.
+  Czech marketing subpages re-export the shared `app/(marketing)` pages. English uses `app/en/[...path]`.
+  Article, workshop, administration and independently branded routes keep their owners.
 - `/cs/whitepaper` and `/en/whitepaper` share a light interactive APT whitepaper in `businesses/whitepaper`.
   Its scroll-linked CSS 3D layers, controlled-cycle simulation, commit/revert example and domain scenarios explain
   the authored principles without running agents or external actions. Reduced motion keeps the model still; the full

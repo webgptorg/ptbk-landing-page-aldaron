@@ -1,1 +1,1 @@
-export { default, metadata } from '../[[...path]]/layout';
+export { default, metadata } from '../[...path]/layout';

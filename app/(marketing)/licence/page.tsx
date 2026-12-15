@@ -1,6 +1,14 @@
-import { NewLegalPage } from '@/businesses/new/NewLegalPage';
-import { LEGAL_PAGE_METADATA } from '@/lib/legal/legalPageMetadata';
+import { NewLandingPage } from '@/businesses/new/NewLandingPage';
+import { LICENCE_METADATA } from '@/businesses/new/newMetadata';
+import { getPromptbookBillingAvailability } from '@/lib/promptbook-billing/config';
 
-export const metadata = LEGAL_PAGE_METADATA.engineLicense.cs;
-/** Published discussion draft with an explicit non-effective status. */
-export default function Page() { return <NewLegalPage kind="engineLicense" />; }
+export const metadata = LICENCE_METADATA;
+
+type Props = {
+    searchParams: Promise<{ testimonials?: string | string[] }>;
+};
+
+export default async function Page({ searchParams }: Props) {
+    const params = await searchParams;
+    return <NewLandingPage showTestimonials={params.testimonials === '1'} checkoutEnabled={getPromptbookBillingAvailability().enabled} />;
+}

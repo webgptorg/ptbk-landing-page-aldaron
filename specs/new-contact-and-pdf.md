@@ -2,7 +2,7 @@
 
 ## Kontaktní akce
 
-Marketingová kontaktní tlačítka pod `/cs` a `/en` zachovávají společný modál. Hlavní a partnerská stránka navíc obsahují na konci přímo viditelný formulář **Napište nám**. Návštěvník k němu může dojít běžným scrollováním bez otevření pop-upu. Inline formulář modál nenahrazuje; oba používají stejný kontaktní kontrakt. Tlačítka nesimulují přihlášení do aplikace, neodesílají e-mail a nevytvářejí objednávku. Běžné e-mailové a telefonní odkazy u zakladatelů zůstávají samostatnými přímými kontakty.
+Marketingové podstránky používají společný kontaktní modál. Licenční a partnerská stránka navíc obsahují na konci přímo viditelný formulář **Napište nám**. Návštěvník k němu může dojít běžným scrollováním bez otevření pop-upu. Inline formulář modál nenahrazuje; oba používají stejný kontaktní kontrakt. Tlačítka nesimulují přihlášení do aplikace, neodesílají e-mail a nevytvářejí objednávku. Běžné e-mailové a telefonní odkazy u zakladatelů zůstávají samostatnými přímými kontakty.
 
 Používají stávající serverovou cestu `/api/waitlist` a existující evidenci Contact v administraci. Nevzniká nová tabulka, duplicitní CRM, soukromý export kontaktů ani změna způsobu ukládání jiných stránek.
 
@@ -10,9 +10,9 @@ Běžná žádost v modálu i inline formuláři: povinný validní e-mail, nepo
 
 Před odesláním je vidět společné znění o zpracování osobních údajů s odkazem na lokalizovanou stránku `/cs/soukromi` nebo `/en/soukromi` a účelem vyřízení žádosti. Žádný automatický souhlas s newsletterem. Úspěch se zobrazí až po přijetí kontaktního záznamu backendem. Systém tím neslibuje doručený e-mail nebo konkrétní lhůtu odpovědi mimo sjednané SLA.
 
-## Náhled stránky o automatizacích
+## Hlavní stránka o automatizacích
 
-Na neprolinkovaných stránkách `/cs/automatizace` a `/en/automation` otevře hlavní tlačítko krátký modál pro domluvení dvacetiminutového hovoru. Návštěvník vybere jednu z pěti situací nebo vlastní agendu a uvede četnost. Příklad v nepovinné zprávě se přizpůsobí výběru a sám se neodesílá. Volba **Chceme poradit, kde začít** vede rovnou na kontakt. Do poznámky se v tomto případě uloží žádost o radu bez otázky na četnost.
+Na hlavních stránkách `/cs` a `/en` otevře hlavní tlačítko krátký modál pro domluvení dvacetiminutového hovoru. Návštěvník vybere jednu z pěti situací nebo vlastní agendu a uvede četnost. Příklad v nepovinné zprávě se přizpůsobí výběru a sám se neodesílá. Volba **Chceme poradit, kde začít** vede rovnou na kontakt. Do poznámky se v tomto případě uloží žádost o radu bez otázky na četnost.
 
 Dole zůstává samostatný formulář `#discovery` s povinným e-mailem a nepovinnou zprávou. Obě cesty používají `new-website-contact`. Téma v poznámce kontaktu rozlišuje žádost o hovor od zprávy z kontaktního formuláře.
 

@@ -4,8 +4,6 @@ import { COMMUNITIES, COMMUNITIES_PATH } from '@/businesses/community/config';
 import { TERMINAL_TOUR_PATH } from '@/businesses/terminal-tour/terminalTour';
 import { useSiteLocale } from './LocaleProvider';
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
-import { referralFromBrowser } from '@/lib/promptbook-licensing/referral';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { localeFromPath, localizedPath } from './localization';
 import type { ReactNode } from 'react';
@@ -28,7 +26,6 @@ import f from './footer.module.css';
 function LocalizedShell({ children, checkoutEnabled }: { children: ReactNode; checkoutEnabled: boolean }) {
     const { t, locale, path } = useSiteLocale();
     const pathname = usePathname();
-    useEffect(() => { referralFromBrowser(); }, [pathname]);
     const communityLink = <><Link href={COMMUNITIES.promptbook.path} hrefLang="cs">{locale === 'cs' ? 'Komunita' : 'Community (CZ)'}</Link><Link href={path('pricing')}>{locale === 'cs' ? 'Ceník' : 'Pricing'}</Link></>;
     const showCheckout = locale === 'cs';
     const partnerPage = /^\/(?:cs|en)\/partnership(?:\/|$)/.test(pathname ?? '');

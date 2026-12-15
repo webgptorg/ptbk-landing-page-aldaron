@@ -38,14 +38,26 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('html')).toHaveAttribute('lang',language);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://ptbk.io/${language}`);
         expect(await page.locator('meta[name="robots"]').getAttribute('content')).not.toContain('noindex');
-        await expect(page.getByRole('navigation',{name:'Language / Jazyk'}).getByRole('link',{name:'CZ',exact:true})).toHaveAttribute('href','/cs');
-        await expect(page.getByRole('navigation',{name:'Language / Jazyk'}).getByRole('link',{name:/EN$/})).toHaveAttribute('href','/en');
+        await expect(page.locator('main h1#automation-title')).toBeVisible();
+        await expect(page.locator('main button[aria-haspopup="dialog"]')).toHaveCount(1);
+        await expect(page.locator('#discovery form')).toHaveCount(1);
+        await expect(page.locator('[data-plan], #cenik')).toHaveCount(0);
+        const other = language === 'cs' ? 'en' : 'cs';
+        await expect(page.locator(`header a[hreflang="${other}"]`)).toHaveAttribute('href', `/${other}`);
+
+        const offer = await visit(page, `${path}/licence`);
+        expect(offer?.status()).toBe(200);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://ptbk.io/${language}/licence`);
+        await expect(page.locator('main h1#brand-heading')).toBeVisible();
+        await expect(page.locator('#cenik [data-plan]')).toHaveCount(2);
+        const switcher = page.getByRole('navigation', { name: 'Language / Jazyk' });
+        await expect(switcher.locator(`a[hreflang="${other}"]`)).toHaveAttribute('href', `/${other}/licence`);
     }
 });
 
-test('home and partnership share a compact keyboard carousel and ungrouped testimonials',async({page})=>{
+test('licence offer and partnership share a compact keyboard carousel and ungrouped testimonials',async({page})=>{
     await page.emulateMedia({reducedMotion:'reduce'});
-    for (const [path,cta] of [['/cs','Chci uvolnit ruce'],['/cs/partnership','Chci nasazovat klientům']]) {
+    for (const [path,cta] of [['/cs/licence','Chci uvolnit ruce'],['/cs/partnership','Chci nasazovat klientům']]) {
         await visit(page,path);
         const hero = page.getByTestId('brand-hero');
         await expect(hero.getByRole('button')).toHaveCount(1);
@@ -131,7 +143,7 @@ test.describe('touch in the hero', () => {
     });
 
     test('shows separate lights for two touches and honors display preferences', async ({ page, context }) => {
-        await visit(page, '/cs');
+        await visit(page, '/cs/partnership');
         const backdrop = page.getByTestId('hero-backdrop');
         const lights = backdrop.locator('span');
         const touch = await context.newCDPSession(page);
@@ -193,7 +205,7 @@ test('app location and engine location are independent and the engine continues 
 test('desktop scene moves with the page instead of pinning or consuming the scroll',async({page})=>{
     await page.setViewportSize({width:1440,height:900});
     await page.emulateMedia({reducedMotion:'no-preference'});
-    await visit(page,'/cs');
+    await visit(page,'/cs/licence');
     const carousel = page.getByTestId('brand-carousel');
     const story=carousel.locator('article[data-story="relationships"]');
     await carousel.scrollIntoViewIfNeeded();
@@ -218,7 +230,7 @@ test('product interest preserves failed drafts and saves one nonbinding CRM enqu
         if(writes===2) await completion;
         await route.fulfill({status:writes===1?503:200,contentType:'application/json',body:writes===1?'{"error":"Unavailable"}':'{"success":true}'});
     });
-    await visit(page,'/cs');
+    await visit(page,'/cs/licence');
     const trigger = page.getByTestId('brand-hero').getByRole('button',{name:'Chci uvolnit ruce',exact:true});
     await trigger.click();
     const dialog = page.getByRole('dialog');
@@ -265,7 +277,7 @@ test('Czech marketing pages and language switching retain the page, calculation 
 });
 
 test('quick calculator transfers all assumptions and URL restores edits',async({page})=>{
-    await visit(page, '/cs');
+    await visit(page, '/cs/partnership');
     const scenario = page.getByLabel('Co chcete automatizovat?',{exact:true});
     await expect(scenario).toHaveValue('social');
     await expect(scenario.locator('option').first()).toHaveAttribute('value','social');
@@ -309,7 +321,7 @@ test('PDF requires accepted contact and retains failed form entries',async({page
     let writes=0;const bodies:Record<string,string>[]=[];let downloads=0;
     page.on('download',()=>downloads++);
     await page.route('**/api/waitlist',async route=>{writes++;bodies.push(route.request().postDataJSON());await route.fulfill({status:writes===1?503:200,contentType:'application/json',body:writes===1?'{"error":"Unavailable"}':'{"success":true}'});});
-    await visit(page, '/cs');await page.getByRole('button',{name:'Stáhnout PDF výpočet',exact:true}).click();
+    await visit(page, '/cs/kalkulacka');await page.getByRole('button',{name:'Stáhnout PDF výpočet',exact:true}).click();
     await expect(page.getByRole('dialog')).toBeVisible();expect(downloads).toBe(0);
     await page.getByRole('dialog').getByLabel('Váš e-mail',{exact:true}).fill('calculator-test@example.com');
     await page.getByRole('button',{name:'Uložit e-mail a stáhnout PDF',exact:true}).click();
@@ -358,7 +370,7 @@ test('all information and comparison routes stay within the new website',async({
 test('mobile comparison headings stay clear of the navigation after a footer link and scroll', async ({page}) => {
     await page.setViewportSize({width:375,height:812});
     for (const locale of ['cs', 'en']) {
-        await visit(page, `/${locale}`);
+        await visit(page, `/${locale}/licence`);
         const footer = page.getByRole('navigation', {name:'Promptbook versus'});
         await footer.getByRole('link', {name:'OpenClaw', exact:true}).click();
         await expect(page).toHaveURL(new RegExp(`/${locale}/srovnani/openclaw$`));
@@ -382,14 +394,14 @@ test('mobile comparison headings stay clear of the navigation after a footer lin
 
 test('mobile pages, keyboard tabs and reduced motion remain usable',async({page})=>{
     await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:375,height:812});
-    for(const path of ['/cs','/cs/partnership','/cs/open-source','/en','/en/partnership','/en/open-source','/cs/kalkulacka','/cs/o-nas']){await visit(page, path);await expect(page.locator('main h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),path).toBe(true);}
+    for(const path of ['/cs','/cs/licence','/cs/partnership','/cs/open-source','/en','/en/licence','/en/partnership','/en/open-source','/cs/kalkulacka','/cs/o-nas']){await visit(page, path);await expect(page.locator('main h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),path).toBe(true);}
     await visit(page,'/en/open-source');
     await page.getByRole('tab',{name:'npm',exact:true}).focus();await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab',{name:'Shell',exact:true})).toBeFocused();
     await page.keyboard.press('End');
     await expect(page.getByRole('tab',{name:'Windows EXE',exact:true})).toHaveAttribute('aria-selected','true');
     await expect(page.getByRole('link',{name:'Choose a Windows EXE',exact:true})).toHaveAttribute('href','https://github.com/webgptorg/promptbook/releases');
-    await visit(page, '/cs');
+    await visit(page, '/cs/licence');
     await expect(page.getByTestId('brand-carousel').locator('article[data-story][data-step="3"]')).toHaveCount(1);
     await page.getByRole('tab',{name:'Nasazuji klientům',exact:true}).focus();await page.keyboard.press('Home');
     await expect(page.getByRole('tab',{name:'Pro mou firmu',exact:true})).toHaveAttribute('aria-selected','true');
@@ -399,7 +411,7 @@ test('wordmark, pricing controls and mirrored founder cards fit desktop, tablet 
     await page.emulateMedia({reducedMotion:'reduce'});
     for (const width of [1440,768,375]) {
         await page.setViewportSize({width,height:900});
-        for (const path of ['/cs','/en/partnership']) {
+        for (const path of ['/cs/licence','/en/partnership']) {
             await visit(page,path);
             expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),`${path} at ${width}px`).toBe(true);
             const marks = page.locator('header a,footer a').filter({has:page.locator('img[src*="promptbook-logo"]')});
@@ -412,7 +424,7 @@ test('wordmark, pricing controls and mirrored founder cards fit desktop, tablet 
             }
             const heading=await page.getByTestId('brand-hero').getByRole('heading',{level:1}).innerText();
             expect(heading).not.toMatch(/\.(?:\s*\n|$)/);
-            const reset=page.getByRole('button',{name:path==='/cs'?'Obnovit příklad':'Reset example',exact:true});
+            const reset=page.getByRole('button',{name:path==='/cs/licence'?'Obnovit příklad':'Reset example',exact:true});
             await expect(reset).toBeVisible();
             const geometry=await reset.evaluate(button=>{
                 const icon=button.querySelector('svg')!.getBoundingClientRect();
@@ -431,7 +443,7 @@ test('wordmark, pricing controls and mirrored founder cards fit desktop, tablet 
             }
             await page.evaluate(()=>{ if(document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
             await mkdir('/tmp/ptbk-qa',{recursive:true});
-            const capture=`/tmp/ptbk-qa/${width}-${path==='/cs'?'home-cs':'partner-en'}`;
+            const capture=`/tmp/ptbk-qa/${width}-${path==='/cs/licence'?'home-cs':'partner-en'}`;
             const carousel=page.getByTestId('brand-carousel');
             for (const [index,name] of ['podcast','crm','development'].map((name,index)=>[index,name] as const)) {
                 await carousel.getByRole('tab').nth(index).click();

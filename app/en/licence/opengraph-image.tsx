@@ -1,10 +1,5 @@
-import { LEGAL_PAGE_DEFINITIONS } from '@/lib/legal/legalPageMetadata';
-import { createPageSocialPreviewImageRoute } from '@/lib/metadata/social-preview-image-route';
-
-const { alt, contentType, renderSocialPreviewImage, size } = createPageSocialPreviewImageRoute(
-    LEGAL_PAGE_DEFINITIONS.engineLicense.en,
-    { eyebrow: 'Proposed product terms' },
-);
-
+import { createSocialPreviewImageRoute } from '@/lib/metadata/social-preview-image-route';
+import { LICENCE_EN_PREVIEW } from '@/businesses/new/newMetadata';
+const { alt, contentType, renderSocialPreviewImage, size } = createSocialPreviewImageRoute(LICENCE_EN_PREVIEW);
 export { alt, contentType, size };
 export default renderSocialPreviewImage;

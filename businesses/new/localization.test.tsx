@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { LeadCaptureProvider } from './LeadCapture';
 import { NewLandingPage } from './NewLandingPage';
-import { AutomationLandingPage, automationPreviewMetadata } from './AutomationLandingPage';
+import { AutomationLandingPage } from './AutomationLandingPage';
 import { getLegalDocumentLinks } from '@/lib/legal/legalLinks';
 import { getOperatorIdentification } from '@/lib/legal/legalOperator';
 import { OpenSourcePage } from './OpenSourcePage';
@@ -34,7 +34,7 @@ function text(node: ReactNode) { const element = document.createElement('div'); 
 // People keep their names in either language; only untranslated surrounding prose is a defect.
 const remainingCzech = (value: string) => ['Jiří Jahn', 'Pavol Hejný', 'Jiří', 'Tomáš Studeník', 'Jan Šedo', 'Tereza Texlová', 'VŠEM', 'Šimon Podhajský', 'Šimon', 'Lucie Benešová', 'ŠP'].reduce((text, name) => text.replaceAll(name, ''), value).match(/[^.!?\n]*[čďěňřšťůž][^.!?\n]*/gi) ?? [];
 describe('bilingual launch site', () => {
-    it.each(['cs', 'en'] as const)('shows readable workflow examples and keeps the discovery preview unlisted in %s', locale => {
+    it.each(['cs', 'en'] as const)('shows workflow examples and links to the other homepage in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const examples = page.querySelectorAll('details[name="automation-examples"]');
@@ -63,7 +63,8 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('#discovery form textarea')).not.toBeNull();
         expect(page.querySelector('#discovery form button')?.textContent).toBe(locale === 'cs' ? 'Odeslat' : 'Send');
         expect(page.querySelector('[data-plan], a[href*="/pricing"]')).toBeNull();
-        expect(automationPreviewMetadata(locale).robots).toMatchObject({ index: false, follow: false });
+        const alternate = locale === 'cs' ? 'en' : 'cs';
+        expect(page.querySelector(`header a[hreflang="${alternate}"]`)?.getAttribute('href')).toBe(`/${alternate}`);
     });
     it.each(['cs', 'en'] as const)('shows the founders and optional comparisons before the contact form in %s', locale => {
         const page = document.createElement('div');
@@ -171,6 +172,9 @@ describe('bilingual launch site', () => {
             const rates = Array.from(element.querySelectorAll('section[aria-labelledby="business-addons-title"] td')).map(cell => cell.textContent);
             expect(rates).toEqual(full ? (locale === 'cs' ? ['99 Kč', '99 Kč', '49 Kč'] : ['99 CZK', '99 CZK', '49 CZK']) : []);
             if (full) {
+                const licence = locale === 'cs' ? '/cs/legal/licence' : '/en/legal/engine-license';
+                expect(element.querySelector(`a[href="${licence}"]`)).not.toBeNull();
+                expect(element.querySelector(`a[href="/${locale}/licence"]`)).toBeNull();
                 expect(element.querySelector(`[data-plan="free"] a[href="/${locale}/open-source"]`)).not.toBeNull();
                 expect(element.querySelector(`#partners a[href="/${locale}/partnership"]`)).not.toBeNull();
             } else {
@@ -284,7 +288,7 @@ describe('bilingual launch site', () => {
             }
         }
     });
-    it.each(['cs', 'en'] as const)('names both a personal laptop and a company server in the %s homepage hero', locale => {
+    it.each(['cs', 'en'] as const)('names both a personal laptop and a company server in the %s licence page hero', locale => {
         const element = document.createElement('div');
         element.innerHTML = html(<NewLandingPage/>, locale);
         const hero = element.querySelector('[data-landing-hero]')!;

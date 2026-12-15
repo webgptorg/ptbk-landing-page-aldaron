@@ -1,5 +1,6 @@
 'use client';
 
+import { getLegalPagePath } from '@/lib/legal/legalPagePaths';
 import { useSiteLocale } from './LocaleProvider';
 import { ComparisonTable, ProductComparisonTable } from './ComparisonTable';
 import Link from 'next/link';
@@ -42,7 +43,7 @@ return <><PageIntro title={t('Ceník')}>{locale === 'en' ? 'Compare self-install
     <p>{t("Licenční kvóty neurčujeme pro počet úloh, souběžné běhy, tokeny, normostrany znalostí ani velikost kontextu. Skutečný výkon, cena AI a limity poskytovatelů se řídí zvoleným prostředím a jejich vlastními podmínkami.")}</p>
     <h2>{t("Celkové náklady, ne jen licence")}</h2><p>{t(COMMERCIAL_TERMS.exclusions)}</p><p>{t("AI a infrastrukturu hradí klient, případně partner podle dohody. Promptbook neprodává spravovaný hosting. Cena nezahrnuje správu serveru, instalaci aktualizací, zakázkový vývoj ani neomezené konzultace.")}</p><p>{t("Aktualizace vycházejí ve standardních vydáních. Předplatné není objednávkou samostatné distribuce ani individuálního plánu oprav.")}</p><p>{t("Automatické aktualizace enginu řídí nastavení projektu. Lidská správa serveru a servisní práce partnera jsou samostatné služby.")} <Link href={path('bezpecnost#aktualizace')}>{t("Jak fungují automatické aktualizace →")}</Link></p><Link href={path('kalkulacka')}>{t("Spočítat kompletní náklady a přínosy →")}</Link>
     <h2>{t("Podpora Business")}</h2><p>{t(COMMERCIAL_TERMS.support)}</p><p>{t(COMMERCIAL_TERMS.supportWindow)}</p><p>{t("Oba plány můžete spravovat sami nebo s agenturou. Licence Promptbooku, práce agentury a podpora výrobce jsou samostatné části. Za projekt s námi komunikuje jeden pověřený technický kontakt klienta nebo agentury. Hlášení problémů platformy přijímáme na ")}{t(COMMERCIAL_TERMS.contact)}{t(".")}</p><p>{t(COMMERCIAL_TERMS.supportLimits)}</p>
-    <h2>{t("Veřejný kód a vlastní nasazení")}</h2><p>{t(COMMERCIAL_TERMS.publicLicence)}</p><p>{t(COMMERCIAL_TERMS.productionLicence)}</p><p><Link href={path('licence')}>{locale === 'en' ? 'Engine licence and commercial terms →' : 'Licence enginu a komerční podmínky →'}</Link></p>
+    <h2>{t("Veřejný kód a vlastní nasazení")}</h2><p>{t(COMMERCIAL_TERMS.publicLicence)}</p><p>{t(COMMERCIAL_TERMS.productionLicence)}</p><p><Link href={getLegalPagePath('engineLicense', locale)}>{locale === 'en' ? 'Engine licence and commercial terms →' : 'Licence enginu a komerční podmínky →'}</Link></p>
 </div></>;}
 
 export function StoryPage(){

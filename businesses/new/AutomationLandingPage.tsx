@@ -1,9 +1,6 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { SITE_METADATA } from '@/lib/metadata/site-metadata';
-import { OPEN_GRAPH_LOCALE_BY_LANGUAGE } from '@/lib/metadata/site-config';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationFooter } from './AutomationFooter';
 import { AutomationDetails } from './AutomationDetails';
@@ -16,7 +13,6 @@ import { SiteLocaleProvider } from './LocaleProvider';
 import { InlineContactForm } from './InlineContactForm';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
-import { AUTOMATION_PREVIEW_PATHS } from './siteConfig';
 import { promptbookBody, promptbookHeading } from './typography';
 import s from './automation.module.css';
 
@@ -26,24 +22,6 @@ const projectSites = {
     journal: { url: 'https://www.h-edu.cz/', logo: '/pavol/projects/h-edu.svg' },
     mentor: { url: 'https://www.ceehacks.com/', logo: '/brand/cee-hacks.svg' },
 };
-
-export function automationPreviewMetadata(locale: SiteLocale): Metadata {
-    const { title, description } = automationCopy[locale];
-    return {
-        title,
-        description,
-        robots: { index: false, follow: false },
-        openGraph: {
-            ...SITE_METADATA.openGraph,
-            title,
-            description,
-            locale: OPEN_GRAPH_LOCALE_BY_LANGUAGE[locale],
-            alternateLocale: OPEN_GRAPH_LOCALE_BY_LANGUAGE[locale === 'cs' ? 'en' : 'cs'],
-            url: AUTOMATION_PREVIEW_PATHS[locale],
-        },
-        twitter: { ...SITE_METADATA.twitter, title, description },
-    };
-}
 
 export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
     const copy = automationCopy[locale];
@@ -60,7 +38,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                             <Image src={PROMPTBOOK_BRAND.assets.lockupLight} width={logoWidth} height={logoHeight} alt="Promptbook" priority />
                         </a>
                         <a className={s.itLink} href="#it">{copy.it.link}</a>
-                        <a className={s.language} href={AUTOMATION_PREVIEW_PATHS[alternate]} hrefLang={alternate} lang={alternate}>
+                        <a className={s.language} href={`/${alternate}`} hrefLang={alternate} lang={alternate}>
                             {alternate === 'en' ? 'English' : 'Česky'}
                         </a>
                     </div>

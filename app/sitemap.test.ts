@@ -19,7 +19,7 @@ describe('sitemap', () => {
         const urls = entries.map(entry => entry.url);
         expect(new Set(urls).size).toBe(urls.length);
         for (const definition of primaryDefinitions) expect(urls).toContain(createPublicUrl(definition.path));
-        for (const path of ['/cs', '/en', '/cs/pricing', '/en/pricing', '/cs/agendy/email', '/en/srovnani/chatgpt']) {
+        for (const path of ['/cs', '/en', '/cs/licence', '/en/licence', '/cs/pricing', '/en/pricing', '/cs/agendy/email', '/en/srovnani/chatgpt']) {
             const entry = entries.find(entry => entry.url === `https://ptbk.io${path}`);
             expect(entry).toBeDefined();
             expect(entry?.alternates?.languages).toHaveProperty('cs');
@@ -47,9 +47,11 @@ describe('sitemap', () => {
         for (const language of ['cs', 'en']) {
             expect(paths).toContain(`/${language}`);
             expect(paths).toContain(`/${language}/legal/${language === 'cs' ? 'ochrana-osobnich-udaju' : 'privacy-policy'}`);
+            expect(paths).toContain(`/${language}/legal/${language === 'cs' ? 'licence' : 'engine-license'}`);
+            expect(paths).not.toContain(language === 'cs' ? '/cs/automatizace' : '/en/automation');
             expect(paths).toContain(`/${language}/releases`);
             expect(paths).not.toContain(`/${language}/soukromi`);
-            for (const draft of ['licence', 'partnerske-podminky', 'podminky-produktu']) {
+            for (const draft of ['partnerske-podminky', 'podminky-produktu']) {
                 expect(paths).not.toContain(`/${language}/${draft}`);
             }
         }

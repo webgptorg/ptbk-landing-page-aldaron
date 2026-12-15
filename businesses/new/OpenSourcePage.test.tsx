@@ -8,7 +8,7 @@ import { OpenSourcePage } from './OpenSourcePage';
 import { getInstallationReleases, type ProductRelease } from '@/lib/releases/catalog';
 import { newPageMetadata, OPEN_SOURCE_PAGE_COPY } from './newMetadata';
 
-vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/en/open-source', useSearchParams: () => new URLSearchParams() }));
 
 /** Keeps the installation path inside its real locale and contact providers. */
 function page(locale: 'cs' | 'en' = 'en', releases?: Parameters<typeof OpenSourcePage>[0]) {

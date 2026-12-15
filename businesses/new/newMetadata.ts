@@ -12,10 +12,10 @@ export const OPEN_SOURCE_PAGE_COPY = {
 } as const;
 
 /** Search and sharing copy follows each page's visible headline and ownership promise. */
-export const NEW_PAGE_DEFINITIONS: Record<SiteLocale, PageMetadataDefinition> = {
+export const LICENCE_PAGE_DEFINITIONS: Record<SiteLocale, PageMetadataDefinition> = {
     cs: {
-        path: localizedPath('', 'cs'), language: 'cs',
-        languageAlternates: { cs: localizedPath('', 'cs'), en: localizedPath('', 'en') },
+        path: localizedPath('licence', 'cs'), language: 'cs',
+        languageAlternates: { cs: localizedPath('licence', 'cs'), en: localizedPath('licence', 'en') },
         title: 'Promptbook — Dřív jste AI úkolovali. Teď pracuje pro Vás.',
         socialTitle: 'Dřív jste AI úkolovali. Teď pracuje pro Vás.',
         description: `${PROMPTBOOK_DEPLOYMENT.cs} Předáte agendu, nastavíte pravidla a agenti pracují dál.`,
@@ -23,8 +23,8 @@ export const NEW_PAGE_DEFINITIONS: Record<SiteLocale, PageMetadataDefinition> = 
         isSocialPreviewImageGenerated: true, isIndexed: true,
     },
     en: {
-        path: localizedPath('', 'en'), language: 'en',
-        languageAlternates: { cs: localizedPath('', 'cs'), en: localizedPath('', 'en') },
+        path: localizedPath('licence', 'en'), language: 'en',
+        languageAlternates: { cs: localizedPath('licence', 'cs'), en: localizedPath('licence', 'en') },
         title: 'Promptbook — You used to give AI tasks. Now it works for you.',
         socialTitle: 'You used to give AI tasks. Now it works for you.',
         description: `${PROMPTBOOK_DEPLOYMENT.en} Hand over ongoing work, set the rules and let agents continue.`,
@@ -36,7 +36,7 @@ export const NEW_PAGE_DEFINITIONS: Record<SiteLocale, PageMetadataDefinition> = 
 /** Partners sell their services and receive the existing fixed licence share. */
 export const PARTNERSHIP_PAGE_DEFINITIONS: Record<SiteLocale, PageMetadataDefinition> = {
     cs: {
-        ...NEW_PAGE_DEFINITIONS.cs,
+        ...LICENCE_PAGE_DEFINITIONS.cs,
         path: localizedPath('partnership', 'cs'),
         languageAlternates: { cs: localizedPath('partnership', 'cs'), en: localizedPath('partnership', 'en') },
         title: 'Partnerství s Promptbookem — Vaši klienti. Naše technologie.',
@@ -45,7 +45,7 @@ export const PARTNERSHIP_PAGE_DEFINITIONS: Record<SiteLocale, PageMetadataDefini
         socialPreviewImageAlt: 'Partnerství s Promptbookem — Vaši klienti, Vaše služby, naše technologie',
     },
     en: {
-        ...NEW_PAGE_DEFINITIONS.en,
+        ...LICENCE_PAGE_DEFINITIONS.en,
         path: localizedPath('partnership', 'en'),
         languageAlternates: { cs: localizedPath('partnership', 'cs'), en: localizedPath('partnership', 'en') },
         title: 'Promptbook partnership — Your clients. Our technology.',
@@ -54,20 +54,20 @@ export const PARTNERSHIP_PAGE_DEFINITIONS: Record<SiteLocale, PageMetadataDefini
         socialPreviewImageAlt: 'Promptbook partnership — your clients, your services, our technology',
     },
 };
-export const NEW_PAGE_DEFINITION = NEW_PAGE_DEFINITIONS.cs;
+export const LICENCE_PAGE_DEFINITION = LICENCE_PAGE_DEFINITIONS.cs;
 export const PARTNERSHIP_PAGE_DEFINITION = PARTNERSHIP_PAGE_DEFINITIONS.cs;
-export const NEW_METADATA = createPageMetadata(NEW_PAGE_DEFINITION);
+export const LICENCE_METADATA = createPageMetadata({ ...LICENCE_PAGE_DEFINITION, socialPreviewContentVersion: 'offer-1' });
 export const PARTNERSHIP_METADATA = createPageMetadata(PARTNERSHIP_PAGE_DEFINITION);
-export const NEW_EN_METADATA = createPageMetadata(NEW_PAGE_DEFINITIONS.en);
+export const LICENCE_EN_METADATA = createPageMetadata({ ...LICENCE_PAGE_DEFINITIONS.en, socialPreviewContentVersion: 'offer-1' });
 export const PARTNERSHIP_EN_METADATA = createPageMetadata(PARTNERSHIP_PAGE_DEFINITIONS.en);
-export const NEW_PREVIEW = createSocialPreviewOptions(NEW_PAGE_DEFINITION,{eyebrow:'Promptbook',artwork:'knowledge',paletteSeed:NEW_BLUE_PALETTE});
+export const LICENCE_PREVIEW = createSocialPreviewOptions(LICENCE_PAGE_DEFINITION,{eyebrow:'Promptbook',artwork:'knowledge',paletteSeed:NEW_BLUE_PALETTE});
 export const PARTNERSHIP_PREVIEW = createSocialPreviewOptions(PARTNERSHIP_PAGE_DEFINITION,{eyebrow:'Partnerství',artwork:'knowledge',paletteSeed:NEW_BLUE_PALETTE});
-export const NEW_EN_PREVIEW = createSocialPreviewOptions(NEW_PAGE_DEFINITIONS.en,{eyebrow:'Promptbook',artwork:'knowledge',paletteSeed:NEW_BLUE_PALETTE});
+export const LICENCE_EN_PREVIEW = createSocialPreviewOptions(LICENCE_PAGE_DEFINITIONS.en,{eyebrow:'Promptbook',artwork:'knowledge',paletteSeed:NEW_BLUE_PALETTE});
 export const PARTNERSHIP_EN_PREVIEW = createSocialPreviewOptions(PARTNERSHIP_PAGE_DEFINITIONS.en,{eyebrow:'Partnership',artwork:'knowledge',paletteSeed:NEW_BLUE_PALETTE});
 
 /** Public root website metadata. Query values never enter metadata. */
 export function newPageMetadata(path:string,title:string,description:string,locale:SiteLocale = 'cs') {
-    const metadata=createPageMetadata({ ...NEW_PAGE_DEFINITION,language:locale,languageAlternates:{cs:localizedPath(path,'cs'),en:localizedPath(path,'en')},path:localizedPath(path,locale),title:`${title} | Promptbook`,socialTitle:title,description,isSocialPreviewImageGenerated:false });
+    const metadata=createPageMetadata({ ...LICENCE_PAGE_DEFINITION,language:locale,languageAlternates:{cs:localizedPath(path,'cs'),en:localizedPath(path,'en')},path:localizedPath(path,locale),title:`${title} | Promptbook`,socialTitle:title,description,isSocialPreviewImageGenerated:false });
     const imageUrl = `https://ptbk.io/${locale}/opengraph-image`;
     return { ...metadata,openGraph:{...metadata.openGraph,images:[{url:imageUrl,width:1200,height:630,alt:'Promptbook'}]},twitter:{...metadata.twitter,images:[imageUrl]} };
 }

@@ -12,9 +12,9 @@ afterEach(() => {
     HTMLElement.prototype.scrollIntoView = originalScroll;
 });
 
-describe('shared automation preview', () => {
+describe('automation homepage', () => {
     it('opens the IT section on reload when the browser only restored the scroll position', () => {
-        window.history.replaceState(null, '', '/cs/automatizace#it');
+        window.history.replaceState(null, '', '/cs#it');
         HTMLElement.prototype.scrollIntoView = vi.fn();
         const { container } = render(<AutomationDetails id="it" points={[]} title="Pro IT">Obsah</AutomationDetails>);
         expect(container.querySelector('details')?.open).toBe(true);
@@ -22,7 +22,7 @@ describe('shared automation preview', () => {
     });
 
     it('opens a shared comparison without expanding the technical section', () => {
-        window.history.replaceState(null, '', '/cs/automatizace#vs');
+        window.history.replaceState(null, '', '/cs#vs');
         HTMLElement.prototype.scrollIntoView = vi.fn();
         const { container } = render(<>
             <AutomationDetails id="it" title="Pro IT" points={[]}>Obsah</AutomationDetails>
@@ -34,7 +34,7 @@ describe('shared automation preview', () => {
     });
 
     it('keeps the form link independent and allows the visitor to close the details', () => {
-        window.history.replaceState(null, '', '/en/automation#discovery');
+        window.history.replaceState(null, '', '/en#discovery');
         HTMLElement.prototype.scrollIntoView = vi.fn();
         const { container } = render(<AutomationDetails id="it" points={[]} title="For IT">Content</AutomationDetails>);
         const details = container.querySelector('details')!;

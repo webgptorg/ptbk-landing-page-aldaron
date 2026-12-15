@@ -221,12 +221,25 @@ describe('domain middleware', () => {
     });
 
     it.each(['https://ptbk.io', 'https://www.ptbk.io'])('keeps explicit marketing language URLs at %s stable', async origin => {
-        for (const path of ['/cs', '/en', '/cs/pricing', '/en/pricing', '/cs/agendy/email', '/en/agendy/email', '/cs/partnership', '/en/partnership', '/cs/open-source', '/en/open-source', '/opengraph-image', '/en/opengraph-image']) {
+        for (const path of ['/cs', '/en', '/cs/licence', '/en/licence', '/cs/legal/licence', '/en/legal/engine-license', '/cs/pricing', '/en/pricing', '/cs/agendy/email', '/en/agendy/email', '/cs/partnership', '/en/partnership', '/cs/open-source', '/en/open-source', '/opengraph-image', '/en/opengraph-image']) {
             const response = await middleware(createRequest(`${origin}${path}?volume=47`, { 'accept-language': 'en-US' }));
             expect(response.headers.get('location')).toBeNull();
             expect(response.headers.get('x-middleware-rewrite')).toBeNull();
             expect(response.headers.get('x-middleware-request-x-promptbook-page-language')).toBe(path.startsWith('/en') ? 'en' : 'cs');
         }
+    });
+
+    it.each([
+        ['/cs/automatizace', '/cs'],
+        ['/en/automation', '/en'],
+    ])('redirects shared preview %s to its original language and keeps attribution', async (path, home) => {
+        const origin = 'https://www.ptbk.io';
+        const query = '?ref=example&utm_source=post';
+        const response = await middleware(createRequest(origin + path + query, {
+            'accept-language': home === '/cs' ? 'en' : 'cs',
+        }));
+        expect(response.status).toBe(308);
+        expect(response.headers.get('location')).toBe(origin + home + query);
     });
 
     it('redirects the legacy pricing alias and keeps checkout and members responses private', async () => {
@@ -244,7 +257,7 @@ describe('domain middleware', () => {
         }
     });
 
-    it.each(['/open-source', '/partnership', '/kalkulacka', '/agendy/email', '/srovnani/chatgpt'])('localizes the unprefixed marketing entry %s and preserves its query', async path => {
+    it.each(['/licence', '/open-source', '/partnership', '/kalkulacka', '/agendy/email', '/srovnani/chatgpt'])('localizes the unprefixed marketing entry %s and preserves its query', async path => {
         for (const language of ['cs', 'en']) {
             const response = await middleware(createRequest(`https://www.ptbk.io${path}?volume=47&mode=partner`, { 'accept-language': language }));
             expect(response.status).toBe(307);
