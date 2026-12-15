@@ -15,6 +15,7 @@ import { promptbookBody, promptbookHeading } from './typography';
 import s from './discovery-call.module.css';
 
 type Copy = (typeof automationCopy)[SiteLocale]['form'];
+type Agenda = Copy['options'][number] | 'advice';
 
 export function DiscoveryButton({ label, className }: { label: string; className: string }) {
     return (
@@ -24,13 +25,13 @@ export function DiscoveryButton({ label, className }: { label: string; className
     );
 }
 
-/** Both buttons open one draft. A request is only sent on the last step. */
+/** Keep the draft until submission. Only ask about frequency for a specific task. */
 export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: Copy }) {
     const { locale, path } = useSiteLocale();
     const consent = getPersonalDataConsentNote(locale, 'formal');
     const [open, setOpen] = useState(false);
     const [step, setStep] = useState(0);
-    const [agenda, setAgenda] = useState('');
+    const [agenda, setAgenda] = useState<Agenda>();
     const [frequency, setFrequency] = useState('');
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
@@ -42,14 +43,19 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
     const heading = useRef<HTMLHeadingElement>(null);
     const emailField = useRef<HTMLInputElement>(null);
     const done = step === 3;
-    const stepLabel = locale === 'cs' ? `Krok ${step + 1} ze 3` : `Step ${step + 1} of 3`;
+    const advice = agenda === 'advice';
+    const choice = advice ? copy.advice : agenda;
+    const shortPath = advice && step === 2;
+    const currentStep = shortPath ? 2 : step + 1;
+    const totalSteps = shortPath ? 2 : 3;
+    const stepLabel = locale === 'cs' ? `Krok ${currentStep} ze ${totalSteps}` : `Step ${currentStep} of ${totalSteps}`;
 
     function changeOpen(next: boolean) {
         if (next) {
             opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
             if (done) {
                 setStep(0);
-                setAgenda('');
+                setAgenda(undefined);
                 setFrequency('');
                 setEmail('');
                 setMessage('');
@@ -64,19 +70,22 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
         heading.current?.focus({ preventScroll: true });
     }, [step, open]);
 
-    function choose(answer: string) {
-        if (step === 0) {
-            if (answer !== agenda) setFrequency('');
-            setAgenda(answer);
-        } else {
-            setFrequency(answer);
-        }
-        setStep(step + 1);
+    function chooseAgenda(answer: Agenda) {
+        if (answer !== agenda) setFrequency('');
+        setAgenda(answer);
+        setStep(answer === 'advice' ? 2 : 1);
+    }
+
+    function option(label: string, selected: boolean, onClick: () => void) {
+        const Icon = selected ? Check : ChevronRight;
+        return <button type="button" key={label} aria-pressed={selected} onClick={onClick}>
+            {label}<Icon size={18} aria-hidden="true" />
+        </button>;
     }
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (pending.current || step !== 2) return;
+        if (pending.current || step !== 2 || !choice) return;
         if (!isEmailAddressValid(email.trim())) {
             setError(copy.invalidEmail);
             emailField.current?.focus();
@@ -90,7 +99,7 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
                 email: email.trim(),
                 language: locale,
                 placeName: 'new-website-contact',
-                note: [copy.noteTopic, copy.agenda, agenda, copy.frequency, frequency, message.trim()]
+                note: [copy.noteTopic, copy.agenda, choice.label, ...(advice ? [] : [copy.frequency, frequency]), message.trim()]
                     .filter(Boolean).join('\n'),
             });
             setStep(3);
@@ -122,8 +131,8 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
                         <Dialog.Close className={s.close} aria-label={copy.close}><X size={20} /></Dialog.Close>
                         {done ? <Check className={s.check} size={34} aria-hidden="true" /> : <>
                             <div className={s.progress} role="progressbar" aria-label={stepLabel}
-                                aria-valuemin={0} aria-valuemax={3} aria-valuenow={step + 1}>
-                                <span style={{ width: `${(step + 1) * 100 / 3}%` }} />
+                                aria-valuemin={0} aria-valuemax={totalSteps} aria-valuenow={currentStep}>
+                                <span style={{ width: `${currentStep * 100 / totalSteps}%` }} />
                             </div>
                             <div className={s.step}>{stepLabel}</div>
                         </>}
@@ -131,16 +140,22 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
                             {[copy.agenda, copy.frequency, copy.contact, copy.successTitle][step]}
                         </Dialog.Title>
                         <Dialog.Description className={s.description}>
-                            {done ? copy.successDetails : step === 0 ? copy.description : [agenda, frequency].slice(0, step).join(' · ')}
+                            {done ? copy.successDetails : step === 0 ? copy.description : advice ? copy.advice.description
+                                : [choice?.label, frequency].slice(0, step).join(' · ')}
                         </Dialog.Description>
-                        {step < 2 && <div className={s.options}>
-                            {(step === 0 ? copy.options : copy.frequencies).map(answer => {
-                                const selected = answer === (step === 0 ? agenda : frequency);
-                                const Icon = selected ? Check : ChevronRight;
-                                return <button type="button" key={answer} aria-pressed={selected} onClick={() => choose(answer)}>
-                                    {answer}<Icon size={18} aria-hidden="true" />
-                                </button>;
-                            })}
+                        {step === 0 && <>
+                            <div className={s.options}>
+                                {copy.options.map(answer => option(answer.label, answer === agenda, () => chooseAgenda(answer)))}
+                            </div>
+                            <button type="button" className={s.advice} onClick={() => chooseAgenda('advice')}>
+                                {copy.advice.label}<ArrowRight size={17} aria-hidden="true" />
+                            </button>
+                        </>}
+                        {step === 1 && <div className={s.options}>
+                            {copy.frequencies.map(answer => option(answer, answer === frequency, () => {
+                                setFrequency(answer);
+                                setStep(2);
+                            }))}
                         </div>}
                         {step === 2 && <form className={s.form} onSubmit={submit} noValidate aria-busy={busy}>
                             <label>{copy.email}
@@ -149,7 +164,7 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
                                     onChange={event => { setEmail(event.target.value); setError(''); }} />
                             </label>
                             <label>{copy.messageLabel}
-                                <textarea name="message" rows={3} value={message} placeholder={copy.placeholder}
+                                <textarea name="message" rows={3} value={message} placeholder={choice?.placeholder}
                                     maxLength={2000} disabled={busy} onChange={event => setMessage(event.target.value)} />
                             </label>
                             <p className={s.privacy}>
@@ -161,7 +176,7 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
                             </button>
                         </form>}
                         {step > 0 && !done && <button className={s.back} type="button" disabled={busy}
-                            onClick={() => { setError(''); setStep(step - 1); }}>
+                            onClick={() => { setError(''); setStep(shortPath ? 0 : step - 1); }}>
                             <ArrowLeft size={17} aria-hidden="true" />{copy.back}
                         </button>}
                     </Dialog.Content>

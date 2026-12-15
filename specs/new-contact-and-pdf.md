@@ -12,7 +12,9 @@ Před odesláním je vidět společné znění o zpracování osobních údajů 
 
 ## Náhled stránky o automatizacích
 
-Na neprolinkovaných stránkách `/cs/automatizace` a `/en/automation` otevře hlavní tlačítko krátký modál pro domluvení dvacetiminutového hovoru. Zvolenou agendu a četnost ukládá společně s kontaktem. Dole zůstává samostatný formulář `#discovery` s povinným e-mailem a nepovinnou zprávou. Obě cesty používají `new-website-contact`. Téma v poznámce kontaktu rozlišuje žádost o hovor od zprávy z kontaktního formuláře.
+Na neprolinkovaných stránkách `/cs/automatizace` a `/en/automation` otevře hlavní tlačítko krátký modál pro domluvení dvacetiminutového hovoru. Návštěvník vybere jednu z pěti situací nebo vlastní agendu a uvede četnost. Příklad v nepovinné zprávě se přizpůsobí výběru a sám se neodesílá. Volba **Chceme poradit, kde začít** vede rovnou na kontakt. Do poznámky se v tomto případě uloží žádost o radu bez otázky na četnost.
+
+Dole zůstává samostatný formulář `#discovery` s povinným e-mailem a nepovinnou zprávou. Obě cesty používají `new-website-contact`. Téma v poznámce kontaktu rozlišuje žádost o hovor od zprávy z kontaktního formuláře.
 
 ## Nezávazný zájem a vlastní instalace
 
