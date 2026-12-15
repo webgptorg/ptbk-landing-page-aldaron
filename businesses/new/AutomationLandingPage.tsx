@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronDown, Server } from 'lucide-react';
 import { SITE_METADATA } from '@/lib/metadata/site-metadata';
 import { OPEN_GRAPH_LOCALE_BY_LANGUAGE, ORGANIZATION_LEGAL_NAME } from '@/lib/metadata/site-config';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
@@ -49,6 +49,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         <a className={s.logo} href="#automation-content">
                             <Image src={PROMPTBOOK_BRAND.assets.lockupLight} width={logoWidth} height={logoHeight} alt="Promptbook" priority />
                         </a>
+                        <a className={s.itLink} href="#it">{copy.it.link}</a>
                         <a className={s.language} href={AUTOMATION_PREVIEW_PATHS[alternate]} hrefLang={alternate} lang={alternate}>
                             {alternate === 'en' ? 'English' : 'Česky'}
                         </a>
@@ -63,12 +64,37 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                                 {copy.heroTitle}{' '}
                                 <span className={s.accent}>{copy.heroAccent}<HeroUnderline generation={0} locale={locale} /></span>
                             </h1>
-                            <p>{copy.heroBody}</p>
+                            <p className={s.definition}>{copy.heroBody}</p>
+                            <p>{copy.heroExample}</p>
                             <a className={s.primary} href="#discovery">{copy.heroAction}<ArrowDown size={17} aria-hidden="true" /></a>
                         </div>
                     </section>
 
                     <AutomationExamples locale={locale} />
+
+                    <div className={s.wrap}>
+                        <details className={`${s.example} ${s.technical}`}>
+                            <summary>
+                                <Server size={20} strokeWidth={1.7} aria-hidden="true" />
+                                {copy.it.title}
+                                <ChevronDown size={20} aria-hidden="true" />
+                            </summary>
+                            {/* Targeting the content lets a shared #it link open the native disclosure. */}
+                            <div id="it" tabIndex={-1} className={s.itContent}>
+                                <dl>
+                                    {copy.it.points.map(([title, body]) => (
+                                        <div key={title}>
+                                            <dt>{title}</dt>
+                                            <dd>{body}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                                <Link href={`/${locale}/bezpecnost`} prefetch={false}>
+                                    {copy.it.more}<ArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            </div>
+                        </details>
+                    </div>
 
                     <div className={s.contactBand}>
                         <InlineContactForm sectionId="discovery" className={`${s.wrap} ${s.contact}`} copy={copy.form} showName={false} />

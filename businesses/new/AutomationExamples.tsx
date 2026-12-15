@@ -66,6 +66,7 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
                             {example.title}
                             <ChevronDown size={20} aria-hidden="true" />
                         </summary>
+                        <p className={s.trigger}>{example.trigger}</p>
                         <dl className={s.exampleSteps}>
                             <div className={s.paper}>
                                 <dt>

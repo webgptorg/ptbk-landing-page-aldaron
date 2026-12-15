@@ -42,12 +42,19 @@ describe('bilingual launch site', () => {
             const steps = Array.from(example.querySelectorAll('dd'), step => step.textContent?.trim());
             expect(steps).toHaveLength(3);
             expect(steps.every(Boolean)).toBe(true);
+            expect(example.querySelector('p')?.textContent?.trim()).toBeTruthy();
         }
         expect(examples[0].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
+        const intro = page.querySelector('main section p')?.textContent;
+        expect(intro).toContain(locale === 'cs' ? 'AI agenti' : 'AI agents');
+        expect(intro).toContain(locale === 'cs' ? 'na pozadí' : 'in the background');
+        expect(page.querySelector('header a[href="#it"]')).not.toBeNull();
+        expect(page.querySelectorAll('details:not([open]) #it dt')).toHaveLength(4);
+        expect(page.querySelector(`#it a[href="/${locale}/bezpecnost"]`)).not.toBeNull();
         expect(page.querySelector('[data-promptbook-robot]')).not.toBeNull();
         expect(page.querySelector('main a[href="#discovery"]')).not.toBeNull();
         expect(page.querySelector('#discovery input[type=email][required]')).not.toBeNull();
-        expect(page.querySelector('[data-plan], a[href*="/pricing"]')).toBeNull();
+        expect(page.querySelector('[data-plan], a[href*="/pricing"], a[href*="/srovnani"]')).toBeNull();
         expect(automationPreviewMetadata(locale).robots).toMatchObject({ index: false, follow: false });
     });
     it('keeps language paths and complete calculation state across language changes', () => {

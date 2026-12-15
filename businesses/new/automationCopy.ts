@@ -1,11 +1,12 @@
 export const automationCopy = {
     cs: {
-        title: 'Automatizace firemní agendy | Promptbook',
-        description: 'Probereme jednu opakovanou agendu a zjistíme, kolik ruční práce může převzít Promptbook ve vašem prostředí.',
+        title: 'AI automatizace firemních procesů | Promptbook',
+        description: 'Promptbook pomocí AI vyřizuje opakovanou práci na pozadí. Vybereme s vámi jednu firemní agendu a nastavíme, co se provede automaticky a co schválíte vy.',
         skip: 'Přejít na obsah',
         heroTitle: 'Co ve firmě pořád děláte',
         heroAccent: 'ručně?',
-        heroBody: 'Pomůžeme vám automatizovat jednu opakovanou agendu. Promptbook poběží ve vašem prostředí a vy určíte, co má tým schvalovat.',
+        heroBody: 'Promptbook je software pro automatizaci firemních procesů. Jeho AI agenti pracují u vás na pozadí podle vašich pravidel.',
+        heroExample: 'Napojíme ho třeba na schránku s objednávkami. Úplné objednávky zapíše do systému. Když chybí adresa, připraví dotaz pro zákazníka a počká na vaše schválení.',
         heroAction: 'Domluvit 20minutový hovor',
         examplesTitle: 'Příklady agend',
         reviewLabel: 'Váš krok',
@@ -13,6 +14,7 @@ export const automationCopy = {
             {
                 kind: 'order',
                 title: 'Kontrola podkladů k objednávce',
+                trigger: 'Každý zákazník posílá objednávku jinak. Promptbook hledá adresu v textu e-mailu i v přílohách.',
                 inputTitle: 'Objednávka č. 1042 v příloze',
                 input: '12 kancelářských židlí',
                 missing: 'Chybí doručovací adresa',
@@ -23,6 +25,7 @@ export const automationCopy = {
             {
                 kind: 'website',
                 title: 'Aktualizace webu',
+                trigger: 'Když přijde požadavek e-mailem, najde správný produkt a připraví úpravu jeho stránky.',
                 inputTitle: 'E-mail od kolegyně',
                 input: '„Lampa Luna už je skladem. Upravíte prosím dostupnost na webu?“',
                 outputTitle: 'Náhled na testovacím webu',
@@ -33,6 +36,7 @@ export const automationCopy = {
             {
                 kind: 'supplier',
                 title: 'Sledování změn u dodavatelů',
+                trigger: 'Každý týden porovná návody od dodavatelů s předchozími verzemi a upozorní na změny.',
                 inputTitle: 'Nový manuál k filtru F2',
                 input: '„Filtr vyměňte každé tři měsíce.“',
                 outputTitle: 'Změna na straně 8',
@@ -44,6 +48,7 @@ export const automationCopy = {
             {
                 kind: 'meeting',
                 title: 'Úkoly po poradě',
+                trigger: 'Po každé poradě vyhledá v přepisu, kdo co slíbil a do kdy.',
                 inputTitle: 'Přepis porady',
                 input: '„Jano, pošli prosím klientovi rozpočet do pátku.“',
                 outputTitle: 'Návrh úkolu',
@@ -55,6 +60,7 @@ export const automationCopy = {
             {
                 kind: 'proposal',
                 title: 'Navázání na obchodní nabídky',
+                trigger: 'Každé ráno projde otevřené nabídky a zjistí z e-mailů, komu se máte ten den ozvat.',
                 inputTitle: 'Otevřená nabídka v CRM',
                 input: '„Ozvěte se v pátek, to už budeme znát termín školení.“',
                 outputTitle: 'Návrh zprávy na pátek',
@@ -64,6 +70,7 @@ export const automationCopy = {
             {
                 kind: 'podcast',
                 title: 'Příspěvky k podcastu',
+                trigger: 'Z každého nového dílu vybere pasáž a připraví příspěvek s časem, kdy zazněla.',
                 inputTitle: 'Nahrávka nového dílu',
                 input: '„Týden si pište, co pořád dokola přepisujete.“',
                 outputTitle: 'Návrh pro LinkedIn',
@@ -71,9 +78,20 @@ export const automationCopy = {
                 review: 'Posoudíte, jestli příspěvek vystihuje díl, a schválíte ho.',
             },
         ],
+        it: {
+            link: 'Pro IT',
+            title: 'Pro IT · nasazení, přístupy a data',
+            points: [
+                ['Kde Promptbook běží', 'Na vašem počítači nebo serveru. Dokud je stroj dostupný a Promptbook běží, agenti pokračují v práci i po zavření chatu.'],
+                ['K čemu mají agenti přístup', 'Vy určíte účty a oprávnění. Agent může třeba číst objednávky z jedné schránky a připravit odpověď. Právo odesílat e-maily můžete ponechat jen svému týmu.'],
+                ['Kam putují data', 'Soubory a pravidla projektu máte u sebe. Můžete zvolit lokální model. Externí modely a připojené služby dostávají vstupy, které jim agent při práci odešle.'],
+                ['Jak ověřit výsledek', 'Na vzorku starších objednávek v testovacím prostředí ověříme, které agent zpracoval správně a které předal člověku. Postup dohledáte v záznamech úloh, změny souborů projektu v Gitu.'],
+            ],
+            more: 'Podrobnosti o architektuře a datech',
+        },
         form: {
-            title: 'Projdeme jeden váš případ',
-            description: 'Za 20 minut zjistíme, co se dá převzít a jak poznáme, že to funguje. Termín navrhneme e-mailem.',
+            title: 'Kterou práci chcete předat?',
+            description: 'Za 20 minut projdeme jednu vaši agendu. Odhadneme, kolik času ušetříte. Vybereme kroky, které chcete dál schvalovat. Termín navrhneme e-mailem.',
             messageLabel: 'Co chcete automatizovat? (nepovinné)',
             submitLabel: 'Požádat o termín',
             successDetails: 'Ozveme se vám e-mailem s návrhem termínu.',
@@ -82,12 +100,13 @@ export const automationCopy = {
         privacy: 'Ochrana osobních údajů',
     },
     en: {
-        title: 'Business workflow automation | Promptbook',
-        description: 'Bring one recurring workflow. We’ll find out how much manual work Promptbook can take on in your environment.',
+        title: 'AI automation for business workflows | Promptbook',
+        description: 'Promptbook uses AI to handle recurring work in the background. We’ll set up one workflow with your team and agree on which steps need approval.',
         skip: 'Skip to content',
         heroTitle: 'What does your team still do',
         heroAccent: 'by hand?',
-        heroBody: 'We’ll help you automate one recurring workflow in your environment. You decide what needs your team’s approval.',
+        heroBody: 'Promptbook is software for automating business workflows. Its AI agents work in the background on your systems, following your rules.',
+        heroExample: 'For example, we can connect it to your orders inbox. It enters complete orders into your system. If an address is missing, it drafts a message to the customer and waits for your approval.',
         heroAction: 'Arrange a 20-minute call',
         examplesTitle: 'Example workflows',
         reviewLabel: 'Your step',
@@ -95,6 +114,7 @@ export const automationCopy = {
             {
                 kind: 'order',
                 title: 'Checking order documents',
+                trigger: 'Orders come in different formats. Promptbook looks for the address in both the email and its attachments.',
                 inputTitle: 'Attached order #1042',
                 input: '12 office chairs',
                 missing: 'Missing delivery address',
@@ -105,6 +125,7 @@ export const automationCopy = {
             {
                 kind: 'website',
                 title: 'Updating a website',
+                trigger: 'When a change request arrives by email, it identifies the product to update on the site.',
                 inputTitle: 'Email from a colleague',
                 input: '“The Luna lamp is back in stock. Could you update the website?”',
                 outputTitle: 'Staging site preview',
@@ -115,6 +136,7 @@ export const automationCopy = {
             {
                 kind: 'supplier',
                 title: 'Tracking supplier updates',
+                trigger: 'Each week, it compares supplier manuals with their previous versions and flags changes.',
                 inputTitle: 'New F2 filter manual',
                 input: '“Replace the filter every three months.”',
                 outputTitle: 'Change on page 8',
@@ -126,6 +148,7 @@ export const automationCopy = {
             {
                 kind: 'meeting',
                 title: 'Following up after meetings',
+                trigger: 'After each meeting, it checks the transcript for commitments, owners and deadlines.',
                 inputTitle: 'Meeting transcript',
                 input: '“Jana, please send the client the budget by Friday.”',
                 outputTitle: 'Proposed task',
@@ -137,6 +160,7 @@ export const automationCopy = {
             {
                 kind: 'proposal',
                 title: 'Following up on proposals',
+                trigger: 'Each morning, it reviews open proposals to see who is expecting to hear from you today.',
                 inputTitle: 'Open proposal in the CRM',
                 input: '“Get back to us on Friday. We’ll know the training date by then.”',
                 outputTitle: 'Draft message for Friday',
@@ -146,6 +170,7 @@ export const automationCopy = {
             {
                 kind: 'podcast',
                 title: 'Turning podcast episodes into posts',
+                trigger: 'For each new episode, it picks a passage and drafts a post with a timestamp.',
                 inputTitle: 'New episode recording',
                 input: '“For a week, keep track of what you type over and over.”',
                 outputTitle: 'LinkedIn draft',
@@ -153,9 +178,20 @@ export const automationCopy = {
                 review: 'Check the post against the episode and approve it.',
             },
         ],
+        it: {
+            link: 'For IT',
+            title: 'For IT · deployment, access and data',
+            points: [
+                ['Where Promptbook runs', 'On your computer or server. As long as the machine is available and Promptbook is running, agents keep working after you close the chat.'],
+                ['What agents can access', 'Your team chooses the accounts and permissions. An agent could read orders in one inbox and draft replies while only your team has permission to send email.'],
+                ['Where data goes', 'Project files and rules live in your environment. You can use a local model. External models and connected services receive the inputs the agent sends them.'],
+                ['How to assess the results', 'We can run a sample of past orders in a test environment and check which ones the agent processed correctly and which it referred to a person. Review task logs for the steps taken and Git for changes to project files.'],
+            ],
+            more: 'Architecture and data handling',
+        },
         form: {
-            title: 'Bring one real case',
-            description: 'In 20 minutes, we’ll identify what can be automated and how to measure whether it works. We’ll email you to suggest a time.',
+            title: 'What work would you like to hand over?',
+            description: 'In 20 minutes, we’ll walk through one workflow, estimate how much time you could save and identify the steps you want to approve. We’ll email you to suggest a time.',
             messageLabel: 'What would you like to automate? (optional)',
             submitLabel: 'Request a time',
             successDetails: 'We’ll follow up by email with a suggested time.',
