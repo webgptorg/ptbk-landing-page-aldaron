@@ -48,8 +48,8 @@ describe('bilingual launch site', () => {
         }
         expect(examples[0].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
         const intro = page.querySelector('main section p')?.textContent;
-        expect(intro).toContain(locale === 'cs' ? 'sledují, co je důležité' : 'monitor what matters');
-        expect(intro).toContain(locale === 'cs' ? 'jednají nebo vás upozorní' : 'take action or alert you');
+        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Předejte AI rutinu. Ne rozhodování.' : 'Delegate routine work to AI. Not decisions.');
+        expect(intro).toBe(locale === 'cs' ? 'Promptbook automatizuje firemní agendy ve vašem prostředí. Agenti průběžně sledují vaše systémy, vyřizují běžné úkoly a předávají vám důležitá rozhodnutí.' : 'Promptbook automates business workflows in your own environment. Agents continuously monitor your systems, handle routine tasks, and bring important decisions to you.');
         expect(examples[1].textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
         expect(examples[2].textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
         expect(examples[3].querySelectorAll('[data-state]')).toHaveLength(3);
