@@ -274,7 +274,7 @@ describe('bilingual launch site', () => {
         matrix.innerHTML = html(<ComparisonTable items={[...BUSINESS_COMPARISONS, ...OTHER_COMPARISONS]} />, locale);
         expect(matrix.querySelectorAll('thead th')).toHaveLength(COMPARISONS.length + 3);
         expect(matrix.querySelectorAll('details a[href^="https://"]')).toHaveLength(COMPARISONS.length);
-        for (const row of matrix.querySelectorAll('tbody tr')) {
+        for (const row of Array.from(matrix.querySelectorAll('tbody tr'))) {
             expect(row.querySelectorAll('td')).toHaveLength(COMPARISONS.length + 2);
         }
     });
