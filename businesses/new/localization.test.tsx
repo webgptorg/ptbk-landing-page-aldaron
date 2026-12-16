@@ -9,7 +9,7 @@ import { AutomationLandingPage } from './AutomationLandingPage';
 import { getLegalDocumentLinks } from '@/lib/legal/legalLinks';
 import { getOperatorIdentification } from '@/lib/legal/legalOperator';
 import { OpenSourcePage } from './OpenSourcePage';
-import { AgendaPage, ComparisonsPage, ComparisonPage, PricingPage, StoryPage, SecurityPage, FaqPage } from './InformationPages';
+import { AgendaPage, ComparisonsPage, ComparisonPage, PricingPage, SecurityPage, FaqPage } from './InformationPages';
 import { NewLegalPage } from './NewLegalPage';
 import { ComparisonTable } from './ComparisonTable';
 import { EconomicsCalculator } from './EconomicsCalculator';
@@ -116,7 +116,7 @@ describe('bilingual launch site', () => {
             return [link.getAttribute('href'), link.querySelector('img')?.getAttribute('src')];
         })).toEqual(sites);
     });
-    it.each(['cs', 'en'] as const)('shows operator details, cookie controls and the localized legal catalogue in %s', locale => {
+    it.each(['cs', 'en'] as const)('shows the focused homepage links, cookie controls and localized legal catalogue in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const footer = page.querySelector('footer')!;
@@ -124,8 +124,18 @@ describe('bilingual launch site', () => {
         for (const { href, text } of getLegalDocumentLinks(locale)) {
             expect(footer.querySelector(`a[href="${href}"]`)?.textContent).toBe(text);
         }
-        for (const href of [`/${locale}/legal`, `/${locale}/releases`, '#discovery', '#cookies', 'mailto:legal@ptbk.io', 'mailto:privacy@ptbk.io']) {
+        for (const href of [`/${locale}/legal`, '#discovery', '#cookies', 'mailto:legal@ptbk.io', 'mailto:privacy@ptbk.io']) {
             expect(footer.querySelector(`a[href="${href}"]`)).not.toBeNull();
+        }
+        for (const route of ['srovnani', 'faq', 'partnership', 'bezpecnost', 'branding']) {
+            expect(footer.querySelector(`a[href="/${locale}/${route}"]`)).not.toBeNull();
+        }
+        expect(footer.querySelector('a[href="/cs/komunity/promptbook"]')).not.toBeNull();
+        const openSource = footer.querySelector(`a[href="/${locale}/open-source"]`);
+        expect(openSource?.textContent).toBe('Open source');
+        expect(openSource?.parentElement?.querySelector(`a[href="/${locale}/whitepaper"]`)?.textContent).toBe('APT whitepaper');
+        for (const route of ['o-nas', 'agendy', 'doporucovani', 'navody', 'releases']) {
+            expect(page.querySelector(`a[href="/${locale}/${route}"]`)).toBeNull();
         }
         for (const anchor of Array.from(footer.querySelectorAll('a[href^="#"]:not([href="#cookies"])'))) {
             expect(page.querySelector(anchor.getAttribute('href')!)).not.toBeNull();
@@ -183,7 +193,7 @@ describe('bilingual launch site', () => {
         }
     });
     it.each([
-        ['home',<NewLandingPage key="home"/>],['partners',<NewLandingPage key="partners" partnership/>],['open-source',<OpenSourcePage key="open-source"/>],['pricing',<PricingPage key="pricing"/>],['story',<StoryPage key="story"/>],['security',<SecurityPage key="security"/>],['FAQ',<FaqPage key="faq"/>],['comparisons',<ComparisonsPage key="comparisons"/>],['calculator',<EconomicsCalculator key="calculator" advanced/>],
+        ['home',<NewLandingPage key="home"/>],['partners',<NewLandingPage key="partners" partnership/>],['open-source',<OpenSourcePage key="open-source"/>],['pricing',<PricingPage key="pricing"/>],['security',<SecurityPage key="security"/>],['FAQ',<FaqPage key="faq"/>],['comparisons',<ComparisonsPage key="comparisons"/>],['calculator',<EconomicsCalculator key="calculator" advanced/>],
         ...Object.keys(SCENARIOS).map(id=>[id,<AgendaPage key={id} scenarioId={id as ScenarioId}/>]),
         ...COMPARISONS.map(item=>[item.slug,<ComparisonPage key={item.slug} slug={item.slug}/>]),
     ])('renders %s in English from the initial render', (_name,node) => {

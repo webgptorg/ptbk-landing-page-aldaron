@@ -50,6 +50,7 @@ describe('sitemap', () => {
             expect(paths).toContain(`/${language}/legal/${language === 'cs' ? 'licence' : 'engine-license'}`);
             expect(paths).not.toContain(language === 'cs' ? '/cs/automatizace' : '/en/automation');
             expect(paths).toContain(`/${language}/releases`);
+            expect(paths).not.toContain(`/${language}/o-nas`);
             expect(paths).not.toContain(`/${language}/soukromi`);
             for (const draft of ['partnerske-podminky', 'podminky-produktu']) {
                 expect(paths).not.toContain(`/${language}/${draft}`);

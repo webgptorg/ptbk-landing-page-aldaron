@@ -39,7 +39,7 @@ Promptbook zajišťuje dlouhodobé firemní AI agendy. Klient vlastní pracovní
 
 ## Rozsah cest
 
-`/`, `/open-source`, `/partnership`, `/kalkulacka`, `/pricing`, `/agendy`, `/agendy/{email|documents|social|video|coding}`, `/srovnani`, `/srovnani/{claude-code|codex|n8n|make|openclaw|paperclip|grok-bot|openai-dots|meta-muse|chatgpt|google-workspace|claude-cowork|microsoft-copilot-studio}`, `/o-nas`, `/bezpecnost`, `/faq`, `/soukromi`, `/podminky`.
+`/`, `/open-source`, `/partnership`, `/kalkulacka`, `/pricing`, `/agendy`, `/agendy/{email|documents|social|video|coding}`, `/srovnani`, `/srovnani/{claude-code|codex|n8n|make|openclaw|paperclip|grok-bot|openai-dots|meta-muse|chatgpt|google-workspace|claude-cowork|microsoft-copilot-studio}`, `/bezpecnost`, `/faq`, `/soukromi`, `/podminky`.
 
 Původní jazykové adresy `/cs/cenik` a `/en/cenik` se trvale přesměrují na `/cs/pricing` a `/en/pricing` se zachováním query. Interní marketingové odkazy používají jazykové prefixy `/cs` a `/en`; přepínač zachová cestu, query a fragment. GitHub, zdroje srovnání, obchodní rejstřík a sociální profily jsou záměrně externí. Právní dokumenty používají existující společný obsah a zachovávají jeho právní odkazy. Údaje o firmě a fotografie pocházejí ze stávajícího webu, nevytvářejí se nové identity.
 
@@ -53,7 +53,7 @@ Zadání z 30. října 2026 sjednocuje celý marketingový web s novými specifi
 
 Sekce „Příklady použití“ bez dalšího podnadpisu ukazuje společnou technologii na příkladech v pořadí péče o kontakty, správa podcastů a údržba webu. Taby jsou jednorádkové a bez play/pause; podcast má mikrofon. Přepisy, zprávy a kód se skutečně píší, formulář se vyplňuje a zvuk má nepravidelný živý průběh. Mobil postupuje pouze v právě čitelném panelu podle scrollu a psaní; skryté panely ani karta nepostupují. Běžný scroll se nepřebírá. Modelový charakter zůstává v přístupném popisu, viditelný štítek „Ukázka“ odpadá.
 
-Úplná scéna aplikace a enginu je pouze na podstránce bezpečnosti. Hlavní a partnerská stránka mají stručný odkaz, propojený rovněž z patičky. Výklad je pro laiky s technickými detaily na GitHubu a u Pavola. Kalkulačka má sociální sítě jako první a předvybranou položku včetně příslušných odhadů; matematika a existující sdílené scénáře se nemění. Jirkovo jméno i role se na mobilu zarovnávají doprava jako kontakty. Zrcadlové portréty, příběh pod nimi, obchodní karty a viditelný kontaktní formulář zůstávají zachované. Smluvní podmínky a licence se nemění.
+Úplná scéna aplikace a enginu je pouze na podstránce bezpečnosti. Hlavní a partnerská stránka mají stručný odkaz, propojený rovněž z patičky. Výklad je pro laiky s technickými detaily na GitHubu a u Pavola. Kalkulačka má sociální sítě jako první a předvybranou položku včetně příslušných odhadů; matematika a existující sdílené scénáře se nemění. Jirkovo jméno i role se na mobilu zarovnávají doprava jako kontakty. Zrcadlové portréty, obchodní karty a viditelný kontaktní formulář zůstávají zachované. Smluvní podmínky a licence se nemění.
 
 ## Jazyky a měny — zadání 17. října 2026
 

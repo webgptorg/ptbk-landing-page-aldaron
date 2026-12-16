@@ -350,7 +350,7 @@ test('failed PDF render retries without saving the accepted contact twice',async
 test('founder CTA uses the contact system and restores focus after success',async({page})=>{
     let body:Record<string,string>={};
     await page.route('**/api/waitlist',async route=>{body=route.request().postDataJSON();await route.fulfill({status:200,contentType:'application/json',body:'{"success":true}'});});
-    await visit(page, '/cs/o-nas');await page.getByRole('button',{name:'Probrat technologii',exact:true}).click();
+    await visit(page, '/cs/licence');await page.getByRole('button',{name:'Probrat technologii',exact:true}).click();
     await page.getByLabel('Váš e-mail',{exact:true}).fill('founder-test@example.com');
     await page.getByRole('button',{name:'Odeslat zprávu',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Děkujeme. Ozveme se Vám.',exact:true})).toBeVisible();
@@ -360,11 +360,14 @@ test('founder CTA uses the contact system and restores focus after success',asyn
 });
 
 test('all information and comparison routes stay within the new website',async({page})=>{
-    const paths=['partnership','pricing','agendy','agendy/email','bezpecnost','faq','o-nas','soukromi','podminky','srovnani',...['claude-code','codex','n8n','make','openclaw','paperclip'].map(slug=>`srovnani/${slug}`)];
+    const paths=['partnership','pricing','agendy','agendy/email','bezpecnost','faq','soukromi','podminky','srovnani',...['claude-code','codex','n8n','make','openclaw','paperclip'].map(slug=>`srovnani/${slug}`)];
     for(const path of paths){const response=await visit(page, `/cs/${path}`);expect(response?.status(),path).toBe(200);await expect(page.locator('main h1')).toHaveCount(1);
         const links=await page.getByRole('navigation',{name:'Hlavní navigace'}).locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href')));expect(links.every(href=>href?.startsWith('/'))).toBe(true);}
     await visit(page, '/cs/pricing');await expect(page.getByText('První věcná reakce do 16 pracovních hodin',{exact:true})).toBeVisible();
     expect((await visit(page, '/cs/srovnani/not-a-vendor'))?.status()).toBe(404);
+    for (const path of ['/o-nas', '/cs/o-nas', '/en/o-nas']) {
+        expect((await visit(page, path))?.status(), path).toBe(404);
+    }
 });
 
 test('business comparison defaults and optional alternatives work in both languages', async ({page}) => {
@@ -418,7 +421,7 @@ test('mobile comparison headings stay clear of the navigation after a footer lin
 
 test('mobile pages, keyboard tabs and reduced motion remain usable',async({page})=>{
     await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:375,height:812});
-    for(const path of ['/cs','/cs/licence','/cs/partnership','/cs/open-source','/en','/en/licence','/en/partnership','/en/open-source','/cs/kalkulacka','/cs/o-nas']){await visit(page, path);await expect(page.locator('main h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),path).toBe(true);}
+    for(const path of ['/cs','/cs/licence','/cs/partnership','/cs/open-source','/en','/en/licence','/en/partnership','/en/open-source','/cs/kalkulacka']){await visit(page, path);await expect(page.locator('main h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),path).toBe(true);}
     await visit(page,'/en/open-source');
     await page.getByRole('tab',{name:'npm',exact:true}).focus();await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab',{name:'Shell',exact:true})).toBeFocused();

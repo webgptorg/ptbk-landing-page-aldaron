@@ -4,7 +4,7 @@ import { GuidesPage, CapabilitiesPage, ReferralPage } from '@/businesses/new/Gui
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { NewLandingPage } from '@/businesses/new/NewLandingPage';
-import { AgendasPage, AgendaPage, ComparisonsPage, ComparisonPage, PricingPage, StoryPage, SecurityPage, FaqPage, PageIntro } from '@/businesses/new/InformationPages';
+import { AgendasPage, AgendaPage, ComparisonsPage, ComparisonPage, PricingPage, SecurityPage, FaqPage, PageIntro } from '@/businesses/new/InformationPages';
 import { EconomicsCalculator } from '@/businesses/new/EconomicsCalculator';
 import { CalculatorUrlSync } from '@/businesses/new/CalculatorUrlSync';
 import { COMPARISONS } from '@/businesses/new/comparisons';
@@ -24,7 +24,6 @@ const pages: Record<string, [string, string]> = {
     pricing: ['Pricing and support', `Free for self-installation, Start at ${licencePrice('start', 'en')} and Business at ${licencePrice('business', 'en')} monthly per engine project, custom Enterprise and partner terms.`],
     kalkulacka: ['Cost and benefit calculator', 'Calculate the complete economics of your workflow or partner service. Edit assumptions, share a link and download a PDF.'],
     srovnani: ['Promptbook versus', 'Compare business workflow automation tools by deployment, data, access, integrations and costs.'],
-    'o-nas': ['Our story and founders', 'Jiří Jahn and Pavol Hejný, equal cofounders of Promptbook. From website chatbots to ongoing business workflows.'],
     bezpecnost: ['Your data and security', 'Your own working context, end-to-end encrypted controls and clear boundaries for external models and tools.'],
     faq: ['Questions and answers', 'Practical answers about deployment, data, models, licences and support before your first workflow.'],
     soukromi: ['Privacy policy', 'Personal data processing policy of AI Web s.r.o., operator of Promptbook.'],
@@ -69,7 +68,6 @@ export default async function Page({ params, searchParams }: Props) {
         case 'agendy': return <AgendasPage/>;
         case 'pricing': return <PricingPage/>;
         case 'srovnani': return <ComparisonsPage/>;
-        case 'o-nas': return <StoryPage/>;
         case 'bezpecnost': return <SecurityPage/>;
         case 'faq': return <FaqPage/>;
         case 'soukromi': return <NewLegalPage kind="privacyPolicy" language="en"/>;

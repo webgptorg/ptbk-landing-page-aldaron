@@ -65,8 +65,6 @@
 .securityTeaser>svg{flex-shrink:0}.securityTeaserLink{display:inline-flex;align-items:center;gap:8px;font-size:12px;margin-left:20px;white-space:nowrap}
 .securityTeaser:hover .securityTeaserLink{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:600px){.brandPage .securityTeaser{flex-wrap:wrap;gap:10px;font-size:14px;padding:22px 12px}.securityTeaserLink{margin:0 0 0 34px;flex-basis:100%;justify-content:center}}
-.storyLink{display:flex;justify-content:flex-end;margin-top:26px}
-.storyLink a{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:#243f77!important;font-size:14px}
 @media(prefers-reduced-motion:reduce){.heroReveal,.processSentence{animation:none;opacity:1;transform:none}}
 
 /* Approved Exo 2 / Barlow typography, matching the selected full-page study. */

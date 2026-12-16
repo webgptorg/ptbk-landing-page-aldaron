@@ -7,8 +7,6 @@ import Link from 'next/link';
 import { SiteAgentChat } from '@/components/agents/SiteAgentChat';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AgendaShowcase } from './AgendaShowcase';
-import { Founders } from './Founders';
-import { StoryTimeline } from './StoryTimeline';
 import { LeadButton } from './LeadCapture';
 import { ClosingCta, PricingCards } from './MarketingSections';
 import { OwnershipScene } from './OwnershipScene';
@@ -45,17 +43,6 @@ return <><PageIntro title={t('Ceník')}>{locale === 'en' ? 'Compare self-install
     <h2>{t("Podpora Business")}</h2><p>{t(COMMERCIAL_TERMS.support)}</p><p>{t(COMMERCIAL_TERMS.supportWindow)}</p><p>{t("Oba plány můžete spravovat sami nebo s agenturou. Licence Promptbooku, práce agentury a podpora výrobce jsou samostatné části. Za projekt s námi komunikuje jeden pověřený technický kontakt klienta nebo agentury. Hlášení problémů platformy přijímáme na ")}{t(COMMERCIAL_TERMS.contact)}{t(".")}</p><p>{t(COMMERCIAL_TERMS.supportLimits)}</p>
     <h2>{t("Veřejný kód a vlastní nasazení")}</h2><p>{t(COMMERCIAL_TERMS.publicLicence)}</p><p>{t(COMMERCIAL_TERMS.productionLicence)}</p><p><Link href={getLegalPagePath('engineLicense', locale)}>{locale === 'en' ? 'Engine licence and commercial terms →' : 'Licence enginu a komerční podmínky →'}</Link></p>
 </div></>;}
-
-export function StoryPage(){
-    const { t, locale } = useSiteLocale();
-    const en = locale === 'en';
-    return <>
-        <PageIntro title={en ? 'Our story' : 'Náš příběh'}>{en ? 'From the first AI-generated websites to agents that take care of ongoing work.' : 'Od prvních webů vytvořených AI k agentům, kteří se průběžně starají o práci.'}</PageIntro>
-        <StoryTimeline/>
-        <section className={s.section}><div className={s.sectionTitle}><h2>{t("Dva rovnocenní spoluzakladatelé.")}</h2><p>{t("Jiří vede obchodní spolupráci. Pavol vede technologii. Promptbook tvoříme společně.")}</p></div><Founders/></section>
-        <ClosingCta/>
-    </>;
-}
 
 export function SecurityPage(){
     const { t, path, locale } = useSiteLocale();

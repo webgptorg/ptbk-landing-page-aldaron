@@ -49,7 +49,6 @@ export function NewLandingPage({ partnership = false, showTestimonials = true, c
         <section className={b.founders} id="kontakt" aria-labelledby="contact-heading">
             <div className={b.foundersIntro}><h2 id="contact-heading">{en ? 'Meet the founders' : 'Kdo stojí za Promptbookem'}</h2></div>
             <Founders compact/>
-            <div className={b.storyLink}><Link href={path('o-nas')}>{en ? 'Our story' : 'Náš příběh'}<ArrowRight size={16}/></Link></div>
         </section>
         {partnership ? <InlineContactForm partnership/> : <><LaunchFaq/><LaunchClosing/></>}
     </div>;
