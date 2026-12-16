@@ -38,7 +38,7 @@ describe('bilingual launch site', () => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const examples = page.querySelectorAll('details[name="automation-examples"]');
-        expect(examples).toHaveLength(6);
+        expect(examples).toHaveLength(9);
         expect(Array.from(examples).filter(item => item.hasAttribute('open'))).toEqual([examples[0]]);
         for (const example of Array.from(examples)) {
             const steps = Array.from(example.querySelectorAll('dd'), step => step.textContent?.trim());
@@ -48,8 +48,12 @@ describe('bilingual launch site', () => {
         }
         expect(examples[0].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
         const intro = page.querySelector('main section p')?.textContent;
-        expect(intro).toContain(locale === 'cs' ? 'AI agenti' : 'AI agents');
-        expect(intro).toContain(locale === 'cs' ? 'na pozadí' : 'in the background');
+        expect(intro).toContain(locale === 'cs' ? 'sledují, co je důležité' : 'monitor what matters');
+        expect(intro).toContain(locale === 'cs' ? 'jednají nebo vás upozorní' : 'take action or alert you');
+        expect(examples[1].textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
+        expect(examples[2].textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
+        expect(examples[3].querySelectorAll('[data-state]')).toHaveLength(3);
+        expect(examples[8].textContent).toContain(locale === 'cs' ? 'Příspěvky k podcastu' : 'Turning podcast episodes into posts');
         expect(page.querySelector('header a[href="#it"]')).not.toBeNull();
         expect(page.querySelectorAll('details:not([open]) #it dt')).toHaveLength(4);
         expect(page.querySelector(`#it a[href="/${locale}/bezpecnost"]`)).not.toBeNull();

@@ -1,6 +1,6 @@
 import {
     ArrowRight, BookOpen, CalendarDays, ChevronDown, CircleAlert, ClipboardList, FileCheck2, FileText,
-    Globe2, LampDesk, Mail, MessageSquareText, Mic, Paperclip, Podcast, Users, UserRound, UserRoundCheck,
+    Globe2, LampDesk, Mail, MessageSquareText, Mic, Monitor, Paperclip, Podcast, ShieldAlert, ListChecks, Users, UserRound, UserRoundCheck,
 } from 'lucide-react';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
@@ -10,6 +10,9 @@ type Example = (typeof automationCopy)[SiteLocale]['examples'][number];
 
 const icons = {
     order: [FileCheck2, Paperclip, Mail],
+    internal: [Monitor, Mail, Monitor],
+    risk: [ShieldAlert, FileText, CircleAlert],
+    triage: [ListChecks, MessageSquareText, ClipboardList],
     website: [Globe2, Mail, Globe2],
     supplier: [BookOpen, FileText, BookOpen],
     meeting: [Mic, Mic, ClipboardList],
@@ -28,6 +31,20 @@ function AudioExcerpt() {
 
 function Result({ example }: { example: Example }) {
     switch (example.kind) {
+        case 'internal':
+            return <div className={s.product}>
+                <Monitor size={36} strokeWidth={1.5} aria-hidden="true" />
+                <div>{example.output}<span className={s.stock}>{example.status}</span></div>
+            </div>;
+        case 'risk':
+            return <div className={s.riskResult}>
+                <strong><CircleAlert size={18} aria-hidden="true" />{example.output}</strong>
+                <span>{example.status}</span>
+            </div>;
+        case 'triage':
+            return <ul className={s.triageOutcomes}>{example.outcomes.map(outcome => (
+                <li key={outcome.state} data-state={outcome.state}><strong>{outcome.label}</strong><span>{outcome.detail}</span></li>
+            ))}</ul>;
         case 'website':
             return <div className={s.product}>
                 <LampDesk size={42} strokeWidth={1.3} aria-hidden="true" />
