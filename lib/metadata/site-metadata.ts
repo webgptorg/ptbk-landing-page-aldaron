@@ -97,6 +97,8 @@ export const SITE_METADATA: Metadata = {
  * Viewport level metadata shared by every page of the site
  */
 export const SITE_VIEWPORT: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
     themeColor: SITE_THEME_COLOR,
     colorScheme: 'light',
 };

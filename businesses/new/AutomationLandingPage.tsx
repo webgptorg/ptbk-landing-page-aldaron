@@ -54,9 +54,14 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                             </h1>
                             <p className={s.definition}>{copy.heroBody}</p>
                             <p>{copy.heroExample}</p>
-                            <DiscoveryCall copy={copy.form}>
-                                <DiscoveryButton className={s.primary} label={copy.heroAction} />
-                            </DiscoveryCall>
+                            <div className={s.heroActions}>
+                                <DiscoveryCall copy={copy.form}>
+                                    <DiscoveryButton className={s.primary} label={copy.heroAction} />
+                                </DiscoveryCall>
+                                <Link className={s.technicalAction} href={`/${locale}/it`} prefetch={false}>
+                                    {locale === 'cs' ? 'Technické informace pro IT' : 'Technical information for IT'}<ArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            </div>
                         </div>
                     </section>
 
@@ -64,9 +69,11 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
 
                     <div className={`${s.wrap} ${s.details}`}>
                         <AutomationDetails id="it" title={copy.it.title} points={copy.it.points}>
-                            <Link href={`/${locale}/bezpecnost`} prefetch={false}>
-                                {copy.it.more}<ArrowRight size={16} aria-hidden="true" />
-                            </Link>
+                            <div className={s.comparisonLinks}>
+                                <Link href={`/${locale}/it`} prefetch={false}>{locale === 'cs' ? 'Technické informace pro IT' : 'Technical information for IT'}<ArrowRight size={16} aria-hidden="true" /></Link>
+                                <Link href={`/${locale}/bezpecnost`} prefetch={false}>{copy.it.more}<ArrowRight size={16} aria-hidden="true" /></Link>
+                                <a href={`/docs/promptbook-it-${locale}.pdf`} download>{locale === 'cs' ? 'Technický přehled (PDF)' : 'Technical brief (PDF)'}</a>
+                            </div>
                         </AutomationDetails>
                         <AutomationDetails id="vs" title={copy.comparison.title} points={copy.comparison.points}>
                             <div className={s.comparisonLinks}>

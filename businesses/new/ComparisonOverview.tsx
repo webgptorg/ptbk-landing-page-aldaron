@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { ComparisonTable } from './ComparisonTable';
 import { BUSINESS_COMPARISONS, OTHER_COMPARISONS, type Comparison } from './comparisons';
 import { useSiteLocale } from './LocaleProvider';
@@ -24,13 +24,28 @@ function ComparisonCards({ items }: { items: readonly Comparison[] }) {
     </div>;
 }
 
+/** Different product categories are compared deliberately, not treated as interchangeable. */
+export function ComparisonNotice({ item }: { item?: Comparison }) {
+    const { locale } = useSiteLocale();
+    if (item && !OTHER_COMPARISONS.some(other => other.slug === item.slug)) return null;
+    return <aside className={s.comparisonNotice} aria-label={locale === 'cs' ? 'Kontext srovnání' : 'Comparison context'}>
+        <Info size={20} aria-hidden="true" />
+        <div>
+            <strong>{locale === 'cs' ? 'Ne všechny nástroje řeší stejný problém.' : 'Not every tool solves the same problem.'}</strong>
+            <p>{locale === 'cs'
+                ? 'Promptbook je určen pro dlouhodobou automatizaci firemních agend. Chatboty, osobní AI asistenti a vývojářští agenti jsou jiná kategorie. Přesto je srovnáváme, protože se při výběru AI často objevují vedle sebe. Posuzujte je podle konkrétní práce, ne jako vzájemně zaměnitelné produkty.'
+                : 'Promptbook is designed for ongoing business workflow automation. Chatbots, personal AI assistants and coding agents are different categories. We still compare them because they often come up when choosing AI. Evaluate them by the work you need done, not as interchangeable products.'}</p>
+        </div>
+    </aside>;
+}
 export function ComparisonOverview() {
     const { locale, path } = useSiteLocale();
     const cs = locale === 'cs';
     const [detail, setDetail] = useState(false);
-    const [showAll, setShowAll] = useState(false);
+    const items = [...BUSINESS_COMPARISONS, ...OTHER_COMPARISONS];
     return (
         <>
+            <ComparisonNotice />
             <section className={s.prose} aria-labelledby="comparison-it">
                 <h2 id="comparison-it">{cs ? 'Co při výběru posoudit s vaším IT' : 'What to evaluate with your IT team'}</h2>
                 <ul>
@@ -40,6 +55,7 @@ export function ComparisonOverview() {
                     <li>{cs ? 'Pilot a náklady: ověřit správnost na vzorku, započítat provoz, modely a práci IT.' : 'Pilot and cost: measure correctness on a sample and include hosting, models and IT effort.'}</li>
                 </ul>
                 <div className={s.actions}>
+                    <Link className={s.textLink} href={path('it')}>{cs ? 'Technické informace pro IT →' : 'Technical information for IT →'}</Link>
                     <Link className={s.textLink} href={path('bezpecnost')}>{cs ? 'Architektura a bezpečnost →' : 'Architecture and security →'}</Link>
                     <Link className={s.textLink} href={path('open-source')}>{cs ? 'Vlastní instalace →' : 'Self-hosting →'}</Link>
                 </div>
@@ -52,16 +68,7 @@ export function ComparisonOverview() {
                     {cs ? 'Podrobná tabulka' : 'Detailed table'}
                 </button>
             </div>
-            {detail ? (
-                <>
-                    <button type="button" className={s.secondaryButton} aria-pressed={showAll} onClick={() => setShowAll(!showAll)}>
-                        {cs ? 'Zahrnout i další AI nástroje' : 'Include other AI tools'}
-                    </button>
-                    <ComparisonTable items={showAll ? [...BUSINESS_COMPARISONS, ...OTHER_COMPARISONS] : BUSINESS_COMPARISONS} />
-                </>
-            ) : (
-                <ComparisonCards items={BUSINESS_COMPARISONS} />
-            )}
+            {detail ? <ComparisonTable items={items} /> : <ComparisonCards items={items} />}
             <div className={s.actions}>
                 <Link className={s.textLink} href={path('srovnani/vlastni-reseni')}>
                     {cs ? 'Promptbook versus vlastní řešení' : 'Promptbook versus custom solution'} →
@@ -70,11 +77,6 @@ export function ComparisonOverview() {
                     {cs ? 'Promptbook versus člověk / asistent' : 'Promptbook versus human assistant'} →
                 </Link>
             </div>
-            {!detail && <details className={s.comparisonSources}>
-                <summary>{cs ? 'Další srovnání: univerzální AI asistenti a vývojářské nástroje' : 'Other comparisons: general AI assistants and developer tools'}<ChevronDown size={16} aria-hidden="true" /></summary>
-                <p>{cs ? 'Tyto nástroje mohou být užitečné i ve firmě, ale nejsou hlavním výchozím bodem pro výběr automatizace celé agendy.' : 'These tools can also be useful in businesses, but they are not our primary starting point when choosing automation for an entire workflow.'}</p>
-                <ComparisonCards items={OTHER_COMPARISONS} />
-            </details>}
         </>
     );
 }

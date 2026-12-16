@@ -43,6 +43,7 @@ export function AutomationFooter({ className }: { className: string }) {
                 </nav>
                 <nav aria-label={cs ? 'Pro IT' : 'For IT'}>
                     <strong>{cs ? 'Pro IT' : 'For IT'}</strong>
+                    <Link href={path('it')} prefetch={false}>{cs ? 'Technický přehled a nasazení' : 'Technical overview and deployment'}</Link>
                     <Link href={path('bezpecnost')} prefetch={false}>{cs ? 'Data a bezpečnost' : 'Data and security'}</Link>
                     <div>
                         <Link href={path('open-source')} prefetch={false}>Open source</Link>

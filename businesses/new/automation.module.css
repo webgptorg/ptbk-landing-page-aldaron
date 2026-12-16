@@ -742,3 +742,7 @@
         grid-template-columns: 1fr;
     }
 }
+
+.heroActions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}
+.technicalAction{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:600;color:var(--ptbk-blue);text-decoration:underline;text-underline-offset:4px}
+.technicalAction svg{flex-shrink:0}

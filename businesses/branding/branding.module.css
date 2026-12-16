@@ -92,3 +92,13 @@
 .fontDownloads p{max-width:75ch;font-size:14px;line-height:1.65;margin-bottom:12px}
 .fontDownloads .downloads{margin-top:8px;gap:12px 20px}
 @media print{.fontDownloads{margin-top:18px;padding-top:14px;break-inside:avoid}.fontDownloads h3{font-size:16px}.fontDownloads p{font-size:12px}.fontDownloads .downloads{font-size:11px;gap:6px 16px}}
+
+/* Every specimen keeps its own intrinsic sizing without stretching the page. */
+.page,.page section,.page figure,.page article,.page .typeGrid>div,.page .symbolRow>div{min-width:0;overflow-wrap:anywhere}
+.page img{max-width:100%}
+@media(max-width:760px){
+    .symbols,.typeGrid,.templates,.partnerExample,.ruleGrid{grid-template-columns:minmax(0,1fr)}
+    .symbolRow{flex-wrap:wrap}
+    .minimum img:last-child{max-width:100%}
+    .resources{overflow-wrap:anywhere}
+}

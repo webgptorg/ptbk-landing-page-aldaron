@@ -18,7 +18,7 @@ import { CAPABILITY_REVIEW_DATE, PROMPTBOOK_CAPABILITY_SOURCES } from './compari
 import { sitePath } from './siteConfig';
 import s from './site.module.css';
 import { FAQ } from './faqData';
-import { ComparisonOverview, ComparisonContext } from './ComparisonOverview';
+import { ComparisonOverview, ComparisonContext, ComparisonNotice } from './ComparisonOverview';
 import { PurchaseActions } from './PurchaseActions';
 
 export function PageIntro({title,children}:{title:string;children?:React.ReactNode}) {
@@ -75,6 +75,7 @@ export function SecurityPage(){
             <p>{t("Projekty mohou používat samostatné instalace a různé verze enginu. Pokud sdílejí jednu instalaci, připnutí verze u jediného projektu brání její změně i ostatními. Potřebné převody projektových souborů se zapisují do Gitu; při selhání aktualizace se engine pokusí obnovit funkční provoz.")}</p>
             <p>{t("Vlastní provoz znamená také odpovědnost za přístupová práva, aktualizace, zálohy a zařízení, na kterém obsah zobrazujete. Veřejný kód umožňuje kontrolu implementace; sám o sobě není bezpečnostní certifikací.")}</p>
             <h2>{locale === 'en' ? 'Want to look under the hood?' : 'Chcete znát technické detaily?'}</h2>
+            <p><Link className={s.textLink} href={path('it')}>{locale === 'en' ? 'Technical overview and pilot deployment →' : 'Technický přehled pro IT a pilotní nasazení →'}</Link></p>
             <p><a href={ENGINE_REPOSITORY}>{locale === 'en' ? 'Explore the public code on GitHub' : 'Prohlédněte si veřejný kód na GitHubu'} ↗</a></p>
             <div className={s.actions}><LeadButton topic={locale === 'en' ? 'Architecture and data control — a question for Pavol' : 'Architektura a kontrola nad daty — dotaz pro Pavola'}>{locale === 'en' ? 'Ask Pavol about the architecture' : 'Probrat architekturu s Pavolem'}</LeadButton></div>
             <h2>{t("Data v této kalkulačce")}</h2>
@@ -130,6 +131,7 @@ export function ComparisonPage({ slug }: { slug: string }) {
             </Link>
             <h1>Promptbook versus {item.name}</h1>
         </header>
+        <ComparisonNotice item={item} />
         <div className={s.comparisonChoices}>
             <section>
                 <h2>{cs ? 'Kdy zvolit Promptbook' : 'When to choose Promptbook'}</h2>

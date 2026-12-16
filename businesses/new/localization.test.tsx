@@ -252,7 +252,7 @@ describe('bilingual launch site', () => {
         expect(price.querySelectorAll('a')).toHaveLength(0);
         expect(element.querySelectorAll('details a[href^="https://"]')).toHaveLength(COMPARISONS.length);
     });
-    it.each(['cs', 'en'] as const)('prioritizes company automation and retains other tools on demand in %s', locale => {
+    it.each(['cs', 'en'] as const)('prioritizes company automation and shows all tools in %s', locale => {
         expect(BUSINESS_COMPARISONS.map(item => item.slug)).toEqual([
             'n8n', 'make', 'microsoft-copilot-studio', 'google-workspace', 'paperclip',
         ]);
@@ -266,14 +266,16 @@ describe('bilingual launch site', () => {
         }
         for (const { slug } of OTHER_COMPARISONS) {
             const link = overview.querySelector(`a[href="/${locale}/srovnani/${slug}"]`);
-            expect(link?.closest('details:not([open])')).not.toBeNull();
+            expect(link).not.toBeNull();
+            expect(link?.closest('details')).toBeNull();
         }
+        expect(overview.querySelector('aside[aria-label]')?.textContent).toContain(locale === 'cs' ? 'Ne všechny nástroje' : 'Not every tool');
         const matrix = document.createElement('div');
-        matrix.innerHTML = html(<ComparisonTable items={BUSINESS_COMPARISONS} />, locale);
-        expect(matrix.querySelectorAll('thead th')).toHaveLength(BUSINESS_COMPARISONS.length + 3);
-        expect(matrix.querySelectorAll('details a[href^="https://"]')).toHaveLength(BUSINESS_COMPARISONS.length);
+        matrix.innerHTML = html(<ComparisonTable items={[...BUSINESS_COMPARISONS, ...OTHER_COMPARISONS]} />, locale);
+        expect(matrix.querySelectorAll('thead th')).toHaveLength(COMPARISONS.length + 3);
+        expect(matrix.querySelectorAll('details a[href^="https://"]')).toHaveLength(COMPARISONS.length);
         for (const row of matrix.querySelectorAll('tbody tr')) {
-            expect(row.querySelectorAll('td')).toHaveLength(BUSINESS_COMPARISONS.length + 2);
+            expect(row.querySelectorAll('td')).toHaveLength(COMPARISONS.length + 2);
         }
     });
     it.each(['cs', 'en'] as const)('mounts the adviser only in the comparison overview in %s', locale => {

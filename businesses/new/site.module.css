@@ -445,3 +445,40 @@
 .site h1,.site h2,.site h3{font-weight:600;letter-spacing:-.012em}
 
 .utilityLink{font-size:12px;white-space:nowrap}.headerInner{gap:16px}.desktopNav{gap:16px}@media(max-width:1180px){.utilityLink{display:none}}
+
+.comparisonNotice{display:flex;align-items:flex-start;gap:12px;padding:18px 22px;margin:12px 0 24px;border:1px solid #e4d7b6;border-radius:12px;background:#fffbef;color:#624c1c;max-width:820px}
+.comparisonNotice>svg{flex:none;margin-top:3px}
+.site .comparisonNotice p{margin:5px 0 0;color:inherit;font-size:15px;line-height:1.55}
+.comparisonNotice strong{font-weight:650}
+@media(max-width:600px){.comparisonNotice{padding:14px;gap:9px}}
+
+/* Contain wide content in its own scroll region instead of expanding the phone's
+   visual viewport. The same shell serves comparisons, guides, legal and brand pages. */
+.site{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+.container,.headerInner,.footer{min-width:0;width:100%}
+.container{width:100%}
+.container>*{min-inline-size:0}
+.site .card,.site .prose,.site .pageIntro,.site .comparisonChoices,.site .footer{overflow-wrap:anywhere}
+.tableScroll{max-inline-size:100%;min-inline-size:0}
+.site .card img,.site .prose img{max-inline-size:100%;height:auto}
+@media(max-width:760px){
+    .headerInner{gap:10px}
+    .headerInner .logo{flex:0 1 152px;min-width:0}
+    .headerInner .logo img{max-width:100%;height:auto}
+    .languageSwitch,.mobileMenu{flex:none}
+    .mobileMenu nav{max-inline-size:calc(100vw - 32px);max-height:calc(100dvh - 82px);overflow-y:auto}
+    .threeColumns,.twoColumns{grid-template-columns:minmax(0,1fr)}
+    .site .pageIntro{padding:34px 0 22px}
+    .site .pageIntro h1{font-size:clamp(30px,8.5vw,39px)}
+    .site .card h2{font-size:clamp(23px,6.1vw,30px)}
+    .site .button,.site .secondaryButton{max-inline-size:100%;white-space:normal;text-align:center}
+    .site .actions{min-inline-size:0;flex-wrap:wrap}
+}
+@media(max-width:360px){.headerInner{padding-inline:14px;gap:8px}.headerInner .logo{flex-basis:138px}}
+@media(min-width:761px) and (max-width:900px){
+    .desktopNav,.headerAction{display:none}
+    .mobileMenu{display:block}
+    .mobileMenu>summary{list-style:none;cursor:pointer;padding:7px;display:grid;place-items:center}
+    .mobileMenu>summary::-webkit-details-marker{display:none}
+    .mobileMenu nav{position:absolute;right:20px;top:66px;width:245px;max-inline-size:calc(100vw - 32px);max-height:calc(100dvh - 82px);overflow-y:auto;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 15px 40px #19224627;padding:22px;display:grid;gap:15px;font-size:15px}
+}

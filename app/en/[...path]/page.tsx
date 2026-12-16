@@ -1,3 +1,4 @@
+import { TechnicalPage } from '@/businesses/new/TechnicalPage';
 import { APPROACH_COMPARISONS } from '@/businesses/new/approachComparisons';
 import { ApproachComparisonPage } from '@/businesses/new/ApproachComparisonPage';
 import { GuidesPage, CapabilitiesPage, ReferralPage } from '@/businesses/new/GuidePages';
@@ -24,6 +25,7 @@ const pages: Record<string, [string, string]> = {
     pricing: ['Pricing and support', `Free for self-installation, Start at ${licencePrice('start', 'en')} and Business at ${licencePrice('business', 'en')} monthly per engine project, custom Enterprise and partner terms.`],
     kalkulacka: ['Cost and benefit calculator', 'Calculate the complete economics of your workflow or partner service. Edit assumptions, share a link and download a PDF.'],
     srovnani: ['Promptbook versus', 'Compare business workflow automation tools by deployment, data, access, integrations and costs.'],
+    it: ['For IT teams', 'Architecture, deployment, access and a pilot checklist for Promptbook.'],
     bezpecnost: ['Your data and security', 'Your own working context, end-to-end encrypted controls and clear boundaries for external models and tools.'],
     faq: ['Questions and answers', 'Practical answers about deployment, data, models, licences and support before your first workflow.'],
     soukromi: ['Privacy policy', 'Personal data processing policy of AI Web s.r.o., operator of Promptbook.'],
@@ -68,6 +70,7 @@ export default async function Page({ params, searchParams }: Props) {
         case 'agendy': return <AgendasPage/>;
         case 'pricing': return <PricingPage/>;
         case 'srovnani': return <ComparisonsPage/>;
+        case 'it': return <TechnicalPage/>;
         case 'bezpecnost': return <SecurityPage/>;
         case 'faq': return <FaqPage/>;
         case 'soukromi': return <NewLegalPage kind="privacyPolicy" language="en"/>;

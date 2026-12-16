@@ -2,6 +2,8 @@ Revize z 16. listopadu 2026 nahrazuje jednotné ruční psaní různými animace
 
 > Od 16. prosince 2026 jsou na `/cs` a `/en` hlavní stránky o automatizaci s [domluvením hovoru](new-contact-and-pdf.md). Odkazy na `/cs/automatizace` a `/en/automation` vedou na příslušnou hlavní stránku. Původní nabídka s ceníkem je na `/cs/licence` a `/en/licence`. Licenční podmínky zůstávají na `/cs/legal/licence` a `/en/legal/engine-license`.
 
+> Navazující revize 16. prosince: stránka `/cs/it` a `/en/it` je technický rozcestník s architekturou, parametry provozu, postupem pilotu a jednostránkovým PDF. Homepage přidává sekundární technické CTA, výchozí sekce Pro IT zůstává zavřená. Úvodní textace a příklady se mění až po dalším schválení vlastníkem.
+
 > Revize vlastníka 13. listopadu 2026: viz [realizace spuštění](../docs/launch-2026-11-13.md), která nahrazuje starší CTA, navigaci, velkou kalkulačku na homepage, dostupnost vzdáleného ovládání a technické blokování licencemi. Vizuální specifikace zůstává.
 
 Navazující vizuální oprava z 15. listopadu 2026 zesiluje původní obrysy rukopisu o 6,5 SVG jednotky se zaoblenými spoji, aby odpovídaly váze nadpisu Exo 2 600. Stejně se rozšíří odkrývací masky, včetně diakritiky. Druhý řádek používá velikost `min(1em, 8.8cqi)` podle skutečné šířky nadpisu, přirozené mezislovní mezery 0,28 em a plynulou šířku jednotlivých slov. Celá věta se vejde i s nejdelším slovesem na úzký mobil; žádné ořezávání ani vodorovné roztahování stránky. Tvary, rozestupy písmen, časování, klidné podtržení a přístupnost zůstávají zachované.

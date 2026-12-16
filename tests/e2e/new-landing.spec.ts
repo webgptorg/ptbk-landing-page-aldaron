@@ -370,27 +370,20 @@ test('all information and comparison routes stay within the new website',async({
     }
 });
 
-test('business comparison defaults and optional alternatives work in both languages', async ({page}) => {
+test('all comparisons are immediately available in both languages', async ({page}) => {
     for (const locale of ['cs', 'en']) {
         await visit(page, `/${locale}/srovnani`);
         const cs = locale === 'cs';
         const main = page.locator('main');
-        const make = main.locator(`a[href="/${locale}/srovnani/make"]`);
-        const dots = main.locator(`a[href="/${locale}/srovnani/openai-dots"]`);
-        await expect(make).toBeVisible();
-        await expect(dots).toBeHidden();
-        await main.locator('summary').filter({ hasText: cs ? 'Další srovnání:' : 'Other comparisons:' }).click();
-        await expect(dots).toBeVisible();
+        await expect(main.getByRole('complementary', {name: cs ? 'Kontext srovnání' : 'Comparison context'})).toBeVisible();
+        for (const slug of ['make', 'openai-dots', 'chatgpt', 'claude-code']) {
+            await expect(main.locator(`a[href="/${locale}/srovnani/${slug}"]`)).toBeVisible();
+        }
         await main.getByRole('button', { name: cs ? 'Podrobná tabulka' : 'Detailed table' }).click();
         const table = main.getByRole('table');
-        await expect(table.locator('thead th')).toHaveCount(8);
-        await expect(table.getByRole('link', {name:'n8n', exact:true})).toBeVisible();
-        await expect(table.getByRole('link', {name:'OpenAI Dots', exact:true})).toHaveCount(0);
-        const more = main.getByRole('button', {name: cs ? 'Zahrnout i další AI nástroje' : 'Include other AI tools'});
-        await more.click();
+        await expect(table.getByRole('link', {name:'n8n', exact:true})).toBeAttached();
         await expect(table.getByRole('link', {name:'OpenAI Dots', exact:true})).toBeAttached();
-        await more.click();
-        await expect(table.locator('thead th')).toHaveCount(8);
+        await expect(table.locator('thead th')).toHaveCount(16);
     }
 });
 
@@ -529,4 +522,40 @@ test('inline contact keeps failed drafts and shares the existing CRM without rep
     await page.getByTestId('brand-hero').getByRole('button',{name:'Chci nasazovat klientům',exact:true}).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.getByRole('dialog').getByLabel('Váš e-mail',{exact:true})).toHaveValue('');
+});
+
+test('IT page and full comparison fit the mobile visual viewport', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    try {
+        for (const locale of ['cs', 'en']) {
+            const cs = locale === 'cs';
+            await visit(page, `/${locale}`);
+            await expect(page.locator('details:has(#it)')).not.toHaveAttribute('open', '');
+            await page.locator('main a[href="/' + locale + '/it"]').first().click();
+            await expect(page).toHaveURL(new RegExp(`/${locale}/it$`));
+            await expect(page.getByRole('heading', { name: cs ? 'Promptbook pro IT' : 'Promptbook for IT', exact: true })).toBeVisible();
+            await expect(page.getByRole('heading', { name: cs ? 'Pilotní nasazení' : 'Pilot deployment' })).toBeVisible();
+            const pdf = await context.request.get(`/docs/promptbook-it-${locale}.pdf`);
+            expect(pdf.ok()).toBe(true);
+            expect(pdf.headers()['content-type']).toContain('application/pdf');
+            for (const route of ['it', 'srovnani', 'branding', 'bezpecnost', 'open-source', 'legal', 'partnership']) {
+                await visit(page, `/${locale}/${route}`);
+                const fits = () => page.evaluate(() => ({
+                    layout: document.documentElement.scrollWidth,
+                    visual: window.visualViewport?.width,
+                    width: window.innerWidth,
+                }));
+                await expect.poll(async () => (await fits()).layout, { message: `${locale}/${route} layout` }).toBeLessThanOrEqual(362);
+                await expect.poll(async () => (await fits()).visual ?? 0, { message: `${locale}/${route} visual` }).toBeLessThanOrEqual(362);
+                if (route === 'srovnani') {
+                    await page.locator('main').getByRole('button', { name: cs ? 'Podrobná tabulka' : 'Detailed table' }).click();
+                    await expect(page.locator('main table')).toBeVisible();
+                    await expect.poll(async () => (await fits()).layout).toBeLessThanOrEqual(362);
+                    const scroll = page.locator('main table').locator('..');
+                    expect(await scroll.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+                }
+            }
+        }
+    } finally { await context.close(); }
 });

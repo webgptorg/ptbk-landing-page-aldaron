@@ -1,0 +1,17 @@
+.section{padding:32px 0;border-bottom:1px solid #e3e8ef}
+.section>h2{font-size:clamp(23px,3vw,32px);line-height:1.2;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.cards article{min-width:0}
+.cards h3,.pilot h3{font-size:21px;line-height:1.25;margin:0 0 8px}
+.cards p,.pilot p{font-size:16px}
+.parameters{margin:0;display:grid;gap:0;max-width:900px}
+.parameters>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:18px;border-top:1px solid #e3e8ef;padding:14px 0}
+.parameters dt{font-weight:600}
+.parameters dd{margin:0}
+.note{padding:14px 16px;background:#f1f5fa;border-radius:10px;margin-top:18px;max-width:900px}
+.pilot{list-style:decimal;display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;padding-left:28px;margin-bottom:28px}
+.pilot li{padding-left:6px;min-width:0}
+.pilot li::marker{font-weight:600;color:#17386c}
+.links{display:flex;flex-wrap:wrap;gap:14px 24px}
+.links a{text-decoration:underline;text-underline-offset:4px;color:#17386c}
+@media(max-width:680px){.cards,.pilot{grid-template-columns:1fr}.parameters>div{grid-template-columns:1fr;gap:5px}.section{padding:26px 0}}
