@@ -9,6 +9,7 @@ const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-r
 const uuid = z.string().uuid();
 const filters = z.object({
     agentId: uuid.optional(), source: z.enum(['homepage', 'avatar', 'message', 'comparison']).optional(),
+    channel: z.enum(['web', 'telegram', 'mcp']).optional(),
     language: z.enum(['cs', 'en']).optional(), messageId: uuid.optional(), browserId: uuid.optional(),
 });
 
@@ -16,7 +17,7 @@ function parseChatKey(key: string) {
     const [sourceKey, first, second, ...extra] = key.split(':');
     if (extra.length || !uuid.safeParse(first).success) return null;
     if (sourceKey === 'message') return uuid.safeParse(second).success ? { sourceKey, messageId: first, conversationId: second } : null;
-    if (second !== undefined || !/^(?:pavol-(?:cs|en)|site-(?:pavol-avatar|comparison)-(?:cs|en)|avatar-account)$/.test(sourceKey)) return null;
+    if (second !== undefined || !/^(?:pavol-(?:cs|en)|site-(?:pavol-avatar|comparison)-(?:cs|en)|avatar-(?:account|telegram|mcp))$/.test(sourceKey)) return null;
     return { sourceKey, conversationId: first };
 }
 

@@ -3,12 +3,12 @@ import { getAgentDatabase } from '@/lib/agents/agentDatabase';
 import { loadChatAttachment } from '@/lib/messages/messageAttachmentDatabase';
 import type { MessageChatAttachment } from '@/lib/messages/messageAttachments';
 import type { VoicePlayback } from '@/lib/voice-chat/types';
-import type { AdminChatDetailPage, AdminChatListPage, AdminChatSource, AdminChatSummary, AdminChatTurn } from './adminChatModel';
+import type { AdminChatChannel, AdminChatDetailPage, AdminChatListPage, AdminChatSource, AdminChatSummary, AdminChatTurn } from './adminChatModel';
 import type { ChatBrowserTelemetry } from './chatBrowserTelemetry';
 
 type SummaryRow = {
     chat_key: string; conversation_id: string; message_id: string | null; message_title: string | null;
-    source: AdminChatSource; language: 'cs' | 'en'; account_email: string | null;
+    source: AdminChatSource; channel: AdminChatChannel; external_identity: string | null; language: 'cs' | 'en'; account_email: string | null;
     agent_id: string | null; agent_ids: string[]; legacy_attribution: boolean; browser_ids: string[];
     started_at: string; last_activity_at: string; turn_count: number; failed_count: number; pending_count: number; preview: string;
 };
@@ -17,17 +17,17 @@ type TurnRow = {
     status: AdminChatTurn['status']; error_message: string | null; created_at: string; completed_at: string | null;
     attachments: MessageChatAttachment[]; voice_status: VoicePlayback['status'] | null; spoken_reply: string | null;
     agent_id: string | null; browser_id: string | null; browser_telemetry: ChatBrowserTelemetry | null;
-    model: string | null; input_tokens: number | null; output_tokens: number | null;
+    model: string | null; input_tokens: number | null; output_tokens: number | null; quota_exempt: boolean | null;
 };
 type Scope = { sourceKey: string; conversationId: string; messageId?: string };
-type ListFilters = { agentId?: string; source?: AdminChatSource; language?: 'cs' | 'en'; messageId?: string; browserId?: string };
+type ListFilters = { agentId?: string; source?: AdminChatSource; channel?: AdminChatChannel; language?: 'cs' | 'en'; messageId?: string; browserId?: string };
 
-const summaryColumns = 'chat_key,conversation_id,message_id,message_title,source,language,account_email,agent_id,agent_ids,legacy_attribution,browser_ids,started_at,last_activity_at,turn_count,failed_count,pending_count,preview';
-const turnColumns = 'id,request_id,question,introduction,reply,status,error_message,created_at,completed_at,attachments,voice_status,spoken_reply,agent_id,browser_id,browser_telemetry,model,input_tokens,output_tokens';
+const summaryColumns = 'chat_key,conversation_id,message_id,message_title,source,channel,external_identity,language,account_email,agent_id,agent_ids,legacy_attribution,browser_ids,started_at,last_activity_at,turn_count,failed_count,pending_count,preview';
+const turnColumns = 'id,request_id,question,introduction,reply,status,error_message,created_at,completed_at,attachments,voice_status,spoken_reply,agent_id,browser_id,browser_telemetry,model,input_tokens,output_tokens,quota_exempt';
 
 const mapSummary = (row: SummaryRow): AdminChatSummary => ({
     key: row.chat_key, conversationId: row.conversation_id, messageId: row.message_id, messageTitle: row.message_title,
-    source: row.source, language: row.language, accountEmail: row.account_email, agentId: row.agent_id,
+    source: row.source, channel: row.channel, externalIdentity: row.external_identity, language: row.language, accountEmail: row.account_email, agentId: row.agent_id,
     agentIds: row.agent_ids, legacyAttribution: row.legacy_attribution, browserIds: row.browser_ids,
     startedAt: row.started_at, lastActivityAt: row.last_activity_at, turnCount: row.turn_count,
     failedCount: row.failed_count, pendingCount: row.pending_count, preview: row.preview,
@@ -40,6 +40,7 @@ const mapTurn = (row: TurnRow): AdminChatTurn => ({
     usage: row.input_tokens === null && row.output_tokens === null && row.model === null ? null : {
         model: row.model, inputTokens: row.input_tokens ?? 0, outputTokens: row.output_tokens ?? 0,
     },
+    quotaExempt: row.quota_exempt === true,
 });
 const scopeFields = (scope: Scope) => ({ source_key: scope.sourceKey, conversation_id: scope.conversationId,
     ...(scope.messageId ? { message_id: scope.messageId } : {}) });
@@ -54,6 +55,7 @@ export async function listAdminChats(filters: ListFilters, offset: number): Prom
     const limit = 40;
     let query = getAgentDatabase().from('admin_chat_conversations').select(summaryColumns);
     if (filters.source) query = query.eq('source', filters.source);
+    if (filters.channel) query = query.eq('channel', filters.channel);
     if (filters.language) query = query.eq('language', filters.language);
     if (filters.agentId) query = query.contains('agent_ids', [filters.agentId]);
     if (filters.messageId) query = query.eq('message_id', filters.messageId);
