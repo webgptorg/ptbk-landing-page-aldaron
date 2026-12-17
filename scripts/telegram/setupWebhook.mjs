@@ -11,7 +11,7 @@
  */
 import { readFileSync } from 'node:fs';
 
-const WEBHOOK_URL = 'https://pavolhejny.cz/api/pavol-avatar/telegram/webhook';
+const WEBHOOK_URL = 'https://www.pavolhejny.cz/api/pavol-avatar/telegram/webhook';
 const COMMANDS = [
     { command: 'help', description: 'Co umím a jak se mnou mluvit' },
     { command: 'privacy', description: 'Upozornění: AI avatar, ukládání konverzací' },
