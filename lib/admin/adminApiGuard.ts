@@ -35,6 +35,7 @@ function accessError(error: string, status: number): NextResponse {
 /** Shared workshop endpoints are authorized against the stored room kind, never a caller-supplied kind or referrer. */
 async function getRequestPermission(request: NextRequest, identity: AdminIdentity): Promise<AdminPermission | null> {
     const pathname = request.nextUrl.pathname;
+    if (isPathWithin(pathname, '/api/admin/secrets')) return null; // Superadmin-only; no delegated grant opens it.
     if (isPathWithin(pathname, '/api/contacts')) return 'contacts';
     if (isPathWithin(pathname, '/api/admin/chats')
         || /^\/api\/admin\/messages\/(?:[^/]+\/conversations|personal\/[^/]+\/conversations|attachments\/[^/]+)\/?$/.test(pathname)

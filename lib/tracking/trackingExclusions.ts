@@ -3,8 +3,11 @@ import { isPromptbookBillingPagePath } from '@/businesses/new/siteConfig';
 import { ONLINE_WORKSHOP_PARTICIPANT_PATH } from '@/businesses/online-workshop/config';
 import { STORY_ROOM_API_PATH, STORY_ROOM_PATH } from '@/lib/workshops/storyRoomPaths';
 
+/** Public sender page on both personal domains (and its internal routes) plus its API: never tracked or recorded. */
+export const SECRETS_TRACKING_EXCLUDED_PATHS = ['/secrets', '/cs/pavol/secrets', '/en/pavol/secrets', '/api/secrets'] as const;
 const TRACKING_EXCLUDED_PATH_PREFIXES = [
     '/admin', '/messages', '/cs/pavol/messages', '/api/messages', '/api/promptbook-billing', STORY_ROOM_PATH, STORY_ROOM_API_PATH,
+    ...SECRETS_TRACKING_EXCLUDED_PATHS,
 ] as const;
 const SENSITIVE_TRACKING_QUERY_PARAMETERS = ['email', 'fullname', 'token'] as const;
 
@@ -60,6 +63,8 @@ export function removeSensitiveTrackingParameters(url: string): string {
         if (/^\/[a-z0-9-]+-[A-Za-z0-9]{8}(?:\/opengraph-image)?\/?$/.test(parsedUrl.pathname)) parsedUrl.pathname = '/[unlisted]';
         parsedUrl.pathname = parsedUrl.pathname.replace(/(\/(?:cs\/pavol\/|api\/)?messages)\/[^/]+/g, '$1/[private]');
         if (isPathExcluded(parsedUrl.pathname, [STORY_ROOM_PATH])) parsedUrl.hash = '';
+        // A Secrets request link carries its capability in the fragment.
+        if (isPathExcluded(parsedUrl.pathname, SECRETS_TRACKING_EXCLUDED_PATHS)) { parsedUrl.search = ''; parsedUrl.hash = ''; }
         if (isPromptbookBillingPagePath(parsedUrl.pathname) || isPathExcluded(parsedUrl.pathname, ['/api/promptbook-billing'])) {
             parsedUrl.search = '';
             parsedUrl.hash = '';

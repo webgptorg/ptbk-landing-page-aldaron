@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getAvatarAccess } from '@/lib/pavol-avatar/access';
 import { getAvatarDatabase } from '@/lib/pavol-avatar/database';
 import { askAvatar } from '@/lib/pavol-avatar/service';
+import { hasAvatarTelegramGrant } from './channelGrants';
 import { AvatarIntegrationError, hashCredential, readIntegrationJson, readPrincipalById } from './credentials';
 import { getAvatarTelegramConfiguration } from './telegramConfig';
 
@@ -15,6 +16,8 @@ const telegramUpdateSchema = z.object({
         text: z.string().max(10_000).optional(),
     }).optional(),
 });
+/** Every entry point states what the bot is and who may read the conversation. */
+export const TELEGRAM_AI_DISCLOSURE = 'Jsem Pavol Hejný AI – AI avatar, ne živý Pavol. Odpovědi mohou být nepřesné. Konverzace se ukládají a Pavol je může číst ve své administraci. Neposílejte sem hesla ani jiná tajemství.';
 export function isTelegramWebhookSecretValid(provided: string | null, expected: string): boolean {
     if (!provided || !expected || provided.length !== expected.length) return false;
     const left = Buffer.from(provided);
@@ -72,21 +75,24 @@ async function answerTelegramText(userId: string, text: string, updateId: number
         const linked = z.array(z.object({ user_id: z.string().uuid() })).safeParse(data);
         if (!linked.success) throw new Error('Invalid Telegram linking result.');
         if (!linked.data[0]) return 'Odkaz už neplatí nebo byl použit. Na pavolhejny.cz/avatar si vytvořte nové připojení Telegramu.';
-        return 'Telegram je připojený k vašemu Pavolovu AI avatarovi. Jsem AI avatar, ne živý Pavol. Napište otázku; čerpání je společné s webem a MCP. Příkaz /disconnect toto připojení odpojí.';
+        return 'Telegram je připojený k vašemu účtu Pavol Hejný AI. ' + TELEGRAM_AI_DISCLOSURE + ' Napište otázku. Příkaz /disconnect toto připojení odpojí.';
     }
     if (/^\/disconnect(?:@[A-Za-z0-9_]+)?\s*$/.test(text)) {
         const { error } = await getAvatarDatabase().rpc('avatar_disconnect_telegram_user', { p_telegram_user_id: userId });
         if (error) throw error;
         return 'Telegram je odpojený. Předplatné zůstává beze změny. Nové připojení vytvoříte na pavolhejny.cz/avatar.';
     }
+    if (/^\/privacy(?:@[A-Za-z0-9_]+)?\s*$/.test(text)) return TELEGRAM_AI_DISCLOSURE + ' Zásady: pavolhejny.cz/avatar/legal';
     const principal = await linkedPrincipal(userId);
-    if (!principal) return 'Nejdřív propojte Telegram se svým předplatným Full na pavolhejny.cz/avatar. Propojení ověří váš přístup bez zadávání hesla do Telegramu.';
-    if ((await getAvatarAccess(principal)).plan !== 'full') return 'Přístup přes Telegram vyžaduje aktivní předplatné Full. Správu předplatného najdete na pavolhejny.cz/avatar.';
-    if (start || /^\/help(?:@[A-Za-z0-9_]+)?\s*$/.test(text)) return 'Jsem Pavolův AI avatar. Napište textovou otázku k AI, agentům nebo specifikacím. Čerpání je společné s webem a MCP. /disconnect odpojí Telegram.';
+    if (!principal) return TELEGRAM_AI_DISCLOSURE + ' Nejdřív propojte Telegram se svým účtem na pavolhejny.cz/avatar. Propojení ověří váš přístup bez zadávání hesla do Telegramu.';
+    // Business limits and the unlimited grant are separate decisions: the avatar itself is the same in both.
+    const quotaExempt = await hasAvatarTelegramGrant(principal.id);
+    if (!quotaExempt && (await getAvatarAccess(principal)).plan !== 'full') return 'Přístup přes Telegram vyžaduje aktivní předplatné Full. Správu předplatného najdete na pavolhejny.cz/avatar.';
+    if (start || /^\/help(?:@[A-Za-z0-9_]+)?\s*$/.test(text)) return TELEGRAM_AI_DISCLOSURE + ' Napište textovou otázku k AI, agentům nebo specifikacím.' + (quotaExempt ? '' : ' Čerpání je společné s webem a MCP.') + ' /privacy zobrazí toto upozornění, /disconnect odpojí Telegram.';
     if (text.length > 4000) return 'Otázka je příliš dlouhá. Zkraťte ji prosím na 4 000 znaků, nebo použijte webového avatara.';
     try {
         return (await askAvatar(principal, {
-            prompt: text, channel: 'telegram', language: 'cs', signal,
+            prompt: text, channel: 'telegram', language: 'cs', signal, telegramUserId: userId, quotaExempt,
             conversationId: telegramRequestUuid('conversation:' + principal.id + ':' + userId),
             requestId: telegramRequestUuid('update:' + updateId),
         })).reply;

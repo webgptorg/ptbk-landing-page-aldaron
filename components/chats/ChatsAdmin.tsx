@@ -8,11 +8,11 @@ import { Button } from '@/components/ui/button';
 import { CopyTextButton } from '@/components/shortener/CopyTextButton';
 import { useCanAccessAdminPath } from '@/components/admin/AdminAccessProvider';
 import { requestAdminJson } from '@/lib/admin/requestAdminJson';
-import { CHAT_SOURCES, adminChatsHref, type AdminChatAgent, type AdminChatListPage, type AdminChatDetailPage, type AdminChatSummary, type AdminChatTurn } from '@/lib/chats/adminChatModel';
+import { CHAT_CHANNELS, CHAT_SOURCES, adminChatsHref, type AdminChatAgent, type AdminChatListPage, type AdminChatDetailPage, type AdminChatSummary, type AdminChatTurn } from '@/lib/chats/adminChatModel';
 import { AdminChatTranscript, chatDate, formatAdminChatTranscript } from './AdminChatTranscript';
 
 type Filters = NonNullable<Parameters<typeof adminChatsHref>[0]>;
-const filterNames = ['agentId', 'source', 'language', 'messageId', 'browserId'] as const;
+const filterNames = ['agentId', 'source', 'channel', 'language', 'messageId', 'browserId'] as const;
 const fieldClass = 'mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700';
 const labelClass = 'text-xs font-medium text-slate-700';
 const badgeClass = 'rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700';
@@ -54,8 +54,9 @@ function chatAgentName(agents: AdminChatAgent[], id: string | null) {
 function ChatBadges({ chat, showParticipant = true }: { chat: AdminChatSummary; showParticipant?: boolean }) {
     return <div className="flex flex-wrap items-center gap-1.5">
         <span className={badgeClass}>{CHAT_SOURCES[chat.source]}</span>
+        <span className={badgeClass}>{CHAT_CHANNELS[chat.channel]}</span>
         <span className={badgeClass}>{chat.language.toUpperCase()}</span>
-        {showParticipant && <span className="min-w-0 break-all text-xs text-slate-600">{chat.accountEmail ?? 'Bez přihlášení'}</span>}
+        {showParticipant && <span className="min-w-0 break-all text-xs text-slate-600">{chat.accountEmail ?? 'Bez přihlášení'}{chat.externalIdentity && ` · ${chat.externalIdentity.replace(/^telegram:/, 'Telegram ID ')}`}</span>}
     </div>;
 }
 
@@ -83,7 +84,7 @@ function ChatList({ filters, href }: { filters: Filters; href: string }) {
                     <Button variant="outline" size="sm" disabled={loading} onClick={() => void load()}><RotateCw size={15} aria-hidden="true" /> Obnovit</Button>
                 </div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)]">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
                 <label className={labelClass}>Agent<select className={fieldClass} value={filters.agentId ?? ''} onChange={event => filter('agentId', event.target.value)}>
                     <option value="">Všichni agenti</option>
                     {filters.agentId && !agents.some(agent => agent.id === filters.agentId) && <option value={filters.agentId}>{chatAgentName(agents, filters.agentId)}</option>}
@@ -92,6 +93,10 @@ function ChatList({ filters, href }: { filters: Filters; href: string }) {
                 <label className={labelClass}>Zdroj<select className={fieldClass} value={filters.source ?? ''} onChange={event => filter('source', event.target.value)}>
                     <option value="">Všechny zdroje</option>
                     {Object.entries(CHAT_SOURCES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                </select></label>
+                <label className={labelClass}>Kanál<select className={fieldClass} value={filters.channel ?? ''} onChange={event => filter('channel', event.target.value)}>
+                    <option value="">Všechny kanály</option>
+                    {Object.entries(CHAT_CHANNELS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                 </select></label>
                 <label className={labelClass}>Jazyk<select className={fieldClass} value={filters.language ?? ''} onChange={event => filter('language', event.target.value)}>
                     <option value="">Všechny jazyky</option><option value="cs">Čeština</option><option value="en">Angličtina</option>
@@ -135,6 +140,7 @@ function TurnTechnical({ turn, name }: { turn: AdminChatTurn; name: (id: string 
         ['ID požadavku', turn.requestId], ['ID prohlížeče', turn.browserId], ['Web', telemetry?.host],
         ['Prohlížeč', browser], ['Systém', telemetry?.platform], ['Zařízení', telemetry?.device && deviceLabels[telemetry.device]],
         ['Jazyk prohlížeče', telemetry?.language], ['Okno prohlížeče', telemetry?.viewport && viewportLabels[telemetry.viewport]],
+        ['Kanál', turn.quotaExempt ? 'Neomezený přístup (mimo kvótu)' : null],
         ['Model', turn.usage?.model], ['Tokeny', turn.usage?.model ? `${turn.usage.inputTokens} vstup · ${turn.usage.outputTokens} výstup` : null],
     ];
     return <details className="text-xs text-slate-600"><summary className="w-fit cursor-pointer font-medium">Technické údaje požadavku</summary>
@@ -177,6 +183,7 @@ function ChatDetail({ filters, chatKey }: { filters: Filters; chatKey: string })
                     <summary className="w-fit cursor-pointer font-medium"><Monitor className="mr-1 inline-block" size={15} aria-hidden="true" /> Údaje o vlákně a prohlížeči</summary>
                     <dl className="mt-2 space-y-2 break-words rounded-lg bg-slate-50 p-3 text-xs">
                         <div><dt className="font-semibold">ID vlákna</dt><dd>{chat.conversationId}</dd></div>
+                        <div><dt className="font-semibold">Kanál</dt><dd>{CHAT_CHANNELS[chat.channel]}{chat.externalIdentity && ` · ${chat.externalIdentity}`}</dd></div>
                         <div><dt className="font-semibold">ID prohlížeče</dt><dd>{chat.browserIds.length > 0 ? <ul className="space-y-1">
                             {chat.browserIds.map(id => <li key={id}><Link href={adminChatsHref({ browserId: id })} className="font-medium text-cyan-800 underline" title="Zobrazit vlákna ze stejného prohlížeče">{id}</Link></li>)}
                         </ul> : 'Nezaznamenáno'}</dd></div>
@@ -189,7 +196,7 @@ function ChatDetail({ filters, chatKey }: { filters: Filters; chatKey: string })
     </>;
 }
 
-export function ChatsAdmin() {
+export function ChatsAdmin({ grants }: { grants?: React.ReactNode } = {}) {
     const search = useSearchParams();
     const filters = Object.fromEntries(filterNames.flatMap(key => {
         const value = search.get(key);
@@ -198,7 +205,8 @@ export function ChatsAdmin() {
     const chatKey = search.get('chat');
     const href = adminChatsHref(filters);
     return <div className="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6">
-        <header><h1 className="text-3xl font-bold text-slate-950">Chaty</h1><p className="mt-2 text-sm text-slate-600">Konverzace z webu podle agenta a zdroje. Časy jsou v pásmu Prahy.</p></header>
+        <header><h1 className="text-3xl font-bold text-slate-950">Chaty</h1><p className="mt-2 text-sm text-slate-600">Konverzace z webu, Telegramu a MCP podle agenta, zdroje a kanálu. Časy jsou v pásmu Prahy.</p></header>
+        {!chatKey && grants}
         {chatKey ? <ChatDetail key={chatKey} filters={filters} chatKey={chatKey} /> : <ChatList key={href} filters={filters} href={href} />}
     </div>;
 }

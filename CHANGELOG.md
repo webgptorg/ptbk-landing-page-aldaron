@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added Secrets: `pavolhejny.cz/secrets` and `pavolhejny.com/secrets` accept passwords and API keys end-to-end
+  encrypted in the browser, either sent directly or through one-time request links, and `/admin/secrets` lists, reveals,
+  revokes and deletes them with key setup, recovery, rotation and re-encryption. It is superadmin-only, untracked and
+  audited by metadata only.
+- Listed Telegram and MCP conversations of the full Pavol avatar in `/admin/chats` with a Web / Telegram / MCP filter,
+  added an explicit superadmin-managed unlimited Telegram grant, and made the bot state that it is an AI avatar whose
+  conversations Pavol can read.
+
 - Synchronized `package-lock.json` with the dependency versions in `package.json`, so clean `npm ci` installs can
   resolve the AWS S3 request presigner used by studio asset routes.
 

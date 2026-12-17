@@ -1,6 +1,6 @@
 # Pavol Avatar connections
 
-The website, MCP and Telegram call the same owner-scoped `askAvatar` service. They share paid access and monthly usage. MCP and Telegram require current Full access; cancellation, expiry or loss of Full applies on subsequent calls. The one-person licence is contractual: this implementation adds no device, IP or seat enforcement.
+The website, MCP and Telegram call the same owner-scoped `askAvatar` service, with the same managed Book (`cad89f1a-21bf-47f0-a93e-72bc33f5fe3f`), model, knowledge and context as `/avatar`; there is no second copy. They share paid access and monthly usage. MCP and Telegram require current Full access, except for an explicit unlimited Telegram grant (below); cancellation, expiry or loss of Full applies on subsequent calls. The one-person licence is contractual: this implementation adds no device, IP or seat enforcement.
 
 ## Credentials and identity
 
@@ -83,7 +83,23 @@ A Full member requests a ten-minute, one-use link via `POST /api/pavol-avatar/te
 
 Only a private chat whose chat ID matches the sender's user ID is accepted. Groups, channels, bot senders and unrelated update types are acknowledged without running a model or sending a reply. The secret header is checked before parsing update content. Telegram currently accepts text; attachment/audio messages direct the member to the web.
 
+### Unlimited Telegram grant
+
+The quality of the avatar and its business limits are separate. The superadmin can grant individual verified avatar accounts (by email) unlimited Telegram access in `/admin/chats` → *Neomezený přístup přes Telegram* (`pavol_avatar_channel_grants`, API `/api/admin/pavol-avatar-telegram-grants`, superadmin-only). Such an account can link Telegram without Full, and its Telegram turns use `avatar_begin_integration_chat_turn` with `quota_exempt`. The database re-checks the live grant in the same transaction and does not consume the shared allowance, and a failed exempt turn returns nothing. Revocation applies to the next message. Web and MCP usage, every other account, prices, orders and accepted contracts are unchanged. This is the interim mode for Pavol and approved accounts until another mode is confirmed.
+
+Every bot entry point (`/start`, `/help`, `/privacy`, unlinked senders, successful linking) states that the bot is the AI avatar Pavol Hejný AI, not Pavol, that answers may be inaccurate, that conversations are stored and Pavol can read them in administration, and that secrets must not be sent there. All processed Telegram and MCP conversations appear in `/admin/chats` (see `docs/admin-website-chats.md`).
+
 Webhook processing uses private persistent update IDs and claims. Retries reuse a stored response and resume from the last confirmed sent chunk. Model calls use stable update-derived request IDs, and each member's Telegram conversation is separate. Long replies are split under Telegram's message limit, preserve Unicode, and are sent as plain text to avoid Markdown injection. Stored reply delivery is at-least-once: an unavoidable crash between Telegram accepting a chunk and recording that acceptance can repeat that chunk; the implementation does not claim exactly-once external delivery.
+
+### Production activation (bot `@pavolhejny_bot`, Vercel project `new-landing-page`)
+
+1. Generate the webhook secret locally and store it without printing it, e.g.
+   `node -e "process.stdout.write(require('crypto').randomBytes(48).toString('base64url'))" | vercel env add PAVOL_AVATAR_TELEGRAM_WEBHOOK_SECRET production`.
+2. `vercel env add PAVOL_AVATAR_TELEGRAM_BOT_USERNAME production` with the value `pavolhejny_bot`.
+3. The owner enters the BotFather token directly at the hidden prompt of `vercel env add PAVOL_AVATAR_TELEGRAM_BOT_TOKEN production`. It is never pasted into chat, a file or a command line.
+4. Redeploy production so the values apply, and confirm that the migration has run.
+5. With the values pulled into a private, git-ignored env file (`vercel env pull`), run `node scripts/telegram/setupWebhook.mjs --env-file <file>`. It calls `getMe` (expects `pavolhejny_bot`), `setWebhook` for `https://pavolhejny.cz/api/pavol-avatar/telegram/webhook` with `secret_token` and `allowed_updates: ["message"]`, `setMyCommands`, then `getWebhookInfo`, and prints no secrets. Delete the pulled file afterwards.
+6. Verify end to end with Pavol's own account: link via `/avatar` → Připojení, ask, check `/admin/chats?channel=telegram`.
 
 Before activation, test on an isolated bot: wrong secret, private linking, expired/replayed link, unlinked user, inactive Full, group message, repeated update ID, delivery failure/retry, long Unicode response and disconnect. Automated tests mock Telegram network calls; they never send real messages.
 

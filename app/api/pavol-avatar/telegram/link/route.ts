@@ -4,6 +4,7 @@ import { getAvatarAccess } from '@/lib/pavol-avatar/access';
 import { getAvatarDatabase } from '@/lib/pavol-avatar/database';
 import { assertAvatarRequest } from '@/lib/pavol-avatar/config';
 import { AvatarIntegrationError, hashCredential, integrationError, privateHeaders } from '@/lib/pavol-avatar/integrations/credentials';
+import { hasAvatarTelegramGrant } from '@/lib/pavol-avatar/integrations/channelGrants';
 import { getAvatarTelegramConfiguration } from '@/lib/pavol-avatar/integrations/telegramConfig';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,7 +14,9 @@ export async function POST(request: Request) {
         assertAvatarRequest(request, true);
         const principal = await getAvatarPrincipal(request);
         if (!principal) throw new AvatarIntegrationError('Přihlaste se pomocí e-mailu.', 401);
-        if ((await getAvatarAccess(principal)).plan !== 'full') throw new AvatarIntegrationError('Telegram je součástí předplatného Full.', 403);
+        if ((await getAvatarAccess(principal)).plan !== 'full' && !await hasAvatarTelegramGrant(principal.id)) {
+            throw new AvatarIntegrationError('Telegram je součástí předplatného Full.', 403);
+        }
         const configuration = getAvatarTelegramConfiguration();
         if (!configuration.available) throw new AvatarIntegrationError('Telegram připravujeme. Přístup přes web a MCP je dostupný.', 503);
         const code = randomBytes(32).toString('base64url');

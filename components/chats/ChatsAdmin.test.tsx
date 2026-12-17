@@ -15,7 +15,7 @@ const messageId = 'c0000000-0000-4000-8000-000000000002';
 const conversationId = 'c0000000-0000-4000-8000-000000000003';
 const browserId = 'c0000000-0000-4000-8000-000000000004';
 const agents = [{ id: agentId, name: 'Test agent' }];
-const chat: AdminChatSummary = { key: `avatar-account:${conversationId}`, source: 'avatar', language: 'en', accountEmail: 'reader@example.test',
+const chat: AdminChatSummary = { key: `avatar-account:${conversationId}`, source: 'avatar', channel: 'web', externalIdentity: null, language: 'en', accountEmail: 'reader@example.test',
     messageId: null, messageTitle: null, agentId, agentIds: [agentId], legacyAttribution: false,
     conversationId, preview: 'A question from the account avatar', startedAt: '2026-12-07T17:00:00Z', lastActivityAt: '2026-12-07T17:01:00Z',
     turnCount: 1, failedCount: 0, pendingCount: 0, browserIds: [browserId] };

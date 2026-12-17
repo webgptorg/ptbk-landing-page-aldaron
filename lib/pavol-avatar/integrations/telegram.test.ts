@@ -17,7 +17,7 @@ beforeEach(() => {
     vi.stubEnv('PAVOL_AVATAR_TELEGRAM_BOT_TOKEN', '123:' + 'x'.repeat(30));
     vi.stubEnv('PAVOL_AVATAR_TELEGRAM_BOT_USERNAME', 'PavolAvatarBot');
     vi.stubEnv('PAVOL_AVATAR_TELEGRAM_WEBHOOK_SECRET', secret);
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true })));
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(Response.json({ ok: true }))));
     mocks.database.mockReturnValue({ rpc: mocks.rpc });
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -69,5 +69,75 @@ describe('Pavol Avatar Telegram webhook boundary', () => {
         expect(fetch).toHaveBeenCalledTimes(1);
         const [, init] = vi.mocked(fetch).mock.calls[0];
         expect(JSON.parse(String(init?.body))).toMatchObject({ chat_id: '123', text: 'Saved reply' });
+    });
+});
+
+describe('Pavol Avatar Telegram access and history', () => {
+    const principalId = '33333333-3333-4333-8333-333333333333';
+    type Row = Record<string, unknown> | null;
+    /** A chainable stand-in for the few PostgREST reads and claim updates the webhook performs. */
+    function databaseWith(rows: Record<string, Row>, grant: boolean) {
+        const sent: unknown[] = [];
+        const from = vi.fn((table: string) => {
+            const chain: Record<string, unknown> = {};
+            for (const name of ['select', 'eq', 'is', 'update']) chain[name] = vi.fn((value?: unknown) => { if (name === 'update') sent.push(value); return chain; });
+            chain.maybeSingle = vi.fn().mockResolvedValue({ data: rows[table] ?? null, error: null });
+            chain.single = vi.fn().mockResolvedValue({ data: { update_id: 123 }, error: null });
+            chain.then = (resolve: (value: { error: null }) => unknown) => Promise.resolve({ error: null }).then(resolve);
+            return chain;
+        });
+        mocks.rpc.mockImplementation((name: string) => Promise.resolve(name === 'avatar_claim_telegram_update'
+            ? { data: [{ claimed: true, response: null, sent_chunks: 0 }], error: null }
+            : name === 'avatar_has_channel_grant' ? { data: grant, error: null } : { data: null, error: null }));
+        mocks.database.mockReturnValue({ rpc: mocks.rpc, from });
+        return sent;
+    }
+    const message = (text: string) => update({ from: { id: 777 }, chat: { id: 777, type: 'private' }, text });
+    const replies = () => vi.mocked(fetch).mock.calls.map(([, init]) => (JSON.parse(String(init?.body)) as { text: string }).text);
+
+    it('tells an unlinked sender it is an AI avatar whose conversations Pavol may read, without running the model', async () => {
+        databaseWith({}, false);
+        expect((await handleAvatarTelegramWebhook(message('/start'))).status).toBe(200);
+        expect(replies()[0]).toMatch(/AI avatar, ne živý Pavol.*Pavol je může číst ve své administraci/);
+        expect(mocks.ask).not.toHaveBeenCalled();
+    });
+
+    it('gives an explicitly granted account the full avatar without the paid plan and records its Telegram identity', async () => {
+        databaseWith({ pavol_avatar_telegram_links: { user_id: principalId }, avatar_principals: { id: principalId, email: 'owner@example.test' } }, true);
+        mocks.ask.mockResolvedValue({ reply: 'x'.repeat(9000), conversationId: 'c' });
+        expect((await handleAvatarTelegramWebhook(message('Otázka'))).status).toBe(200);
+        expect(mocks.access).not.toHaveBeenCalled();
+        expect(mocks.ask).toHaveBeenCalledWith({ id: principalId, email: 'owner@example.test' }, expect.objectContaining({
+            channel: 'telegram', quotaExempt: true, telegramUserId: '777', prompt: 'Otázka',
+        }));
+        // A long reply is split under Telegram's message limit and every part is delivered.
+        expect(replies().map((text) => text.length)).toEqual([3900, 3900, 1200]);
+    });
+
+    it('keeps the paid requirement for linked accounts without a grant, and separates each user\'s thread', async () => {
+        databaseWith({ pavol_avatar_telegram_links: { user_id: principalId }, avatar_principals: { id: principalId, email: 'member@example.test' } }, false);
+        mocks.access.mockResolvedValue({ plan: 'free' });
+        await handleAvatarTelegramWebhook(message('Otázka'));
+        expect(mocks.ask).not.toHaveBeenCalled();
+        expect(replies()[0]).toContain('vyžaduje aktivní předplatné Full');
+        mocks.access.mockResolvedValue({ plan: 'full' });
+        mocks.ask.mockResolvedValue({ reply: 'Odpověď', conversationId: 'c' });
+        await handleAvatarTelegramWebhook(message('Otázka'));
+        const first = mocks.ask.mock.calls[0][1];
+        expect(first).toMatchObject({ quotaExempt: false });
+        await handleAvatarTelegramWebhook(update({ from: { id: 778 }, chat: { id: 778, type: 'private' }, text: 'Otázka' }));
+        expect(mocks.ask.mock.calls[1][1].conversationId).not.toBe(first.conversationId);
+    });
+
+    it('answers with a retryable failure when the model or storage is unavailable, instead of acknowledging the update', async () => {
+        databaseWith({ pavol_avatar_telegram_links: { user_id: principalId }, avatar_principals: { id: principalId, email: 'owner@example.test' } }, true);
+        mocks.rpc.mockImplementation((name: string) => Promise.resolve(name === 'avatar_claim_telegram_update'
+            ? { data: [{ claimed: true, response: null, sent_chunks: 0 }], error: null } : { data: null, error: { message: 'outage' } }));
+        expect((await handleAvatarTelegramWebhook(message('Otázka'))).status).toBe(503);
+        expect(fetch).not.toHaveBeenCalled();
+        mocks.ask.mockRejectedValue(Object.assign(new Error('provider'), { status: 502 }));
+        databaseWith({ pavol_avatar_telegram_links: { user_id: principalId }, avatar_principals: { id: principalId, email: 'owner@example.test' } }, true);
+        expect((await handleAvatarTelegramWebhook(message('Otázka'))).status).toBe(200);
+        expect(replies().at(-1)).toContain('Odpověď teď není dostupná');
     });
 });

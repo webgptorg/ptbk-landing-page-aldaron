@@ -28,6 +28,10 @@ const inputSchema = z.object({
 export type AvatarQuestion = {
     prompt: string; conversationId?: string; requestId?: string; channel: 'web'|'mcp'|'telegram';
     language?: 'cs'|'en'; attachments?: readonly MessageChatAttachment[]; signal?: AbortSignal; browser?: RecordedChatBrowser;
+    /** Telegram only: the sender's numeric ID, kept as the thread's pseudonymous identity in administration. */
+    telegramUserId?: string;
+    /** An explicit channel grant (verified again atomically in the database) replaces the plan and allowance check. */
+    quotaExempt?: boolean;
 };
 export type AvatarTurnRow = {
     id: string; conversation_id: string; request_id: string; question: string; reply: string|null;
@@ -67,7 +71,8 @@ export async function askAvatar(principal: AvatarPrincipal, question: AvatarQues
     if (!parsed.success) throw new AvatarServiceError('Zkontroluj otázku a přílohy. Otázka může mít nejvýše 4 000 znaků.',400);
     const input = parsed.data, db = getAvatarDatabase();
     const access = await getAvatarAccess(principal);
-    if (input.channel !== 'web' && access.plan !== 'full') throw new AvatarServiceError('Pro připojení je potřeba aktivní Full předplatné.',403);
+    if (question.quotaExempt && input.channel !== 'telegram') throw new AvatarServiceError('Neomezený přístup platí jen pro Telegram.',403);
+    if (input.channel !== 'web' && access.plan !== 'full' && !question.quotaExempt) throw new AvatarServiceError('Pro připojení je potřeba aktivní Full předplatné.',403);
     const conversationId = input.conversationId ?? randomUUID(), requestId = input.requestId ?? randomUUID();
     let files: Awaited<ReturnType<typeof resolveChatAttachments>>['files'] = [];
     let attachments = input.attachments;
@@ -86,10 +91,12 @@ export async function askAvatar(principal: AvatarPrincipal, question: AvatarQues
     const reserved = input.channel === 'web'
         ? await db.rpc('avatar_begin_website_chat_turn', { ...reservation, p_agent_id: avatarAgentId,
             p_browser_id: question.browser?.browserId ?? null, p_browser_telemetry: question.browser?.telemetry ?? null })
-        : await db.rpc('avatar_begin_chat_turn', { ...reservation, p_channel: input.channel });
+        : await db.rpc('avatar_begin_integration_chat_turn', { ...reservation, p_channel: input.channel, p_agent_id: avatarAgentId,
+            p_telegram_user_id: input.channel === 'telegram' ? question.telegramUserId ?? null : null, p_quota_exempt: question.quotaExempt === true });
     if (reserved.error) {
         const message = reserved.error.message ?? '';
         if (message.includes('avatar_quota_exceeded')) throw new AvatarServiceError('Zahrnutou spotřebu pro toto období máš vyčerpanou. Další poplatky automaticky neúčtujeme.',429);
+        if (message.includes('avatar_grant_missing')) throw new AvatarServiceError('Neomezený přístup přes Telegram už není aktivní.',403);
         if (message.includes('avatar_conversation_forbidden')) throw new AvatarServiceError('Chat jsme nenašli.',404);
         if (message.includes('avatar_request_conflict')) throw new AvatarServiceError('Tento požadavek už patří k jiné otázce.',409);
         throw new AvatarServiceError('Otázku se nepodařilo bezpečně uložit.');

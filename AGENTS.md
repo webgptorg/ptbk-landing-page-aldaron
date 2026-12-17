@@ -1020,6 +1020,26 @@ use cases, and audiences. Keep these rules current when behavior changes.
   show member first names only. If the room cannot be read, show less content,
   not an error. Landing-page reactions are estimates based on recent room data.
 
+### Secrets and avatar connection history, 17 December 2026
+
+`pavolhejny.cz/secrets` and `pavolhejny.com/secrets` receive credentials end-to-end encrypted in the sender's browser
+(ECDH P-256 + HKDF-SHA-256 + AES-256-GCM, bound to the stored item) to the owner's public key. They use the personal
+site's own theme, header and footer. Request links carry a 256-bit capability only in the URL fragment; the server
+stores its hash and an owner-encrypted copy. `/admin/secrets` is superadmin-only (`ADMIN_SUPERADMIN_ONLY_PATHS`),
+never a delegable permission. One table lists direct and requested items, with explicit, audited reveal. Private keys
+exist server-side only wrapped by passphrase and recovery code (PBKDF2), are unlocked as non-extractable memory-only
+keys, and rotate with in-browser re-encryption. Never store plaintext, log bodies, put capabilities in URLs or
+storage, send content to AI, or track these pages. All writes use the audited `secret_*` functions; deletion does
+not claim backup erasure. See `docs/secrets.md`.
+
+Telegram and MCP threads of the full account avatar appear in `/admin/chats` with a Web / Telegram / MCP channel
+filter, the real agent ID and the pseudonymous Telegram user ID, under the existing `chats` permission. Telegram keeps
+the same `askAvatar`/managed Book as `/avatar`. Unlimited Telegram access is a separate superadmin grant per
+verified account email (`pavol_avatar_channel_grants`), re-checked atomically in
+`avatar_begin_integration_chat_turn`. It never changes quotas, prices or contracts for other users, web or MCP. Bot
+entry points disclose that it is an AI avatar whose conversations Pavol can read. Webhook registration is the explicit
+`scripts/telegram/setupWebhook.mjs` operator command. See `docs/pavol-avatar-integrations.md`.
+
 ### Contact forms revision of 3 November 2026
 
 All four public domains share the versioned source/purpose registry in `lib/contacts/contactSubmissionPolicy.ts`.
