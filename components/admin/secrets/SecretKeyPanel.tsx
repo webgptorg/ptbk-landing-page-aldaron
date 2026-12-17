@@ -10,6 +10,13 @@ import {
     decryptSecretEnvelopeText, encryptSecretForRecipient, formatFingerprint, generateRecipientKey, MINIMUM_PASSPHRASE_LENGTH,
     rewrapRecipientKey, type GeneratedRecipientKey, type SecretEnvelope,
 } from '@/lib/secrets/secretCrypto';
+
+/**
+ * Filled primary action. Kept separate from the shared white `buttonClass`, whose `bg-white` would otherwise win
+ * over a colored background in the generated CSS and leave white text invisible.
+ */
+export const primaryButtonClass =
+    'inline-flex min-h-11 items-center justify-center rounded-lg border border-emerald-700 bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50';
 import { SECRETS_ADMIN_ENDPOINT, type AdminSecretItem, type AdminSecretKey } from '@/lib/secrets/secretModel';
 
 type Keyring = { unlocked: ReadonlyMap<string, CryptoKey>; unlock: (keys: readonly AdminSecretKey[], secret: string, method: 'passphrase' | 'recovery') => Promise<number>; lock: () => void; add: (id: string, key: CryptoKey) => void };
@@ -40,10 +47,10 @@ export function SecretKeyPanel({ keys, items, keyring, onChanged }: { keys: Admi
                     : <p className="text-sm leading-6 text-slate-600">Zatím není nastavený žádný klíč, takže veřejná stránka tajemství nepřijímá. Vytvořte klíč a uložte si obnovovací kód.</p>}
             </div>
             <div className="flex flex-wrap gap-2">
-                {!active && <button className={buttonClass + ' gap-2 border-emerald-700 bg-emerald-700 text-white'} onClick={() => setDialog('create')}><KeyRound className="h-4 w-4" />Nastavit šifrování</button>}
+                {!active && <button className={primaryButtonClass + ' gap-2'} onClick={() => setDialog('create')}><KeyRound className="h-4 w-4" />Nastavit šifrování</button>}
                 {usable.length > 0 && (isUnlocked
                     ? <button className={buttonClass + ' gap-2'} onClick={keyring.lock}><Lock className="h-4 w-4" />Zamknout</button>
-                    : <button className={buttonClass + ' gap-2 border-emerald-700 bg-emerald-700 text-white'} onClick={() => setDialog('unlock')}><LockOpen className="h-4 w-4" />Odemknout</button>)}
+                    : <button className={primaryButtonClass + ' gap-2'} onClick={() => setDialog('unlock')}><LockOpen className="h-4 w-4" />Odemknout</button>)}
                 {active && <button className={buttonClass} onClick={() => setDialog('passphrase')}>Změnit heslo / obnovit</button>}
                 {active && <button className={buttonClass + ' gap-2'} onClick={() => setDialog('create')}><RotateCw className="h-4 w-4" />Rotovat klíč</button>}
             </div>

@@ -15,7 +15,7 @@ import {
     SECRET_ORIGIN_LABELS, SECRET_REQUEST_EXPIRY_OPTIONS, SECRET_STATUS_LABELS, SECRETS_ADMIN_ENDPOINT, SECRETS_ADMIN_PATH,
     secretRequestUrl, type AdminSecretItem, type AdminSecretKey, type SecretItemStatus,
 } from '@/lib/secrets/secretModel';
-import { SecretKeyPanel } from './SecretKeyPanel';
+import { primaryButtonClass, SecretKeyPanel } from './SecretKeyPanel';
 import { useSecretKeyring } from './useSecretKeyring';
 
 type ItemPage = { items: AdminSecretItem[]; total: number; offset: number; limit: number };
@@ -56,7 +56,7 @@ export function SecretsAdministration() {
     return <main className="mx-auto max-w-7xl space-y-6 p-4 text-slate-900 sm:p-8" data-private="lipsum">
         <div className="flex flex-wrap items-center justify-between gap-4">
             <h1 className="text-2xl font-semibold">Secrets</h1>
-            <button className={buttonClass + ' gap-2 border-emerald-700 bg-emerald-700 text-white'} disabled={!active} onClick={() => setCreating(true)}><Plus className="h-4 w-4" />Vyžádat tajemství</button>
+            <button className={primaryButtonClass + ' gap-2'} disabled={!active} onClick={() => setCreating(true)}><Plus className="h-4 w-4" />Vyžádat tajemství</button>
         </div>
         <p className="max-w-3xl text-sm leading-6 text-slate-600">Tajemství se šifrují v prohlížeči odesílatele a dešifrují jen tady po odemknutí klíče. Přijímáte je na <a className="underline" href="https://pavolhejny.cz/secrets" target="_blank" rel="noreferrer noopener">pavolhejny.cz/secrets</a> a <a className="underline" href="https://pavolhejny.com/secrets" target="_blank" rel="noreferrer noopener">pavolhejny.com/secrets</a>, nebo jednorázovým odkazem z požadavku. Smazání odstraní šifru z databáze; neruší dřívější zálohy databáze.</p>
         <ReadStatus loading={keys.loading} error={keys.error} refresh={keys.refresh} />
