@@ -4,12 +4,13 @@
  *
  *   node scripts/telegram/setupWebhook.mjs --env-file .env.production.local [--check]
  *
- * Reads PAVOL_AVATAR_TELEGRAM_BOT_TOKEN, PAVOL_AVATAR_TELEGRAM_WEBHOOK_SECRET and PAVOL_AVATAR_TELEGRAM_BOT_USERNAME from
+ * Reads PAVOL_AVATAR_TELEGRAM_BOT_TOKEN (or asks for it at a hidden prompt), PAVOL_AVATAR_TELEGRAM_WEBHOOK_SECRET and PAVOL_AVATAR_TELEGRAM_BOT_USERNAME from
  * the given private env file (or the process environment). It verifies the bot with getMe, and unless --check is given
  * registers the production webhook with its secret token and the bot's command list, then prints getWebhookInfo.
  * Neither the token nor the secret is ever printed.
  */
 import { readFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
 
 const WEBHOOK_URL = 'https://www.pavolhejny.cz/api/pavol-avatar/telegram/webhook';
 const COMMANDS = [
@@ -28,7 +29,16 @@ if (envFile) {
         if (match) env[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
     }
 }
-const token = env.PAVOL_AVATAR_TELEGRAM_BOT_TOKEN?.trim() ?? '';
+/** Reads the token at a hidden terminal prompt when it is not supplied, so it never lands in a file or shell history. */
+async function promptHidden(question) {
+    if (!process.stdin.isTTY) return '';
+    const readline = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    readline._writeToOutput = (text) => { if (text.includes(question)) process.stdout.write(text); };
+    const answer = await new Promise((resolve) => readline.question(question, resolve));
+    readline.close(); process.stdout.write('\n');
+    return answer;
+}
+const token = (env.PAVOL_AVATAR_TELEGRAM_BOT_TOKEN?.trim() || (await promptHidden('Telegram bot token (hidden): ')).trim());
 const secret = env.PAVOL_AVATAR_TELEGRAM_WEBHOOK_SECRET?.trim() ?? '';
 const username = (env.PAVOL_AVATAR_TELEGRAM_BOT_USERNAME?.trim() ?? '').replace(/^@/, '');
 if (!/^\d+:[A-Za-z0-9_-]{20,}$/.test(token)) fail('PAVOL_AVATAR_TELEGRAM_BOT_TOKEN is missing or malformed.');
