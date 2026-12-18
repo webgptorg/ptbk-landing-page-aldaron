@@ -51,10 +51,44 @@ describe('message generation and targeted summaries', () => {
         expect(await response.json()).toEqual({ error: expect.stringContaining('limit 300') });
         expect(mocks.run).toHaveBeenCalledOnce();
     });
-    it('retains the existing three-field generation when no summary target is supplied', async () => {
-        const texts = { title: TEST_MESSAGE.title, markdown: TEST_MESSAGE.markdown, introduction: TEST_MESSAGE.introduction };
+    it.each(['- První rozhodnutí.\n- Další krok.', 'Ahoj týme,\n\n- První rozhodnutí.\n- Další krok.'])(
+        'generates all three fields with the default 600-character bullet style: %s', async markdown => {
+            const texts = { title: TEST_MESSAGE.title, markdown, introduction: TEST_MESSAGE.introduction };
+            mocks.run.mockResolvedValueOnce(JSON.stringify(texts));
+            const response = await POST(request(input));
+            expect(response.status).toBe(200); expect(await response.json()).toEqual(texts);
+            expect(mocks.run).toHaveBeenCalledOnce();
+            expect(mocks.run.mock.calls[0][1]).toContain('at most 600 characters');
+            expect(mocks.run.mock.calls[0][1]).toContain('Markdown bullet list');
+            expect(mocks.run.mock.calls[0][1]).toContain('explicitly supplied greeting');
+            expect(JSON.parse(mocks.run.mock.calls[0][2])).toEqual({ quotedContext: context });
+        },
+    );
+    it('counts Markdown syntax in the full-generation 600-character limit', async () => {
+        const texts = { title: TEST_MESSAGE.title, markdown: '- ' + 'a'.repeat(598), introduction: TEST_MESSAGE.introduction };
         mocks.run.mockResolvedValueOnce(JSON.stringify(texts));
+        expect((await POST(request(input))).status).toBe(200);
+        mocks.run.mockClear().mockResolvedValueOnce(JSON.stringify({ ...texts, markdown: texts.markdown + 'a' }));
         const response = await POST(request(input));
-        expect(response.status).toBe(200); expect(await response.json()).toEqual(texts);
+        expect(response.status).toBe(502);
+        expect(await response.json()).toEqual({ error: expect.stringContaining('limit 600') });
+        expect(mocks.run).toHaveBeenCalledOnce();
+    });
+    it('rejects non-bullet full-generation output without truncation or paid retry', async () => {
+        mocks.run.mockResolvedValueOnce(JSON.stringify({ title: TEST_MESSAGE.title, markdown: 'Ahoj,\n\nRozhodnutí ve větách.', introduction: TEST_MESSAGE.introduction }));
+        const response = await POST(request(input));
+        expect(response.status).toBe(502);
+        expect(await response.json()).toEqual({ error: expect.stringContaining('v odrážkách') });
+        expect(mocks.run).toHaveBeenCalledOnce();
+    });
+    it('keeps explicit custom rewrites available above the default length', async () => {
+        const markdown = 'Podrobnější zpráva. '.repeat(39).trim();
+        mocks.run.mockResolvedValueOnce(JSON.stringify({ markdown }));
+        const response = await POST(request({ ...input, summary: { maxCharacters: 1000, format: 'paragraphs' } }));
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ markdown });
+        expect(mocks.run.mock.calls[0][1]).toContain('at most 1000 characters');
+        expect(mocks.run.mock.calls[0][1]).toContain('plain prose in short paragraphs');
+        expect(mocks.run).toHaveBeenCalledOnce();
     });
 });

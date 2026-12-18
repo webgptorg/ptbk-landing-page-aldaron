@@ -78,10 +78,25 @@ export function getMessageUrl(message: Pick<ManagedMessage, 'shortcode' | 'domai
     return `https://${message.domain}/${message.shortcode}`;
 }
 
+const MESSAGE_GREETING_START = /^(?:Ahoj|Dobrý den|Dobrý večer|Dobré ráno|Čau|Zdravím|Nazdar|Hi|Hello|Dear|Hey|Good morning|Good afternoon|Good evening|Vážen[áýé])(?=[\s,!:.]|$)/iu;
+
+/** Recognize the optional greeting line in both generated and manually authored messages. */
+export function isMessageGreetingLine(line: string): boolean {
+    const greeting = line.trim();
+    return greeting.length <= 100 && MESSAGE_GREETING_START.test(greeting);
+}
+
 /** Put a compact context link immediately after any authored greeting, without changing the stored message. */
 export function createMessageShareText(markdown: string, url: string): string {
-    const greeting = /^(\s*(?:Ahoj|Dobrý den|Čau|Zdravím|Hi|Hello|Dear)\b[^\n.!?]{0,100}?(?:,|!|\n))(?:[ \t]*\r?\n)?/i.exec(markdown);
-    const body = (greeting ? markdown.slice(greeting[0].length) : markdown).trimStart();
+    const text = markdown.trimStart();
+    const firstLine = /^([^\r\n]+)(?:\r?\n|$)/.exec(text);
+    const inlineGreeting = /^([^\r\n.!?]{1,100}?[,!])/.exec(text);
+    // Keep an entire standalone greeting, including any comma inside a formal address.
+    const greeting = firstLine && text.length > firstLine[0].length && isMessageGreetingLine(firstLine[1]) && /[,!:]$/.test(firstLine[1].trimEnd())
+        ? firstLine
+        : inlineGreeting && isMessageGreetingLine(inlineGreeting[1]) ? inlineGreeting
+        : firstLine && isMessageGreetingLine(firstLine[1]) ? firstLine : null;
+    const body = (greeting ? text.slice(greeting[0].length) : text).trimStart();
     return [greeting?.[1].trimEnd(), `tldr: ${url}`, body].filter(Boolean).join('\n\n').trimEnd();
 }
 

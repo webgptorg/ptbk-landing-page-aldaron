@@ -16,7 +16,7 @@ import { prepareMessageTranscriptionAudio, transcribeMessageFile, type MessageTr
 import { createMessagePrefix, normalizeMessagePrefix, createMessageShareText, getMessageUrl, MESSAGE_CONTEXT_MAX_LENGTH, MESSAGE_DOMAINS, MESSAGE_VALUES_SCHEMA,
     PAVOL_MESSAGE_AGENT_ID, type ManagedMessage, type MessageValues } from '@/lib/messages/messageModel';
 import type { ManagedAgent } from '@/lib/agents/agentModel';
-import { MESSAGE_SUMMARY_FORMAT_LABELS, MESSAGE_SUMMARY_SCHEMA, type MessageSummary } from '@/lib/messages/messageSummary';
+import { DEFAULT_MESSAGE_SUMMARY, MESSAGE_SUMMARY_FORMAT_LABELS, MESSAGE_SUMMARY_SCHEMA, type MessageSummary } from '@/lib/messages/messageSummary';
 import { MessageMeetingRecorder } from './MessageMeetingRecorder';
 import { MessageTranscriptionDiagnostics } from './MessageTranscriptionDiagnostics';
 import { MessageImportedAudioPreview } from './MessageImportedAudioPreview';
@@ -35,8 +35,8 @@ export function MessageEditor({ message, agents, audioConfigured, transcriptionC
     const [step, setStep] = useState(message ? 2 : 1);
     const [operation, setOperation] = useState('');
     const [error, setError] = useState('');
-    const [summaryLimit, setSummaryLimit] = useState('600');
-    const [summaryFormat, setSummaryFormat] = useState<MessageSummary['format']>('paragraphs');
+    const [summaryLimit, setSummaryLimit] = useState(String(DEFAULT_MESSAGE_SUMMARY.maxCharacters));
+    const [summaryFormat, setSummaryFormat] = useState<MessageSummary['format']>(DEFAULT_MESSAGE_SUMMARY.format);
     const [previousMarkdown, setPreviousMarkdown] = useState<string | null>(null);
     const [transcriptionNotice, setTranscriptionNotice] = useState('');
     const [transcriptionReports, setTranscriptionReports] = useState<MessageTranscriptionReport[]>([]);

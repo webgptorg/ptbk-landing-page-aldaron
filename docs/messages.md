@@ -3,16 +3,19 @@
 `/admin/messages` creates unlisted messages for `pavolhejny.cz` or `pavolhejny.com`. Creation is explicit. Existing
 records autosave immediately through the common admin save queue, with no publication state. Step one holds the
 full context. The explicit generation button derives a subject, editable message and opening chat turn from the
-selected Book. Step two also offers the domain, editable kebab-case prefix and optional speech. Long contexts are
+selected Book. The initial (and full repeat) generation defaults to a Markdown bullet list of at most 600
+characters, preserving an authored greeting on its own line when supplied, with no automatic retries.
+Step two also offers the domain, editable kebab-case prefix and optional speech. Long contexts are
 fetched only when opening an editor, rather than with every row in the list.
 
 The short-message editor offers one-click limits of 160, 300, 600 or 1,000 characters, an editable 100–50,000
-character limit and paragraph, Markdown bullet-list or single-sentence formats. Every explicit rewrite sends the
+character limit and paragraph, Markdown bullet-list or single-sentence formats. Its controls initially select
+600 characters and bullet-list format. Every explicit rewrite sends the
 entire current original context and selected Book to the same admin-only generator, never the existing summary.
 It returns only Markdown and leaves the title, introduction, address and full context intact. Limits include
-spaces, newlines and Markdown syntax; over-limit model output is rejected without replacing the draft or making
-an automatic paid retry. The character counter reflects the current text. The previous text can be restored;
-ordinary autosave applies to existing messages, while new-message creation stays explicit.
+spaces, newlines and Markdown syntax; over-limit model output or a missing requested bullet list is rejected without
+replacing the draft or making an automatic paid retry. The character counter reflects the current text. The previous
+text can be restored; ordinary autosave applies to existing messages, while new-message creation stays explicit.
 
 Step one also accepts a selected or dropped audio file (including Samsung Recorder M4A, up to 2 GB). Selecting one
 explicitly starts ElevenLabs Scribe transcription with automatic language detection, speaker diarization and verbatim

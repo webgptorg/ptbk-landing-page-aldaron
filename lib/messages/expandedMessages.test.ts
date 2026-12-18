@@ -73,6 +73,13 @@ describe('expanded message authoring and sharing', () => {
         expect(createMessageShareText('- Finish onboarding.', url)).toBe(`${context}\n\n- Finish onboarding.`);
         expect(createMessageShareText('Ahoj,\r\n\r\nDokončíme onboarding.', url)).toBe(`Ahoj,\n\n${context}\n\nDokončíme onboarding.`);
     });
+    it('keeps the complete greeting line, including formal greetings and internal commas', () => {
+        const url = getMessageUrl(TEST_MESSAGE);
+        expect(createMessageShareText('Dobrý den, pane Nováku,\n\n- Další kroky', url)).toBe(`Dobrý den, pane Nováku,\n\ntldr: ${url}\n\n- Další kroky`);
+        expect(createMessageShareText('Vážená paní Nováková,\n\n- Další kroky', url)).toBe(`Vážená paní Nováková,\n\ntldr: ${url}\n\n- Další kroky`);
+        expect(createMessageShareText('Hey,\n\n- Next steps', url)).toBe(`Hey,\n\ntldr: ${url}\n\n- Next steps`);
+        expect(createMessageShareText('Ahoj, tady jsou další kroky', url)).toBe(`Ahoj,\n\ntldr: ${url}\n\ntady jsou další kroky`);
+    });
     it('uses the particular subject and expansion preview without exposing the full context', () => {
         const metadata = createMessageMetadata(TEST_MESSAGE);
         expect(metadata.openGraph?.title).toContain(TEST_MESSAGE.title);

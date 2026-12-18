@@ -18,27 +18,29 @@ afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
 describe('two-step message editor', () => {
     it('repeatedly rewrites from the entire original context and preserves the other fields', async () => {
         const original = { ...TEST_MESSAGE, context: `${TEST_MESSAGE.context}\n${'Full original detail. '.repeat(100)}` };
-        const variants = ['První krátká varianta.', '- Další varianta z původních podkladů.'];
+        const variants = ['- První krátká varianta.', 'Další varianta z původních podkladů.'];
         mocks.request.mockImplementation(async (url, options) => url === '/api/admin/messages/generate'
             ? { markdown: variants.shift() }
             : { message: { ...original, ...(JSON.parse(options.body) as Partial<typeof original>) } });
         render(<MessageEditor message={original} agents={[agent]} audioConfigured={false} transcriptionConfigured={false} onSaved={() => undefined} onBusy={() => undefined} />);
+        expect(screen.getByLabelText('Limit znaků')).toHaveValue('600');
+        expect(screen.getByLabelText('Formát')).toHaveValue('bullets');
         fireEvent.click(screen.getByRole('button', { name: '300 znaků' }));
-        await waitFor(() => expect(screen.getByLabelText('Krátká zpráva')).toHaveValue('První krátká varianta.'));
-        fireEvent.change(screen.getByLabelText('Formát'), { target: { value: 'bullets' } });
+        await waitFor(() => expect(screen.getByLabelText('Krátká zpráva')).toHaveValue('- První krátká varianta.'));
+        fireEvent.change(screen.getByLabelText('Formát'), { target: { value: 'paragraphs' } });
         fireEvent.change(screen.getByLabelText('Limit znaků'), { target: { value: '450' } });
         fireEvent.click(screen.getByRole('button', { name: 'Upravit zprávu' }));
-        await waitFor(() => expect(screen.getByLabelText('Krátká zpráva')).toHaveValue('- Další varianta z původních podkladů.'));
+        await waitFor(() => expect(screen.getByLabelText('Krátká zpráva')).toHaveValue('Další varianta z původních podkladů.'));
         const generations = mocks.request.mock.calls.filter(([url]) => url === '/api/admin/messages/generate');
         expect(generations.map(([, options]) => JSON.parse(options.body))).toEqual([
-            { context: original.context, agentId: agent.id, summary: { maxCharacters: 300, format: 'paragraphs' } },
-            { context: original.context, agentId: agent.id, summary: { maxCharacters: 450, format: 'bullets' } },
+            { context: original.context, agentId: agent.id, summary: { maxCharacters: 300, format: 'bullets' } },
+            { context: original.context, agentId: agent.id, summary: { maxCharacters: 450, format: 'paragraphs' } },
         ]);
         expect(screen.getByLabelText('Titulek')).toHaveValue(original.title);
         expect(screen.getByLabelText('Úvodní zpráva chatu')).toHaveValue(original.introduction);
         expect(screen.getByLabelText('Prefix adresy')).toHaveValue(original.prefix);
         fireEvent.click(screen.getByRole('button', { name: 'Vrátit předchozí text' }));
-        expect(screen.getByLabelText('Krátká zpráva')).toHaveValue('První krátká varianta.');
+        expect(screen.getByLabelText('Krátká zpráva')).toHaveValue('- První krátká varianta.');
         fireEvent.click(screen.getByRole('button', { name: '1. Celý kontext' }));
         expect(screen.getByLabelText('Celý kontext')).toHaveValue(original.context);
         await screen.findByText('Uloženo', {}, { timeout: 2000 });
@@ -90,13 +92,16 @@ describe('two-step message editor', () => {
         expect((screen.getByLabelText('Zpráva k odeslání včetně odkazu') as HTMLTextAreaElement).value).toContain(prepared);
     });
     it('generates three texts only on request, keeps the draft editable and requires explicit creation', async () => {
-        mocks.request.mockResolvedValueOnce({ title: 'První použití', markdown: 'Ahoj týme,\n\nDokončíme registraci.', introduction: 'Můžeme probrat první použití.' });
+        mocks.request.mockResolvedValueOnce({ title: 'První použití', markdown: 'Ahoj týme,\n\n- Dokončíme registraci.', introduction: 'Můžeme probrat první použití.' });
         const saved = vi.fn();
         render(<MessageEditor message={null} agents={[agent]} audioConfigured={false} transcriptionConfigured={false} onSaved={saved} onBusy={() => undefined} />);
         fireEvent.change(screen.getByLabelText('Celý kontext'), { target: { value: 'The intended decision and full reasoning.' } });
         expect(mocks.request).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button', { name: 'Vygenerovat a pokračovat' }));
         expect(await screen.findByLabelText('Titulek')).toHaveValue('První použití');
+        expect(screen.getByLabelText('Krátká zpráva')).toHaveValue('Ahoj týme,\n\n- Dokončíme registraci.');
+        expect(screen.getByLabelText('Limit znaků')).toHaveValue('600');
+        expect(screen.getByLabelText('Formát')).toHaveValue('bullets');
         expect(screen.getByLabelText('Prefix adresy')).toHaveValue('prvni-pouz');
         expect(screen.getByLabelText('Úvodní zpráva chatu')).toHaveValue('Můžeme probrat první použití.');
         expect(saved).not.toHaveBeenCalled();
@@ -174,7 +179,7 @@ describe('two-step message editor', () => {
         expect(mocks.transcribe.mock.calls.map(([file]) => file)).toEqual([video, audio]);
         expect(mocks.request).not.toHaveBeenCalled();
         expect(screen.queryByLabelText('Titulek')).toBeNull();
-        mocks.request.mockResolvedValueOnce({ title: 'Registrace', markdown: 'Dokončíme registraci.', introduction: 'Proberme registraci.' });
+        mocks.request.mockResolvedValueOnce({ title: 'Registrace', markdown: '- Dokončíme registraci.', introduction: 'Proberme registraci.' });
         fireEvent.click(screen.getByRole('button', { name: 'Vygenerovat a pokračovat' }));
         await screen.findByLabelText('Titulek');
         expect(mocks.request).toHaveBeenCalledOnce();
