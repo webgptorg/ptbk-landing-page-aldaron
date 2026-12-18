@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('react', async (load) => ({ ...(await load<typeof import('react')>()), cache: (callback: unknown) => callback }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/supabase', () => ({ createSupabaseServiceRoleClient: vi.fn() }));
-import { createMessagePrefix, createMessageShareText, getMessageUrl, MESSAGE_VALUES_SCHEMA } from './messageModel';
+import { createMessagePrefix, normalizeMessagePrefix, createMessageShareText, getMessageUrl, MESSAGE_VALUES_SCHEMA } from './messageModel';
 import { getCurrentMessageAudio, messageTextHash } from './messageDatabase';
 import { mapMessageAudioAlignment } from './messageAudio';
 import { createMessageMetadata } from './messageMetadata';
@@ -32,12 +32,26 @@ describe('expanded message authoring and sharing', () => {
         expect(parseMessageChatTurns([{ role: 'user', content: 'x'.repeat(4001) }])).toBeNull();
         expect(parseMessageChatTurns([{ role: 'assistant', content: 'answer' }])).toBeNull();
     });
-    it('creates bounded kebab-case prefixes from accented subjects', () => {
-        expect(createMessagePrefix('Dovysvětlení AI principů!')).toBe('dovysvetleni-ai-principu');
-        expect(createMessagePrefix('x '.repeat(50)).length).toBeLessThanOrEqual(40);
+    it('creates short deterministic abbreviations from accented subjects and keeps existing short ones', () => {
+        expect(createMessagePrefix('Dovysvětlení AI principů!')).toBe('dov-ai-pri');
+        expect(createMessagePrefix('Lednové reklamy, zpětná vazba a další kroky')).toBe('led-rek-zp');
+        expect(createMessagePrefix('První použití')).toBe('prvni-pouz');
+        expect(createMessagePrefix('Nabídka AI')).toBe('nabidka-ai');
+        expect(createMessagePrefix('Přehled reklamy pro AI')).toBe('pre-rek-ai');
+        expect(createMessagePrefix('x '.repeat(50))).toBe('x');
         expect(createMessagePrefix('!!!')).toBe('zprava');
+        for (const title of ['a a a a a a a a a', 'Extraordinarilylongword', '🎄 1234 56789 další', 'ne- - -známé']) {
+            const prefix = createMessagePrefix(title);
+            expect(prefix).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+            expect(prefix.length).toBeLessThanOrEqual(10);
+        }
+    });
+    it('normalizes manual prefixes without shortening existing valid addresses to ten characters', () => {
+        expect(normalizeMessagePrefix('Vlastní delší prefix')).toBe('vlastni-delsi-prefix');
+        expect(normalizeMessagePrefix('a'.repeat(60))).toBe('a'.repeat(40));
         const { id, shortcode, shortcodeLinkId, createdAt, updatedAt, audio, audioIsCurrent, ...v } = TEST_MESSAGE;
         expect(MESSAGE_VALUES_SCHEMA.safeParse(v).success).toBe(true);
+        expect(MESSAGE_VALUES_SCHEMA.safeParse({ ...v, prefix: 'vlastni-delsi-prefix' }).success).toBe(true);
         expect(MESSAGE_VALUES_SCHEMA.safeParse({ ...v, domain: 'ptbk.io' }).success).toBe(false);
     });
     it('adds a one-line context link immediately after an authored greeting or at the start', () => {

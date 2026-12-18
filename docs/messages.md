@@ -29,10 +29,13 @@ the resulting context follows ordinary explicit creation/autosave. An oversized 
 transcript for copying or insertion after shortening the existing text, without paying for another transcription.
 The original audio is sent to ElevenLabs when selected, using that service's configured retention settings.
 
-The subject's normalized prefix is limited to 40 characters. `generateShortcode()` supplies the same eight-character
-suffix as Shortener. `save_expanded_message` reserves the unique registry entry and message in one transaction,
-retrying a creation collision without leaving orphan links. Editing a prefix or domain changes the address;
-editing the subject does not automatically rename an existing customized prefix. All changes apply immediately.
+The automatically suggested prefix is at most 10 characters: short kebab-case subjects stay intact, and longer
+ones use abbreviations of up to three significant words. The prefix remains editable (up to 40 characters for
+manual and legacy addresses). `generateShortcode()` supplies the same eight-character suffix as Shortener.
+`save_expanded_message` reserves the unique registry entry and message in one transaction, retrying a creation
+collision without leaving orphan links. Editing a prefix or domain changes the address; existing saved prefixes
+and manually customized draft prefixes stay unchanged when the subject is edited or regenerated. All changes
+apply immediately.
 
 Shortener lists these as **Zpráva** and links to Messages. Its PATCH and DELETE exclude message-owned entries.
 The page at the short URL renders in place; `message.md`, `context.md`, `words.json`, `audio.mp3` are accessed under

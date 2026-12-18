@@ -97,7 +97,7 @@ describe('two-step message editor', () => {
         expect(mocks.request).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button', { name: 'Vygenerovat a pokračovat' }));
         expect(await screen.findByLabelText('Titulek')).toHaveValue('První použití');
-        expect(screen.getByLabelText('Prefix adresy')).toHaveValue('prvni-pouziti');
+        expect(screen.getByLabelText('Prefix adresy')).toHaveValue('prvni-pouz');
         expect(screen.getByLabelText('Úvodní zpráva chatu')).toHaveValue('Můžeme probrat první použití.');
         expect(saved).not.toHaveBeenCalled();
         expect(mocks.request).toHaveBeenCalledTimes(1);
@@ -106,6 +106,35 @@ describe('two-step message editor', () => {
         await waitFor(() => expect(saved).toHaveBeenCalledWith(TEST_MESSAGE));
         expect(mocks.request.mock.calls[1][0]).toBe('/api/admin/messages');
         expect(mocks.request.mock.calls.some(([url]) => String(url).endsWith('/audio'))).toBe(false);
+    });
+    it('keeps a manually selected prefix when a new message title changes or is regenerated', async () => {
+        mocks.request.mockResolvedValueOnce({ title: 'První použití', markdown: 'Dokončíme registraci.', introduction: 'Proberme registraci.' });
+        render(<MessageEditor message={null} agents={[agent]} audioConfigured={false} transcriptionConfigured={false} onSaved={() => undefined} onBusy={() => undefined} />);
+        fireEvent.change(screen.getByLabelText('Celý kontext'), { target: { value: 'Notes for the message.' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Vygenerovat a pokračovat' }));
+        expect(await screen.findByLabelText('Titulek')).toHaveValue('První použití');
+        const prefix = screen.getByLabelText('Prefix adresy');
+        expect(prefix).toHaveValue('prvni-pouz');
+        fireEvent.change(screen.getByLabelText('Titulek'), { target: { value: 'Nový titulek' } });
+        expect(prefix).toHaveValue('novy-titul');
+        fireEvent.change(prefix, { target: { value: 'Vlastní delší adresa' } });
+        fireEvent.blur(prefix);
+        expect(prefix).toHaveValue('vlastni-delsi-adresa');
+        fireEvent.change(screen.getByLabelText('Titulek'), { target: { value: 'Upravený titulek' } });
+        expect(prefix).toHaveValue('vlastni-delsi-adresa');
+        mocks.request.mockResolvedValueOnce({ title: 'Přegenerovaný titulek', markdown: 'Nový text.', introduction: 'Proberme nový text.' });
+        fireEvent.click(screen.getByRole('button', { name: 'Přegenerovat texty' }));
+        await waitFor(() => expect(screen.getByLabelText('Titulek')).toHaveValue('Přegenerovaný titulek'));
+        expect(prefix).toHaveValue('vlastni-delsi-adresa');
+    });
+    it.each(['prvni-pouz', 'prvni-pouziti'])('does not silently rename a saved link (%s) when its title changes or its prefix input loses focus', (savedPrefix) => {
+        const original = { ...TEST_MESSAGE, title: 'První použití', prefix: savedPrefix };
+        render(<MessageEditor message={original} agents={[agent]} audioConfigured={false} transcriptionConfigured={false} onSaved={() => undefined} onBusy={() => undefined} />);
+        const prefix = screen.getByLabelText('Prefix adresy');
+        fireEvent.blur(prefix);
+        expect(prefix).toHaveValue(original.prefix);
+        fireEvent.change(screen.getByLabelText('Titulek'), { target: { value: 'Nový titulek' } });
+        expect(prefix).toHaveValue(original.prefix);
     });
     it('keeps authored text when explicit regeneration fails', async () => {
         mocks.request.mockRejectedValueOnce(new Error('Generation unavailable.'));

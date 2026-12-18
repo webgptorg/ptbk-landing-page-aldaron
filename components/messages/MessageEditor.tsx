@@ -13,7 +13,7 @@ import { requestAdminJson } from '@/lib/admin/requestAdminJson';
 import { appendMessageTranscript } from '@/lib/messages/messageTranscription';
 import { MESSAGE_MEDIA_ACCEPT } from '@/lib/messages/messageVideoImport';
 import { prepareMessageTranscriptionAudio, transcribeMessageFile, type MessageTranscriptionReport, type PreparedMessageAudio } from '@/lib/messages/messageTranscriptionClient';
-import { createMessagePrefix, createMessageShareText, getMessageUrl, MESSAGE_CONTEXT_MAX_LENGTH, MESSAGE_DOMAINS, MESSAGE_VALUES_SCHEMA,
+import { createMessagePrefix, normalizeMessagePrefix, createMessageShareText, getMessageUrl, MESSAGE_CONTEXT_MAX_LENGTH, MESSAGE_DOMAINS, MESSAGE_VALUES_SCHEMA,
     PAVOL_MESSAGE_AGENT_ID, type ManagedMessage, type MessageValues } from '@/lib/messages/messageModel';
 import type { ManagedAgent } from '@/lib/agents/agentModel';
 import { MESSAGE_SUMMARY_FORMAT_LABELS, MESSAGE_SUMMARY_SCHEMA, type MessageSummary } from '@/lib/messages/messageSummary';
@@ -95,7 +95,7 @@ export function MessageEditor({ message, agents, audioConfigured, transcriptionC
         const result = await requestAdminJson<Pick<MessageValues, 'title' | 'markdown' | 'introduction'>>('/api/admin/messages/generate', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ context: values.context, agentId: values.agentId }),
         });
-        setValues((current) => ({ ...current, ...result, prefix: !saved || current.prefix === createMessagePrefix(current.title) ? createMessagePrefix(result.title) : current.prefix }));
+        setValues((current) => ({ ...current, ...result, prefix: !saved && current.prefix === createMessagePrefix(current.title) ? createMessagePrefix(result.title) : current.prefix }));
         setPreviousMarkdown(null);
         setStep(2);
     });
@@ -250,7 +250,7 @@ export function MessageEditor({ message, agents, audioConfigured, transcriptionC
             <label className="block text-sm font-medium">Titulek
                 <Input value={values.title} disabled={busy} maxLength={200} required className="mt-2" onChange={(e) => {
                     const title = e.target.value;
-                    setValues((current) => ({ ...current, title, prefix: current.prefix === createMessagePrefix(current.title) ? createMessagePrefix(title) : current.prefix }));
+                    setValues((current) => ({ ...current, title, prefix: !saved && current.prefix === createMessagePrefix(current.title) ? createMessagePrefix(title) : current.prefix }));
                 }} />
             </label>
             <section className="space-y-2" aria-label="Úprava krátké zprávy">
@@ -299,7 +299,7 @@ export function MessageEditor({ message, agents, audioConfigured, transcriptionC
                     </select>
                 </label>
                 <label className="text-sm font-medium">Prefix adresy
-                    <Input value={values.prefix} disabled={busy} required maxLength={40} pattern="[a-z0-9]+(-[a-z0-9]+)*" className="mt-2 font-mono" onChange={(e) => update('prefix', e.target.value)} onBlur={() => update('prefix', createMessagePrefix(values.prefix))} />
+                    <Input value={values.prefix} disabled={busy} required maxLength={40} pattern="[a-z0-9]+(-[a-z0-9]+)*" className="mt-2 font-mono" onChange={(e) => update('prefix', e.target.value)} onBlur={() => update('prefix', normalizeMessagePrefix(values.prefix))} />
                 </label>
             </div>
             {saved && <p className="break-all text-xs text-slate-500">{publicUrl} · Změna prefixu nebo domény mění sdílenou adresu.</p>}

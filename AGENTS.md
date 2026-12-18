@@ -86,7 +86,9 @@ use cases, and audiences. Keep these rules current when behavior changes.
 
 - Messages are database-backed, unlisted pages at `/<prefix>-<shortcode>` on one selected personal domain.
   They reserve the same eight-character codes with `generateShortcode()` and the same unique `ShortcodeLink` registry
-  as ordinary links, with `sourceApp=messages`. Middleware and public routes recheck domain scope; messages render
+  as ordinary links, with `sourceApp=messages`. Newly suggested subject prefixes abbreviate to at most 10 characters;
+  manual and legacy prefixes remain supported up to 40. An existing saved address or customized draft prefix is
+  never renamed by editing/regenerating its subject. Middleware and public routes recheck domain scope; messages render
   in place instead of redirecting. `/admin/messages` owns their two-step editor, explicit creation/deletion and
   immediate shared autosave, with no draft/publish states. Context stays separate from the title, short Markdown
   message and message-specific chat introduction. Explicit generation uses the selected shared Book agent.
