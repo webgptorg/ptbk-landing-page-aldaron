@@ -9,6 +9,12 @@
     background: rgb(12 23 40 / 54%);
 }
 
+/* Radix compensates for the removed scrollbar on body. The global html overflow
+   rule keeps the viewport scrollbar independent, so lock it at the same time. */
+:global(html):has(:global(body[data-scroll-locked])):has(.overlay) {
+    overflow: hidden;
+}
+
 .panel {
     position: relative;
     width: min(100%, 512px);
