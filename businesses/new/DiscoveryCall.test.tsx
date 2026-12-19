@@ -73,6 +73,28 @@ describe('automation discovery call', () => {
         expect(screen.queryByDisplayValue('100 orders')).toBeNull();
     });
 
+    it.each(['cs', 'en'] as const)('offers all nine workflows and carries each selection into the contact note in %s', async locale => {
+        const { options } = automationCopy[locale].form;
+        expect(options).toHaveLength(9);
+        expect(new Set(options.map(option => option.label)).size).toBe(9);
+        for (const answer of options) {
+            const { form, dialog } = setup(locale);
+            expect(dialog.getByRole('heading', { name: form.agenda })).toBeTruthy();
+            expect(dialog.getByText(form.description)).toBeTruthy();
+            fireEvent.click(dialog.getByRole('button', { name: answer.label, exact: true }));
+            fireEvent.click(dialog.getByText(form.frequencies[0]));
+            expect(dialog.getByPlaceholderText(answer.placeholder)).toBe(dialog.getByLabelText(form.messageLabel));
+            fireEvent.change(dialog.getByLabelText(form.email), { target: { value: 'test@example.invalid' } });
+            vi.mocked(subscribeToWaitlist).mockResolvedValueOnce(undefined);
+            fireEvent.click(dialog.getByRole('button', { name: form.submitLabel }));
+            expect(await dialog.findByText(form.successDetails)).toBeTruthy();
+            expect(vi.mocked(subscribeToWaitlist).mock.lastCall?.[0].note).toBe(
+                [form.noteTopic, form.agenda, answer.label, form.frequency, form.frequencies[0]].join('\n'),
+            );
+            cleanup();
+        }
+    });
+
     it.each(['cs', 'en'] as const)('lets visitors ask for help without inventing a frequency in %s', async locale => {
         const { form, dialog } = setup(locale);
         fireEvent.click(dialog.getByText(form.advice.label));
@@ -129,7 +151,7 @@ describe('automation discovery call', () => {
 
     it('sends a single request while the email-only contact step is pending', async () => {
         const { form, dialog } = setup('cs');
-        fireEvent.click(dialog.getByText(form.options[5].label));
+        fireEvent.click(dialog.getByText(form.options[form.options.length - 1].label));
         fireEvent.click(dialog.getByText(form.frequencies[4]));
         fireEvent.change(dialog.getByLabelText(form.email), { target: { value: 'test@example.invalid' } });
         const element = dialog.getByText(form.submitLabel).closest('form')!;

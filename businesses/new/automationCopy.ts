@@ -168,32 +168,44 @@ export const automationCopy = {
             intro: 'S Jiřím spočítáte, jestli se vám automatizace vyplatí. S Pavolem projdete, jak ji napojit na vaše systémy.',
         },
         form: {
-            description: 'Za 20 minut spolu odhadneme, kolik hodin měsíčně by vám AI ušetřila.',
-            agenda: 'Co vám zabírá nejvíc času?',
+            description: 'Během 20 minut společně zjistíme, které procesy by za vás mohla převzít AI.',
+            agenda: 'Co ve firmě pořád děláte ručně?',
             options: [
                 {
-                    label: 'Přepisujeme údaje z e-mailů a příloh',
-                    placeholder: 'Objednávky nám chodí v PDF. Ručně je zadáváme do systému.',
+                    label: 'Vyřizujeme opakující se e-maily a požadavky',
+                    placeholder: 'Každý den odpovídáme na podobné dotazy zákazníků a třídíme nové požadavky.',
                 },
                 {
-                    label: 'Sháníme chybějící podklady',
-                    placeholder: 'U každé žádosti kontrolujeme přílohy a píšeme si o ty chybějící.',
+                    label: 'Zpracováváme faktury, objednávky a dokumenty',
+                    placeholder: 'Kontrolujeme faktury a objednávky, čteme přílohy a zjišťujeme, co chybí.',
                 },
                 {
-                    label: 'Sledujeme změny cen a podmínek',
-                    placeholder: 'Když dodavatel pošle nový ceník, hledáme, které položky zdražily.',
+                    label: 'Přenášíme data mezi různými systémy',
+                    placeholder: 'Údaje z objednávek ručně přepisujeme do ERP a interní aplikace.',
                 },
                 {
-                    label: 'Hlídáme, komu se kdy ozvat',
-                    placeholder: 'Po odeslání nabídky hledáme v e-mailech, kdy se klientovi připomenout.',
+                    label: 'Hlídáme termíny, změny a rizika',
+                    placeholder: 'Pravidelně sledujeme nové dotační výzvy, změny podmínek a blížící se termíny.',
                 },
                 {
-                    label: 'Skládáme přehledy z více tabulek',
-                    placeholder: 'Každý pátek dáváme dohromady výsledky ze všech poboček.',
+                    label: 'Dohledáváme informace a vytváříme reporty',
+                    placeholder: 'Každý pátek sbíráme data z různých zdrojů a připravujeme přehled pro vedení.',
                 },
                 {
-                    label: 'Řešíme něco jiného',
-                    placeholder: 'Který úkol byste rádi předali a jak dnes vypadá?',
+                    label: 'Kontrolujeme správnost dat a odhalujeme chyby',
+                    placeholder: 'Porovnáváme faktury s objednávkami a upozorňujeme na nesrovnalosti.',
+                },
+                {
+                    label: 'Tvoříme a publikujeme obsah na sociálních sítích',
+                    placeholder: 'Každý týden připravujeme příspěvky na LinkedIn a plánujeme jejich publikaci.',
+                },
+                {
+                    label: 'Sledujeme sociální sítě, zmínky a konkurenci',
+                    placeholder: 'Sledujeme zmínky o naší značce, novinky konkurence a příležitosti k reakci.',
+                },
+                {
+                    label: 'Máme jiný proces, který chceme automatizovat',
+                    placeholder: 'Který proces byste rádi předali a jak dnes probíhá?',
                 },
             ],
             advice: {
@@ -395,32 +407,44 @@ export const automationCopy = {
             intro: 'Jiří will help you estimate whether automation is worth the investment. Pavol will work out how to connect it to your systems.',
         },
         form: {
-            description: 'In 20 minutes, we’ll estimate how many hours AI could save your team each month.',
-            agenda: 'What takes the most time?',
+            description: 'In 20 minutes, we’ll identify which workflows AI could take over for you.',
+            agenda: 'What do you still do manually at your company?',
             options: [
                 {
-                    label: 'We retype data from emails and PDFs',
-                    placeholder: 'We get orders as PDFs and enter them into our system by hand.',
+                    label: 'We handle recurring emails and requests',
+                    placeholder: 'Every day, we answer similar customer questions and triage new requests.',
                 },
                 {
-                    label: 'We chase missing paperwork',
-                    placeholder: 'We check each application and ask for any missing attachments.',
+                    label: 'We process invoices, orders and documents',
+                    placeholder: 'We check invoices and orders, read attachments and identify missing information.',
                 },
                 {
-                    label: 'We track price and contract changes',
-                    placeholder: 'When a supplier sends a new price list, we check which prices went up.',
+                    label: 'We transfer data between different systems',
+                    placeholder: 'We manually copy order details into our ERP and internal applications.',
                 },
                 {
-                    label: 'We keep track of client follow-ups',
-                    placeholder: 'After sending a quote, we check our emails to see when to follow up.',
+                    label: 'We monitor deadlines, changes and risks',
+                    placeholder: 'We keep track of new funding opportunities, changes to requirements and upcoming deadlines.',
                 },
                 {
-                    label: 'We combine spreadsheets into reports',
-                    placeholder: 'Every Friday, we combine sales figures from all our branches.',
+                    label: 'We research information and prepare reports',
+                    placeholder: 'Every Friday, we gather data from multiple sources and prepare a management report.',
                 },
                 {
-                    label: 'We have another task in mind',
-                    placeholder: 'What task would you like to hand over? How do you handle it today?',
+                    label: 'We check data accuracy and identify errors',
+                    placeholder: 'We compare invoices with orders and flag discrepancies.',
+                },
+                {
+                    label: 'We create and publish social media content',
+                    placeholder: 'Every week, we prepare LinkedIn posts and schedule them for publication.',
+                },
+                {
+                    label: 'We monitor social media, mentions and competitors',
+                    placeholder: 'We track brand mentions, competitor updates and opportunities to respond.',
+                },
+                {
+                    label: 'We have another process we want to automate',
+                    placeholder: 'Which process would you like to hand over, and how does it work today?',
                 },
             ],
             advice: {

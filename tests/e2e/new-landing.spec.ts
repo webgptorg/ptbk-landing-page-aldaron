@@ -59,6 +59,31 @@ test.describe('discovery dialog with classic scrollbars', () => {
     }
 });
 
+test.describe('discovery dialog with nine workflows on mobile', () => {
+    test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
+
+    for (const [locale, title, socialContent, socialMonitoring, other, advice, frequency] of [
+        ['cs', 'Co ve firmě pořád děláte ručně?', 'Tvoříme a publikujeme obsah na sociálních sítích', 'Sledujeme sociální sítě, zmínky a konkurenci', 'Máme jiný proces, který chceme automatizovat', 'Chceme poradit, kde začít', 'Jak často se to opakuje?'],
+        ['en', 'What do you still do manually at your company?', 'We create and publish social media content', 'We monitor social media, mentions and competitors', 'We have another process we want to automate', 'Help us decide where to start', 'How often does this task come up?'],
+    ]) {
+        test(`all options are reachable in ${locale}`, async ({ page }) => {
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await visit(page, `/${locale}`);
+            await page.locator('main button[aria-haspopup="dialog"]').click();
+            const dialog = page.getByRole('dialog');
+            await expect(dialog.getByRole('heading', { name: title, exact: true })).toBeVisible();
+            await expect(dialog.getByRole('button', { pressed: false })).toHaveCount(9);
+            const last = dialog.getByRole('button', { name: advice, exact: true });
+            await last.scrollIntoViewIfNeeded();
+            await expect(last).toBeInViewport();
+            await expect(dialog.getByRole('button', { name: other, exact: true })).toBeInViewport();
+            await expect(dialog.getByRole('button', { name: socialMonitoring, exact: true })).toBeInViewport();
+            await dialog.getByRole('button', { name: socialContent, exact: true }).click();
+            await expect(dialog.getByRole('heading', { name: frequency, exact: true })).toBeInViewport();
+        });
+    }
+});
+
 // Contact/PDF writes are intercepted: this suite never submits test leads to production.
 test('localized pages retain public metadata and legacy calculation queries', async ({page,request}) => {
     const legacy = await request.get('/new/kalkulacka?volume=47&mode=partner', {maxRedirects:0});
