@@ -20,6 +20,45 @@ test.beforeEach(async ({page,baseURL}) => {
     });
 });
 
+test.describe('discovery dialog with classic scrollbars', () => {
+    // Chromium headless normally hides scrollbars, masking the Windows layout shift.
+    test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
+
+    for (const locale of ['cs', 'en']) {
+        test(`opening and closing keeps the homepage in place in ${locale}`, async ({ page }) => {
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await visit(page, `/${locale}`);
+            await page.addStyleTag({ content: 'html::-webkit-scrollbar { width: 16px; }' });
+            expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)).toBeGreaterThan(0);
+
+            await page.evaluate(() => window.scrollTo({ top: 100, behavior: 'instant' }));
+            await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(100);
+
+            const trigger = page.locator('main button[aria-haspopup="dialog"]');
+            const dialog = page.getByRole('dialog');
+            const measure = () => page.locator('#automation-title').evaluate(heading => {
+                const { x, y, width } = heading.getBoundingClientRect();
+                const logoX = document.querySelector('header img')!.getBoundingClientRect().x;
+                return { x, y, width, logoX, scrollY: window.scrollY };
+            });
+            const before = await measure();
+
+            await trigger.click();
+            await expect(dialog).toBeVisible();
+            await expect(page.locator('body')).toHaveAttribute('data-scroll-locked', /\d+/);
+            expect(await measure()).toEqual(before);
+            expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)).toBe(0);
+
+            await page.keyboard.press('Escape');
+            await expect(dialog).toBeHidden();
+            await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked', /\d+/);
+            await expect(trigger).toBeFocused();
+            expect(await measure()).toEqual(before);
+            expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)).toBeGreaterThan(0);
+        });
+    }
+});
+
 // Contact/PDF writes are intercepted: this suite never submits test leads to production.
 test('localized pages retain public metadata and legacy calculation queries', async ({page,request}) => {
     const legacy = await request.get('/new/kalkulacka?volume=47&mode=partner', {maxRedirects:0});
