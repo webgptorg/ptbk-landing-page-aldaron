@@ -14,6 +14,8 @@ Před odesláním je vidět společné znění o zpracování osobních údajů 
 
 Na hlavních stránkách `/cs` a `/en` otevře hlavní tlačítko krátký modál pro domluvení dvacetiminutového hovoru. Návštěvník vybere jednu z pěti situací nebo vlastní agendu a uvede četnost. Příklad v nepovinné zprávě se přizpůsobí výběru a sám se neodesílá. Volba **Chceme poradit, kde začít** vede rovnou na kontakt. Do poznámky se v tomto případě uloží žádost o radu bez otázky na četnost.
 
+Otevření i zavření modálu nesmí pohnout podkladovou stránkou (ani na systémech s klasickým svislým scrollbarem). Po dobu otevření zůstává pozice scrollování podkladu zamčená, samotný modál může scrollovat a po zavření se obnoví fokus na původní tlačítko.
+
 Dole zůstává samostatný formulář `#discovery` s povinným e-mailem a nepovinnou zprávou. Obě cesty používají `new-website-contact`. Téma v poznámce kontaktu rozlišuje žádost o hovor od zprávy z kontaktního formuláře.
 
 ## Nezávazný zájem a vlastní instalace
