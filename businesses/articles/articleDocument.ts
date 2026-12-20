@@ -90,6 +90,7 @@ export function renderArticleDocument(
     let insideLink = false;
     const imageLabel = mediaLanguage === 'cs' ? 'Zvětšit obrázek' : 'Enlarge image';
     const playLabel = mediaLanguage === 'cs' ? 'Přehrát video' : 'Play video';
+    const copyPromptLabel = mediaLanguage === 'cs' ? 'Kopírovat prompt' : 'Copy prompt';
 
     function renderImage({ href, text }: Tokens.Image, source = getMediaUrl(href, assetBaseUrl), preview = source): string {
         if (!source) return escapeHtml(text);
@@ -116,6 +117,9 @@ export function renderArticleDocument(
                 const syntax = lang?.split(/\s/)[0];
                 const language = syntax?.replace(/[^a-z\d-]/gi, '');
                 const source = `<pre><code${language ? ` class="language-${language}"` : ''}>${annotate(text)}</code></pre>`;
+                if (mediaLanguage && syntax?.toLowerCase() === 'prompt') {
+                    return `<div class="article-prompt-block"><div class="article-prompt-actions"><button type="button" data-article-copy-prompt>${copyPromptLabel}</button><span data-article-copy-status role="status" aria-live="polite"></span></div>${source}</div>\n`;
+                }
                 if (!bookExamples || syntax?.toLowerCase() !== 'book') return `${source}\n`;
                 return `<div class="article-book-example">${source}<div data-article-book="${bookExampleCount++}"></div></div>\n`;
             },
