@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 const mocks = vi.hoisted(() => ({ from: vi.fn(), access: vi.fn(), user: vi.fn() }));
 vi.mock('@/lib/pavol-avatar/config', () => ({
-    assertAvatarRequest: vi.fn(), getAvatarOrigin: (req: Request) => new URL(req.url).origin,
+    assertAvatarRequest: vi.fn(), getAvatarOrigin: (req: Request) => new URL(req.url).origin.replace('www.', ''),
 }));
 vi.mock('@/lib/pavol-avatar/access', () => ({ getAvatarAccess: mocks.access }));
 vi.mock('@/lib/pavol-avatar/auth', () => ({ getAvatarPrincipal: mocks.user }));
@@ -98,4 +98,10 @@ it('rejects stale grants', async () => {
     const code = await consent();
     row.created_at = new Date(0).toISOString();
     expect((await redeem(code)).status).toBe(400);
+});
+it('recognizes the www host even when domain routing strips the prefix', async () => {
+    const path = '/.well-known/oauth-authorization-server/api/pavol-avatar/oauth';
+    const forwarded = new Request(origin + path, { headers:{ 'x-forwarded-host':'www.pavolhejny.com' } });
+    expect((await discovery(forwarded).json()).issuer).toBe(issuer);
+    expect(discovery(new Request('https://pavolhejny.com' + path)).status).toBe(404);
 });

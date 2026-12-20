@@ -1,3 +1,4 @@
+import { isChatGPTOrigin } from './chatgptOrigin';
 import 'server-only';
 import { createMcpHandler, fromJsonSchema, McpServer } from '@modelcontextprotocol/server';
 import type { AvatarPrincipal } from '@/lib/pavol-avatar/auth';
@@ -58,7 +59,7 @@ export async function handleAvatarMcpRequest(request: Request): Promise<Response
         }
         const principal = await readConnectorPrincipal(request);
         if (!principal) return Response.json({ error: 'A valid Pavol Avatar connector token is required.' }, {
-            status: 401, headers: { ...privateHeaders, 'WWW-Authenticate': getAvatarOrigin(request) === 'https://www.pavolhejny.com'
+            status: 401, headers: { ...privateHeaders, 'WWW-Authenticate': isChatGPTOrigin(request)
                 ? 'Bearer realm="pavol-avatar", resource_metadata="https://www.pavolhejny.com/.well-known/oauth-protected-resource/api/pavol-avatar/mcp", scope="avatar.consult"'
                 : 'Bearer realm="pavol-avatar"' },
         });

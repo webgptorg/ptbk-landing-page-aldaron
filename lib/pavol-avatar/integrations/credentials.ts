@@ -1,5 +1,5 @@
+import { isChatGPTOrigin } from './chatgptOrigin';
 import 'server-only';
-import { getAvatarOrigin } from '@/lib/pavol-avatar/config';
 import { createHash, randomBytes } from 'node:crypto';
 import { getAvatarDatabase } from '@/lib/pavol-avatar/database';
 import type { AvatarPrincipal } from '@/lib/pavol-avatar/auth';
@@ -25,7 +25,7 @@ export async function readConnectorPrincipal(request: Request): Promise<AvatarPr
         .eq('token_hash', hashCredential(match[1])).is('revoked_at', null);
     if (match[1].startsWith('phcg_')) {
         if (new URL(request.url).pathname !== '/api/pavol-avatar/mcp' ||
-            getAvatarOrigin(request) !== 'https://www.pavolhejny.com') return null;
+            !isChatGPTOrigin(request)) return null;
         query = query.gt('created_at', new Date(Date.now() - 30 * 86400000).toISOString());
     }
     const { data, error } = await query.maybeSingle();

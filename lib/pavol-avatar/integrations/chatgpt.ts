@@ -1,7 +1,8 @@
+import { isChatGPTOrigin } from './chatgptOrigin';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { getAvatarPrincipal } from '@/lib/pavol-avatar/auth';
 import { getAvatarAccess } from '@/lib/pavol-avatar/access';
-import { assertAvatarRequest, getAvatarOrigin } from '@/lib/pavol-avatar/config';
+import { assertAvatarRequest } from '@/lib/pavol-avatar/config';
 import { getAvatarDatabase } from '@/lib/pavol-avatar/database';
 import { hashCredential, integrationError, privateHeaders } from './credentials';
 
@@ -18,7 +19,7 @@ const fail = (error = 'invalid_request', status = 400) => Response.json({ error 
 
 function check(request: Request, mutation = false) {
     assertAvatarRequest(request, mutation);
-    return getAvatarOrigin(request) === origin;
+    return isChatGPTOrigin(request);
 }
 
 export function discovery(request: Request) {
