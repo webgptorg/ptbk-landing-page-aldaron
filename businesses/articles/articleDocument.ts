@@ -53,9 +53,23 @@ export function renderArticleCover(title: string, perex: string) {
     return { titleHtml, perexHtml, words };
 }
 
+/** Optional authored article-specific primary CTA. A malformed directive is ignored. */
+export function getArticleCta(markdown: string): { label: string; href: string; download: boolean } | undefined {
+    const directive = markdown.trimStart().match(/^<!-- article-cta: (.+) -->\r?\n/);
+    if (!directive) return;
+    try {
+        const { label, href, download } = JSON.parse(directive[1]);
+        if (typeof label !== 'string' || !label.trim() || label.length > 120 || typeof href !== 'string' || /[\s\\]/.test(href)) return;
+        const local = href.startsWith('/') && !href.startsWith('//');
+        const url = new URL(href, 'https://article.invalid');
+        if (local ? url.origin !== 'https://article.invalid' : url.protocol !== 'https:' || !href.startsWith('https://') || Boolean(url.username || url.password)) return;
+        return { label: label.trim(), href, download: local && download === true };
+    } catch { return; }
+}
+
 /** Strip duplicated cover copy only when it is the article's actual authored title/perex. */
 export function getArticleBody(markdown: string, title: string, perex: string): string {
-    let body = markdown.trim();
+    let body = markdown.trim().replace(/^<!-- article-cta: .+ -->\r?\n/, '').trimStart();
     const firstHeading = body.match(/^# (.+)\r?\n/);
     if (firstHeading?.[1].trim() === title.trim()) body = body.slice(firstHeading[0].length).trimStart();
     const firstParagraph = body.split(/\r?\n\s*\r?\n/)[0];
@@ -90,6 +104,7 @@ export function renderArticleDocument(
     let insideLink = false;
     const imageLabel = mediaLanguage === 'cs' ? 'Zvětšit obrázek' : 'Enlarge image';
     const playLabel = mediaLanguage === 'cs' ? 'Přehrát video' : 'Play video';
+    const copyPromptLabel = mediaLanguage === 'cs' ? 'Kopírovat prompt' : 'Copy prompt';
 
     function renderImage({ href, text }: Tokens.Image, source = getMediaUrl(href, assetBaseUrl), preview = source): string {
         if (!source) return escapeHtml(text);
@@ -116,6 +131,9 @@ export function renderArticleDocument(
                 const syntax = lang?.split(/\s/)[0];
                 const language = syntax?.replace(/[^a-z\d-]/gi, '');
                 const source = `<pre><code${language ? ` class="language-${language}"` : ''}>${annotate(text)}</code></pre>`;
+                if (mediaLanguage && syntax?.toLowerCase() === 'prompt') {
+                    return `<div class="article-prompt-block"><div class="article-prompt-actions"><button type="button" data-article-copy-prompt>${copyPromptLabel}</button><span data-article-copy-status role="status" aria-live="polite"></span></div>${source}</div>\n`;
+                }
                 if (!bookExamples || syntax?.toLowerCase() !== 'book') return `${source}\n`;
                 return `<div class="article-book-example">${source}<div data-article-book="${bookExampleCount++}"></div></div>\n`;
             },
