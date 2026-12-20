@@ -1,6 +1,6 @@
 # Pavol Avatar connections
 
-The website, MCP and Telegram call the same owner-scoped `askAvatar` service, with the same managed Book (`cad89f1a-21bf-47f0-a93e-72bc33f5fe3f`), model, knowledge and context as `/avatar`; there is no second copy. They share paid access and monthly usage. MCP and Telegram require current Full access, except for an explicit unlimited Telegram grant (below); cancellation, expiry or loss of Full applies on subsequent calls. The one-person licence is contractual: this implementation adds no device, IP or seat enforcement.
+The website, MCP and Telegram call the same owner-scoped `askAvatar` service, with the same managed Book (`cad89f1a-21bf-47f0-a93e-72bc33f5fe3f`), model, knowledge and context as `/avatar`; there is no second copy. Full accounts share monthly usage across channels. MCP requires Full. Telegram also supports free guests and explicit unlimited grants. The one-person licence is contractual: this implementation adds no device, IP or seat enforcement.
 
 ## Credentials and identity
 
@@ -68,6 +68,10 @@ V2 uses `mcp.servers`, `disabled` rather than `enabled`, and `{env:NAME}` substi
 These are local-client setup instructions. Hosted ChatGPT web plugin support and a complete OAuth authorization server are separate additions, not claimed by this bearer-based release.
 
 ## Telegram
+
+Private text chat with @pavolhejny_bot includes 10 questions per Prague calendar day without signing in. Commands and unsupported messages do not consume turns. The eleventh question gets a reset notice. A linked account without Full or a grant uses the same guest history and allowance as before linking. Paid history stays separate.
+
+The webhook derives a non-login key (`telegram:` plus a digest of the numeric sender ID) in the unique avatar principal email column. It creates no session, email address, subscription or link. Admin summaries hide the internal key and retain the Telegram identity. The existing atomic reservation uses a date key encoded at UTC midnight for the Prague calendar date. Failed generation releases usage via the existing finish operation. No new schema or webhook registration is required for an already active bot.
 
 Configure a bot dedicated to this avatar. Do not reuse a bot serving another product. Required server-only values:
 

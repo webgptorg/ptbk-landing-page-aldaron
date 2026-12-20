@@ -9,6 +9,7 @@ import { messageAttachmentSchema, type MessageChatAttachment } from '@/lib/messa
 import type { MessageChatTurn } from '@/lib/messages/messageTypes';
 import { SITE_AGENT_EMBEDS } from '@/lib/site-agents/registry';
 import { createPavolAvatarContext, pavolAvatarInstructions } from '@/lib/site-agents/pavolAvatarContext';
+import { telegramDayKey, telegramGuestKey, TELEGRAM_DAILY_LIMIT } from './telegramGuest';
 import { getAvatarAccess } from './access';
 import type { AvatarPrincipal } from './auth';
 import { getAvatarDatabase } from './database';
@@ -66,13 +67,20 @@ export async function loadAvatarConversation(principal: AvatarPrincipal, id: str
     return [...(result.data??[])].reverse() as AvatarTurnRow[];
 }
 /** One account/allowance across web and connections; provider calls never run inside a database transaction. */
-export async function askAvatar(principal: AvatarPrincipal, question: AvatarQuestion): Promise<{reply:string;conversationId:string}> {
+export async function askAvatar(principal: AvatarPrincipal, question: AvatarQuestion): Promise<{reply:string;conversationId:string;firstGuestTurn?:boolean}> {
     const parsed = inputSchema.safeParse(question);
     if (!parsed.success) throw new AvatarServiceError('Zkontroluj otázku a přílohy. Otázka může mít nejvýše 4 000 znaků.',400);
     const input = parsed.data, db = getAvatarDatabase();
-    const access = await getAvatarAccess(principal);
+    const guest = principal.email.startsWith('telegram:');
+    if (guest && (input.channel !== 'telegram' || !question.telegramUserId || question.quotaExempt ||
+        input.attachments.length || principal.email !== telegramGuestKey(question.telegramUserId))) {
+        throw new AvatarServiceError('Neplatná identita hosta.',403);
+    }
+    const access = guest
+        ? { plan: 'free', periodStart: telegramDayKey(), limit: TELEGRAM_DAILY_LIMIT }
+        : await getAvatarAccess(principal);
     if (question.quotaExempt && input.channel !== 'telegram') throw new AvatarServiceError('Neomezený přístup platí jen pro Telegram.',403);
-    if (input.channel !== 'web' && access.plan !== 'full' && !question.quotaExempt) throw new AvatarServiceError('Pro připojení je potřeba aktivní Full předplatné.',403);
+    if (!guest && input.channel !== 'web' && access.plan !== 'full' && !question.quotaExempt) throw new AvatarServiceError('Pro připojení je potřeba aktivní Full předplatné.',403);
     const conversationId = input.conversationId ?? randomUUID(), requestId = input.requestId ?? randomUUID();
     let files: Awaited<ReturnType<typeof resolveChatAttachments>>['files'] = [];
     let attachments = input.attachments;
@@ -95,6 +103,9 @@ export async function askAvatar(principal: AvatarPrincipal, question: AvatarQues
             p_telegram_user_id: input.channel === 'telegram' ? question.telegramUserId ?? null : null, p_quota_exempt: question.quotaExempt === true });
     if (reserved.error) {
         const message = reserved.error.message ?? '';
+        if (guest && message.includes('avatar_quota_exceeded')) {
+            throw new AvatarServiceError(`Dnes už jste využili všech ${TELEGRAM_DAILY_LIMIT} zpráv zdarma. Pokračovat můžete po půlnoci pražského času nebo s tarifem Full na pavolhejny.cz/avatar.`,429);
+        }
         if (message.includes('avatar_quota_exceeded')) throw new AvatarServiceError('Zahrnutou spotřebu pro toto období máš vyčerpanou. Další poplatky automaticky neúčtujeme.',429);
         if (message.includes('avatar_grant_missing')) throw new AvatarServiceError('Neomezený přístup přes Telegram už není aktivní.',403);
         if (message.includes('avatar_conversation_forbidden')) throw new AvatarServiceError('Chat jsme nenašli.',404);
@@ -129,7 +140,7 @@ export async function askAvatar(principal: AvatarPrincipal, question: AvatarQues
         if(!reply.trim() || reply.length>48000) throw new AvatarServiceError('Odpověď se nepodařilo připravit.',502);
         const complete = await finish(reply.trim(),null);
         if(complete.error || complete.data!==true) throw new AvatarServiceError('Výsledek se nepodařilo uložit. Obnov prosím historii před dalším odesláním.',503);
-        return {reply:reply.trim(),conversationId};
+        return {reply:reply.trim(),conversationId, ...(guest ? { firstGuestTurn: history.length === 0 } : {})};
     } catch (failure) {
         const safe = failure instanceof AvatarServiceError?failure:new AvatarServiceError('Odpověď se nepodařilo připravit. Zkus to prosím později.',502);
         await finish(null,safe.message);

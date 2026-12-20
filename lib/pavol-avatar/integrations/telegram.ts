@@ -3,6 +3,7 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { getAvatarAccess } from '@/lib/pavol-avatar/access';
 import { getAvatarDatabase } from '@/lib/pavol-avatar/database';
+import { telegramGuestKey, TELEGRAM_DAILY_LIMIT } from '@/lib/pavol-avatar/telegramGuest';
 import { askAvatar } from '@/lib/pavol-avatar/service';
 import { hasAvatarTelegramGrant } from './channelGrants';
 import { AvatarIntegrationError, hashCredential, readIntegrationJson, readPrincipalById } from './credentials';
@@ -65,6 +66,15 @@ async function linkedPrincipal(telegramUserId: string) {
     if (error) throw error;
     return data ? readPrincipalById(data.user_id) : null;
 }
+async function guestPrincipal(userId: string) {
+    const db = getAvatarDatabase();
+    const email = telegramGuestKey(userId);
+    const inserted = await db.from('avatar_principals').upsert({ email }, { onConflict: 'email', ignoreDuplicates: true });
+    if (inserted.error) throw inserted.error;
+    const { data, error } = await db.from('avatar_principals').select('id,email').eq('email', email).single();
+    if (error || !data || data.email !== email) throw new Error('Telegram guest unavailable');
+    return { id: data.id as string, email };
+}
 async function answerTelegramText(userId: string, text: string, updateId: number, signal: AbortSignal): Promise<string> {
     const start = /^\/start(?:@[A-Za-z0-9_]+)?(?:\s+([A-Za-z0-9_-]{43}))?\s*$/.exec(text);
     if (start?.[1]) {
@@ -80,22 +90,30 @@ async function answerTelegramText(userId: string, text: string, updateId: number
     if (/^\/disconnect(?:@[A-Za-z0-9_]+)?\s*$/.test(text)) {
         const { error } = await getAvatarDatabase().rpc('avatar_disconnect_telegram_user', { p_telegram_user_id: userId });
         if (error) throw error;
-        return 'Telegram je odpojený. Předplatné zůstává beze změny. Nové připojení vytvoříte na pavolhejny.cz/avatar.';
+        return 'Telegram je odpojený. Můžete dál psát zdarma v denním limitu. Předplatné zůstává beze změny. Nové připojení vytvoříte na pavolhejny.cz/avatar.';
     }
     if (/^\/privacy(?:@[A-Za-z0-9_]+)?\s*$/.test(text)) return TELEGRAM_AI_DISCLOSURE + ' Zásady: pavolhejny.cz/avatar/legal';
-    const principal = await linkedPrincipal(userId);
-    if (!principal) return TELEGRAM_AI_DISCLOSURE + ' Nejdřív propojte Telegram se svým účtem na pavolhejny.cz/avatar. Propojení ověří váš přístup bez zadávání hesla do Telegramu.';
-    // Business limits and the unlimited grant are separate decisions: the avatar itself is the same in both.
-    const quotaExempt = await hasAvatarTelegramGrant(principal.id);
-    if (!quotaExempt && (await getAvatarAccess(principal)).plan !== 'full') return 'Přístup přes Telegram vyžaduje aktivní předplatné Full. Správu předplatného najdete na pavolhejny.cz/avatar.';
-    if (start || /^\/help(?:@[A-Za-z0-9_]+)?\s*$/.test(text)) return TELEGRAM_AI_DISCLOSURE + ' Napište textovou otázku k AI, agentům nebo specifikacím.' + (quotaExempt ? '' : ' Čerpání je společné s webem a MCP.') + ' /privacy zobrazí toto upozornění, /disconnect odpojí Telegram.';
+    const help = start || /^\/help(?:@[A-Za-z0-9_]+)?\s*$/.test(text);
+    if (!help && text.startsWith('/')) return 'Neznámý příkaz. Napište otázku nebo použijte /help.';
+    const linked = await linkedPrincipal(userId);
+    const quotaExempt = linked ? await hasAvatarTelegramGrant(linked.id) : false;
+    const account = linked && (quotaExempt || (await getAvatarAccess(linked)).plan === 'full') ? linked : null;
+    if (help) {
+        const allowance = !account
+            ? ` Každý den máte ${TELEGRAM_DAILY_LIMIT} zpráv zdarma bez přihlášení nebo propojení účtu.`
+            : quotaExempt ? '' : ' Čerpání je společné s webem a MCP.';
+        return TELEGRAM_AI_DISCLOSURE + allowance + ' Napište mi rovnou otázku. /privacy zobrazí zásady ochrany soukromí.' +
+            (linked ? ' /disconnect odpojí Telegram.' : '');
+    }
     if (text.length > 4000) return 'Otázka je příliš dlouhá. Zkraťte ji prosím na 4 000 znaků, nebo použijte webového avatara.';
+    const principal = account ?? await guestPrincipal(userId);
     try {
-        return (await askAvatar(principal, {
+        const { reply: answer, firstGuestTurn } = await askAvatar(principal, {
             prompt: text, channel: 'telegram', language: 'cs', signal, telegramUserId: userId, quotaExempt,
             conversationId: telegramRequestUuid('conversation:' + principal.id + ':' + userId),
             requestId: telegramRequestUuid('update:' + updateId),
-        })).reply;
+        });
+        return !account && answer && firstGuestTurn ? TELEGRAM_AI_DISCLOSURE + '\n\n' + answer : answer;
     } catch (error) {
         if (error instanceof Error && 'status' in error && typeof error.status === 'number' && error.status >= 400 && error.status < 500) return error.message;
         return 'Odpověď teď není dostupná. Zkuste otázku později nebo otevřete pavolhejny.cz/avatar.';
