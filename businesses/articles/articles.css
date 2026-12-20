@@ -101,6 +101,13 @@
 .article-prose code { border-radius: .3rem; padding: .12em .3em; background: var(--article-soft); font-size: .82em; }
 .article-prose pre { padding: 1.4rem; margin-block: 2rem; border-radius: .7rem; background: var(--article-ink); color: #f3f6fa; font-size: .85rem; line-height: 1.8; overflow-x: auto; }
 .article-prose pre code { padding: 0; border-radius: 0; background: transparent; font-size: inherit; }
+.article-prompt-block { margin-block: 2rem; min-width: 0; border-radius: .7rem; background: var(--article-ink); color: #f3f6fa; }
+.article-prompt-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; padding: .8rem 1rem 0; font-size: .78rem; }
+.article-prompt-actions button { padding: .45rem .8rem; border: 1px solid #ffffff55; border-radius: .4rem; color: inherit; background: #ffffff12; cursor: pointer; font: inherit; }
+.article-prompt-actions button:hover { background: #ffffff26; }
+.article-prompt-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.article-prose .article-prompt-block > pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.article-prose .article-prompt-block > pre > code { white-space: inherit; overflow-wrap: inherit; }
 .article-book-example { position: relative; margin-block: 2rem; }
 .article-prose .article-book-example > pre {
     margin: 0;
