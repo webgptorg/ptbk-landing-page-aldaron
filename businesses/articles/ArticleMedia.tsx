@@ -12,7 +12,7 @@ function focusVideoFrame(frame: HTMLIFrameElement | null) {
     frame?.focus({ preventScroll: true });
 }
 
-/** The article stays server-rendered. Only the preview and a requested external player need JavaScript. */
+/** The article stays server-rendered. Media previews, external players and prompt copying use JavaScript. */
 export function ArticleMedia({ language, children }: { readonly language: ArticleLanguage; readonly children: ReactNode }) {
     const dialog = useRef<HTMLDialogElement>(null);
     const imageTrigger = useRef<HTMLAnchorElement | null>(null);
@@ -24,6 +24,27 @@ export function ArticleMedia({ language, children }: { readonly language: Articl
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const target = event.target;
         if (!(target instanceof Element)) return;
+        const copyButton = target.closest<HTMLButtonElement>('button[data-article-copy-prompt]');
+        if (copyButton) {
+            event.preventDefault();
+            const block = copyButton.closest('.article-prompt-block');
+            const code = block?.querySelector('pre code');
+            const status = block?.querySelector('[data-article-copy-status]');
+            if (!code || !status) return;
+            const fallback = () => {
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                selection?.removeAllRanges();
+                selection?.addRange(range);
+                status.textContent = cs ? 'Text vybrán. Zkopírujte jej ručně.' : 'Text selected. Copy it manually.';
+            };
+            if (!navigator.clipboard?.writeText) { fallback(); return; }
+            navigator.clipboard.writeText(code.textContent ?? '').then(() => {
+                status.textContent = cs ? 'Zkopírováno' : 'Copied';
+            }, fallback);
+            return;
+        }
         const link = target.closest<HTMLAnchorElement>('a[data-article-image], a[data-article-youtube]');
         if (!link) return;
         const youtube = link.dataset.articleYoutube;
