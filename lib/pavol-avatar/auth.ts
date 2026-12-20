@@ -35,6 +35,7 @@ export async function getAvatarPrincipal(request: Request): Promise<AvatarPrinci
 export async function createAvatarSession(request: Request, response: NextResponse, email: string): Promise<AvatarPrincipal> {
     const db = getAvatarDatabase();
     const normalized = email.trim().toLowerCase();
+    if (normalized.startsWith('telegram:')) throw new AvatarError('Neplatný přihlašovací e-mail.', 403);
     const inserted = await db.from('avatar_principals').upsert({ email: normalized }, { onConflict: 'email', ignoreDuplicates: true });
     if (inserted.error) throw new AvatarError('Účet avatara se nepodařilo připravit.');
     const selected = await db.from('avatar_principals').select('id,email').eq('email', normalized).single();

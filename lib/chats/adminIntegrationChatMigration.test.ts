@@ -74,6 +74,17 @@ it('lists Telegram and MCP threads by channel, keeps quotas for everybody withou
         ]);
         expect((await db.query("SELECT count(*) FILTER (WHERE quota_exempt)::int AS exempt FROM admin_chat_turns WHERE chat_key=$1", [`avatar-telegram:${ownerTelegram}`])).rows)
             .toEqual([{ exempt: 4 }]);
+        // Anonymous Telegram uses the same atomic reservation with its own principal and daily period.
+        const guest = randomUUID(), thread = randomUUID(), update = randomUUID();
+        await db.query('INSERT INTO avatar_principals(id,email) VALUES ($1,$2)', [guest, 'telegram:' + 'b'.repeat(64)]);
+        const reserve = (request = randomUUID() as string) => begin(guest, thread, request, 'telegram', '9988', false, 10);
+        const initial = await reserve(update);
+        expect((await reserve(update)).isNew).toBe(false);
+        for (let i = 1; i < 10; i++) await reserve();
+        await expect(reserve()).rejects.toThrow(/avatar_quota_exceeded/);
+        await db.query("SELECT avatar_finish_chat_turn($1,NULL,'Provider outage',NULL,0,0)", [initial.turn.id]);
+        await reserve();
+        expect(await usage(guest)).toBe(10);
         await db.exec('RESET ROLE');
         for (const role of ['anon', 'authenticated']) {
             await db.exec(`SET ROLE ${role}`);

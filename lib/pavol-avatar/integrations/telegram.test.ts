@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({ database: vi.fn(), rpc: vi.fn(), ask: vi.fn(),
 vi.mock('@/lib/pavol-avatar/database', () => ({ getAvatarDatabase: mocks.database }));
 vi.mock('@/lib/pavol-avatar/service', () => ({ askAvatar: mocks.ask }));
 vi.mock('@/lib/pavol-avatar/access', () => ({ getAvatarAccess: mocks.access }));
+import { telegramGuestKey, telegramDayKey } from '../telegramGuest';
 import { handleAvatarTelegramWebhook } from './telegram';
 const secret = 's'.repeat(32);
 function update(message: Record<string, unknown>, token: string | null = secret) {
@@ -82,7 +83,11 @@ describe('Pavol Avatar Telegram access and history', () => {
             const chain: Record<string, unknown> = {};
             for (const name of ['select', 'eq', 'is', 'update']) chain[name] = vi.fn((value?: unknown) => { if (name === 'update') sent.push(value); return chain; });
             chain.maybeSingle = vi.fn().mockResolvedValue({ data: rows[table] ?? null, error: null });
-            chain.single = vi.fn().mockResolvedValue({ data: { update_id: 123 }, error: null });
+            let guestKey = '';
+            chain.upsert = vi.fn().mockResolvedValue({ error: null });
+            chain.eq = vi.fn((column, value) => { if (column === 'email') guestKey = value; return chain; });
+            chain.single = vi.fn(async () => ({ data: table === 'avatar_principals'
+                ? { id: 'guest-id', email: guestKey } : { update_id: 123 }, error: null }));
             chain.then = (resolve: (value: { error: null }) => unknown) => Promise.resolve({ error: null }).then(resolve);
             return chain;
         });
@@ -102,6 +107,28 @@ describe('Pavol Avatar Telegram access and history', () => {
         expect(mocks.ask).not.toHaveBeenCalled();
     });
 
+    it('uses Prague calendar days across winter and summer', () => {
+        expect(telegramDayKey(new Date('2026-12-20T22:59Z'))).toContain('2026-12-20');
+        expect(telegramDayKey(new Date('2026-12-20T23:00Z'))).toContain('2026-12-21');
+        expect(telegramDayKey(new Date('2026-06-20T22:00Z'))).toContain('2026-06-21');
+    });
+
+    it('answers directly without login and keeps commands outside usage', async () => {
+        databaseWith({}, false);
+        for (const command of ['/start', '/help', '/privacy', '/start broken', '/disconnect']) {
+            await handleAvatarTelegramWebhook(message(command));
+        }
+        expect(replies()[0]).toContain('10 zpráv zdarma bez přihlášení');
+        expect(mocks.ask).not.toHaveBeenCalled();
+        mocks.ask.mockResolvedValue({ reply: 'Odpověď', firstGuestTurn: true });
+        await handleAvatarTelegramWebhook(message('Otázka'));
+        expect(mocks.ask).toHaveBeenCalledWith({ id: 'guest-id', email: telegramGuestKey('777') },
+            expect.objectContaining({ telegramUserId: '777', quotaExempt: false }));
+        expect(mocks.access).not.toHaveBeenCalled();
+        expect(replies().at(-1)).toMatch(/AI avatar[\s\S]*Odpověď/);
+        expect(telegramGuestKey('777')).not.toBe(telegramGuestKey('778'));
+    });
+
     it('gives an explicitly granted account the full avatar without the paid plan and records its Telegram identity', async () => {
         databaseWith({ pavol_avatar_telegram_links: { user_id: principalId }, avatar_principals: { id: principalId, email: 'owner@example.test' } }, true);
         mocks.ask.mockResolvedValue({ reply: 'x'.repeat(9000), conversationId: 'c' });
@@ -114,16 +141,18 @@ describe('Pavol Avatar Telegram access and history', () => {
         expect(replies().map((text) => text.length)).toEqual([3900, 3900, 1200]);
     });
 
-    it('keeps the paid requirement for linked accounts without a grant, and separates each user\'s thread', async () => {
+    it('uses isolated guest history until a linked account has Full, and separates each user\'s thread', async () => {
         databaseWith({ pavol_avatar_telegram_links: { user_id: principalId }, avatar_principals: { id: principalId, email: 'member@example.test' } }, false);
         mocks.access.mockResolvedValue({ plan: 'free' });
         await handleAvatarTelegramWebhook(message('Otázka'));
-        expect(mocks.ask).not.toHaveBeenCalled();
-        expect(replies()[0]).toContain('vyžaduje aktivní předplatné Full');
+        expect(mocks.ask.mock.calls[0][0].email).toBe(telegramGuestKey('777'));
+        const guestThread = mocks.ask.mock.calls[0][1].conversationId;
+        mocks.ask.mockClear();
         mocks.access.mockResolvedValue({ plan: 'full' });
         mocks.ask.mockResolvedValue({ reply: 'Odpověď', conversationId: 'c' });
         await handleAvatarTelegramWebhook(message('Otázka'));
         const first = mocks.ask.mock.calls[0][1];
+        expect(first.conversationId).not.toBe(guestThread);
         expect(first).toMatchObject({ quotaExempt: false });
         await handleAvatarTelegramWebhook(update({ from: { id: 778 }, chat: { id: 778, type: 'private' }, text: 'Otázka' }));
         expect(mocks.ask.mock.calls[1][1].conversationId).not.toBe(first.conversationId);

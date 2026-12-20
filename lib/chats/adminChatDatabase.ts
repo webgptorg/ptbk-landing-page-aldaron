@@ -27,7 +27,7 @@ const turnColumns = 'id,request_id,question,introduction,reply,status,error_mess
 
 const mapSummary = (row: SummaryRow): AdminChatSummary => ({
     key: row.chat_key, conversationId: row.conversation_id, messageId: row.message_id, messageTitle: row.message_title,
-    source: row.source, channel: row.channel, externalIdentity: row.external_identity, language: row.language, accountEmail: row.account_email, agentId: row.agent_id,
+    source: row.source, channel: row.channel, externalIdentity: row.external_identity, language: row.language, accountEmail: row.account_email?.startsWith('telegram:') ? null : row.account_email, agentId: row.agent_id,
     agentIds: row.agent_ids, legacyAttribution: row.legacy_attribution, browserIds: row.browser_ids,
     startedAt: row.started_at, lastActivityAt: row.last_activity_at, turnCount: row.turn_count,
     failedCount: row.failed_count, pendingCount: row.pending_count, preview: row.preview,
