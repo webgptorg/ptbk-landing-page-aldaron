@@ -1,4 +1,5 @@
 import 'server-only';
+import { getAvatarOrigin } from '@/lib/pavol-avatar/config';
 import { createHash, randomBytes } from 'node:crypto';
 import { getAvatarDatabase } from '@/lib/pavol-avatar/database';
 import type { AvatarPrincipal } from '@/lib/pavol-avatar/auth';
@@ -17,11 +18,17 @@ export const createConnectorToken = () => 'pavol_' + randomBytes(32).toString('b
 
 export async function readConnectorPrincipal(request: Request): Promise<AvatarPrincipal | null> {
     const header = request.headers.get('authorization') ?? '';
-    const match = /^Bearer (pavol_[A-Za-z0-9_-]{43})$/.exec(header);
+    const match = /^Bearer ((?:pavol_|phcg_)[A-Za-z0-9_-]{43})$/.exec(header);
     if (!match) return null;
     const database = getAvatarDatabase();
-    const { data, error } = await database.from('pavol_avatar_tokens').select('user_id')
-        .eq('token_hash', hashCredential(match[1])).is('revoked_at', null).maybeSingle();
+    let query = database.from('pavol_avatar_tokens').select('user_id')
+        .eq('token_hash', hashCredential(match[1])).is('revoked_at', null);
+    if (match[1].startsWith('phcg_')) {
+        if (new URL(request.url).pathname !== '/api/pavol-avatar/mcp' ||
+            getAvatarOrigin(request) !== 'https://www.pavolhejny.com') return null;
+        query = query.gt('created_at', new Date(Date.now() - 30 * 86400000).toISOString());
+    }
+    const { data, error } = await query.maybeSingle();
     if (error) throw new AvatarIntegrationError('Připojení teď není dostupné.', 503);
     if (!data) return null;
     return readPrincipalById(data.user_id);
