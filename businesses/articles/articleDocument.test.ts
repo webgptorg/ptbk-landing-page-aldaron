@@ -55,6 +55,21 @@ describe('article document rendering and narration word identity', () => {
         expect(renderArticleDocument('`book`', '', '', undefined, { bookExamples: true }).hasBookExamples).toBe(false);
     });
 
+    it('renders copyable prompt fences with localized controls and the original narrated words', () => {
+        const source = 'Úvod.\n\n```prompt\nZeptej se <mě>.\n\nPak pracuj.\n```\n\n```ts\nconst x = 1;\n```';
+        const plain = renderArticleDocument(source, '', '');
+        const cs = renderArticleDocument(source, '', '', undefined, { mediaLanguage: 'cs' });
+        const en = renderArticleDocument(source, '', '', undefined, { mediaLanguage: 'en' });
+        expect(cs.html).toContain('class="article-prompt-block"');
+        expect(cs.html).toContain('data-article-copy-prompt>Kopírovat prompt</button>');
+        expect(en.html).toContain('data-article-copy-prompt>Copy prompt</button>');
+        expect(cs.html).toContain('&lt;mě&gt;');
+        expect(cs.html.match(/data-article-copy-prompt/g)).toHaveLength(1);
+        expect(cs.html).toContain('<pre><code class="language-ts">');
+        expect(cs.words).toEqual(plain.words);
+        expect(en.words).toEqual(plain.words);
+    });
+
     it('escapes technical notation without changing the readable text', () => {
         const result = renderArticleDocument('`<value> & item`\n\nA & B.', '', '');
         expect(result.html).toContain('&lt;value&gt;');
