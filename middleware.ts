@@ -34,6 +34,11 @@ function createPublicDomainRedirectResponse(request: NextRequest, publicDomainRo
 }
 
 export async function middleware(request: NextRequest) {
+    // Protocol discovery must bypass page localization and domain rewrites.
+    if (['/.well-known/oauth-protected-resource/api/pavol-avatar/mcp',
+         '/.well-known/oauth-authorization-server/api/pavol-avatar/oauth'].includes(request.nextUrl.pathname)) {
+        return NextResponse.next();
+    }
     const requestHostname = getPublicRequestHostname(request.headers, request.nextUrl.hostname);
     const requestHeaders = new Headers(request.headers);
     // Never accept a client-supplied scope header. Preserve the original host across Next's internal rewrites.

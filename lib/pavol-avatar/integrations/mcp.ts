@@ -58,7 +58,9 @@ export async function handleAvatarMcpRequest(request: Request): Promise<Response
         }
         const principal = await readConnectorPrincipal(request);
         if (!principal) return Response.json({ error: 'A valid Pavol Avatar connector token is required.' }, {
-            status: 401, headers: { ...privateHeaders, 'WWW-Authenticate': 'Bearer realm="pavol-avatar"' },
+            status: 401, headers: { ...privateHeaders, 'WWW-Authenticate': getAvatarOrigin(request) === 'https://www.pavolhejny.com'
+                ? 'Bearer realm="pavol-avatar", resource_metadata="https://www.pavolhejny.com/.well-known/oauth-protected-resource/api/pavol-avatar/mcp", scope="avatar.consult"'
+                : 'Bearer realm="pavol-avatar"' },
         });
         if ((await getAvatarAccess(principal)).plan !== 'full') throw new AvatarIntegrationError('MCP přístup vyžaduje aktivní předplatné Full.', 403);
         const response = await createPavolMcpHandler(principal, request.signal).fetch(request);
