@@ -53,9 +53,23 @@ export function renderArticleCover(title: string, perex: string) {
     return { titleHtml, perexHtml, words };
 }
 
+/** Optional authored article-specific primary CTA. A malformed directive is ignored. */
+export function getArticleCta(markdown: string): { label: string; href: string; download: boolean } | undefined {
+    const directive = markdown.trimStart().match(/^<!-- article-cta: (.+) -->\r?\n/);
+    if (!directive) return;
+    try {
+        const { label, href, download } = JSON.parse(directive[1]);
+        if (typeof label !== 'string' || !label.trim() || label.length > 120 || typeof href !== 'string' || /[\s\\]/.test(href)) return;
+        const local = href.startsWith('/') && !href.startsWith('//');
+        const url = new URL(href, 'https://article.invalid');
+        if (local ? url.origin !== 'https://article.invalid' : url.protocol !== 'https:' || !href.startsWith('https://') || Boolean(url.username || url.password)) return;
+        return { label: label.trim(), href, download: local && download === true };
+    } catch { return; }
+}
+
 /** Strip duplicated cover copy only when it is the article's actual authored title/perex. */
 export function getArticleBody(markdown: string, title: string, perex: string): string {
-    let body = markdown.trim();
+    let body = markdown.trim().replace(/^<!-- article-cta: .+ -->\r?\n/, '').trimStart();
     const firstHeading = body.match(/^# (.+)\r?\n/);
     if (firstHeading?.[1].trim() === title.trim()) body = body.slice(firstHeading[0].length).trimStart();
     const firstParagraph = body.split(/\r?\n\s*\r?\n/)[0];

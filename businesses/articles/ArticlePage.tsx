@@ -13,7 +13,7 @@ import { ArticleMedia } from './ArticleMedia';
 import { ArticleRssLink } from './ArticleRssLink';
 import { ArticleTracking } from './ArticleTracking';
 import { AnchoringExplorer } from './AnchoringExplorer';
-import { renderArticleCover, renderArticleDocument } from './articleDocument';
+import { getArticleCta, renderArticleCover, renderArticleDocument } from './articleDocument';
 import './articles.css';
 
 export function ArticlePage({ article, publication, community }: {
@@ -22,6 +22,7 @@ export function ArticlePage({ article, publication, community }: {
     readonly community?: { readonly id: CommunityId; readonly indexPath: string; readonly articlePath: string };
 }) {
     const cs = article.language === 'cs';
+    const cta = getArticleCta(article.markdown);
     const document = renderArticleDocument(
         article.markdown, article.title, article.perex,
         article.managed ? undefined : getArticleAssetUrl(article.id, ''), { bookExamples: true, mediaLanguage: article.language },
@@ -68,7 +69,7 @@ export function ArticlePage({ article, publication, community }: {
                         <h1 dangerouslySetInnerHTML={{ __html: cover.titleHtml }} />
                         <p className="article-perex" dangerouslySetInnerHTML={{ __html: cover.perexHtml }} />
                         <div className="article-byline"><Image src={article.author.photoUrl} width={46} height={46} alt="" /><div><a href={article.author.domains[article.language] ?? article.canonicalUrl}>{article.author.name}</a><span>{readingMinutes} {cs ? 'min čtení' : 'min read'}</span></div></div>
-                        <div className="article-hero-actions"><ArticleAudioButton article={playableArticle} href={articlePath} publication={publication} />{article.pdfUrl && <a href={article.pdfUrl} download className="article-button"><Download size={17} aria-hidden="true" />{cs ? 'Stáhnout PDF' : 'Download PDF'}</a>}<a className="article-text-link" href="#article-contents"><List size={17} aria-hidden="true" />{cs ? 'Obsah článku' : 'Contents'}</a></div>
+                        <div className="article-hero-actions">{cta && <a className="article-button article-button-primary" href={cta.href} download={cta.download || undefined}>{cta.download ? <Download size={17} aria-hidden="true" /> : <ArrowUpRight size={17} aria-hidden="true" />}{cta.label}</a>}<ArticleAudioButton article={playableArticle} href={articlePath} publication={publication} secondary={Boolean(cta)} />{article.pdfUrl && <a href={article.pdfUrl} download className="article-button"><Download size={17} aria-hidden="true" />{cs ? 'Stáhnout PDF' : 'Download PDF'}</a>}<a className="article-text-link" href="#article-contents"><List size={17} aria-hidden="true" />{cs ? 'Obsah článku' : 'Contents'}</a></div>
                         {!article.audio && !article.managed && <p className="article-audio-note">{cs ? 'Audio verze se připravuje.' : 'The audio edition is being prepared.'}</p>}
                     </header>
                     <div className="article-reading-layout article-container">

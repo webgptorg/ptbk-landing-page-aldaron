@@ -8,7 +8,7 @@ type PlayableArticle = Pick<Article, 'id' | 'title' | 'language' | 'coverImage' 
     readonly author: Pick<Article['author'], 'name' | 'photoUrl'>;
 };
 
-export function ArticleAudioButton({ article, href, publication, label: customLabel }: { readonly article: PlayableArticle; readonly href: string; readonly publication: ArticlePublication; readonly label?: string }) {
+export function ArticleAudioButton({ article, href, publication, label: customLabel, secondary = false }: { readonly article: PlayableArticle; readonly href: string; readonly publication: ArticlePublication; readonly label?: string; readonly secondary?: boolean }) {
     const player = useAudioPlayerControls();
     if (!article.audio) return null;
     const isCurrent = player.track?.id === article.id;
@@ -20,7 +20,7 @@ export function ArticleAudioButton({ article, href, publication, label: customLa
     return (
         <button
             type="button"
-            className="article-button article-button-primary"
+            className={secondary ? 'article-button' : 'article-button article-button-primary'}
             onClick={() => {
                 if (isCurrent) player.setIsPlaying(!player.isPlaying);
                 else player.playTrack({

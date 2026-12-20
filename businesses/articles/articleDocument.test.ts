@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { getArticleBody, renderArticleCover, renderArticleDocument } from './articleDocument';
+import { getArticleCta, getArticleBody, renderArticleCover, renderArticleDocument } from './articleDocument';
+
+describe('optional article CTA', () => {
+    it('parses safe optional CTAs without changing visible or spoken text', () => {
+        const plain = 'První odstavec.';
+        const source = '<!-- article-cta: {"label":"Stáhnout","href":"/downloads/prompt.zip","download":true} -->\n\n' + plain;
+        expect(getArticleCta(source)).toEqual({ label: 'Stáhnout', href: '/downloads/prompt.zip', download: true });
+        expect(getArticleBody(source, '', '')).toEqual(plain);
+        expect(renderArticleDocument(source, '', '').words).toEqual(renderArticleDocument(plain, '', '').words);
+        expect(getArticleCta(plain)).toBeUndefined();
+        for (const href of ['javascript:alert(1)', '//evil.example', '/\\\\evil.example', 'https://user:pass@example.com/']) {
+            expect(getArticleCta('<!-- article-cta: ' + JSON.stringify({ label: 'Go', href }) + ' -->\n')).toBeUndefined();
+        }
+    });
+});
 
 describe('article document rendering and narration word identity', () => {
     it('gives cover copy escaped, stable IDs without renumbering body words', () => {
