@@ -105,3 +105,27 @@ it('recognizes the www host even when domain routing strips the prefix', async (
     expect((await discovery(forwarded).json()).issuer).toBe(issuer);
     expect(discovery(new Request('https://pavolhejny.com' + path)).status).toBe(404);
 });
+
+it('supports the dashboard CIMD pair without resource and binds grants to that pair', async () => {
+    const client_id = 'https://chatgpt.com/oauth/-BSm7jE_Q7H2/client.json';
+    const redirect_uri = 'https://chatgpt.com/connector/oauth/-BSm7jE_Q7H2';
+    vi.stubGlobal('fetch', async () => Response.json({
+        client_id, redirect_uris:[redirect_uri], token_endpoint_auth_methods_supported:['none'],
+    }));
+    const target = new URL(url);
+    target.searchParams.set('client_id', client_id);
+    target.searchParams.delete('resource');
+    expect((await authorize(new Request(target))).status).toBe(400);
+    target.searchParams.set('redirect_uri', redirect_uri);
+    const html = await (await authorize(new Request(target))).text();
+    const choice = html.match(/value="([a-f0-9]{64})"/)?.[1] ?? '';
+    const grant = await authorize(new Request(target,{method:'POST',headers:{origin},body:new URLSearchParams({choice})}));
+    const callback = new URL(grant.headers.get('location')!);
+    expect(callback.origin + callback.pathname).toBe(redirect_uri);
+    const code = callback.searchParams.get('code')!;
+    expect((await redeem(code)).status).toBe(400);
+    const body = new URLSearchParams({ code, client_id, redirect_uri, code_verifier:verifier, grant_type:'authorization_code' });
+    expect((await exchange(new Request(issuer + '/token', { method:'POST', body }))).status).toBe(200);
+    target.searchParams.set('resource', origin + '/other');
+    expect((await authorize(new Request(target))).status).toBe(400);
+});

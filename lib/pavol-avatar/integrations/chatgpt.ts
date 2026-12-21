@@ -11,6 +11,8 @@ const issuer = origin + '/api/pavol-avatar/oauth';
 const resource = origin + '/api/pavol-avatar/mcp';
 const client = 'https://chatgpt.com/oauth/client.json';
 const redirect = 'https://chatgpt.com/connector_platform_oauth_redirect';
+const portalClient = 'https://chatgpt.com/oauth/-BSm7jE_Q7H2/client.json';
+const portalRedirect = 'https://chatgpt.com/connector/oauth/-BSm7jE_Q7H2';
 const scope = 'avatar.consult';
 const lifetime = 30 * 86400;
 const headers = { ...privateHeaders, 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY',
@@ -38,14 +40,17 @@ export function discovery(request: Request) {
 
 function valid(p: URLSearchParams) {
     return [...p.keys()].every(key => p.getAll(key).length === 1) &&
-        p.get('client_id') === client && p.get('redirect_uri') === redirect &&
-        p.get('resource') === resource && (p.get('scope') ?? scope) === scope;
+        (p.get('scope') ?? scope) === scope &&
+        ((p.get('client_id') === client && p.get('redirect_uri') === redirect && p.get('resource') === resource) ||
+        // This portal client is dedicated to our single MCP resource. Reject any other audience.
+        (p.get('client_id') === portalClient && p.get('redirect_uri') === portalRedirect &&
+            (p.get('resource') ?? resource) === resource));
 }
 function page(content: string) {
     return new Response('<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pavol Hejný AI · ChatGPT</title><main><h1>Pavol Hejný AI × ChatGPT</h1>' + content + '</main></html>',
         { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
 }
-function callback(state: string, values: Record<string,string>) {
+function callback(redirect: string, state: string, values: Record<string,string>) {
     const url = new URL(redirect);
     url.search = new URLSearchParams({ state, iss: issuer, ...values }).toString();
     return new Response(null, { status: 303, headers: { ...headers, Location: url.href } });
@@ -65,8 +70,8 @@ async function form(request: Request) {
     return new URLSearchParams(Buffer.concat(chunks).toString());
 }
 
-// Only this pinned public client and redirect are supported. Never fetch a user-supplied URL.
-async function verifyClient() {
+// Only the two pinned client/redirect pairs are supported. Never fetch a user-supplied URL.
+async function verifyClient(client: string, redirect: string) {
     const response = await fetch(client, { redirect: 'error', signal: AbortSignal.timeout(5000) });
     if (!response.ok) return false;
     const doc = await response.json();
@@ -83,20 +88,22 @@ export async function authorize(request: Request) {
         const challenge = p.get('code_challenge');
         if (!valid(p) || p.get('response_type') !== 'code' || !state || state.length > 4096 ||
             p.get('code_challenge_method') !== 'S256' || !challenge || !/^[\w-]{43}$/.test(challenge)) return fail();
+        const clientId = p.get('client_id')!;
+        const callbackUrl = clientId === portalClient ? portalRedirect : redirect;
         const choice = post ? (await form(request))?.get('choice') : null;
-        if (choice === 'deny') return callback(state, { error: 'access_denied' });
+        if (choice === 'deny') return callback(callbackUrl, state, { error: 'access_denied' });
         const user = await getAvatarPrincipal(request);
         if (!user || (await getAvatarAccess(user)).plan !== 'full') {
             return page('<p>Potřebujete aktivní tarif Agent. <a href="/avatar" target="_blank" rel="noopener">Přihlaste se na webu avatara</a> a poté se vraťte a obnovte tuto stránku.</p>');
         }
-        const identity = hashCredential(user.id + ':' + state + ':' + challenge);
+        const identity = hashCredential(clientId + ':' + user.id + ':' + state + ':' + challenge);
         if (!post) {
             const email = user.email.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
             return page('<p>Účet ' + email + '</p><p>ChatGPT bude moci posílat dotazy avatarovi a číst jeho odpovědi. Konzultace se ukládají do historie a čerpají společný limit webu, Telegramu a MCP. Přístup platí 30 dní. Odpojit ho můžete na stránce avatara.</p>' +
                 '<form method="post"><button name="choice" value="' + identity + '">Připojit ChatGPT</button> <button name="choice" value="deny">Zrušit</button></form>');
         }
         if (choice !== identity) return fail();
-        if (!await verifyClient()) return fail('invalid_client');
+        if (!await verifyClient(clientId, callbackUrl)) return fail('invalid_client');
         const db = getAvatarDatabase();
         const active = await db.from('pavol_avatar_tokens').select('id', { count:'exact', head:true })
             .eq('user_id', user.id).is('revoked_at', null);
@@ -104,10 +111,10 @@ export async function authorize(request: Request) {
         if ((active.count ?? 0) >= 20) return page('<p>Nejdřív odpojte některé připojení v účtu avatara.</p>');
         const code = randomBytes(32).toString('base64url');
         const { error } = await db.from('pavol_avatar_tokens').insert({
-            id: randomUUID(), label: 'ChatGPT · čeká na propojení', user_id: user.id, token_hash: hashCredential('code:' + code + ':' + challenge),
+            id: randomUUID(), label: 'ChatGPT · čeká na propojení', user_id: user.id, token_hash: hashCredential('code:' + p.get('client_id') + ':' + code + ':' + challenge),
         });
         if (error) throw error;
-        return callback(state, { code });
+        return callback(callbackUrl, state, { code });
     } catch (error) { return integrationError(error); }
 }
 
@@ -124,7 +131,7 @@ export async function exchange(request: Request) {
         // One conditional UPDATE consumes the code atomically, including concurrent retries.
         const { data, error } = await getAvatarDatabase().from('pavol_avatar_tokens')
             .update({ token_hash: hashCredential(token), label: 'ChatGPT' })
-            .eq('token_hash', hashCredential('code:' + code + ':' + challenge))
+            .eq('token_hash', hashCredential('code:' + p.get('client_id') + ':' + code + ':' + challenge))
             .gt('created_at', new Date(Date.now() - 120000).toISOString()).is('revoked_at', null)
             .select('id').maybeSingle();
         if (error) return fail('server_error', 503);
