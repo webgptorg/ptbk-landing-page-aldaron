@@ -48,18 +48,24 @@ describe('bilingual launch site', () => {
         }
         expect(examples[0].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
         const intro = page.querySelector('main section p')?.textContent;
-        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Předejte AI rutinu. Ne rozhodování.' : 'Delegate routine work to AI. Not decisions.');
-        expect(intro).toBe(locale === 'cs' ? 'Promptbook automatizuje firemní agendy ve vašem prostředí. Agenti průběžně sledují vaše systémy, vyřizují běžné úkoly a předávají vám důležitá rozhodnutí.' : 'Promptbook automates business workflows in your own environment. Agents continuously monitor your systems, handle routine tasks, and bring important decisions to you.');
+        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Váš vlastní AI tým.' : 'Your own AI team.');
+        expect(intro).toBe(locale === 'cs' ? 'Nasadíme vám tým agentů, který pracuje ve vašich systémech, na vaší infrastruktuře a pod vaší kontrolou.' : 'We deploy a team of agents that works in your systems, on your infrastructure, under your control.');
         expect(examples[1].textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
         expect(examples[2].textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
         expect(examples[3].querySelectorAll('[data-state]')).toHaveLength(3);
         expect(examples[8].textContent).toContain(locale === 'cs' ? 'Příspěvky k podcastu' : 'Turning podcast episodes into posts');
-        expect(page.querySelector('header a[href="#it"]')).not.toBeNull();
-        expect(page.querySelectorAll('details:not([open]) #it dt')).toHaveLength(4);
+        expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();
+        expect(page.querySelectorAll('#it dt')).toHaveLength(5);
+        const moreExamples = page.querySelector('details[data-testid="more-examples"]')!;
+        expect(moreExamples.hasAttribute('open')).toBe(false);
+        expect(moreExamples.querySelectorAll('details[name="automation-examples"]')).toHaveLength(5);
+        expect(page.querySelectorAll('#examples > details[name="automation-examples"]')).toHaveLength(4);
+        expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(1);
+        expect(page.querySelector(`main section:first-child a[href="/${locale}/licence"]`)?.textContent).toBe(locale === 'cs' ? 'Chci jen licenci' : 'I just want a licence');
         expect(page.querySelector(`#it a[href="/${locale}/bezpecnost"]`)).not.toBeNull();
         expect(page.querySelector('[data-promptbook-robot]')).not.toBeNull();
         const calls = page.querySelectorAll('main button[aria-haspopup="dialog"]');
-        const label = locale === 'cs' ? 'Domluvit 20ti minutový hovor' : 'Arrange a 20-minute call';
+        const label = locale === 'cs' ? 'Probrat automatizaci zdarma' : 'Discuss automation for free';
         expect(Array.from(calls, button => button.textContent)).toEqual([label]);
         expect(page.querySelector('main a[href="#discovery"]')).toBeNull();
         expect(page.querySelectorAll('main form')).toHaveLength(1);
@@ -85,8 +91,11 @@ describe('bilingual launch site', () => {
             expect(founder.querySelector('a[href^="mailto:"]')).not.toBeNull();
             expect(founder.querySelector('a[href^="tel:"]')).not.toBeNull();
         }
-        expect(Array.from(page.querySelectorAll('details:not([open]) #vs a'), a => a.getAttribute('href'))).toEqual([
-            `/${locale}/srovnani/make`, `/${locale}/srovnani/n8n`, `/${locale}/srovnani`,
+        expect(Array.from(page.querySelectorAll('#faq #vs a'), a => a.getAttribute('href'))).toEqual([`/${locale}/srovnani`]);
+        const comparisons = page.querySelector('footer nav[aria-label="Promptbook versus"]')!;
+        expect(Array.from(comparisons.querySelectorAll('a'), a => a.getAttribute('href'))).toEqual([
+            ...['openclaw', 'n8n', 'make', 'microsoft-copilot-studio', 'chatgpt'].map(slug => `/${locale}/srovnani/${slug}`),
+            `/${locale}/srovnani`,
         ]);
         if (locale === 'en') expect(remainingCzech(page.querySelector('main')!.textContent || '')).toEqual([]);
     });
