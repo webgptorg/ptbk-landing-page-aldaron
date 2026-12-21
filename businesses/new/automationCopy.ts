@@ -1,14 +1,15 @@
 export const automationCopy = {
     cs: {
         title: 'AI automatizace firemních procesů | Promptbook',
-        description: 'Promptbook pomocí AI vyřizuje opakovanou práci na pozadí. Vybereme s vámi jednu firemní agendu a nastavíme, co se provede automaticky a co schválíte vy.',
+        description: 'Nasadíme vám vlastní tým AI agentů, který pracuje ve vašich systémech, na vaší infrastruktuře a pod vaší kontrolou.',
         skip: 'Přejít na obsah',
-        heroTitle: 'Předejte AI rutinu.',
-        heroAccent: 'Ne rozhodování.',
-        heroBody: 'Promptbook automatizuje firemní agendy ve vašem prostředí. Agenti průběžně sledují vaše systémy, vyřizují běžné úkoly a předávají vám důležitá rozhodnutí.',
-        heroExample: 'Napojíme ho třeba na schránku s objednávkami. Úplné objednávky zapíše do systému. Když chybí adresa, připraví dotaz pro zákazníka a počká na vaše schválení.',
-        heroAction: 'Domluvit 20ti minutový hovor',
-        examplesTitle: 'Příklady agend',
+        heroTitle: 'Váš vlastní',
+        heroAccent: 'AI tým.',
+        heroBody: 'Nasadíme vám tým agentů, který pracuje ve vašich systémech, na vaší infrastruktuře a pod vaší kontrolou.',
+        heroAction: 'Probrat automatizaci zdarma',
+        licenceAction: 'Chci jen licenci',
+        examplesTitle: 'Příklady využití',
+        examplesMore: 'Další příklady',
         reviewLabel: 'Váš krok',
         examples: [
             {
@@ -116,23 +117,27 @@ export const automationCopy = {
             },
         ],
         it: {
-            link: 'Pro IT',
-            title: 'Pro IT · nasazení, přístupy a data',
+            title: 'Proč Promptbook?',
             points: [
-                ['Kde Promptbook běží', 'Na vašem počítači nebo serveru. Dokud je stroj dostupný a Promptbook běží, agenti pokračují v práci i po zavření chatu.'],
-                ['K čemu mají agenti přístup', 'Vy určíte účty a oprávnění. Agent může třeba číst objednávky z jedné schránky a připravit odpověď. Právo odesílat e-maily můžete ponechat jen svému týmu.'],
-                ['Kam putují data', 'Soubory a pravidla projektu máte u sebe. Můžete zvolit lokální model. Externí modely a připojené služby dostávají vstupy, které jim agent při práci odešle.'],
-                ['Jak ověřit výsledek', 'Na vzorku starších objednávek v testovacím prostředí ověříme, které agent zpracoval správně a které předal člověku. Postup dohledáte v záznamech úloh, změny souborů projektu v Gitu.'],
+                ['Pracuje ve vašich systémech', 'Agenti používají vaše stávající aplikace, včetně těch, pro které není dostupný konektor nebo API.'],
+                ['Běží u vás', 'Promptbook lze nasadit na váš počítač nebo server. Nemusíte kvůli tomu měnit firemní infrastrukturu.'],
+                ['Kontrola zůstává u vás', 'Určíte přístupy a pravidla. Když je třeba vašeho rozhodnutí, agent předá úkol ke schválení.'],
+                ['Vy si vybíráte AI', 'Můžete využít různé poskytovatele i lokální modely podle svých potřeb a možností nasazení.'],
+                ['Vaše projekty jsou přenositelné', 'Pracovní soubory projektu a definice agentů máte u sebe a verzujete je v Gitu.'],
             ],
-            more: 'Podrobnosti o architektuře a datech',
+            more: 'Data a bezpečnost',
         },
-        comparison: {
-            title: 'Promptbook vs. Make, n8n a další nástroje',
-            points: [
-                ['Objednávky ze stejného formuláře', 'Pokud stačí přenést položky do skladu a poslat potvrzení, můžete si oba kroky propojit v Make nebo n8n.'],
-                ['Objednávky z různých e-mailů a příloh', 'Ukážete nám pár skutečných objednávek. V Promptbooku nastavíme, kde hledat údaje, co zapsat automaticky a které nejasnosti vám předat.'],
+        faq: {
+            title: 'Časté dotazy',
+            questions: [
+                ['Jak spolupráce začíná?', 'Bezplatným 30minutovým hovorem. Potom můžeme společně posoudit vhodné procesy a navrhnout nasazení.'],
+                ['Musíme měnit stávající aplikace?', 'Ne nutně. Promptbook pracuje s vašimi systémy přes dostupná rozhraní nebo jejich uživatelské prostředí. Konkrétní možnosti ověříme před nasazením.'],
+                ['Kde budou naše data?', 'Projekt lze provozovat na vlastní infrastruktuře. Externím modelům a službám se předávají vstupy potřebné pro konkrétní úkol; můžete využít i lokální modely.'],
             ],
-            more: 'Porovnat firemní alternativy',
+            comparisonQuestion: 'V čem je Promptbook jiný než ostatní AI nástroje?',
+            comparisonAnswer: 'Spojuje tým samostatných agentů, práci ve stávajících systémech, vlastní provoz a přenositelné projekty. Pomůžeme vám s jejich nasazením.',
+            comparisonLink: 'Porovnat s dalšími nástroji',
+            more: 'Všechny časté dotazy',
         },
         references: {
             title: 'Reference',
@@ -168,7 +173,7 @@ export const automationCopy = {
             intro: 'S Jiřím spočítáte, jestli se vám automatizace vyplatí. S Pavolem projdete, jak ji napojit na vaše systémy.',
         },
         form: {
-            description: 'Během 20 minut společně zjistíme, které procesy by za vás mohla převzít AI.',
+            description: 'Během bezplatného 30minutového hovoru společně zjistíme, které procesy by za vás mohla převzít AI.',
             agenda: 'Co ve firmě pořád děláte ručně?',
             options: [
                 {
@@ -222,7 +227,7 @@ export const automationCopy = {
             submitting: 'Odesílám…',
             successTitle: 'Děkujeme za zájem o hovor',
             successDetails: 'Ozveme se vám e-mailem s návrhem termínu.',
-            noteTopic: 'Promptbook — žádost o 20minutový úvodní hovor k automatizaci',
+            noteTopic: 'Promptbook — žádost o bezplatný 30minutový úvodní hovor k automatizaci',
             error: 'Žádost se nepodařilo odeslat. Zkuste to znovu, vaše odpovědi tu zůstaly.',
             invalidEmail: 'Zadejte platný e-mail.',
             back: 'Zpět',
@@ -240,14 +245,15 @@ export const automationCopy = {
     },
     en: {
         title: 'AI automation for business workflows | Promptbook',
-        description: 'Promptbook uses AI to handle recurring work in the background. We’ll set up one workflow with your team and agree on which steps need approval.',
+        description: 'We deploy your own team of AI agents to work in your systems, on your infrastructure, under your control.',
         skip: 'Skip to content',
-        heroTitle: 'Delegate routine work to AI.',
-        heroAccent: 'Not decisions.',
-        heroBody: 'Promptbook automates business workflows in your own environment. Agents continuously monitor your systems, handle routine tasks, and bring important decisions to you.',
-        heroExample: 'For example, we can connect it to your orders inbox. It enters complete orders into your system. If an address is missing, it drafts a message to the customer and waits for your approval.',
-        heroAction: 'Arrange a 20-minute call',
-        examplesTitle: 'Example workflows',
+        heroTitle: 'Your own',
+        heroAccent: 'AI team.',
+        heroBody: 'We deploy a team of agents that works in your systems, on your infrastructure, under your control.',
+        heroAction: 'Discuss automation for free',
+        licenceAction: 'I just want a licence',
+        examplesTitle: 'Use cases',
+        examplesMore: 'More examples',
         reviewLabel: 'Your step',
         examples: [
             {
@@ -355,23 +361,27 @@ export const automationCopy = {
             },
         ],
         it: {
-            link: 'For IT',
-            title: 'For IT · deployment, access and data',
+            title: 'Why Promptbook?',
             points: [
-                ['Where Promptbook runs', 'On your computer or server. As long as the machine is available and Promptbook is running, agents keep working after you close the chat.'],
-                ['What agents can access', 'Your team chooses the accounts and permissions. An agent could read orders in one inbox and draft replies while only your team has permission to send email.'],
-                ['Where data goes', 'Project files and rules live in your environment. You can use a local model. External models and connected services receive the inputs the agent sends them.'],
-                ['How to assess the results', 'We can run a sample of past orders in a test environment and check which ones the agent processed correctly and which it referred to a person. Review task logs for the steps taken and Git for changes to project files.'],
+                ['Works in your systems', 'Agents use your existing applications, including those without an available connector or API.'],
+                ['Runs in your environment', 'Promptbook can run on your computer or server. You do not need to replace your infrastructure.'],
+                ['You stay in control', 'You decide on access and rules. When a decision needs your judgment, the agent asks for approval.'],
+                ['You choose the AI', 'Use different providers or local models based on your needs and deployment options.'],
+                ['Your projects are portable', 'You retain the project files and agent definitions and version them in Git.'],
             ],
-            more: 'Architecture and data handling',
+            more: 'Data and security',
         },
-        comparison: {
-            title: 'Promptbook vs. Make, n8n and other tools',
-            points: [
-                ['Orders from a standard form', 'If you just need to copy order items into your inventory system and send a confirmation, you can connect those steps in Make or n8n.'],
-                ['Orders in different emails and attachments', 'Show us a few real orders. We’ll set up Promptbook to find the details, record complete orders and flag anything that needs your judgment.'],
+        faq: {
+            title: 'Frequently asked questions',
+            questions: [
+                ['How do we get started?', 'With a free 30-minute call. We can then assess suitable processes and propose a deployment.'],
+                ['Do we need to replace our applications?', 'Not necessarily. Promptbook works with existing systems through available interfaces or their user interface. We verify the options before deployment.'],
+                ['Where will our data live?', 'Projects can run on your own infrastructure. External models and services receive the inputs needed for a specific task; local models are also an option.'],
             ],
-            more: 'Compare business alternatives',
+            comparisonQuestion: 'How is Promptbook different from other AI tools?',
+            comparisonAnswer: 'It combines a team of autonomous agents, work in your existing systems, self-hosting and portable projects. We help you deploy them.',
+            comparisonLink: 'Compare other tools',
+            more: 'All frequently asked questions',
         },
         references: {
             title: 'AI projects and client references',
@@ -407,7 +417,7 @@ export const automationCopy = {
             intro: 'Jiří will help you estimate whether automation is worth the investment. Pavol will work out how to connect it to your systems.',
         },
         form: {
-            description: 'In 20 minutes, we’ll identify which workflows AI could take over for you.',
+            description: 'In a free 30-minute call, we’ll identify which workflows AI could take over for you.',
             agenda: 'What do you still do manually at your company?',
             options: [
                 {
@@ -461,7 +471,7 @@ export const automationCopy = {
             submitting: 'Sending…',
             successTitle: 'Thanks for requesting a call',
             successDetails: 'We’ll follow up by email with a suggested time.',
-            noteTopic: 'Promptbook — request for a 20-minute workflow automation call',
+            noteTopic: 'Promptbook — request for a free 30-minute workflow automation call',
             error: 'We couldn’t send your request. Please try again. Your answers are still here.',
             invalidEmail: 'Enter a valid email address.',
             back: 'Back',
