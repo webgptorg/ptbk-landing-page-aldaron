@@ -56,7 +56,7 @@ describe('bilingual launch site', () => {
         expect(documentIcons[0]).not.toBe(documentIcons[1]);
         expect(examples[1].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
         const intro = page.querySelector('main section p')?.textContent;
-        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Váš vlastní AI tým.' : 'Your own AI team.');
+        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Váš vlastní AI tým' : 'Your own AI team');
         expect(intro).toBe(locale === 'cs' ? 'Nasadíme Vám tým agentů, který pracuje ve Vašich systémech, na Vaší infrastruktuře a pod Vaší kontrolou.' : 'We deploy a team of agents that works in your systems, on your infrastructure, under your control.');
         expect(examples[2].textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
         expect(examples[3].textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
@@ -74,8 +74,7 @@ describe('bilingual launch site', () => {
         expect(moreExamples.hasAttribute('open')).toBe(false);
         expect(moreExamples.querySelectorAll('details[name="automation-examples"]')).toHaveLength(6);
         expect(page.querySelectorAll('#examples > details[name="automation-examples"]')).toHaveLength(4);
-        expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(2);
-        expect(page.querySelector('#hero-call-note')?.textContent).toBe(locale === 'cs' ? 'Bezplatný hovor na 20–30 minut.' : 'Free 20–30-minute call.');
+        expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(1);
         expect(page.querySelector(`main section:first-child a[href="/${locale}/licence"]`)?.textContent).toBe(locale === 'cs' ? 'Chci jen licenci' : 'I just want a licence');
         expect(page.querySelector(`#it a[href="/${locale}/bezpecnost"]`)).not.toBeNull();
         expect(page.querySelector('[data-illustration="hub"] [data-promptbook-robot]')).not.toBeNull();
@@ -90,11 +89,15 @@ describe('bilingual launch site', () => {
         expect(page.querySelectorAll('[data-hub-tool]')).toHaveLength(4);
         expect(page.querySelector('[data-hub-tool="warehouse"]')).not.toBeNull();
         expect(page.querySelector('[data-hub-tool="mail"] [data-mail-volume="inbox"]')).not.toBeNull();
-        expect(page.querySelectorAll('#hero-call-note span')).toHaveLength(0);
+        expect(page.querySelectorAll('#faq details[open]')).toHaveLength(0);
+        expect(page.querySelectorAll('[data-hub-check]')).toHaveLength(3);
+        expect(page.querySelector('[data-hub-worker] [data-hub-parcel]')).not.toBeNull();
         const calls = page.querySelectorAll('main button[aria-haspopup="dialog"]');
         const label = locale === 'cs' ? 'Probrat automatizaci' : 'Discuss automation';
-        expect(calls[0].getAttribute('aria-describedby')).toBe('hero-call-note');
-        expect(Array.from(calls, button => button.textContent)).toEqual([label]);
+        const note = locale === 'cs' ? 'Bezplatný hovor na 20–30 minut' : 'Free 20–30-minute call';
+        expect(calls).toHaveLength(1);
+        expect(calls[0].textContent).toContain(label);
+        expect(calls[0].textContent).toContain(note);
         expect(page.querySelector('main a[href="#discovery"]')).toBeNull();
         expect(page.querySelectorAll('main form')).toHaveLength(1);
         expect(page.querySelector('#discovery form input[type=email][required]')).not.toBeNull();
@@ -342,3 +345,4 @@ describe('bilingual launch site', () => {
         expect(calculateEconomics(state.input)).toEqual(before);
     });
 });
+

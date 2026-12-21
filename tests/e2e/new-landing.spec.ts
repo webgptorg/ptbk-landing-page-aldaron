@@ -59,12 +59,12 @@ test.describe('discovery dialog with classic scrollbars', () => {
     }
 });
 
-test.describe('discovery dialog with nine workflows on mobile', () => {
+test.describe('discovery dialog with five workflows on mobile', () => {
     test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
 
-    for (const [locale, title, socialContent, socialMonitoring, other, advice, frequency] of [
-        ['cs', 'Co ve firmě pořád děláte ručně?', 'Tvoříme a publikujeme obsah na sociálních sítích', 'Sledujeme sociální sítě, zmínky a konkurenci', 'Máme jiný proces, který chceme automatizovat', 'Chceme poradit, kde začít', 'Jak často se to opakuje?'],
-        ['en', 'What do you still do manually at your company?', 'We create and publish social media content', 'We monitor social media, mentions and competitors', 'We have another process we want to automate', 'Help us decide where to start', 'How often does this task come up?'],
+    for (const [locale, title, socialContent, other, advice, frequency] of [
+        ['cs', 'Co ve firmě pořád děláte ručně?', 'Tvoříme a publikujeme obsah na sociálních sítích', 'Máme jiný proces, který chceme automatizovat', 'Chceme poradit, kde začít', 'Jak často se to opakuje?'],
+        ['en', 'What do you still do manually at your company?', 'We create and publish social media content', 'We have another process we want to automate', 'Help us decide where to start', 'How often does this task come up?'],
     ]) {
         test(`all options are reachable in ${locale}`, async ({ page }) => {
             await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -72,12 +72,11 @@ test.describe('discovery dialog with nine workflows on mobile', () => {
             await page.locator('main button[aria-haspopup="dialog"]').click();
             const dialog = page.getByRole('dialog');
             await expect(dialog.getByRole('heading', { name: title, exact: true })).toBeVisible();
-            await expect(dialog.getByRole('button', { pressed: false })).toHaveCount(9);
+            await expect(dialog.getByRole('button', { pressed: false })).toHaveCount(5);
             const last = dialog.getByRole('button', { name: advice, exact: true });
-            await last.scrollIntoViewIfNeeded();
             await expect(last).toBeInViewport();
+            await expect(page.locator('main h1#automation-title')).toHaveCSS('text-align', 'center');
             await expect(dialog.getByRole('button', { name: other, exact: true })).toBeInViewport();
-            await expect(dialog.getByRole('button', { name: socialMonitoring, exact: true })).toBeInViewport();
             await dialog.getByRole('button', { name: socialContent, exact: true }).click();
             await expect(dialog.getByRole('heading', { name: frequency, exact: true })).toBeInViewport();
         });
@@ -103,7 +102,8 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://ptbk.io/${language}`);
         expect(await page.locator('meta[name="robots"]').getAttribute('content')).not.toContain('noindex');
         await expect(page.locator('main h1#automation-title')).toBeVisible();
-        await expect(page.locator('#hero-call-note')).toHaveText(language === 'cs' ? 'Bezplatný hovor na 20–30 minut.' : 'Free 20–30-minute call.');
+        await expect(page.locator('main button[aria-haspopup="dialog"]')).toContainText(language === 'cs' ? 'Bezplatný hovor na 20–30 minut' : 'Free 20–30-minute call');
+        await expect(page.locator('#faq details[open]')).toHaveCount(0);
         await expect(page.locator('#it dt')).toHaveCount(3);
         await expect(page.locator('#faq details#collaboration')).not.toHaveAttribute('open', '');
         await expect(page.locator('#faq details#collaboration ol')).toBeHidden();
@@ -142,7 +142,7 @@ test('original hero artwork remains accessible as a separate variant', async ({p
     await page.emulateMedia({reducedMotion:'reduce'});
     await visit(page, '/cs?illustration=original');
     await expect(page.locator('[data-illustration="original"]')).toBeVisible();
-    await expect(page.locator('main h1#automation-title')).toHaveText('Váš vlastní AI tým.');
+    await expect(page.locator('main h1#automation-title')).toHaveText('Váš vlastní AI tým');
     await visit(page, '/cs');
     await expect(page.locator('[data-illustration="hub"]')).toBeVisible();
 });
@@ -654,4 +654,38 @@ test('IT page and full comparison fit the mobile visual viewport', async ({ brow
             }
         }
     } finally { await context.close(); }
+});
+
+
+test('hub worker transports an envelope and completes checklist items in sequence', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await visit(page, '/cs');
+    const hub = page.locator('[data-illustration="hub"]');
+    await expect(hub).toHaveAttribute('data-running', 'true');
+    const sample = (milliseconds: number) => hub.evaluate((scene, time) => {
+        for (const animation of scene.getAnimations({ subtree: true })) {
+            if (animation.effect?.getTiming().duration === 18000) {
+                animation.pause();
+                animation.currentTime = time;
+            }
+        }
+        const style = (selector: string) => getComputedStyle(scene.querySelector(selector)!);
+        return {
+            worker: style('[data-hub-worker]').transform,
+            parcel: style('[data-hub-parcel]').opacity,
+            ticks: Array.from(scene.querySelectorAll('[data-hub-check]'), tick => parseFloat(getComputedStyle(tick).strokeDashoffset)),
+        };
+    }, milliseconds);
+    const start = await sample(0);
+    expect(start.ticks).toEqual([1, 1, 1]);
+    expect(start.parcel).toBe('0');
+    const picking = await sample(3000);
+    expect(picking.worker).not.toBe(start.worker);
+    expect(picking.parcel).toBe('1');
+    const stored = await sample(12300);
+    expect(stored.parcel).toBe('0');
+    expect(stored.ticks).toEqual([1, 1, 1]);
+    expect((await sample(15700)).ticks).toEqual([0, 1, 1]);
+    expect((await sample(16300)).ticks).toEqual([0, 0, 1]);
+    expect((await sample(17000)).ticks).toEqual([0, 0, 0]);
 });

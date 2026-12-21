@@ -4,10 +4,10 @@ export const automationCopy = {
         description: 'Nasadíme Vám vlastní tým AI agentů, který pracuje ve Vašich systémech, na Vaší infrastruktuře a pod Vaší kontrolou.',
         skip: 'Přejít na obsah',
         heroTitle: 'Váš vlastní',
-        heroAccent: 'AI tým.',
+        heroAccent: 'AI tým',
         heroBody: 'Nasadíme Vám tým agentů, který pracuje ve Vašich systémech, na Vaší infrastruktuře a pod Vaší kontrolou.',
         heroAction: 'Probrat automatizaci',
-        heroActionNote: 'Bezplatný hovor na 20–30 minut.',
+        heroActionNote: 'Bezplatný hovor na 20–30 minut',
         licenceAction: 'Chci jen licenci',
         examplesTitle: 'Příklady využití',
         examplesMore: 'Další příklady',
@@ -206,28 +206,12 @@ export const automationCopy = {
                     placeholder: 'Kontrolujeme faktury a objednávky, čteme přílohy a zjišťujeme, co chybí.',
                 },
                 {
-                    label: 'Přenášíme data mezi různými systémy',
-                    placeholder: 'Údaje z objednávek ručně přepisujeme do ERP a interní aplikace.',
-                },
-                {
-                    label: 'Hlídáme termíny, změny a rizika',
-                    placeholder: 'Pravidelně sledujeme nové dotační výzvy, změny podmínek a blížící se termíny.',
-                },
-                {
                     label: 'Dohledáváme informace a vytváříme reporty',
                     placeholder: 'Každý pátek sbíráme data z různých zdrojů a připravujeme přehled pro vedení.',
                 },
                 {
-                    label: 'Kontrolujeme správnost dat a odhalujeme chyby',
-                    placeholder: 'Porovnáváme faktury s objednávkami a upozorňujeme na nesrovnalosti.',
-                },
-                {
                     label: 'Tvoříme a publikujeme obsah na sociálních sítích',
                     placeholder: 'Každý týden připravujeme příspěvky na LinkedIn a plánujeme jejich publikaci.',
-                },
-                {
-                    label: 'Sledujeme sociální sítě, zmínky a konkurenci',
-                    placeholder: 'Sledujeme zmínky o naší značce, novinky konkurence a příležitosti k reakci.',
                 },
                 {
                     label: 'Máme jiný proces, který chceme automatizovat',
@@ -269,10 +253,10 @@ export const automationCopy = {
         description: 'We deploy your own team of AI agents to work in your systems, on your infrastructure, under your control.',
         skip: 'Skip to content',
         heroTitle: 'Your own',
-        heroAccent: 'AI team.',
+        heroAccent: 'AI team',
         heroBody: 'We deploy a team of agents that works in your systems, on your infrastructure, under your control.',
         heroAction: 'Discuss automation',
-        heroActionNote: 'Free 20–30-minute call.',
+        heroActionNote: 'Free 20–30-minute call',
         licenceAction: 'I just want a licence',
         examplesTitle: 'Use cases',
         examplesMore: 'More examples',
@@ -471,28 +455,12 @@ export const automationCopy = {
                     placeholder: 'We check invoices and orders, read attachments and identify missing information.',
                 },
                 {
-                    label: 'We transfer data between different systems',
-                    placeholder: 'We manually copy order details into our ERP and internal applications.',
-                },
-                {
-                    label: 'We monitor deadlines, changes and risks',
-                    placeholder: 'We keep track of new funding opportunities, changes to requirements and upcoming deadlines.',
-                },
-                {
                     label: 'We research information and prepare reports',
                     placeholder: 'Every Friday, we gather data from multiple sources and prepare a management report.',
                 },
                 {
-                    label: 'We check data accuracy and identify errors',
-                    placeholder: 'We compare invoices with orders and flag discrepancies.',
-                },
-                {
                     label: 'We create and publish social media content',
                     placeholder: 'Every week, we prepare LinkedIn posts and schedule them for publication.',
-                },
-                {
-                    label: 'We monitor social media, mentions and competitors',
-                    placeholder: 'We track brand mentions, competitor updates and opportunities to respond.',
                 },
                 {
                     label: 'We have another process we want to automate',
@@ -530,3 +498,4 @@ export const automationCopy = {
         },
     },
 } as const;
+

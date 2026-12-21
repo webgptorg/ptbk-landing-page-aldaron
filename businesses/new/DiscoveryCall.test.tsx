@@ -73,10 +73,10 @@ describe('automation discovery call', () => {
         expect(screen.queryByDisplayValue('100 orders')).toBeNull();
     });
 
-    it.each(['cs', 'en'] as const)('offers all nine workflows and carries each selection into the contact note in %s', async locale => {
+    it.each(['cs', 'en'] as const)('offers all five workflows and carries each selection into the contact note in %s', async locale => {
         const { options } = automationCopy[locale].form;
-        expect(options).toHaveLength(9);
-        expect(new Set(options.map(option => option.label)).size).toBe(9);
+        expect(options).toHaveLength(5);
+        expect(new Set(options.map(option => option.label)).size).toBe(5);
         for (const answer of options) {
             const { form, dialog } = setup(locale);
             expect(dialog.getByRole('heading', { name: form.agenda })).toBeTruthy();
@@ -162,3 +162,4 @@ describe('automation discovery call', () => {
         expect(subscribeToWaitlist).toHaveBeenCalledTimes(1);
     });
 });
+

@@ -17,10 +17,10 @@ import s from './discovery-call.module.css';
 type Copy = (typeof automationCopy)[SiteLocale]['form'];
 type Agenda = Copy['options'][number] | 'advice';
 
-export function DiscoveryButton({ label, className, describedBy }: { label: string; className: string; describedBy?: string }) {
+export function DiscoveryButton({ label, className, describedBy, subtitle }: { label: string; className: string; describedBy?: string; subtitle?: string }) {
     return (
         <Dialog.Trigger className={className} aria-describedby={describedBy} onClick={event => event.currentTarget.focus({ preventScroll: true })}>
-            {label}<ArrowRight size={17} aria-hidden="true" />
+            {subtitle ? <span className={s.triggerCopy}><span>{label}</span><span className={s.triggerSubtitle}>{subtitle}</span></span> : label}<ArrowRight size={17} aria-hidden="true" />
         </Dialog.Trigger>
     );
 }
@@ -41,6 +41,7 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
     const opener = useRef<HTMLElement | null>(null);
     const overlay = useRef<HTMLDivElement>(null);
     const heading = useRef<HTMLHeadingElement>(null);
+    const panel = useRef<HTMLDivElement>(null);
     const emailField = useRef<HTMLInputElement>(null);
     const done = step === 3;
     const advice = agenda === 'advice';
@@ -67,6 +68,7 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
     useEffect(() => {
         if (!open) return;
         if (overlay.current) overlay.current.scrollTop = 0;
+        if (panel.current) panel.current.scrollTop = 0;
         heading.current?.focus({ preventScroll: true });
     }, [step, open]);
 
@@ -117,6 +119,7 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
             <Dialog.Portal>
                 <Dialog.Overlay ref={overlay} className={s.overlay}>
                     <Dialog.Content
+                        ref={panel}
                         className={`${s.panel} ${promptbookHeading.variable} ${promptbookBody.variable}`}
                         style={PROMPTBOOK_BRAND_STYLE}
                         onOpenAutoFocus={event => {
@@ -185,3 +188,4 @@ export function DiscoveryCall({ children, copy }: { children: ReactNode; copy: C
         </Dialog.Root>
     );
 }
+

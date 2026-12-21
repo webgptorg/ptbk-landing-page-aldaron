@@ -57,9 +57,8 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                             <div className={s.heroActions}>
                                 <div className={s.heroConsultation}>
                                     <DiscoveryCall copy={copy.form}>
-                                        <DiscoveryButton className={s.primary + ' ' + s.heroPrimary} label={copy.heroAction} describedBy="hero-call-note" />
+                                        <DiscoveryButton className={s.primary + ' ' + s.heroPrimary} label={copy.heroAction} subtitle={copy.heroActionNote} />
                                     </DiscoveryCall>
-                                    <p id="hero-call-note" className={s.heroCallNote}>{copy.heroActionNote}</p>
                                 </div>
                                 <Link className={s.heroSecondary} href={`/${locale}/licence`} prefetch={false}>
                                     {copy.licenceAction}
@@ -152,3 +151,4 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
         </SiteLocaleProvider>
     );
 }
+

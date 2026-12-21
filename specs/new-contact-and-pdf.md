@@ -12,7 +12,7 @@ Před odesláním je vidět společné znění o zpracování osobních údajů 
 
 ## Hlavní stránka o automatizacích
 
-Na hlavních stránkách `/cs` a `/en` otevře tlačítko „Probrat automatizaci“ krátký modál pro domluvení bezplatného 20–30minutového hovoru. Otázka „Co ve firmě pořád děláte ručně?“ nabízí osm konkrétních oblastí (e-maily a požadavky, faktury a dokumenty, přenos dat, sledování termínů a rizik, rešerše a reporting, kontrola správnosti, tvorba a publikace na sociálních sítích, monitoring sociálních sítí) nebo vlastní proces. Návštěvník vybere jednu oblast a uvede četnost. Úvod slibuje společně zjistit, které procesy může AI převzít, nikoli pouze vyčíslit časovou úsporu. Příklad v nepovinné zprávě se přizpůsobí výběru a sám se neodesílá. Volba **Chceme poradit, kde začít** vede rovnou na kontakt. Do poznámky se v tomto případě uloží žádost o radu bez otázky na četnost.
+Na hlavních stránkách `/cs` a `/en` otevře tlačítko „Probrat automatizaci“ s menším druhým řádkem „Bezplatný hovor na 20–30 minut“ krátký modál pro domluvení bezplatného 20–30minutového hovoru. Otázka „Co ve firmě pořád děláte ručně?“ nabízí čtyři konkrétní oblasti (e-maily a požadavky, faktury a dokumenty, rešerše a reporting, tvorba a publikace na sociálních sítích) nebo vlastní proces. Návštěvník vybere jednu oblast a uvede četnost. Úvod slibuje společně zjistit, které procesy může AI převzít, nikoli pouze vyčíslit časovou úsporu. Příklad v nepovinné zprávě se přizpůsobí výběru a sám se neodesílá. Volba **Chceme poradit, kde začít** vede rovnou na kontakt. Do poznámky se v tomto případě uloží žádost o radu bez otázky na četnost.
 
 Otevření i zavření modálu nesmí pohnout podkladovou stránkou (ani na systémech s klasickým svislým scrollbarem). Po dobu otevření zůstává pozice scrollování podkladu zamčená, samotný modál může scrollovat a po zavření se obnoví fokus na původní tlačítko.
 
@@ -62,3 +62,4 @@ Parser přijímá pouze allowlist polí. Nikdy nemění obchodní konstantu 20 %
 ## Přístupnost
 
 Inline formulář i modál mají srozumitelný nadpis, viditelné labely, validaci, stav práce a přístupné oznámení úspěchu nebo chyby. Fokus zůstává uvnitř modálu, Escape zavírá při neprobíhajícím požadavku a po zavření se vrací na původní spouštěč. Úspěch a chyba se nesdělují pouze barvou. Tlačítko pro PDF má stejné chování v obou velikostech kalkulačky.
+

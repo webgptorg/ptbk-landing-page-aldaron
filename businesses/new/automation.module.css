@@ -802,10 +802,10 @@
 .heroActions { margin-top: 20px; }
 
 /* Primary consultation and quiet outlined licence action share a row where space permits. */
-.heroActions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .heroConsultation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: max-content; max-width: 100%; min-width: 0; }
-.heroPrimary { min-height: 56px; padding: 14px 26px; font-size: 1.12rem; gap: 12px; width: 100%; }
-.hero .heroCallNote { margin: 0; min-width: 0; color: var(--automation-muted); font-size: .94rem; line-height: 1.4; text-align: center; text-wrap: balance; }
+.heroPrimary { min-height: 56px; padding: 10px 18px; font-size: 1.12rem; gap: 12px; width: 100%; }
+
 .heroSecondary { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 14px 19px; border: 1px solid #d5dde7; border-radius: 7px; background: var(--ptbk-white); color: #607086; font-size: .96rem; font-weight: 500; text-decoration: none; line-height: 1.35; }
 .heroSecondary:hover { border-color: #aab9ca; color: var(--automation-muted); background: #f6f8fb; }
 
@@ -829,8 +829,7 @@
 .collaborationAnswer .collaborationSteps .stageTerm { color: var(--ptbk-blue); font-weight: 600; }
 .collaborationNote { color: var(--automation-muted); margin-top: 22px; border-top: 1px solid var(--automation-rule); padding-top: 14px; font-size: .95rem; text-wrap: pretty; }
 
-/* Four equidistant ground anchors, projected at 30°. The mascot's feet sit at (224,188). */
-.connectedIllustration > [data-promptbook-robot] { top: 13%; left: 32%; width: 36%; }
+/* Four equidistant ground anchors, projected at 30°. The mascot starts at (224,188). */
 .hubGround { mask-image: radial-gradient(ellipse at 50% 61%, #000 27%, transparent 74%); }
 .hubSignal { stroke-dasharray: 6 104; stroke-dashoffset: -105; }
 @media (prefers-reduced-motion: no-preference) {
@@ -878,4 +877,114 @@
     .threeSteps .paper { display: block; grid-row: auto; }
     .threeSteps .paper dt { min-height: auto; }
     .threeSteps .review { margin-top: 14px; }
+}
+
+
+/* Center mobile marketing content without centering form labels or long FAQ answers. */
+@media (max-width: 730px), (max-width: 1100px) and (orientation: portrait) {
+    .hero, .features, .references, .team, .page .contact > div { text-align: center; }
+    .hero .definition, .page .contact > div > p { margin-inline: auto; }
+    .heroActions { justify-content: center; align-items: center; }
+    .heroConsultation { width: min(100%, 290px); }
+    .heroSecondary { width: min(100%, 290px); min-height: 48px; }
+    .examples h2, .faq h2 { text-align: center; }
+    .featureGrid > div { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; }
+    .featureGrid dt { display: grid; justify-items: center; }
+    .featureGrid dt svg { grid-row: auto; }
+    .featureGrid dd { grid-column: auto; max-width: 32rem; margin-inline: auto; }
+    .comparisonLinks { justify-content: center; }
+    .projects h3 a { justify-content: center; }
+    .faq > .technicalAction { display: flex; justify-content: center; }
+}
+/* Explicitly keep every collapsed FAQ answer hidden, including the grid timeline. */
+.faq details:not([open]) > :not(summary) { display: none; }
+
+/* One work cycle: fetch mail, process it in the internal system, store it,
+   then verify the checklist. All tracks use the same timeline; no layout shift. */
+.connectedIllustration {
+    --hub-cycle: 18s;
+}
+.hubParcel { opacity: 0; }
+.hubCheck { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.hubFacing, .hubWorker { transform-origin: 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .hubWorker { animation: hubWalk var(--hub-cycle) linear infinite; }
+    .hubFacing { animation: hubFace var(--hub-cycle) steps(1, end) infinite; }
+    .hubWorker [data-robot-foot="left"] { animation: hubLeftStep var(--hub-cycle) linear infinite; }
+    .hubWorker [data-robot-foot="right"] { animation: hubRightStep var(--hub-cycle) linear infinite; }
+    .hubWorker [data-robot-arm="reach"] { animation: hubReach var(--hub-cycle) ease-in-out infinite; }
+    .hubParcel { animation: hubCarry var(--hub-cycle) steps(1, end) infinite; }
+    .hubMailOnTray { animation: hubCollect var(--hub-cycle) steps(1, end) infinite; }
+    .hubSystemRow { animation: hubEnter var(--hub-cycle) ease-in-out infinite; }
+    .hubWarehouseLight { animation: hubStore var(--hub-cycle) ease-in-out infinite; }
+    .hubCheck { animation: hubTickOne var(--hub-cycle) linear infinite; }
+    .hubCheck[data-hub-check="1"] { animation-name: hubTickTwo; }
+    .hubCheck[data-hub-check="2"] { animation-name: hubTickThree; }
+    .connectedIllustration[data-running="false"] * { animation-play-state: paused !important; }
+}
+@keyframes hubWalk {
+    0%, 2% { transform: translate(0,0); }
+    10%, 18% { transform: translate(-91px,-50px); }
+    26% { transform: translate(0,0); }
+    34%, 43% { transform: translate(-90px,52px); }
+    51% { transform: translate(0,0); }
+    59%, 68% { transform: translate(90px,52px); }
+    76% { transform: translate(0,0); }
+    83%, 94% { transform: translate(90px,-50px); }
+    100% { transform: translate(0,0); }
+}
+@keyframes hubFace {
+    0%, 50% { transform: scaleX(1); }
+    51%, 99% { transform: scaleX(-1); }
+    100% { transform: scaleX(1); }
+}
+@keyframes hubReach {
+    0%, 10%, 18%, 34%, 43%, 59%, 68%, 83%, 94%, 100% { transform: none; }
+    13%, 37%, 40%, 62%, 85%, 89%, 92% { transform: rotate(15deg); }
+    38.5%, 87%, 90.5% { transform: rotate(3deg); }
+}
+@keyframes hubCarry {
+    0% { opacity: 0; }
+    14% { opacity: 1; }
+    64%, 100% { opacity: 0; }
+}
+@keyframes hubCollect {
+    0% { opacity: 1; }
+    14% { opacity: 0; }
+    100% { opacity: 1; }
+}
+@keyframes hubEnter {
+    0%, 34%, 43%, 100% { fill: #e4edfc; }
+    37%, 40% { fill: #9ebbe3; }
+}
+@keyframes hubStore {
+    0%, 59%, 68%, 100% { fill: #ed9548; }
+    62%, 65% { fill: #26976f; }
+}
+@keyframes hubTickOne {
+    0%, 85% { stroke-dashoffset: 1; }
+    87%, 99% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 1; }
+}
+@keyframes hubTickTwo {
+    0%, 88% { stroke-dashoffset: 1; }
+    90%, 99% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 1; }
+}
+@keyframes hubTickThree {
+    0%, 91% { stroke-dashoffset: 1; }
+    93%, 99% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 1; }
+}
+
+@keyframes hubLeftStep {
+    0%, 100% { transform: none; }
+    2%, 4%, 5%, 6%, 8%, 9%, 10%, 18%, 20%, 21%, 22%, 24%, 25%, 26%, 28%, 29%, 30%, 32%, 33%, 34%, 43%, 45%, 46%, 47%, 49%, 50%, 51%, 53%, 54%, 55%, 57%, 58%, 59%, 68%, 70%, 71%, 72%, 74%, 75%, 76%, 77.75%, 78.625%, 79.5%, 81.25%, 82.125%, 83%, 94%, 95.5%, 96.25%, 97%, 98.5%, 99.25%, 100% { transform: translateY(0px); }
+    3%, 7%, 19%, 23%, 27%, 31%, 44%, 48%, 52%, 56%, 69%, 73%, 76.875%, 80.375%, 94.75%, 97.75% { transform: translateY(-4px); }
+}
+
+@keyframes hubRightStep {
+    0%, 100% { transform: none; }
+    2%, 3%, 4%, 6%, 7%, 8%, 10%, 18%, 19%, 20%, 22%, 23%, 24%, 26%, 27%, 28%, 30%, 31%, 32%, 34%, 43%, 44%, 45%, 47%, 48%, 49%, 51%, 52%, 53%, 55%, 56%, 57%, 59%, 68%, 69%, 70%, 72%, 73%, 74%, 76%, 76.875%, 77.75%, 79.5%, 80.375%, 81.25%, 83%, 94%, 94.75%, 95.5%, 97%, 97.75%, 98.5%, 100% { transform: translateY(0px); }
+    5%, 9%, 21%, 25%, 29%, 33%, 46%, 50%, 54%, 58%, 71%, 75%, 78.625%, 82.125%, 96.25%, 99.25% { transform: translateY(-4px); }
 }
