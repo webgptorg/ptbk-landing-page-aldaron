@@ -14,7 +14,7 @@ function easeToward(current: typeof CENTER, target: typeof CENTER, elapsed: numb
     return { x: current.x + dx * smoothing, y: current.y + dy * smoothing };
 }
 
-export function PromptbookRobotHead({ turnBothWays = false }: { turnBothWays?: boolean }) {
+export function PromptbookRobotHead({ turnBothWays = false, idleLookAround = false }: { turnBothWays?: boolean; idleLookAround?: boolean }) {
     const head = useRef<SVGGElement>(null);
     const [look, setLook] = useState(REST);
 
@@ -29,6 +29,8 @@ export function PromptbookRobotHead({ turnBothWays = false }: { turnBothWays?: b
         let activeTouch: number | undefined;
         let frame: number | undefined;
         let previousTime = 0;
+        let lastInteraction = 0;
+        let nextLook = 0;
 
         function animate(now: number) {
             const elapsed = Math.max(0, Math.min(now - previousTime, 50));
@@ -50,6 +52,7 @@ export function PromptbookRobotHead({ turnBothWays = false }: { turnBothWays?: b
         }
 
         const trackPosition = (clientX: number, clientY: number) => {
+            lastInteraction = performance.now();
             const bounds = svg.getBoundingClientRect();
             // The center of the head in the neutral 112 × 112 view box.
             const headX = bounds.left + bounds.width / 2;
@@ -112,6 +115,16 @@ export function PromptbookRobotHead({ turnBothWays = false }: { turnBothWays?: b
             setLook(REST);
         }
 
+        // In the hub illustration, glance at the four connected systems when the user is idle.
+        // Pointer/touch tracking takes priority; other mascot placements retain the original behavior.
+        const idleTargets = [{ x: -.8, y: -.65 }, { x: .8, y: -.65 }, { x: .82, y: .65 }, { x: -.82, y: .65 }];
+        const idleTimer = idleLookAround ? window.setInterval(() => {
+            if (motion.matches || document.hidden || activeTouch !== undefined || performance.now() - lastInteraction < 2400) return;
+            const bounds = svg.getBoundingClientRect();
+            if (bounds.bottom <= 0 || bounds.top >= window.innerHeight || !bounds.width) return;
+            lookAt(idleTargets[nextLook++ % idleTargets.length] ?? CENTER);
+        }, 1800) : undefined;
+
         // Observe before link/menu handlers, without cancelling clicks, scroll or pinch gestures.
         const observe = { capture: true, passive: true };
         document.addEventListener('pointerdown', trackPointer, observe);
@@ -127,6 +140,7 @@ export function PromptbookRobotHead({ turnBothWays = false }: { turnBothWays?: b
         document.addEventListener('visibilitychange', reset);
         motion.addEventListener('change', reset);
         return () => {
+            if (idleTimer !== undefined) window.clearInterval(idleTimer);
             if (frame !== undefined) window.cancelAnimationFrame(frame);
             document.removeEventListener('pointerdown', trackPointer, true);
             document.removeEventListener('pointermove', trackPointer, true);
@@ -141,7 +155,7 @@ export function PromptbookRobotHead({ turnBothWays = false }: { turnBothWays?: b
             document.removeEventListener('visibilitychange', reset);
             motion.removeEventListener('change', reset);
         };
-    }, [turnBothWays]);
+    }, [turnBothWays, idleLookAround]);
 
     // At rest the face points 45° left. A quarter turn is needed for the mirror pose.
     const yawRange = turnBothWays ? (look.head.x > 0 ? Math.PI / 2 : .28) : .55;

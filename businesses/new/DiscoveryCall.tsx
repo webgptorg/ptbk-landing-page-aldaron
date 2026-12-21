@@ -17,9 +17,9 @@ import s from './discovery-call.module.css';
 type Copy = (typeof automationCopy)[SiteLocale]['form'];
 type Agenda = Copy['options'][number] | 'advice';
 
-export function DiscoveryButton({ label, className }: { label: string; className: string }) {
+export function DiscoveryButton({ label, className, describedBy }: { label: string; className: string; describedBy?: string }) {
     return (
-        <Dialog.Trigger className={className} onClick={event => event.currentTarget.focus({ preventScroll: true })}>
+        <Dialog.Trigger className={className} aria-describedby={describedBy} onClick={event => event.currentTarget.focus({ preventScroll: true })}>
             {label}<ArrowRight size={17} aria-hidden="true" />
         </Dialog.Trigger>
     );

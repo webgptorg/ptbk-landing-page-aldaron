@@ -103,6 +103,11 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://ptbk.io/${language}`);
         expect(await page.locator('meta[name="robots"]').getAttribute('content')).not.toContain('noindex');
         await expect(page.locator('main h1#automation-title')).toBeVisible();
+        await expect(page.locator('#hero-call-note')).toContainText('20–30');
+        await expect(page.locator('#it dt')).toHaveCount(3);
+        await expect(page.locator('#collaboration ol > li')).toHaveCount(3);
+        await expect(page.locator('#examples details[name="automation-examples"]').first()).toContainText('Meta Business Manager');
+        await expect(page.locator('[data-illustration="hub"]')).toBeVisible();
         await expect(page.locator('main button[aria-haspopup="dialog"]')).toHaveCount(1);
         await expect(page.locator('#discovery form')).toHaveCount(1);
         await expect(page.locator('[data-plan], #cenik')).toHaveCount(0);
@@ -117,6 +122,15 @@ test('localized pages retain public metadata and legacy calculation queries', as
         const switcher = page.getByRole('navigation', { name: 'Language / Jazyk' });
         await expect(switcher.locator(`a[hreflang="${other}"]`)).toHaveAttribute('href', `/${other}/licence`);
     }
+});
+
+test('original hero artwork remains accessible as a separate variant', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await visit(page, '/cs?illustration=original');
+    await expect(page.locator('[data-illustration="original"]')).toBeVisible();
+    await expect(page.locator('main h1#automation-title')).toHaveText('Váš vlastní AI tým.');
+    await visit(page, '/cs');
+    await expect(page.locator('[data-illustration="hub"]')).toBeVisible();
 });
 
 test('licence offer and partnership share a compact keyboard carousel and ungrouped testimonials',async({page})=>{

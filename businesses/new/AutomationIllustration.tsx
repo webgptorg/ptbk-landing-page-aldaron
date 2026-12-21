@@ -1,16 +1,16 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { PromptbookRobot } from './PromptbookRobot';
 import s from './automation.module.css';
 
 /** One pass from incoming mail to a checked document, with the original interactive mascot. */
-export function AutomationIllustration() {
+function OriginalIllustration() {
     const grid = useId();
     const route = 'M80 139v13q0 6 8 9l126 54q10 4 20 0l126-54q8-3 8-9v-13';
 
     return (
-        <div className={s.illustration} aria-hidden="true">
+        <div className={s.illustration} data-illustration="original" aria-hidden="true">
             <svg viewBox="0 0 448 244" fill="none" strokeLinecap="round" strokeLinejoin="round" focusable="false">
                 <defs>
                     <pattern id={grid} width="40" height="18" patternUnits="userSpaceOnUse">
@@ -55,4 +55,76 @@ export function AutomationIllustration() {
             <PromptbookRobot turnBothWays />
         </div>
     );
+}
+
+/** Four existing tools meet at the same assistant: no separate destination application. */
+function ConnectedIllustration() {
+    const grid = useId();
+    const routes = ['M112 87Q170 92 224 197', 'M336 87Q278 92 224 197', 'M112 222Q174 219 224 197', 'M336 222Q274 219 224 197'];
+    return <div className={s.illustration + ' ' + s.connectedIllustration} data-illustration="hub" aria-hidden="true">
+        <svg viewBox="0 0 448 306" fill="none" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+            <defs>
+                <pattern id={grid} width="40" height="18" patternUnits="userSpaceOnUse">
+                    <path d="M0 0 40 18M0 18 40 0" stroke="#dae6f6" strokeWidth=".7"/>
+                    <circle cx="20" cy="9" r="1.25" fill="#b9ccea"/>
+                </pattern>
+            </defs>
+            <ellipse cx="224" cy="173" rx="211" ry="123" fill={'url(#' + grid + ')'} className={s.hubGround}/>
+            {routes.map((route, index) => <g key={route}>
+                <path d={route} stroke="#7296c9" strokeWidth="2" strokeDasharray="3 6"/>
+                <path d={route} stroke="#2464bd" strokeWidth="3" pathLength="100" className={s.hubSignal} style={{animationDelay: (index * .48) + 's'}}/>
+            </g>)}
+            <g stroke="#365d94" strokeWidth="1.6">
+                {/* Email */}
+                <g transform="translate(22 27)">
+                    <ellipse cx="54" cy="74" rx="51" ry="8" fill="#d0e0f5" stroke="none"/>
+                    <path d="m2 32 46-26q5-3 10 0l44 26v43H2Z" fill="#83a9e0"/>
+                    <rect x="14" y="6" width="73" height="58" rx="4" fill="white"/>
+                    <path d="M25 19h27" stroke="#254b86" strokeWidth="3.5"/>
+                    <path d="M25 30h49M25 40h35" stroke="#b1c9eb" strokeWidth="3"/>
+                    <path d="m2 32 50 32 50-32v43H2Z" fill="#c6dafa"/>
+                    <path d="m2 75 44-27q5-3 11 0l45 27Z" fill="#e5efff"/>
+                    <circle cx="91" cy="13" r="7" fill="#ed9548" stroke="white" strokeWidth="2.5"/>
+                </g>
+                {/* Checklist */}
+                <g transform="translate(334 19)">
+                    <ellipse cx="42" cy="95" rx="43" ry="8" fill="#d0e0f5" stroke="none"/>
+                    <rect x="-5" y="5" width="82" height="89" rx="5" fill="#aec8ee"/>
+                    <rect x="0" y="0" width="82" height="89" rx="5" fill="white"/>
+                    <path d="M12 16h37" stroke="#254b86" strokeWidth="4"/>
+                    {[34, 52, 70].map(y => <g key={y} transform={'translate(12 ' + y + ')'}><rect y="-5" width="11" height="11" rx="2" fill="#edf4ff" stroke="#acc3e3"/><path d="m2 0 3 3 7-8" strokeWidth="2"/><path d="M23 0h31" stroke="#b1c9eb" strokeWidth="3"/></g>)}
+                </g>
+                {/* Internal business application */}
+                <g transform="translate(15 189)">
+                    <ellipse cx="57" cy="78" rx="54" ry="8" fill="#d0e0f5" stroke="none"/>
+                    <rect x="3" y="5" width="108" height="70" rx="5" fill="#aac5eb"/>
+                    <rect x="0" width="108" height="69" rx="5" fill="white"/>
+                    <path d="M0 13h108" stroke="#9ebbe3"/>
+                    <circle cx="8" cy="7" r="1.3" fill="#426ba4"/><circle cx="13" cy="7" r="1.3" fill="#9ebbe3" stroke="none"/>
+                    <path d="M28 13v56" stroke="#9ebbe3"/><path d="M7 23h13M7 34h13M7 45h10" stroke="#83a9e0" strokeWidth="2.5"/>
+                    <rect x="35" y="20" width="64" height="13" rx="2" fill="#e4edfc" stroke="none"/>
+                    <path d="M35 41h64M35 52h64M35 61h64M61 35v30" stroke="#b1c9eb"/>
+                    <path d="M40 26h13M40 46h13M67 46h24M67 57h18" stroke="#7296c9" strokeWidth="2.2"/>
+                </g>
+                {/* Shared files / invoices */}
+                <g transform="translate(328 185)">
+                    <ellipse cx="50" cy="86" rx="49" ry="8" fill="#d0e0f5" stroke="none"/>
+                    <path d="M10 19h28l8 9h52v53H10Z" fill="#a5c1e8"/>
+                    <path d="M21 7h43l13 13v55H21Z" fill="white"/>
+                    <path d="M64 7v13h13" fill="#dce8f9"/>
+                    <path d="M32 28h23M32 38h34M32 47h28" stroke="#83a9e0" strokeWidth="3"/>
+                    <path d="M5 42h100L94 84H10Z" fill="#e1edfc"/>
+                    <path d="M32 57h40" stroke="#a4bdde" strokeWidth="3"/>
+                </g>
+            </g>
+        </svg>
+        <PromptbookRobot turnBothWays idleLookAround />
+    </div>;
+}
+
+/** Preview variant: keep the original illustration available without duplicating page content. */
+export function AutomationIllustration() {
+    const [original, setOriginal] = useState(false);
+    useEffect(() => { setOriginal(new URLSearchParams(window.location.search).get('illustration') === 'original'); }, []);
+    return original ? <OriginalIllustration /> : <ConnectedIllustration />;
 }

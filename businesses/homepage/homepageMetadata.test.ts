@@ -32,7 +32,7 @@ describe('automation homepage metadata', () => {
                 description: automationCopy[language].form.description,
             });
             expect(resolveSocialPreviewImagePath(definition)).toBe(
-                `/${language}/opengraph-image?v=2&content=automation-4`,
+                `/${language}/opengraph-image?v=2&content=automation-5`,
             );
         },
     );
@@ -50,7 +50,7 @@ describe('automation homepage metadata', () => {
     it('keeps the preserved offer and authored previews independent of the homepage revision', () => {
         expect(PRO_FIRMY_METADATA.alternates?.canonical).toBe('https://ptbk.io/cs/pro-firmy');
         expect(JSON.stringify(PRO_FIRMY_METADATA)).toContain('virtuálního zaměstnance');
-        expect(JSON.stringify(PRO_FIRMY_METADATA)).not.toContain('automation-4');
+        expect(JSON.stringify(PRO_FIRMY_METADATA)).not.toContain('automation-5');
         expect(
             resolveSocialPreviewImagePath({ ...HOMEPAGE_PAGE_DEFINITIONS.en, socialPreviewImagePath: '/authored.png' }),
         ).toBe('/authored.png');

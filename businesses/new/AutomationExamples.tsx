@@ -9,6 +9,7 @@ import s from './automation.module.css';
 type Example = (typeof automationCopy)[SiteLocale]['examples'][number];
 
 const icons = {
+    accounting: [FileText, Mail, Paperclip],
     order: [FileCheck2, Paperclip, Mail],
     internal: [Monitor, Mail, Monitor],
     risk: [ShieldAlert, FileText, CircleAlert],
@@ -31,6 +32,11 @@ function AudioExcerpt() {
 
 function Result({ example }: { example: Example }) {
     switch (example.kind) {
+        case 'accounting':
+            return <div className={s.product}>
+                <FileCheck2 size={36} strokeWidth={1.5} aria-hidden="true" />
+                <div>{example.output}<span className={s.stock}>{example.status}</span></div>
+            </div>;
         case 'internal':
             return <div className={s.product}>
                 <Monitor size={36} strokeWidth={1.5} aria-hidden="true" />

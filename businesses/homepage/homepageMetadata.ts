@@ -28,7 +28,7 @@ function homepageDefinition(language: SupportedHomepageLanguage): PageMetadataDe
         socialPreviewImageAlt: `Promptbook — ${headline}`,
         languageAlternates: HOMEPAGE_LANGUAGE_ALTERNATES,
         isSocialPreviewImageGenerated: true,
-        socialPreviewContentVersion: 'automation-4',
+        socialPreviewContentVersion: 'automation-5',
         sitemapPriority: 1,
         sitemapChangeFrequency: 'weekly',
     };

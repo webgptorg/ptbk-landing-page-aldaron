@@ -31,7 +31,7 @@ for (const preview of SHARING_PREVIEW_PAGES) {
             waitUntil: 'domcontentloaded',
         });
 
-        const contentRevision = preview.path === '/cs' || preview.path === '/en' ? '&content=automation-4'
+        const contentRevision = preview.path === '/cs' || preview.path === '/en' ? '&content=automation-5'
             : preview.path.endsWith('/licence') ? '&content=offer-1' : '';
         const expectedImageUrl = `https://${preview.hostname}${preview.path.replace(/\/$/, '')}/opengraph-image?v=2${contentRevision}`;
         await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', preview.title);

@@ -38,7 +38,7 @@ describe('bilingual launch site', () => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const examples = page.querySelectorAll('details[name="automation-examples"]');
-        expect(examples).toHaveLength(9);
+        expect(examples).toHaveLength(10);
         expect(Array.from(examples).filter(item => item.hasAttribute('open'))).toEqual([examples[0]]);
         for (const example of Array.from(examples)) {
             const steps = Array.from(example.querySelectorAll('dd'), step => step.textContent?.trim());
@@ -46,26 +46,33 @@ describe('bilingual launch site', () => {
             expect(steps.every(Boolean)).toBe(true);
             expect(example.querySelector('p')?.textContent?.trim()).toBeTruthy();
         }
-        expect(examples[0].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
+        expect(examples[0].textContent).toContain('Meta Business Manager');
+        expect(examples[0].textContent).toContain(locale === 'cs' ? 'Staženo a odesláno automaticky' : 'Downloaded and sent automatically');
+        expect(examples[1].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
         const intro = page.querySelector('main section p')?.textContent;
         expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Váš vlastní AI tým.' : 'Your own AI team.');
-        expect(intro).toBe(locale === 'cs' ? 'Nasadíme vám tým agentů, který pracuje ve vašich systémech, na vaší infrastruktuře a pod vaší kontrolou.' : 'We deploy a team of agents that works in your systems, on your infrastructure, under your control.');
-        expect(examples[1].textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
-        expect(examples[2].textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
-        expect(examples[3].querySelectorAll('[data-state]')).toHaveLength(3);
-        expect(examples[8].textContent).toContain(locale === 'cs' ? 'Příspěvky k podcastu' : 'Turning podcast episodes into posts');
+        expect(intro).toBe(locale === 'cs' ? 'Nasadíme Vám tým agentů, který pracuje ve Vašich systémech, na Vaší infrastruktuře a pod Vaší kontrolou.' : 'We deploy a team of agents that works in your systems, on your infrastructure, under your control.');
+        expect(examples[2].textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
+        expect(examples[3].textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
+        expect(examples[4].querySelectorAll('[data-state]')).toHaveLength(3);
+        expect(examples[9].textContent).toContain(locale === 'cs' ? 'Příspěvky k podcastu' : 'Turning podcast episodes into posts');
         expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();
-        expect(page.querySelectorAll('#it dt')).toHaveLength(5);
+        expect(page.querySelectorAll('#it dt')).toHaveLength(3);
+        expect(page.querySelectorAll('#it dt svg')).toHaveLength(3);
+        expect(page.querySelectorAll('#collaboration ol > li')).toHaveLength(3);
+        expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? 'Assessment je samostatný výstup' : 'The assessment is a standalone deliverable');
         const moreExamples = page.querySelector('details[data-testid="more-examples"]')!;
         expect(moreExamples.hasAttribute('open')).toBe(false);
-        expect(moreExamples.querySelectorAll('details[name="automation-examples"]')).toHaveLength(5);
+        expect(moreExamples.querySelectorAll('details[name="automation-examples"]')).toHaveLength(6);
         expect(page.querySelectorAll('#examples > details[name="automation-examples"]')).toHaveLength(4);
-        expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(1);
+        expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(2);
+        expect(page.querySelector('#hero-call-note')?.textContent).toContain('20–30');
         expect(page.querySelector(`main section:first-child a[href="/${locale}/licence"]`)?.textContent).toBe(locale === 'cs' ? 'Chci jen licenci' : 'I just want a licence');
         expect(page.querySelector(`#it a[href="/${locale}/bezpecnost"]`)).not.toBeNull();
-        expect(page.querySelector('[data-promptbook-robot]')).not.toBeNull();
+        expect(page.querySelector('[data-illustration="hub"] [data-promptbook-robot]')).not.toBeNull();
         const calls = page.querySelectorAll('main button[aria-haspopup="dialog"]');
-        const label = locale === 'cs' ? 'Probrat automatizaci zdarma' : 'Discuss automation for free';
+        const label = locale === 'cs' ? 'Probrat automatizaci' : 'Discuss automation';
+        expect(calls[0].getAttribute('aria-describedby')).toBe('hero-call-note');
         expect(Array.from(calls, button => button.textContent)).toEqual([label]);
         expect(page.querySelector('main a[href="#discovery"]')).toBeNull();
         expect(page.querySelectorAll('main form')).toHaveLength(1);
@@ -96,6 +103,11 @@ describe('bilingual launch site', () => {
         expect(Array.from(comparisons.querySelectorAll('a'), a => a.getAttribute('href'))).toEqual([
             ...FEATURED_COMPARISON_SLUGS.map(slug => `/${locale}/srovnani/${slug}`),
             `/${locale}/srovnani`,
+        ]);
+        const openSource = page.querySelector('footer nav[aria-label="Open source"]')!;
+        expect(comparisons.nextElementSibling).toBe(openSource);
+        expect(Array.from(openSource.querySelectorAll(':scope > a'), link => link.textContent)).toEqual([
+            'Open source', 'APT whitepaper', 'GitHub', locale === 'cs' ? 'Data a bezpečnost' : 'Data and security', locale === 'cs' ? 'Logo a značka' : 'Brand kit',
         ]);
         if (locale === 'en') expect(remainingCzech(page.querySelector('main')!.textContent || '')).toEqual([]);
     });
