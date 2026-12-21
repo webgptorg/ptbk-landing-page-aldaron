@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 const mocks = vi.hoisted(() => ({
-    access: vi.fn(), ask: vi.fn(), principal: vi.fn(), assert: vi.fn(),
+    origin: vi.fn(), rpc: vi.fn(), run: vi.fn(), access: vi.fn(), ask: vi.fn(), principal: vi.fn(), assert: vi.fn(),
 }));
 vi.mock('@/lib/pavol-avatar/access', () => ({ getAvatarAccess: mocks.access }));
 vi.mock('@/lib/pavol-avatar/service', () => ({ askAvatar: mocks.ask }));
@@ -13,7 +13,12 @@ vi.mock('./credentials', async (original) => {
     const actual = await original<typeof import('./credentials')>();
     return { ...actual, readConnectorPrincipal: mocks.principal };
 });
-vi.mock('@/lib/pavol-avatar/database', () => ({ getAvatarDatabase: vi.fn() }));
+vi.mock('@/lib/pavol-avatar/database', () => ({ getAvatarDatabase: () => ({ rpc: mocks.rpc }) }));
+vi.mock('./chatgptOrigin', () => ({ isChatGPTOrigin: mocks.origin }));
+vi.mock('@/lib/agents/agentDatabase', () => ({ loadManagedAgent: async () => ({ isEnabled: true }) }));
+vi.mock('@/lib/agents/agentRuntime', () => ({ runManagedAgent: mocks.run }));
+vi.mock('@/lib/site-agents/registry', () => ({ SITE_AGENT_EMBEDS: { 'pavol-avatar': { agentId: 'test' } } }));
+vi.mock('@/lib/site-agents/pavolAvatarContext', () => ({ createPavolAvatarContext: () => '', pavolAvatarInstructions: () => '' }));
 import { handleAvatarMcpRequest } from './mcp';
 const principal = { id: '11111111-1111-4111-8111-111111111111', email: 'member@example.com' };
 function request(method: string, params: Record<string, unknown> = {}, version = '2025-11-25') {
@@ -106,5 +111,48 @@ describe('Pavol Avatar MCP protocol and authorization', () => {
         expect(result.error).toBeUndefined();
         expect(result.result).toBeDefined();
         expect(mocks.ask).not.toHaveBeenCalled();
+    });
+});
+
+describe('Mixed ChatGPT authentication', () => {
+    function guest(args: Record<string, unknown>, method = 'tools/call') {
+        mocks.origin.mockReturnValue(true);
+        mocks.principal.mockResolvedValue(null);
+        const req = request(method, method === 'tools/list' ? {} : {
+            name: 'consult_pavol', arguments: args, _meta: { 'openai/subject': 'anonymous-example' },
+        });
+        req.headers.delete('authorization');
+        return handleAvatarMcpRequest(req);
+    }
+    it('allows discovery, then runs the real avatar without account history', async () => {
+        expect((await rpc(await guest({}, 'tools/list'))).result?.tools[0].name).toBe('consult_pavol');
+        expect(mocks.rpc).not.toHaveBeenCalled();
+        mocks.rpc.mockResolvedValue({ data: true });
+        mocks.run.mockResolvedValue('Advice');
+        expect((await rpc(await guest({ question: 'Help?' }))).result?.content[0].text).toBe('Advice');
+        expect(mocks.rpc.mock.calls[0][1].attempt_key).toMatch(/^mcp:guest:[a-f0-9]{64}$/);
+        expect(mocks.rpc.mock.calls.map(c => c[1].attempt_limit)).toEqual([10, 100]);
+        expect(mocks.ask).not.toHaveBeenCalled();
+    });
+    it('challenges account-only calls and never opens a linked thread anonymously', async () => {
+        for (const extra of [{ requireAccount: true }, { conversationId: principal.id }]) {
+            expect(await (await guest({ question: 'continue', ...extra })).text()).toContain('mcp/www_authenticate');
+        }
+        expect(mocks.rpc).not.toHaveBeenCalled();
+        expect(mocks.ask).not.toHaveBeenCalled();
+    });
+    it('fails closed at either quota or on database failure', async () => {
+        for (const result of [{data:false}, {error:true}]) {
+            mocks.rpc.mockResolvedValueOnce(result);
+            expect((await rpc(await guest({question:'Test'}))).result?.isError).toBe(true);
+        }
+        mocks.rpc.mockResolvedValueOnce({data:true}).mockResolvedValueOnce({data:false});
+        expect((await rpc(await guest({question:'Test'}))).result?.isError).toBe(true);
+        expect(mocks.run).not.toHaveBeenCalled();
+    });
+    it('does not silently downgrade invalid credentials', async () => {
+        mocks.origin.mockReturnValue(true);
+        mocks.principal.mockResolvedValue(null);
+        expect((await handleAvatarMcpRequest(request('tools/list'))).status).toBe(401);
     });
 });

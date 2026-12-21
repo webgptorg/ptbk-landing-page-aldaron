@@ -20,6 +20,12 @@ Avatar vychází z mých zkušeností s nasazováním AI a z [pracovního kontex
 
 [Otevřít testovací plugin v ChatGPT](https://chatgpt.com/plugins/plugins_6b27e276d2048191b6c6541a22c7fae8)
 
-Tato verze je soukromá a vyžaduje desktopovou aplikaci ChatGPT. Pokud máte přístup, přihlaste se účtem avatara s tarifem Agent a potvrďte propojení. ChatGPT předá avatarovi otázku a související kontext. Vynechte hesla, osobní údaje i důvěrné informace klientů.
+Testovací plugin je soukromý. Pokud ChatGPT nabídne jen otevření na počítači, použijte desktopovou aplikaci nebo webový chat níže.
+
+- **Lite** vyhodnotí návrh podle přiložené metodiky v ChatGPT. Otázku neposílá avatarovi a výsledek označí jako ukázku.
+- **Free** pošle stručnou otázku skutečnému AI avatarovi bez propojení účtu. Každý dotaz je samostatný. Limit je 10 pokusů denně na anonymní identifikátor. Bez něj se limit sdílí. Celková kapacita testu je 100 pokusů denně, obnovuje se o půlnoci UTC.
+- **Full** po propojení oprávněného účtu naváže na předchozí konzultaci a čerpá společný limit s webem a Telegramem.
+
+Pro živou konzultaci ChatGPT předá otázku a vybraný kontext. Vynechte hesla, osobní údaje i důvěrné informace klientů.
 
 **Chcete se zeptat rovnou v prohlížeči?** [Otevřít chat s avatarem](https://www.pavolhejny.cz/avatar)

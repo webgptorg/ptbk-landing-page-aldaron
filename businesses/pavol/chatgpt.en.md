@@ -20,6 +20,12 @@ My avatar draws on my experience deploying AI and the [working context](https://
 
 [Open the test plugin in ChatGPT](https://chatgpt.com/plugins/plugins_6b27e276d2048191b6c6541a22c7fae8)
 
-This private version requires the ChatGPT desktop app. If you have access, sign in with your Agent account and approve the connection. ChatGPT shares the question and relevant context with the avatar. Leave out passwords, personal details and confidential client information.
+The test plugin is private. If ChatGPT only offers to open it on desktop, use the desktop app or the web chat below.
+
+- **Lite** uses a checklist in ChatGPT and labels the result as a demo. It sends nothing to the avatar.
+- **Free** asks the actual AI avatar without linking an account. Each question stands alone. The limit is 10 attempts per anonymous identifier per day, shared if the identifier is missing. The pilot has a total daily capacity of 100 attempts, resetting at midnight UTC.
+- **Full** connects an eligible account, supports follow-ups and shares usage with the web and Telegram.
+
+Live consultations send the question and selected context. Omit passwords, personal details and confidential information.
 
 **Prefer to use a browser?** [Chat with the avatar on the web](https://www.pavolhejny.com/avatar)
