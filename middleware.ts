@@ -34,6 +34,14 @@ function createPublicDomainRedirectResponse(request: NextRequest, publicDomainRo
 }
 
 export async function middleware(request: NextRequest) {
+    // Public OpenAI publisher challenge for the Pavol Hejný AI MCP host only.
+    if (request.nextUrl.pathname === '/.well-known/openai-apps-challenge' &&
+        getPublicRequestHostname(request.headers, request.nextUrl.hostname) === 'pavolhejny.com' &&
+        ['GET', 'HEAD'].includes(request.method)) {
+        return new NextResponse(request.method === 'HEAD' ? null : 'RI0VWuvbeIHALpXdDcqtL3OqtFPB1czarqTV88xqn3Q', {
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+        });
+    }
     // Protocol discovery must bypass page localization and domain rewrites.
     if (['/.well-known/oauth-protected-resource/api/pavol-avatar/mcp',
          '/.well-known/oauth-authorization-server/api/pavol-avatar/oauth'].includes(request.nextUrl.pathname)) {
