@@ -806,8 +806,8 @@
 .heroConsultation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: max-content; max-width: 100%; min-width: 0; }
 .heroPrimary { min-height: 56px; padding: 14px 26px; font-size: 1.12rem; gap: 12px; width: 100%; }
 .hero .heroCallNote { margin: 0; min-width: 0; color: var(--automation-muted); font-size: .94rem; line-height: 1.4; text-align: center; text-wrap: balance; }
-.heroSecondary { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 14px 19px; border: 1px solid #b5c8e0; border-radius: 7px; background: var(--ptbk-white); color: var(--ptbk-blue); font-size: 1.02rem; font-weight: 600; text-decoration: none; line-height: 1.35; }
-.heroSecondary:hover { border-color: var(--ptbk-blue); background: #f3f7fd; }
+.heroSecondary { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 14px 19px; border: 1px solid #d5dde7; border-radius: 7px; background: var(--ptbk-white); color: #607086; font-size: .96rem; font-weight: 500; text-decoration: none; line-height: 1.35; }
+.heroSecondary:hover { border-color: #aab9ca; color: var(--automation-muted); background: #f6f8fb; }
 
 /* Three custom illustrations and three short, distinct ownership benefits. */
 .features .featureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
