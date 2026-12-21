@@ -759,3 +759,44 @@
 .triageOutcomes li[data-state="urgent"]{border-color:#b86b36}
 .triageOutcomes li[data-state="urgent"] strong{color:#8c4315}
 .triageOutcomes li span{font-size:.94rem}
+
+/* The homepage keeps four primary examples; the rest are available on demand. */
+.moreExamples {
+    border-block: 1px solid var(--automation-rule);
+}
+
+.moreExamples > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 4px;
+    list-style: none;
+    color: var(--ptbk-blue);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.moreExamples > summary::-webkit-details-marker { display: none; }
+.moreExamples[open] > summary svg { transform: rotate(180deg); }
+
+.features,
+.faq {
+    padding-block: clamp(32px, 5vw, 56px);
+}
+
+.features .detailContent {
+    padding: 18px 0 0;
+}
+
+.faq h2 { margin-bottom: 16px; }
+.faq summary {
+    justify-content: space-between;
+}
+.faqAnswer {
+    padding: 0 4px 16px;
+    color: var(--automation-muted);
+}
+.faq .detailContent { padding-left: 4px; }
+.heroActions { margin-top: 20px; }
