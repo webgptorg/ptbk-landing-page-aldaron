@@ -87,7 +87,7 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
                     <ChevronDown size={20} aria-hidden="true" />
                 </summary>
                 <p className={s.trigger}>{example.trigger}</p>
-                <dl className={s.exampleSteps}>
+                <dl className={example.kind === 'accounting' ? `${s.exampleSteps} ${s.threeSteps}` : s.exampleSteps}>
                     <div className={s.paper}>
                         <dt>
                             <Source size={16} aria-hidden="true" />{example.inputTitle}
@@ -109,6 +109,13 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
                         </dt>
                         <dd><Result example={example} /></dd>
                     </div>
+                    {example.kind === 'accounting' && <div className={`${s.paper} ${s.result}`}>
+                        <dt><ClipboardList size={16} aria-hidden="true" /><span>{example.destinationTitle}</span></dt>
+                        <dd><div className={s.product}>
+                            <FileCheck2 size={30} strokeWidth={1.5} aria-hidden="true" />
+                            <div>{example.destination}<span className={s.stock}>{example.destinationStatus}</span></div>
+                        </div></dd>
+                    </div>}
                     <div className={s.review}>
                         <dt><UserRoundCheck size={18} aria-hidden="true" />{copy.reviewLabel}</dt>
                         <dd>{example.review}</dd>

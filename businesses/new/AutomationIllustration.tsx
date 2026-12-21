@@ -57,64 +57,78 @@ function OriginalIllustration() {
     );
 }
 
-/** Four existing tools meet at the same assistant: no separate destination application. */
+/** A small cube in the same 30°/30° isometric projection as the mascot. Its ground centre is the origin. */
+function IsometricCube({ x, y, tone = 'light' }: { x: number; y: number; tone?: 'light' | 'dark' }) {
+    return <g transform={`translate(${x} ${y})`}>
+        <path d="M-25 -29 0 -43.43 25 -29 0 -14.57Z" fill={tone === 'dark' ? '#b5cdee' : '#f1f6ff'} />
+        <path d="M-25 -29 0 -14.57V14.3L-25 -.13Z" fill={tone === 'dark' ? '#83a9e0' : '#c6dafa'} />
+        <path d="M0 -14.57 25 -29V-.13L0 14.3Z" fill={tone === 'dark' ? '#254b86' : '#7b9fce'} />
+    </g>;
+}
+
+/** All four systems are the same distance from the robot on the isometric ground plane. */
 function ConnectedIllustration() {
     const grid = useId();
-    const routes = ['M112 87Q170 92 224 197', 'M336 87Q278 92 224 197', 'M112 222Q174 219 224 197', 'M336 222Q274 219 224 197'];
+    const cx = 224;
+    const cy = 188;
+    const dx = 140;
+    const dy = dx / Math.sqrt(3);
+    const anchors = [[cx - dx, cy - dy], [cx + dx, cy - dy], [cx - dx, cy + dy], [cx + dx, cy + dy]];
+    const routes = anchors.map(([x, y]) => `M${x} ${y} L${cx} ${cy}`);
+    const face = 'matrix(.8660254 .5 0 1';
     return <div className={s.illustration + ' ' + s.connectedIllustration} data-illustration="hub" aria-hidden="true">
         <svg viewBox="0 0 448 306" fill="none" strokeLinecap="round" strokeLinejoin="round" focusable="false">
             <defs>
-                <pattern id={grid} width="40" height="18" patternUnits="userSpaceOnUse">
-                    <path d="M0 0 40 18M0 18 40 0" stroke="#dae6f6" strokeWidth=".7"/>
-                    <circle cx="20" cy="9" r="1.25" fill="#b9ccea"/>
+                <pattern id={grid} x={cx} y={cy} width="32" height={32 / Math.sqrt(3)} patternUnits="userSpaceOnUse">
+                    <path d={`M0 0 32 ${32 / Math.sqrt(3)}M0 ${32 / Math.sqrt(3)} 32 0`} stroke="#dae6f6" strokeWidth=".7"/>
+                    <circle cx="16" cy={16 / Math.sqrt(3)} r="1.15" fill="#b9ccea"/>
                 </pattern>
             </defs>
-            <ellipse cx="224" cy="173" rx="211" ry="123" fill={'url(#' + grid + ')'} className={s.hubGround}/>
-            {routes.map((route, index) => <g key={route}>
+            <ellipse cx={cx} cy={cy} rx="224" ry="138" fill={'url(#' + grid + ')'} className={s.hubGround}/>
+            {routes.map((route, index) => <g key={route} data-hub-route={index}>
                 <path d={route} stroke="#7296c9" strokeWidth="2" strokeDasharray="3 6"/>
                 <path d={route} stroke="#2464bd" strokeWidth="3" pathLength="100" className={s.hubSignal} style={{animationDelay: (index * .48) + 's'}}/>
             </g>)}
-            <g stroke="#365d94" strokeWidth="1.6">
-                {/* Email */}
-                <g transform="translate(22 27)">
-                    <ellipse cx="54" cy="74" rx="51" ry="8" fill="#d0e0f5" stroke="none"/>
-                    <path d="m2 32 46-26q5-3 10 0l44 26v43H2Z" fill="#83a9e0"/>
-                    <rect x="14" y="6" width="73" height="58" rx="4" fill="white"/>
-                    <path d="M25 19h27" stroke="#254b86" strokeWidth="3.5"/>
-                    <path d="M25 30h49M25 40h35" stroke="#b1c9eb" strokeWidth="3"/>
-                    <path d="m2 32 50 32 50-32v43H2Z" fill="#c6dafa"/>
-                    <path d="m2 75 44-27q5-3 11 0l45 27Z" fill="#e5efff"/>
-                    <circle cx="91" cy="13" r="7" fill="#ed9548" stroke="white" strokeWidth="2.5"/>
+            {anchors.map(([x, y], i) => <ellipse key={i} cx={x} cy={y + 3} rx="49" ry="9" fill="#d0e0f5" opacity=".72"/>)}
+            <g stroke="#365d94" strokeWidth="1.5">
+                {/* Email, checklist and table all use the same front plane and depth axis. */}
+                <g transform={`translate(${anchors[0][0]} ${anchors[0][1]})`} data-hub-tool="mail">
+                    <g transform={`${face} -43.301 -106)`}>
+                        <path d="M0 31 50 0l50 31v50H0Z" fill="#83a9e0"/>
+                        <path d="m100 31 6-6v50l-6 6Z" fill="#7296c9"/>
+                        <rect x="12" y="12" width="73" height="58" rx="3" fill="white"/>
+                        <path d="M24 25h27" stroke="#254b86" strokeWidth="3.5"/>
+                        <path d="M24 36h48M24 46h35" stroke="#b1c9eb" strokeWidth="2.8"/>
+                        <path d="M0 31 50 63l50-32v50H0Z" fill="#c6dafa"/>
+                        <path d="M0 81 45 52q5-3 10 0l45 29Z" fill="#e5efff"/>
+                        <circle cx="89" cy="14" r="6.5" fill="#ed9548" stroke="white" strokeWidth="2.5"/>
+                    </g>
                 </g>
-                {/* Checklist */}
-                <g transform="translate(334 19)">
-                    <ellipse cx="42" cy="95" rx="43" ry="8" fill="#d0e0f5" stroke="none"/>
-                    <rect x="-5" y="5" width="82" height="89" rx="5" fill="#aec8ee"/>
-                    <rect x="0" y="0" width="82" height="89" rx="5" fill="white"/>
-                    <path d="M12 16h37" stroke="#254b86" strokeWidth="4"/>
-                    {[34, 52, 70].map(y => <g key={y} transform={'translate(12 ' + y + ')'}><rect y="-5" width="11" height="11" rx="2" fill="#edf4ff" stroke="#acc3e3"/><path d="m2 0 3 3 7-8" strokeWidth="2"/><path d="M23 0h31" stroke="#b1c9eb" strokeWidth="3"/></g>)}
+                <g transform={`translate(${anchors[1][0]} ${anchors[1][1]})`} data-hub-tool="checklist">
+                    <g transform={`${face} -33.775 -95.5)`}>
+                        <path d="M0 1 6-6h78v79l-6 7H0Z" fill="#aac5eb"/>
+                        <rect width="78" height="80" rx="4" fill="white"/>
+                        <path d="M12 14h35" stroke="#254b86" strokeWidth="4"/>
+                        {[31, 48, 65].map(y => <g key={y} transform={'translate(12 ' + y + ')'}><rect y="-5" width="10" height="10" rx="2" fill="#edf4ff" stroke="#acc3e3"/><path d="m2 0 3 3 7-8" strokeWidth="2"/><path d="M22 0h31" stroke="#b1c9eb" strokeWidth="3"/></g>)}
+                    </g>
                 </g>
-                {/* Internal business application */}
-                <g transform="translate(15 189)">
-                    <ellipse cx="57" cy="78" rx="54" ry="8" fill="#d0e0f5" stroke="none"/>
-                    <rect x="3" y="5" width="108" height="70" rx="5" fill="#aac5eb"/>
-                    <rect x="0" width="108" height="69" rx="5" fill="white"/>
-                    <path d="M0 13h108" stroke="#9ebbe3"/>
-                    <circle cx="8" cy="7" r="1.3" fill="#426ba4"/><circle cx="13" cy="7" r="1.3" fill="#9ebbe3" stroke="none"/>
-                    <path d="M28 13v56" stroke="#9ebbe3"/><path d="M7 23h13M7 34h13M7 45h10" stroke="#83a9e0" strokeWidth="2.5"/>
-                    <rect x="35" y="20" width="64" height="13" rx="2" fill="#e4edfc" stroke="none"/>
-                    <path d="M35 41h64M35 52h64M35 61h64M61 35v30" stroke="#b1c9eb"/>
-                    <path d="M40 26h13M40 46h13M67 46h24M67 57h18" stroke="#7296c9" strokeWidth="2.2"/>
+                <g transform={`translate(${anchors[2][0]} ${anchors[2][1]})`} data-hub-tool="internal">
+                    <g transform={`${face} -46.765 -92)`}>
+                        <path d="M0 2 6-5h108v65l-6 7H0Z" fill="#a5c1e8"/>
+                        <rect width="108" height="67" rx="4" fill="white"/>
+                        <path d="M0 13h108" stroke="#9ebbe3"/>
+                        <circle cx="8" cy="7" r="1.3" fill="#426ba4"/><circle cx="13" cy="7" r="1.3" fill="#9ebbe3" stroke="none"/>
+                        <path d="M28 13v54" stroke="#9ebbe3"/><path d="M7 23h13M7 34h13M7 45h10" stroke="#83a9e0" strokeWidth="2.5"/>
+                        <rect x="35" y="20" width="64" height="13" rx="2" fill="#e4edfc" stroke="none"/>
+                        <path d="M35 41h64M35 51h64M35 60h64M61 35v29" stroke="#b1c9eb"/>
+                        <path d="M40 26h13M40 46h13M67 46h24M67 56h18" stroke="#7296c9" strokeWidth="2.2"/>
+                    </g>
                 </g>
-                {/* Shared files / invoices */}
-                <g transform="translate(328 185)">
-                    <ellipse cx="50" cy="86" rx="49" ry="8" fill="#d0e0f5" stroke="none"/>
-                    <path d="M10 19h28l8 9h52v53H10Z" fill="#a5c1e8"/>
-                    <path d="M21 7h43l13 13v55H21Z" fill="white"/>
-                    <path d="M64 7v13h13" fill="#dce8f9"/>
-                    <path d="M32 28h23M32 38h34M32 47h28" stroke="#83a9e0" strokeWidth="3"/>
-                    <path d="M5 42h100L94 84H10Z" fill="#e1edfc"/>
-                    <path d="M32 57h40" stroke="#a4bdde" strokeWidth="3"/>
+                {/* Connected data/services, represented by three actual isometric cubes. */}
+                <g transform={`translate(${anchors[3][0]} ${anchors[3][1]})`} data-hub-tool="blocks">
+                    <IsometricCube x={-25} y={-15} tone="dark"/>
+                    <IsometricCube x={25} y={-15} />
+                    <IsometricCube x={0} y={0} />
                 </g>
             </g>
         </svg>

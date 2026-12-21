@@ -1,5 +1,5 @@
 /** Original mini-illustrations matching the Promptbook mascot's isometric blue palette. */
-export function AutomationFeatureIcon({ feature }: { feature: 'tools' | 'hosting' | 'control' }) {
+export function AutomationFeatureIcon({ feature }: { feature: 'tools' | 'hosting' | 'proactive' }) {
     return <svg viewBox="0 0 88 72" fill="none" stroke="#365d94" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         <ellipse cx="44" cy="61" rx="38" ry="8" fill="#eaf1fc" stroke="none"/>
         {feature === 'tools' && <>
@@ -20,13 +20,16 @@ export function AutomationFeatureIcon({ feature }: { feature: 'tools' | 'hosting
             <path d="m50 44 17-8M50 54l17-8" stroke="#aec8ee" strokeWidth="2"/>
             <path d="m34 17 10-5 10 5-10 5Z" fill="#fff"/><path d="m34 17 10 5v12l-10-5Z" fill="#dce8f9"/><path d="m44 22 10-5v12l-10 5Z" fill="#17386c"/>
         </>}
-        {feature === 'control' && <>
-            <path d="M17 15 44 7 67 15v22c0 12-10 22-23 27C29 59 17 49 17 37Z" fill="#acc8eb"/>
-            <path d="M22 18 44 11 67 18v19c0 10-9 19-23 25C31 56 22 47 22 37Z" fill="white"/>
-            <path d="M32 29h25M32 39h25M32 49h17" stroke="#9ebbe3" strokeWidth="2.7"/>
-            <circle cx="40" cy="29" r="3.7" fill="#426ba4"/><circle cx="50" cy="39" r="3.7" fill="#426ba4"/>
-            <circle cx="64" cy="50" r="12" fill="#17386c" stroke="white" strokeWidth="2.5"/>
-            <path d="m59 50 4 4 7-8" stroke="white" strokeWidth="2.5"/>
+        {feature === 'proactive' && <>
+            <path d="m12 30 32-16 32 16-32 16Z" fill="#e9f1ff"/>
+            <path d="m12 30 32 16v14L12 44Z" fill="#c6dafa"/>
+            <path d="m44 46 32-16v14L44 60Z" fill="#426ba4"/>
+            <circle cx="44" cy="27" r="20" fill="#b9d1f2"/>
+            <circle cx="41" cy="25" r="20" fill="white"/>
+            <path d="M41 12v13l10 5" stroke="#17386c" strokeWidth="2.7"/>
+            <path d="M41 8v3M41 39v3M24 25h3M55 25h3" stroke="#7296c9" strokeWidth="2"/>
+            <path d="M65 11a11 11 0 1 0 12 13 12 12 0 0 1-12-13Z" fill="#17386c" stroke="white" strokeWidth="1.5"/>
+            <path d="M72 8v7M68.5 11.5h7" stroke="#ed9548" strokeWidth="1.8"/>
         </>}
     </svg>;
 }

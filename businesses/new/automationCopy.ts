@@ -7,7 +7,7 @@ export const automationCopy = {
         heroAccent: 'AI tým.',
         heroBody: 'Nasadíme Vám tým agentů, který pracuje ve Vašich systémech, na Vaší infrastruktuře a pod Vaší kontrolou.',
         heroAction: 'Probrat automatizaci',
-        heroActionNote: 'Bezplatný hovor na 20–30 minut · termín domluvíme e-mailem.',
+        heroActionNote: 'Bezplatný hovor na 20–30 minut. Zjistíme, co automatizovat.',
         licenceAction: 'Chci jen licenci',
         examplesTitle: 'Příklady využití',
         examplesMore: 'Další příklady',
@@ -16,12 +16,15 @@ export const automationCopy = {
             {
                 kind: 'accounting',
                 title: 'Automatické podklady pro účetní',
-                trigger: 'Účetní požádá e-mailem o faktury za reklamu. Promptbook otevře Meta Business Manager, stáhne doklady za požadované období a pošle jí je. Samostatně, podle předem dohodnutých pravidel a s povoleným přístupem.',
+                trigger: 'Účetní požádá e-mailem o faktury za reklamu. Promptbook je stáhne z Meta Business Manageru, pošle jí je a nahraje do účetního systému, například POHODA. Vše podle dohodnutých pravidel a s povolenými přístupy.',
                 inputTitle: 'E-mail od účetní',
                 input: '„Pošlete mi prosím faktury za reklamu na Facebooku a Instagramu za minulý měsíc.“',
                 outputTitle: 'Odpověď účetní s přílohami',
                 output: 'Faktury z Meta Business Manageru',
                 status: 'Staženo a odesláno automaticky',
+                destinationTitle: 'Účetní systém POHODA',
+                destination: 'Faktury za reklamu',
+                destinationStatus: 'Nahráno do účetnictví',
                 review: 'Pokud jsou všechny doklady dostupné, nemusíte nic dělat.',
             },
             {
@@ -131,14 +134,14 @@ export const automationCopy = {
         it: {
             title: 'Proč Promptbook?',
             points: [
-                ['Ve Vašich nástrojích', 'Agenti pracují přímo v aplikacích, které už používáte – i bez dostupného konektoru nebo API.'],
-                ['Na Vaší infrastruktuře', 'Promptbook běží na Vašem počítači nebo serveru. Můžete využít i lokální AI modely.'],
-                ['Pod Vaší kontrolou', 'Vy určujete pravidla a přístupy. Projekt máte u sebe, AI modely si vybíráte a podle potřeby měníte.'],
+                ['Ve Vašich nástrojích', 'CRM, účetní software, e-mail i interní systémy. Agenti pracují v aplikacích, které už používáte, i bez konektoru nebo API.'],
+                ['Na Vaší infrastruktuře', 'Promptbook běží na Vašem počítači nebo serveru. Vy máte pod kontrolou projekt, data, přístupy i výběr AI modelů.'],
+                ['Proaktivně, na pozadí', 'Agenti průběžně sledují změny a plní úkoly, i když spíte. Ozvou se Vám, když potřebují Vaše rozhodnutí.'],
             ],
             more: 'Data a bezpečnost',
         },
         collaboration: {
-            title: 'Jak spolupráce typicky probíhá',
+            title: 'Jak spolupráce typicky probíhá?',
             steps: [
                 { title: 'Úvodní hovor', term: 'Zdarma · 20–30 minut', body: 'Společně zjistíme, které činnosti Vám zabírají čas a kde dává automatizace smysl.' },
                 { title: 'Posouzení a návrh (assessment)', term: 'Jednorázově', body: 'Projdeme Vaše procesy, systémy a přístupy. Dostanete konkrétní návrh automatizace a posouzení jejího přínosu.' },
@@ -269,7 +272,7 @@ export const automationCopy = {
         heroAccent: 'AI team.',
         heroBody: 'We deploy a team of agents that works in your systems, on your infrastructure, under your control.',
         heroAction: 'Discuss automation',
-        heroActionNote: 'Free 20–30-minute call · we’ll arrange a time by email.',
+        heroActionNote: 'Free 20–30-minute call. Let’s find out what to automate.',
         licenceAction: 'I just want a licence',
         examplesTitle: 'Use cases',
         examplesMore: 'More examples',
@@ -278,12 +281,15 @@ export const automationCopy = {
             {
                 kind: 'accounting',
                 title: 'Automatic documents for accounting',
-                trigger: 'The accountant emails a request for advertising invoices. Promptbook opens Meta Business Manager, downloads the documents for the requested period and sends them back independently, following agreed rules and using authorized access.',
+                trigger: 'The accountant requests advertising invoices by email. Promptbook downloads them from Meta Business Manager, sends them back and uploads them to an accounting system, such as POHODA, following agreed rules and using authorized access.',
                 inputTitle: 'Email from the accountant',
                 input: '“Could you send me last month’s Facebook and Instagram advertising invoices?”',
                 outputTitle: 'Reply with attachments',
                 output: 'Invoices from Meta Business Manager',
                 status: 'Downloaded and sent automatically',
+                destinationTitle: 'POHODA accounting system',
+                destination: 'Advertising invoices',
+                destinationStatus: 'Uploaded to accounting',
                 review: 'If all documents are available, you do not need to do anything.',
             },
             {
@@ -393,14 +399,14 @@ export const automationCopy = {
         it: {
             title: 'Why Promptbook?',
             points: [
-                ['In your existing tools', 'Agents work directly in the applications you already use, even without an available connector or API.'],
-                ['On your infrastructure', 'Promptbook runs on your computer or server. Local AI models are also an option.'],
-                ['Under your control', 'You decide the rules and access. You keep your project and can choose or change AI models as needed.'],
+                ['In your existing tools', 'CRM, accounting software, email and internal systems. Agents work in the applications you already use, even without a connector or API.'],
+                ['On your infrastructure', 'Promptbook runs on your computer or server. You control your project, data, access and choice of AI models.'],
+                ['Proactively, in the background', 'Agents monitor changes and get work done, even while you sleep. They reach out when your decision is needed.'],
             ],
             more: 'Data and security',
         },
         collaboration: {
-            title: 'How we typically work together',
+            title: 'How do we typically work together?',
             steps: [
                 { title: 'Introductory call', term: 'Free · 20–30 minutes', body: 'Together we identify which tasks take up your time and where automation makes sense.' },
                 { title: 'Assessment and proposal', term: 'One-off', body: 'We review your workflows, systems and access. You get a concrete automation proposal and an assessment of its value.' },

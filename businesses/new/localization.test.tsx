@@ -42,12 +42,15 @@ describe('bilingual launch site', () => {
         expect(Array.from(examples).filter(item => item.hasAttribute('open'))).toEqual([examples[0]]);
         for (const example of Array.from(examples)) {
             const steps = Array.from(example.querySelectorAll('dd'), step => step.textContent?.trim());
-            expect(steps).toHaveLength(3);
+            expect(steps).toHaveLength(example === examples[0] ? 4 : 3);
             expect(steps.every(Boolean)).toBe(true);
             expect(example.querySelector('p')?.textContent?.trim()).toBeTruthy();
         }
         expect(examples[0].textContent).toContain('Meta Business Manager');
         expect(examples[0].textContent).toContain(locale === 'cs' ? 'Staženo a odesláno automaticky' : 'Downloaded and sent automatically');
+        expect(examples[0].textContent).toContain('POHODA');
+        expect(examples[0].textContent).toContain(locale === 'cs' ? 'Nahráno do účetnictví' : 'Uploaded to accounting');
+        expect(examples[0].querySelectorAll('dl > div')).toHaveLength(4);
         expect(examples[1].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
         const intro = page.querySelector('main section p')?.textContent;
         expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Váš vlastní AI tým.' : 'Your own AI team.');
@@ -59,17 +62,29 @@ describe('bilingual launch site', () => {
         expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();
         expect(page.querySelectorAll('#it dt')).toHaveLength(3);
         expect(page.querySelectorAll('#it dt svg')).toHaveLength(3);
-        expect(page.querySelectorAll('#collaboration ol > li')).toHaveLength(3);
+        expect(page.querySelector('#it')?.textContent).toContain('CRM');
+        expect(page.querySelector('#it')?.textContent).toContain(locale === 'cs' ? 'i když spíte' : 'even while you sleep');
+        expect(page.querySelectorAll('#faq details#collaboration[open] ol > li')).toHaveLength(3);
         expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? 'Assessment je samostatný výstup' : 'The assessment is a standalone deliverable');
         const moreExamples = page.querySelector('details[data-testid="more-examples"]')!;
         expect(moreExamples.hasAttribute('open')).toBe(false);
         expect(moreExamples.querySelectorAll('details[name="automation-examples"]')).toHaveLength(6);
         expect(page.querySelectorAll('#examples > details[name="automation-examples"]')).toHaveLength(4);
         expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(2);
-        expect(page.querySelector('#hero-call-note')?.textContent).toContain('20–30');
+        expect(page.querySelector('#hero-call-note')?.textContent).toBe(locale === 'cs' ? 'Bezplatný hovor na 20–30 minut. Zjistíme, co automatizovat.' : 'Free 20–30-minute call. Let’s find out what to automate.');
         expect(page.querySelector(`main section:first-child a[href="/${locale}/licence"]`)?.textContent).toBe(locale === 'cs' ? 'Chci jen licenci' : 'I just want a licence');
         expect(page.querySelector(`#it a[href="/${locale}/bezpecnost"]`)).not.toBeNull();
         expect(page.querySelector('[data-illustration="hub"] [data-promptbook-robot]')).not.toBeNull();
+        const hubRoutes = Array.from(page.querySelectorAll('[data-hub-route] path:first-child'), path => path.getAttribute('d') ?? '');
+        expect(hubRoutes).toHaveLength(4);
+        for (const route of hubRoutes) {
+            const match = route.match(/^M([\d.]+) ([\d.]+) L224 188$/);
+            expect(match).not.toBeNull();
+            expect(Math.abs(Number(match?.[1]) - 224)).toBeCloseTo(140);
+            expect(Math.abs(Number(match?.[2]) - 188)).toBeCloseTo(140 / Math.sqrt(3));
+        }
+        expect(page.querySelectorAll('[data-hub-tool]')).toHaveLength(4);
+        expect(page.querySelector('[data-hub-tool="blocks"]')).not.toBeNull();
         const calls = page.querySelectorAll('main button[aria-haspopup="dialog"]');
         const label = locale === 'cs' ? 'Probrat automatizaci' : 'Discuss automation';
         expect(calls[0].getAttribute('aria-describedby')).toBe('hero-call-note');
