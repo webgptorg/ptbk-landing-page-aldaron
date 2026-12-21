@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "pavol-avatar": {
+      "type": "streamable-http",
+      "url": "https://www.pavolhejny.com/api/pavol-avatar/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "mixed",
+            "authorizationUrl": "https://www.pavolhejny.com/api/pavol-avatar/oauth/authorize",
+            "tokenUrl": "https://www.pavolhejny.com/api/pavol-avatar/oauth/token",
+            "client": {
+              "mode": "cimd"
+            }
+          }
+        }
+      }
+    }
+  }
+}

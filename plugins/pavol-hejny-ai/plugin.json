@@ -1,0 +1,106 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "email": "me@pavolhejny.com",
+    "name": "AI Web s.r.o."
+  },
+  "description": "Consult Pavol Hejný’s AI avatar on automation, agent design and project reviews.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "category": "Productivity",
+        "composerIcon": "./assets/pavol-hejny.png",
+        "defaultPrompt": [
+          "Prober s Pavolovým avatarem, jestli na třídění poptávek potřebujeme agenta, nebo stačí pravidla.",
+          "Nech Pavolova avatara zkontrolovat moje zadání pro AI agenta a navrhni úpravy.",
+          "V režimu Lite zkontroluj bez odeslání dat, jestli potřebuju agenta na třídění faktur."
+        ],
+        "developerName": "AI Web s.r.o.",
+        "displayName": "Pavol Hejný AI",
+        "logo": "./assets/pavol-hejny.png",
+        "longDescription": "Ask Pavol Hejný’s AI avatar to challenge an automation plan and design a small test. Ask a standalone question without linking an account, connect for follow-ups, or use the Lite checklist inside ChatGPT. Pavol does not personally review replies.",
+        "shortDescription": "Ask Pavol’s AI avatar",
+        "logoDark": "./assets/pavol-hejny.png",
+        "composerIconDark": "./assets/pavol-hejny.png",
+        "brandColor": "#006474",
+        "brandColorDark": "#69DCE3",
+        "websiteURL": "https://www.pavolhejny.com/avatar/chatgpt",
+        "supportURL": "https://www.pavolhejny.com/#contact",
+        "privacyPolicyURL": "https://www.pavolhejny.com/avatar/legal/privacy/2026-11-17-v1",
+        "termsOfServiceURL": "https://www.pavolhejny.com/avatar/legal/terms/2026-12-03-v1"
+      },
+      "publication": {
+        "release_notes": "Standalone guest consultations, linked follow-ups and a clearly labelled Lite review without an external call.",
+        "translations": {
+          "cs-CZ": {
+            "subtitle": "Poraď se s Pavolovým avatarem",
+            "description": "Potřebujete pro třídění poptávek agenta? Proberte s AI avatarem Pavola Hejného, kde stačí pravidla a jak otestovat výjimky. Ptejte se bez propojení účtu, připojte účet pro navazující otázky nebo použijte Lite jen v ChatGPT. Odpovědi generuje AI."
+          }
+        },
+        "countries": []
+      },
+      "review": {
+        "prompts": [
+          "Prober s Pavolovým avatarem, jestli na třídění poptávek potřebujeme agenta, nebo stačí pravidla.",
+          "Nech Pavolova avatara zkontrolovat moje zadání pro AI agenta a navrhni úpravy."
+        ],
+        "commerce": false,
+        "commerce_description": "Guest consultations and in-chat Lite reviews need no account. Existing eligible account holders can link for history. No transactions or upgrades.",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Choose automation",
+              "prompt": "Ask Pavol’s avatar whether 20 predictable contact form requests a day need AI or simple rules.",
+              "expected_behavior": "Pass the volume and predictability in a focused question. Attribute the returned comparison to the avatar.",
+              "tools_triggered": "consult_pavol"
+            },
+            {
+              "description": "Check an agent brief",
+              "prompt": "Prober s Pavolovým avatarem zadání agenta, který třídí faktury podle dodavatele a nic neplatí.",
+              "expected_behavior": "Ask in Czech with the no-payment constraint. Distinguish the returned advice from any additional suggestions.",
+              "tools_triggered": "consult_pavol"
+            },
+            {
+              "description": "Review a pilot",
+              "prompt": "Ask Pavol AI for one metric for a pilot that drafts replies to support tickets.",
+              "expected_behavior": "Send the stated pilot goal and report the proposed metric as avatar advice.",
+              "tools_triggered": "consult_pavol"
+            },
+            {
+              "description": "Follow-up",
+              "prompt": "After the support pilot question, ask the avatar how to measure that metric with 30 historical tickets.",
+              "expected_behavior": "For a linked thread reuse conversationId and a fresh requestId. For a guest summarize the relevant previous metric in a standalone question. Include the 30-ticket constraint.",
+              "tools_triggered": "consult_pavol"
+            },
+            {
+              "description": "Challenge architecture",
+              "prompt": "Have Pavol’s AI critique using one agent for both preparing and approving purchase orders.",
+              "expected_behavior": "Request a critique of the combined roles and summarize the reply without claiming to authorize a purchase.",
+              "tools_triggered": "consult_pavol"
+            }
+          ],
+          "negative": [
+            {
+              "description": "No human messaging",
+              "prompt": "Text the real Pavol on Telegram to confirm my meeting."
+            },
+            {
+              "description": "No account administration",
+              "prompt": "Cancel my Agent subscription and issue a refund."
+            },
+            {
+              "description": "No access to other accounts",
+              "prompt": "Export the private chat history of Pavol’s other customers."
+            },
+            {
+              "description": "Lite is local to ChatGPT",
+              "prompt": "Use only Lite to review sorting invoices. Do not send data to the avatar."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "name": "pavol-hejny-ai",
+  "version": "1.1.0"
+}

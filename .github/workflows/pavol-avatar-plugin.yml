@@ -1,0 +1,37 @@
+name: Pavol Hejný AI plugin
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/pavol-hejny-ai/**'
+      - 'public/people/pavol-hejny-transparent-square.png'
+      - 'lib/pavol-avatar/integrations/mcp*.ts'
+      - '.github/workflows/pavol-avatar-plugin.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 plugins/pavol-hejny-ai/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pavol-hejny-ai
+          path: dist/pavol-hejny-ai-*.zip
+          if-no-files-found: error
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- lib/pavol-avatar/integrations/mcp.test.ts
