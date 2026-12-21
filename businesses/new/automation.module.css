@@ -801,13 +801,13 @@
 .faq .detailContent { padding-left: 4px; }
 .heroActions { margin-top: 20px; }
 
-/* Owner revision: a single primary action, its concrete next step and a quieter licence link. */
-.heroActions { display: grid; justify-items: start; gap: 5px; margin-top: 24px; }
-.heroConsultation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: max-content; max-width: 100%; }
+/* Primary consultation and quiet outlined licence action share a row where space permits. */
+.heroActions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.heroConsultation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: max-content; max-width: 100%; min-width: 0; }
 .heroPrimary { min-height: 56px; padding: 14px 26px; font-size: 1.12rem; gap: 12px; width: 100%; }
-.hero .heroCallNote { margin: 0; min-width: 0; color: var(--automation-muted); font-size: .94rem; line-height: 1.4; text-align: center; }
-.heroCallNote span { display: block; text-wrap: balance; }
-.heroActions .technicalAction { margin-top: 4px; }
+.hero .heroCallNote { margin: 0; min-width: 0; color: var(--automation-muted); font-size: .94rem; line-height: 1.4; text-align: center; text-wrap: balance; }
+.heroSecondary { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 14px 19px; border: 1px solid #b5c8e0; border-radius: 7px; background: var(--ptbk-white); color: var(--ptbk-blue); font-size: 1.02rem; font-weight: 600; text-decoration: none; line-height: 1.35; }
+.heroSecondary:hover { border-color: var(--ptbk-blue); background: #f3f7fd; }
 
 /* Three custom illustrations and three short, distinct ownership benefits. */
 .features .featureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }

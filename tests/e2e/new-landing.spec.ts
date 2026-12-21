@@ -103,7 +103,7 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://ptbk.io/${language}`);
         expect(await page.locator('meta[name="robots"]').getAttribute('content')).not.toContain('noindex');
         await expect(page.locator('main h1#automation-title')).toBeVisible();
-        await expect(page.locator('#hero-call-note')).toContainText('20–30');
+        await expect(page.locator('#hero-call-note')).toHaveText(language === 'cs' ? 'Bezplatný hovor na 20–30 minut.' : 'Free 20–30-minute call.');
         await expect(page.locator('#it dt')).toHaveCount(3);
         await expect(page.locator('#faq details#collaboration')).not.toHaveAttribute('open', '');
         await expect(page.locator('#faq details#collaboration ol')).toBeHidden();
@@ -120,6 +120,8 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('[data-illustration="hub"]')).toBeVisible();
         await expect(page.locator('[data-hub-route]')).toHaveCount(4);
         await expect(page.locator('[data-hub-tool="warehouse"]')).toBeVisible();
+        await expect(page.locator('[data-mail-volume="inbox"]')).toBeVisible();
+        await expect(page.locator(`main section:first-child a[href="/${language}/licence"]`)).toBeVisible();
         await expect(page.locator('main button[aria-haspopup="dialog"]')).toHaveCount(1);
         await expect(page.locator('#discovery form')).toHaveCount(1);
         await expect(page.locator('[data-plan], #cenik')).toHaveCount(0);

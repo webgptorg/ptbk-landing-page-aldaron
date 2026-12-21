@@ -59,13 +59,10 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                                     <DiscoveryCall copy={copy.form}>
                                         <DiscoveryButton className={s.primary + ' ' + s.heroPrimary} label={copy.heroAction} describedBy="hero-call-note" />
                                     </DiscoveryCall>
-                                    <p id="hero-call-note" className={s.heroCallNote}>
-                                        <span>{copy.heroActionNote}</span>{' '}
-                                        <span>{copy.heroActionPurpose}</span>
-                                    </p>
+                                    <p id="hero-call-note" className={s.heroCallNote}>{copy.heroActionNote}</p>
                                 </div>
-                                <Link className={s.technicalAction} href={`/${locale}/licence`} prefetch={false}>
-                                    {copy.licenceAction}<ArrowRight size={16} aria-hidden="true" />
+                                <Link className={s.heroSecondary} href={`/${locale}/licence`} prefetch={false}>
+                                    {copy.licenceAction}
                                 </Link>
                             </div>
                         </div>

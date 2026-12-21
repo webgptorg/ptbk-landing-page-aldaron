@@ -57,6 +57,32 @@ function OriginalIllustration() {
     );
 }
 
+/** A mail tray with a closed envelope on its horizontal top plane. */
+function IsometricMailInbox() {
+    return <g data-mail-volume="inbox">
+        {/* Solid inbox: top and the two visible side faces share the ground axes. */}
+        <path d="M-46 -17 0 -43.56 46 -17 0 9.56Z" fill="#e9f1ff"/>
+        <path d="M-46 -17 0 9.56V25.56L-46 -1Z" fill="#c6dafa"/>
+        <path d="M0 9.56 46 -17V-1L0 25.56Z" fill="#7296c9"/>
+        <path d="M-36 -17 0 -37.78 36 -17 0 3.78Z" fill="#a5c1e8"/>
+        <path d="m-31 -5 16 9.24 0 4-16-9.24Z" fill="#f1f6ff" stroke="#83a9e0" strokeWidth="1.1"/>
+        <path d="m7 17 26-15" stroke="#426ba4" strokeWidth="1.6"/>
+        <g transform="translate(0 7)">
+            {/* Two layers of correspondence, lying flat rather than a skewed upright plane. */}
+            <path d="M-9.53 -53.5 42.44 -23.5 9.53 -4.5-42.44 -34.5Z" fill="#dce8f9"/>
+            <path d="M-42.44 -34.5 9.53-4.5v5L-42.44-29.5Z" fill="#a5c1e8"/>
+            <path d="M9.53-4.5 42.44-23.5v5L9.53 .5Z" fill="#7296c9"/>
+            <path d="M-9.53 -60.5 42.44 -30.5 9.53 -11.5-42.44 -41.5Z" fill="#f1f6ff"/>
+            <path d="M-42.44 -41.5 9.53-11.5v5L-42.44-36.5Z" fill="#c6dafa"/>
+            <path d="M9.53-11.5 42.44-30.5v5L9.53-6.5Z" fill="#83a9e0"/>
+            {/* The flap and seams are part of the envelope's horizontal surface. */}
+            <path d="M-42.44-41.5 0-36 9.53-11.5 42.44-30.5 0-36" fill="#e4edfc"/>
+            <path d="M-9.53-60.5 42.44-30.5-1.6-31.5Z" fill="#b5cdee"/>
+            <ellipse cx="9.5" cy="-35.7" rx="5.9" ry="3.5" fill="#ed9548" stroke="white" strokeWidth="1.3"/>
+        </g>
+    </g>;
+}
+
 /** Three isometric storage drawers and a database cylinder share the same 30° ground axes. */
 function IsometricDataWarehouse() {
     return <g>
@@ -86,7 +112,6 @@ function ConnectedIllustration() {
     const anchors = [[cx - dx, cy - dy], [cx + dx, cy - dy], [cx - dx, cy + dy], [cx + dx, cy + dy]];
     const routes = anchors.map(([x, y]) => `M${x} ${y} L${cx} ${cy}`);
     const face = 'matrix(.8660254 .5 0 1';
-    const inwardFace = 'matrix(.8660254 -.5 0 1';
     return <div className={s.illustration + ' ' + s.connectedIllustration} data-illustration="hub" aria-hidden="true">
         <svg viewBox="0 0 448 306" fill="none" strokeLinecap="round" strokeLinejoin="round" focusable="false">
             <defs>
@@ -102,18 +127,9 @@ function ConnectedIllustration() {
             </g>)}
             {anchors.map(([x, y], i) => <ellipse key={i} cx={x} cy={y + 3} rx="49" ry="9" fill="#d0e0f5" opacity=".72"/>)}
             <g stroke="#365d94" strokeWidth="1.5">
-                {/* The envelope is turned 90° on the ground plane so its front faces the central agent. */}
+                {/* A volumetric mail tray with a flat envelope in the same isometric ground projection. */}
                 <g transform={`translate(${anchors[0][0]} ${anchors[0][1]})`} data-hub-tool="mail">
-                    <g transform={`${inwardFace} -43.301 -56)`}>
-                        <path d="M0 31 50 0l50 31v50H0Z" fill="#83a9e0"/>
-                        <path d="M0 31-6 25v50l6 6Z" fill="#7296c9"/>
-                        <rect x="12" y="12" width="73" height="58" rx="3" fill="white"/>
-                        <path d="M24 25h27" stroke="#254b86" strokeWidth="3.5"/>
-                        <path d="M24 36h48M24 46h35" stroke="#b1c9eb" strokeWidth="2.8"/>
-                        <path d="M0 31 50 63l50-32v50H0Z" fill="#c6dafa"/>
-                        <path d="M0 81 45 52q5-3 10 0l45 29Z" fill="#e5efff"/>
-                        <circle cx="89" cy="14" r="6.5" fill="#ed9548" stroke="white" strokeWidth="2.5"/>
-                    </g>
+                    <IsometricMailInbox />
                 </g>
                 <g transform={`translate(${anchors[1][0]} ${anchors[1][1]})`} data-hub-tool="checklist">
                     <g transform={`${face} -33.775 -95.5)`}>
