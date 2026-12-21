@@ -1,6 +1,16 @@
 # Srovnání alternativ
 
-> Od 21. prosince 2026 je redakčním zdrojem pravdy pro srovnávací data [Google Sheet – Promptbook vs srovnání](https://docs.google.com/spreadsheets/d/1DpH8WETLvaEUnvUtO9OYWr6L64ltTgOfs8zxmpDrGzE/edit?gid=1158359195). Při každé další aktualizaci nejprve načíst aktuální tabulku, včetně sloupce V čem je Promptbook jiný, zachovat Ano/Ne/Částečně/Neověřeno a kvalifikace a promítnout data do existujícího vzhledu webových tabulek, detailů i poradce. Starší ručně udržovaný katalog je do migrace pouze dosavadní snapshot; samotná tato revize homepage jeho hodnoty nepřepisuje. Nezaměňovat neověřenou hodnotu za Ne, veřejný kód BUSL za OSI open source ani vlastní běh enginu za plně offline zpracování modelu.
+## Revize 21. prosince 2026 — aktuální pravidla
+
+Redakčním zdrojem pravdy je [Google Sheet – Promptbook vs srovnání](https://docs.google.com/spreadsheets/d/1DpH8WETLvaEUnvUtO9OYWr6L64ltTgOfs8zxmpDrGzE/edit?gid=1158359195), list Srovnání. `businesses/new/sheetComparisonData.ts` je veřejný, verzovaný výřez aktuální tabulky načtené 21. 12. 2026 (66 produktů včetně Promptbooku, podklady kontrolovány 20. 12.). Znovu načíst buňky i poznámky/odkazy a aktualizovat snapshot při každé redakční aktualizaci. Nezveřejňovat interní skóre podobnosti, cenu nasazení ani další interní informace. Anglické znění je překlad českých hodnot.
+
+- Pět přímých odkazů v patičce a kartách: OpenClaw, n8n, Microsoft Copilot Studio, Claude Managed Agents, UiPath Automation Suite; dalších 60 odkazů v rozbalení. Výběr je redakční, nikoli žebříček kvality.
+- Přehled zachovává karty, vodorovnou tabulku a vizuální zvýraznění Promptbooku. Na výchozí tabulce pět konkurentů, volitelně další produkt či všechny. Detail pro každý řádek, metadata, sitemap a poradce používají stejný výřez. Staré odkazy Paperclip a Google Workspace přesměrovat na přehled, protože tyto produkty nejsou v aktuálním listu (neztotožňovat odlišné varianty).
+- Jeden sloupec Promptbooku podle zdroje, s odkazem na samostatnou licenci. Nepřisuzovat automaticky vlastnosti různým licencím. Příklady licenčních cen ponechat v původních měnách z tabulky, protože jde o různě strukturované texty s jednotkami a kvalifikacemi, bez případně zavádějícího přepočtu. Cenu firemního řešení nezveřejňovat ani nedávat poradci.
+- Zachovat Ano / Ne / Částečně / Neověřeno / Dle aplikace / Mimo rozsah; Neověřeno neznamená ne. Slovní rozdíl bez hodnoty nezastupovat marketingovým tvrzením. Řádky rozsahu, hostingu a uložení dat, datum kontroly i odkazy z poznámek buněk uvést s odpovídajícími kvalifikacemi; nejde o praktické testování. Nepopisovat BUSL jako OSI open source ani vlastní běh enginu jako plně offline zpracování modelu.
+- Poradce používá shodné hodnoty a odkazy, bez živého prohlížení a bez ceny nasazení. Posílat pouze lokalizovaný kontext a omezený počet zdrojů; další odkazy jsou v detailu.
+
+Následující historické revize dokumentují předchozí katalog a chování; v případě konfliktu platí pravidla výše.
 
 ## Revize 16. prosince 2026: firemní automatizace a IT
 

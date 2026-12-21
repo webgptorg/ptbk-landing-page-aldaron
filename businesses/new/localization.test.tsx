@@ -14,7 +14,7 @@ import { NewLegalPage } from './NewLegalPage';
 import { ComparisonTable } from './ComparisonTable';
 import { EconomicsCalculator } from './EconomicsCalculator';
 import { createCalculationPdfDefinition } from './calculationPdf';
-import { BUSINESS_COMPARISONS, OTHER_COMPARISONS, COMPARISONS, COMPARISON_ROWS, REBORN_SOURCE } from './comparisons';
+import { FEATURED_COMPARISONS, FEATURED_COMPARISON_SLUGS, OTHER_SHEET_COMPARISONS, SHEET_COMPARISONS, SHEET_FEATURES, MISSING_DIFFERENCE } from './sheetComparisonData';
 import { NewSiteShell } from './NewSiteShell';
 import { SCENARIOS, calculateEconomics, type ScenarioId } from './economics';
 import { calculationShareUrl, defaultCalculatorState, parseCalculatorState } from './calculatorState';
@@ -94,7 +94,7 @@ describe('bilingual launch site', () => {
         expect(Array.from(page.querySelectorAll('#faq #vs a'), a => a.getAttribute('href'))).toEqual([`/${locale}/srovnani`]);
         const comparisons = page.querySelector('footer nav[aria-label="Promptbook versus"]')!;
         expect(Array.from(comparisons.querySelectorAll('a'), a => a.getAttribute('href'))).toEqual([
-            ...['openclaw', 'n8n', 'make', 'microsoft-copilot-studio', 'chatgpt'].map(slug => `/${locale}/srovnani/${slug}`),
+            ...FEATURED_COMPARISON_SLUGS.map(slug => `/${locale}/srovnani/${slug}`),
             `/${locale}/srovnani`,
         ]);
         if (locale === 'en') expect(remainingCzech(page.querySelector('main')!.textContent || '')).toEqual([]);
@@ -208,7 +208,7 @@ describe('bilingual launch site', () => {
     it.each([
         ['home',<NewLandingPage key="home"/>],['partners',<NewLandingPage key="partners" partnership/>],['open-source',<OpenSourcePage key="open-source"/>],['pricing',<PricingPage key="pricing"/>],['security',<SecurityPage key="security"/>],['FAQ',<FaqPage key="faq"/>],['comparisons',<ComparisonsPage key="comparisons"/>],['calculator',<EconomicsCalculator key="calculator" advanced/>],
         ...Object.keys(SCENARIOS).map(id=>[id,<AgendaPage key={id} scenarioId={id as ScenarioId}/>]),
-        ...COMPARISONS.map(item=>[item.slug,<ComparisonPage key={item.slug} slug={item.slug}/>]),
+        ...SHEET_COMPARISONS.map(item=>[item.slug,<ComparisonPage key={item.slug} slug={item.slug}/>]),
     ])('renders %s in English from the initial render', (_name,node) => {
         expect(remainingCzech(text(node)), String(_name)).toEqual([]);
         const element=document.createElement('div'); element.innerHTML=html(node);
@@ -229,67 +229,36 @@ describe('bilingual launch site', () => {
             expect(rendered).not.toContain('Návrh k projednání');
         }
     });
-    it.each(['cs', 'en'] as const)('compares both Promptbook variants and every alternative by feature in %s', locale => {
+    it.each(['cs', 'en'] as const)('compares the featured products with the same sheet data in %s', locale => {
         const element = document.createElement('div');
         element.innerHTML = html(<ComparisonTable/>, locale);
         const table = element.querySelector('table')!;
-        const columns = Array.from(table.querySelectorAll('thead th[scope="col"]'), cell => cell.textContent);
-        expect(columns).toEqual([
-            locale === 'cs' ? 'Parametr' : 'Feature', 'Promptbook App', 'Promptbook Open Source',
-            ...COMPARISONS.map(item => item.name),
+        expect(Array.from(table.querySelectorAll('thead th'), cell => cell.textContent)).toEqual([
+            locale === 'cs' ? 'Parametr' : 'Feature', 'Promptbook', ...FEATURED_COMPARISONS.map(item => item.name),
         ]);
-        expect(COMPARISONS.length).toBeGreaterThanOrEqual(13);
-        for (const { slug } of COMPARISONS) expect(table.querySelector(`thead a[href="/${locale}/srovnani/${slug}"]`)).not.toBeNull();
         const rows = Array.from(table.querySelectorAll('tbody tr'));
-        expect(rows).toHaveLength(15);
-        for (const row of rows) {
-            expect(row.querySelectorAll('th[scope="row"]')).toHaveLength(1);
-            expect(row.querySelectorAll('td')).toHaveLength(COMPARISONS.length + 2);
-        }
-        const technicalLabels = locale === 'cs'
-            ? ['Integrace', 'Hesla a přístupy', 'Trust model', 'Ovládání z mobilu', 'AI nástroje a jejich výběr', 'Kde jsou Vaše data', 'AI modely']
-            : ['Integrations', 'Passwords and credentials', 'Trust model', 'Mobile and remote control', 'AI tools and selection', 'Where your data lives', 'AI models'];
-        for (const label of technicalLabels) {
-            const row = rows.find(row => row.querySelector('th')?.textContent === label)!;
-            expect(row, label).toBeDefined();
-            expect(Array.from(row.querySelectorAll('td')).every(cell => Boolean(cell.textContent?.trim()))).toBe(true);
-        }
-        const appText = rows.map(row => row.querySelector('td')?.textContent).join(' ');
-        for (const term of ['Claude', 'GPT', 'Gemini', 'Qwen', 'Codex', 'Wallet', 'Zero Trust', 'E2E', 'Git']) expect(appText).toContain(term);
-        expect(element.textContent).toContain(locale === 'cs' ? 'Externí AI a služby dostávají povolené vstupy.' : 'External AI and services receive authorized inputs.');
-        const price = rows.find(row => row.querySelector('th')?.textContent === (locale === 'cs' ? 'Příklad ceny' : 'Example price'))!;
-        const paid = price.querySelector('td:nth-child(2)')!;
-        const free = price.querySelector('td:nth-child(3)')!;
-        expect(paid.textContent).toContain(locale === 'cs' ? '399 Kč' : '$19');
-        expect(free.textContent).toContain(locale === 'cs' ? '0 Kč za povolené použití' : '$0 for permitted use');
-        expect(price.querySelectorAll('a')).toHaveLength(0);
-        expect(element.querySelectorAll('details a[href^="https://"]')).toHaveLength(COMPARISONS.length);
+        expect(rows).toHaveLength(SHEET_FEATURES.length + 7);
+        for (const row of rows) expect(row.querySelectorAll('td')).toHaveLength(FEATURED_COMPARISONS.length + 1);
+        expect(element.textContent).toContain(locale === 'cs' ? 'Neověřeno' : 'Not verified');
+        expect(element.textContent).toContain('BUSL');
+        expect(element.textContent).not.toContain('50 000 Kč');
     });
-    it.each(['cs', 'en'] as const)('prioritizes company automation and shows all tools in %s', locale => {
-        expect(BUSINESS_COMPARISONS.map(item => item.slug)).toEqual([
-            'n8n', 'make', 'microsoft-copilot-studio', 'google-workspace', 'paperclip',
-        ]);
-        expect(new Set([...BUSINESS_COMPARISONS, ...OTHER_COMPARISONS])).toEqual(new Set(COMPARISONS));
+    it.each(['cs', 'en'] as const)('features five products and exposes all others via more in %s', locale => {
+        expect(SHEET_COMPARISONS.length).toBe(65);
+        expect(FEATURED_COMPARISONS.length).toBe(5);
         const overview = document.createElement('div');
         overview.innerHTML = html(<ComparisonsPage />, locale);
-        for (const { slug } of BUSINESS_COMPARISONS) {
-            const link = overview.querySelector(`a[href="/${locale}/srovnani/${slug}"]`);
+        for (const { slug } of FEATURED_COMPARISONS) {
+            const link = overview.querySelector('a[href="/' + locale + '/srovnani/' + slug + '"]');
             expect(link).not.toBeNull();
             expect(link?.closest('details')).toBeNull();
         }
-        for (const { slug } of OTHER_COMPARISONS) {
-            const link = overview.querySelector(`a[href="/${locale}/srovnani/${slug}"]`);
+        for (const { slug } of OTHER_SHEET_COMPARISONS) {
+            const link = overview.querySelector('a[href="/' + locale + '/srovnani/' + slug + '"]');
             expect(link).not.toBeNull();
-            expect(link?.closest('details')).toBeNull();
+            expect(link?.closest('details')?.hasAttribute('open')).toBe(false);
         }
         expect(overview.querySelector('aside[aria-label]')?.textContent).toContain(locale === 'cs' ? 'Ne všechny nástroje' : 'Not every tool');
-        const matrix = document.createElement('div');
-        matrix.innerHTML = html(<ComparisonTable items={[...BUSINESS_COMPARISONS, ...OTHER_COMPARISONS]} />, locale);
-        expect(matrix.querySelectorAll('thead th')).toHaveLength(COMPARISONS.length + 3);
-        expect(matrix.querySelectorAll('details a[href^="https://"]')).toHaveLength(COMPARISONS.length);
-        for (const row of Array.from(matrix.querySelectorAll('tbody tr'))) {
-            expect(row.querySelectorAll('td')).toHaveLength(COMPARISONS.length + 2);
-        }
     });
     it.each(['cs', 'en'] as const)('mounts the adviser only in the comparison overview in %s', locale => {
         const overview = document.createElement('div'); overview.innerHTML = html(<ComparisonsPage />, locale);
@@ -299,42 +268,25 @@ describe('bilingual launch site', () => {
         const detail = document.createElement('div'); detail.innerHTML = html(<ComparisonPage slug="n8n" />, locale);
         expect(detail.querySelector(`button[aria-label="${label}"]`)).toBeNull();
     });
-    it('shows business comparisons and an overview link in the footer and renders sourced details in both languages', () => {
+    it('shows featured footer links and sourced details in both languages', () => {
         const shell = document.createElement('div');
         shell.innerHTML = renderToStaticMarkup(<NewSiteShell><div /></NewSiteShell>);
         const nav = shell.querySelector('footer nav[aria-label="Promptbook versus"]');
         expect(Array.from(nav?.querySelectorAll('a') ?? [], link => link.getAttribute('href'))).toEqual([
             '/en/srovnani',
-            ...BUSINESS_COMPARISONS.map(({ slug }) => `/en/srovnani/${slug}`),
+            ...FEATURED_COMPARISONS.map(({ slug }) => '/en/srovnani/' + slug),
             '/en/srovnani/vlastni-reseni',
         ]);
-        expect(nav?.querySelector('a[href="/en/srovnani"]')?.textContent).toBe('Promptbook versus');
-
-        for (const item of COMPARISONS) {
+        for (const item of SHEET_COMPARISONS) {
             for (const locale of ['cs', 'en'] as const) {
                 const page = document.createElement('div');
                 page.innerHTML = html(<ComparisonPage slug={item.slug} />, locale);
-                expect(page.querySelector('header a')?.getAttribute('href')).toBe(`/${locale}/srovnani`);
-                expect(Array.from(page.querySelectorAll('section > p'), paragraph => paragraph.textContent)).toContain(item.advantage[locale]);
-                expect(Array.from(page.querySelectorAll('section > p'), paragraph => paragraph.textContent)).toContain(item.rows.fit[locale]);
-                expect(Array.from(page.querySelectorAll('thead th'), cell => cell.textContent)).toEqual([
-                    locale === 'cs' ? 'Parametr' : 'Feature',
-                    'Promptbook',
-                    item.name,
-                ]);
-                for (const row of Array.from(page.querySelectorAll('tbody tr'))) {
-                    expect(Array.from(row.querySelectorAll('td')).every(cell => Boolean(cell.textContent?.trim())), item.slug).toBe(true);
-                }
-                expect(page.textContent).toContain(locale === 'cs' ? 'Lokální šifrovaný Wallet' : 'Local encrypted Wallet');
-                expect(page.textContent).toContain('Zero Trust');
-                const sameHosting = item.summary.runtime.status === 'yes';
-                expect(page.querySelectorAll('tbody th[scope="row"]').length).toBe(COMPARISON_ROWS.length + Number(sameHosting));
-                const advantage = page.querySelectorAll('tbody tr[data-comparison-advantage="true"]');
-                expect(advantage).toHaveLength(1);
-                expect(Array.from(advantage[0].querySelectorAll('[data-status]'), cell => cell.getAttribute('data-status')))
-                    .toEqual(['yes', sameHosting ? 'partial' : 'no']);
-                expect(page.querySelector(`a[href="${REBORN_SOURCE}"]`)).not.toBeNull();
-                for (const [, href] of item.sources) expect(page.querySelector(`a[href="${href}"]`)).not.toBeNull();
+                expect(page.querySelector('header a')?.getAttribute('href')).toBe('/' + locale + '/srovnani');
+                expect(page.textContent).toContain((item.difference ?? MISSING_DIFFERENCE)[locale]);
+                expect(page.textContent).toContain(item.audience[locale]);
+                expect(Array.from(page.querySelectorAll('thead th'), cell => cell.textContent)).toEqual([locale === 'cs' ? 'Parametr' : 'Feature', 'Promptbook', item.name]);
+                expect(page.querySelectorAll('tbody tr')).toHaveLength(SHEET_FEATURES.length + 6);
+                for (const source of item.sources) expect(Array.from(page.querySelectorAll('a')).some(link => link.getAttribute('href') === source)).toBe(true);
             }
         }
     });

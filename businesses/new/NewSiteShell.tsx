@@ -17,7 +17,7 @@ import { LeadButton, LeadCaptureProvider } from './LeadCapture';
 import { isPromptbookBillingPagePath, NEW_SITE_NAVIGATION } from './siteConfig';
 import { TechnologyIncubation } from './TechnologyIncubation';
 import { ENGINE_REPOSITORY } from './commercialTerms';
-import { BUSINESS_COMPARISONS } from './comparisons';
+import { FEATURED_COMPARISONS } from './sheetComparisonData';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { promptbookBody, promptbookHeading } from './typography';
 import s from './site.module.css';
@@ -57,9 +57,9 @@ function LocalizedShell({ children, checkoutEnabled }: { children: ReactNode; ch
             <nav aria-label="Promptbook versus">
                 <strong>Promptbook versus</strong>
                 <Link href={path('srovnani')}>{'Promptbook versus'}</Link>
-                {BUSINESS_COMPARISONS.map(item => (
+                {FEATURED_COMPARISONS.map(item => (
                     <Link key={item.slug} href={path(`srovnani/${item.slug}`)} prefetch={false}>
-                        {item.slug === 'google-workspace' ? 'Gemini (Duet AI)' : item.name}
+                        {item.name}
                     </Link>
                 ))}
                 <Link href={path('srovnani/vlastni-reseni')} prefetch={false}>{locale === 'cs' ? 'Vlastní řešení' : 'Custom solution'}</Link>

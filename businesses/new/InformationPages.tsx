@@ -2,7 +2,7 @@
 
 import { getLegalPagePath } from '@/lib/legal/legalPagePaths';
 import { useSiteLocale } from './LocaleProvider';
-import { ComparisonTable, ProductComparisonTable } from './ComparisonTable';
+import { ProductComparisonTable } from './ComparisonTable';
 import Link from 'next/link';
 import { SiteAgentChat } from '@/components/agents/SiteAgentChat';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -13,12 +13,11 @@ import { OwnershipScene } from './OwnershipScene';
 import { COMMERCIAL_TERMS, ENGINE_REPOSITORY } from './commercialTerms';
 import { SCENARIOS, type ScenarioId } from './economics';
 import { changeScenario, defaultCalculatorState, calculatorPath } from './calculatorState';
-import { COMPARISONS, COMPARISON_REVIEW_DATE, REBORN_SOURCE } from './comparisons';
-import { CAPABILITY_REVIEW_DATE, PROMPTBOOK_CAPABILITY_SOURCES } from './comparisonCapabilities';
+import { SHEET_COMPARISONS, MISSING_DIFFERENCE } from './sheetComparisonData';
 import { sitePath } from './siteConfig';
 import s from './site.module.css';
 import { FAQ } from './faqData';
-import { ComparisonOverview, ComparisonContext, ComparisonNotice } from './ComparisonOverview';
+import { ComparisonOverview, ComparisonNotice } from './ComparisonOverview';
 import { PurchaseActions } from './PurchaseActions';
 
 export function PageIntro({title,children}:{title:string;children?:React.ReactNode}) {
@@ -121,7 +120,7 @@ export function ComparisonsPage() {
 
 export function ComparisonPage({ slug }: { slug: string }) {
     const { t, locale, path } = useSiteLocale();
-    const item = COMPARISONS.find(comparison => comparison.slug === slug)!;
+    const item = SHEET_COMPARISONS.find(comparison => comparison.slug === slug)!;
     const cs = locale === 'cs';
 
     return <>
@@ -134,23 +133,16 @@ export function ComparisonPage({ slug }: { slug: string }) {
         <ComparisonNotice item={item} />
         <div className={s.comparisonChoices}>
             <section>
-                <h2>{cs ? 'Kdy zvolit Promptbook' : 'When to choose Promptbook'}</h2>
-                <p>{item.advantage[locale]}</p>
+                <h2>{cs ? 'V čem je Promptbook jiný' : 'How Promptbook differs'}</h2>
+                <p>{(item.difference ?? MISSING_DIFFERENCE)[locale]}</p>
             </section>
             <section>
-                <h2>{cs ? 'Kdy zvolit' : 'When to choose'} {item.name}</h2>
-                <p>{item.rows.fit[locale]}</p>
+                <h2>{cs ? 'Pro koho je' : 'Who uses'} {item.name}</h2>
+                <p>{item.audience[locale]}</p>
             </section>
         </div>
-        <ComparisonContext item={item}/><ProductComparisonTable item={item} />
+        <ProductComparisonTable item={item} />
         <div className={s.prose}>
-            <div className={s.sources}>
-                <p>{cs ? 'Základní parametry ověřeny' : 'Core features reviewed'} {COMPARISON_REVIEW_DATE[locale]}.{' '}{cs ? 'Integrace, modely a přístup ověřeny' : 'Integrations, models and access reviewed'} {CAPABILITY_REVIEW_DATE[locale]}.</p>
-                <ul>
-                    <li><a href={REBORN_SOURCE}>Promptbook Reborn · 1292ef3</a></li>
-                    {[...PROMPTBOOK_CAPABILITY_SOURCES, ...item.sources].map(([title, href]) => <li key={href}><a href={href}>{title}</a></li>)}
-                </ul>
-            </div>
             <div className={s.actions}>
                 <LeadButton topic={t(`Srovnání Promptbooku a ${item.name}`)}>{t('Probrat můj use case')}</LeadButton>
             </div>

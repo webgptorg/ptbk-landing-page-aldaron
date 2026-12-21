@@ -13,6 +13,7 @@ import { useSiteLocale } from './LocaleProvider';
 import { TechnologyIncubation } from './TechnologyIncubation';
 import { ENGINE_REPOSITORY } from './commercialTerms';
 import s from './automation-footer.module.css';
+import { FEATURED_COMPARISONS } from './sheetComparisonData';
 
 export function AutomationFooter({ className }: { className: string }) {
     const { locale, path } = useSiteLocale();
@@ -55,11 +56,7 @@ export function AutomationFooter({ className }: { className: string }) {
                 </nav>
                 <nav aria-label="Promptbook versus">
                     <strong>Promptbook versus</strong>
-                    <Link href={path('srovnani/openclaw')} prefetch={false}>OpenClaw</Link>
-                    <Link href={path('srovnani/n8n')} prefetch={false}>n8n</Link>
-                    <Link href={path('srovnani/make')} prefetch={false}>Make</Link>
-                    <Link href={path('srovnani/microsoft-copilot-studio')} prefetch={false}>Microsoft Copilot Studio</Link>
-                    <Link href={path('srovnani/chatgpt')} prefetch={false}>ChatGPT</Link>
+                    {FEATURED_COMPARISONS.map(item => <Link key={item.slug} href={path('srovnani/' + item.slug)} prefetch={false}>{item.name}</Link>)}
                     <Link href={path('srovnani')} prefetch={false}>{cs ? 'Více srovnání' : 'More comparisons'}</Link>
                 </nav>
                 <nav aria-label={legal}>
