@@ -71,49 +71,55 @@ function Result({ example }: { example: Example }) {
 /** Real text stays readable when the miniature documents stack on narrow screens. */
 export function AutomationExamples({ locale }: { locale: SiteLocale }) {
     const copy = automationCopy[locale];
+    function renderExample(example: Example, index: number) {
+        const [Icon, Source, Output] = icons[example.kind];
+        return (
+            <details className={s.example} key={example.kind} name="automation-examples" open={index === 0}>
+                <summary>
+                    <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+                    {example.title}
+                    <ChevronDown size={20} aria-hidden="true" />
+                </summary>
+                <p className={s.trigger}>{example.trigger}</p>
+                <dl className={s.exampleSteps}>
+                    <div className={s.paper}>
+                        <dt>
+                            <Source size={16} aria-hidden="true" />{example.inputTitle}
+                            {example.kind === 'meeting' && <span className={s.recording}>08:24</span>}
+                            {example.kind === 'podcast' && <span className={s.recording}>12:08</span>}
+                        </dt>
+                        <dd>
+                            {example.kind === 'podcast' && <AudioExcerpt />}
+                            {example.input}
+                            {example.kind === 'order' && <span className={s.missing}>
+                                <CircleAlert size={15} aria-hidden="true" />{example.missing}
+                            </span>}
+                        </dd>
+                    </div>
+                    <div className={`${s.paper} ${s.result}`}>
+                        <dt>
+                            <Output size={16} aria-hidden="true" />
+                            <span>Promptbook · {example.outputTitle}</span>
+                        </dt>
+                        <dd><Result example={example} /></dd>
+                    </div>
+                    <div className={s.review}>
+                        <dt><UserRoundCheck size={18} aria-hidden="true" />{copy.reviewLabel}</dt>
+                        <dd>{example.review}</dd>
+                    </div>
+                </dl>
+            </details>
+        );
+    }
+
     return (
         <section className={`${s.wrap} ${s.examples}`} id="examples" aria-labelledby="examples-title">
             <h2 id="examples-title">{copy.examplesTitle}</h2>
-            {copy.examples.map((example, index) => {
-                const [Icon, Source, Output] = icons[example.kind];
-                return (
-                    <details className={s.example} key={example.kind} name="automation-examples" open={index === 0}>
-                        <summary>
-                            <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
-                            {example.title}
-                            <ChevronDown size={20} aria-hidden="true" />
-                        </summary>
-                        <p className={s.trigger}>{example.trigger}</p>
-                        <dl className={s.exampleSteps}>
-                            <div className={s.paper}>
-                                <dt>
-                                    <Source size={16} aria-hidden="true" />{example.inputTitle}
-                                    {example.kind === 'meeting' && <span className={s.recording}>08:24</span>}
-                                    {example.kind === 'podcast' && <span className={s.recording}>12:08</span>}
-                                </dt>
-                                <dd>
-                                    {example.kind === 'podcast' && <AudioExcerpt />}
-                                    {example.input}
-                                    {example.kind === 'order' && <span className={s.missing}>
-                                        <CircleAlert size={15} aria-hidden="true" />{example.missing}
-                                    </span>}
-                                </dd>
-                            </div>
-                            <div className={`${s.paper} ${s.result}`}>
-                                <dt>
-                                    <Output size={16} aria-hidden="true" />
-                                    <span>Promptbook · {example.outputTitle}</span>
-                                </dt>
-                                <dd><Result example={example} /></dd>
-                            </div>
-                            <div className={s.review}>
-                                <dt><UserRoundCheck size={18} aria-hidden="true" />{copy.reviewLabel}</dt>
-                                <dd>{example.review}</dd>
-                            </div>
-                        </dl>
-                    </details>
-                );
-            })}
+            {copy.examples.slice(0, 4).map(renderExample)}
+            <details className={s.moreExamples} data-testid="more-examples">
+                <summary>{copy.examplesMore}<ChevronDown size={20} aria-hidden="true" /></summary>
+                {copy.examples.slice(4).map((example, index) => renderExample(example, index + 4))}
+            </details>
         </section>
     );
 }
