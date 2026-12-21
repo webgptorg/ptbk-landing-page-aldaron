@@ -10,7 +10,7 @@ import type { MetadataRoute } from 'next';
 import { NEW_SITE_SECTIONS } from '@/businesses/new/siteConfig';
 import { localizedPath } from '@/businesses/new/localization';
 import { SCENARIOS } from '@/businesses/new/economics';
-import { COMPARISONS } from '@/businesses/new/comparisons';
+import { SHEET_COMPARISONS } from '@/businesses/new/sheetComparisonData';
 import { LEGAL_PAGE_DEFINITION_LIST } from '@/lib/legal/legalPageMetadata';
 
 export const revalidate = 3600;
@@ -68,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .map((definition) => createAbsoluteUrl(definition.path)));
     const marketingPaths = ['', ...NEW_SITE_SECTIONS,
         ...Object.keys(SCENARIOS).map(id => `agendy/${id}`),
-        ...[...COMPARISONS, ...APPROACH_COMPARISONS].map(item => `srovnani/${item.slug}`),
+        ...[...SHEET_COMPARISONS, ...APPROACH_COMPARISONS].map(item => `srovnani/${item.slug}`),
     ];
     const marketingPages = marketingPaths.flatMap(path => (['cs', 'en'] as const).map(language => ({
         url: createAbsoluteUrl(localizedPath(path, language)),

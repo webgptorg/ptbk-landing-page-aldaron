@@ -759,3 +759,123 @@
 .triageOutcomes li[data-state="urgent"]{border-color:#b86b36}
 .triageOutcomes li[data-state="urgent"] strong{color:#8c4315}
 .triageOutcomes li span{font-size:.94rem}
+
+/* The homepage keeps four primary examples; the rest are available on demand. */
+.moreExamples {
+    border-block: 1px solid var(--automation-rule);
+}
+
+.moreExamples > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 4px;
+    list-style: none;
+    color: var(--ptbk-blue);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.moreExamples > summary::-webkit-details-marker { display: none; }
+.moreExamples[open] > summary svg { transform: rotate(180deg); }
+
+.features,
+.faq {
+    padding-block: clamp(32px, 5vw, 56px);
+}
+
+.features .detailContent {
+    padding: 18px 0 0;
+}
+
+.faq h2 { margin-bottom: 16px; }
+.faq summary {
+    justify-content: space-between;
+}
+.faqAnswer {
+    padding: 0 4px 16px;
+    color: var(--automation-muted);
+}
+.faq .detailContent { padding-left: 4px; }
+.heroActions { margin-top: 20px; }
+
+/* Primary consultation and quiet outlined licence action share a row where space permits. */
+.heroActions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.heroConsultation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: max-content; max-width: 100%; min-width: 0; }
+.heroPrimary { min-height: 56px; padding: 14px 26px; font-size: 1.12rem; gap: 12px; width: 100%; }
+.hero .heroCallNote { margin: 0; min-width: 0; color: var(--automation-muted); font-size: .94rem; line-height: 1.4; text-align: center; text-wrap: balance; }
+.heroSecondary { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 14px 19px; border: 1px solid #b5c8e0; border-radius: 7px; background: var(--ptbk-white); color: var(--ptbk-blue); font-size: 1.02rem; font-weight: 600; text-decoration: none; line-height: 1.35; }
+.heroSecondary:hover { border-color: var(--ptbk-blue); background: #f3f7fd; }
+
+/* Three custom illustrations and three short, distinct ownership benefits. */
+.features .featureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.featureGrid > div { min-width: 0; }
+.featureGrid dt { display: grid; gap: 8px; align-content: start; font-size: 1.16rem; }
+.featureGrid dt svg { width: 82px; height: 67px; }
+.featureGrid dd { margin: 6px 0 0; }
+.features .comparisonLinks { margin-top: 20px; }
+
+/* The collaboration timeline is an answer inside the FAQ. */
+.collaboration { scroll-margin-top: 24px; }
+.collaborationAnswer { --automation-muted: #526279; --automation-rule: #dce5ef; padding: 0 4px 20px; }
+.collaborationSteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; margin: 24px 0 0; gap: 28px; }
+.collaborationSteps li { position: relative; min-width: 0; }
+.stageMarker { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: white; background: var(--ptbk-blue); font-weight: 600; margin-bottom: 15px; }
+.collaborationSteps li:not(:last-child)::after { content: ''; position: absolute; top: 17px; left: 47px; right: -16px; height: 1px; background: #b7cbe7; }
+.collaborationAnswer .collaborationSteps h3 { font: 600 1.18rem/1.26 var(--font-promptbook-heading, var(--font-outfit)), sans-serif; color: var(--ptbk-text); text-wrap: pretty; margin: 0; }
+.collaborationAnswer .collaborationSteps p { color: var(--automation-muted); margin: 6px 0 0; text-wrap: pretty; }
+.collaborationAnswer .collaborationSteps .stageTerm { color: var(--ptbk-blue); font-weight: 600; }
+.collaborationNote { color: var(--automation-muted); margin-top: 22px; border-top: 1px solid var(--automation-rule); padding-top: 14px; font-size: .95rem; text-wrap: pretty; }
+
+/* Four equidistant ground anchors, projected at 30°. The mascot's feet sit at (224,188). */
+.connectedIllustration > [data-promptbook-robot] { top: 13%; left: 32%; width: 36%; }
+.hubGround { mask-image: radial-gradient(ellipse at 50% 61%, #000 27%, transparent 74%); }
+.hubSignal { stroke-dasharray: 6 104; stroke-dashoffset: -105; }
+@media (prefers-reduced-motion: no-preference) {
+    .hubSignal { animation: travel 2.2s ease-in-out 1 both; }
+}
+@media (max-width: 730px), (max-width: 1100px) and (orientation: portrait) {
+    .connectedIllustration { width: min(86%, 315px); }
+    .features .featureGrid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .featureGrid > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 3px 14px; }
+    .featureGrid dt { display: contents; }
+    .featureGrid dt svg { width: 72px; height: 60px; grid-row: span 2; }
+    .featureGrid dt span { align-self: end; }
+    .featureGrid dd { grid-column: 2; margin: 0; }
+    .collaborationSteps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .collaborationSteps li { padding-left: 52px; }
+    .stageMarker { position: absolute; top: 0; left: 0; margin: 0; }
+    .collaborationSteps li:not(:last-child)::after { top: 46px; left: 17px; right: auto; height: auto; bottom: -14px; width: 1px; }
+    .heroPrimary { min-width: min(100%, 220px); }
+}
+@media (forced-colors: active) {
+    .stageMarker { color: Canvas; background: CanvasText; }
+    .collaborationSteps li:not(:last-child)::after { background: CanvasText; }
+}
+
+/* The first use case has three connected documents instead of two. */
+.threeSteps {
+    --connection: 38px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-inline: clamp(16px, 3vw, 28px);
+}
+.threeSteps .paper { min-width: 0; background: var(--ptbk-white); border-color: #cddcef; }
+.threeSteps .paper dt { padding-inline: 12px; min-height: 66px; background: var(--ptbk-white); border-radius: 8px 8px 0 0; }
+.threeSteps .paper dd { padding-inline: 12px; overflow-wrap: anywhere; }
+.threeSteps .product { gap: 8px; }
+.threeSteps .product svg { width: 29px; height: 29px; }
+/* All three document headers share an intrinsic-height row, including wrapped translations. */
+@supports (grid-template-rows: subgrid) {
+    .threeSteps { row-gap: 0; }
+    .threeSteps .paper { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+    .threeSteps .paper dt { min-height: 48px; }
+    .threeSteps .review { margin-top: 18px; }
+}
+@media (max-width: 730px), (max-width: 1100px) and (orientation: portrait) {
+    .threeSteps { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
+    .threeSteps .paper { display: block; grid-row: auto; }
+    .threeSteps .paper dt { min-height: auto; }
+    .threeSteps .review { margin-top: 14px; }
+}

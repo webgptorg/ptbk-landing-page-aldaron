@@ -1,16 +1,16 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { PromptbookRobot } from './PromptbookRobot';
 import s from './automation.module.css';
 
 /** One pass from incoming mail to a checked document, with the original interactive mascot. */
-export function AutomationIllustration() {
+function OriginalIllustration() {
     const grid = useId();
     const route = 'M80 139v13q0 6 8 9l126 54q10 4 20 0l126-54q8-3 8-9v-13';
 
     return (
-        <div className={s.illustration} aria-hidden="true">
+        <div className={s.illustration} data-illustration="original" aria-hidden="true">
             <svg viewBox="0 0 448 244" fill="none" strokeLinecap="round" strokeLinejoin="round" focusable="false">
                 <defs>
                     <pattern id={grid} width="40" height="18" patternUnits="userSpaceOnUse">
@@ -55,4 +55,115 @@ export function AutomationIllustration() {
             <PromptbookRobot turnBothWays />
         </div>
     );
+}
+
+/** A mail tray with a closed envelope on its horizontal top plane. */
+function IsometricMailInbox() {
+    return <g data-mail-volume="inbox">
+        {/* Solid inbox: top and the two visible side faces share the ground axes. */}
+        <path d="M-46 -17 0 -43.56 46 -17 0 9.56Z" fill="#e9f1ff"/>
+        <path d="M-46 -17 0 9.56V25.56L-46 -1Z" fill="#c6dafa"/>
+        <path d="M0 9.56 46 -17V-1L0 25.56Z" fill="#7296c9"/>
+        <path d="M-36 -17 0 -37.78 36 -17 0 3.78Z" fill="#a5c1e8"/>
+        <path d="m-31 -5 16 9.24 0 4-16-9.24Z" fill="#f1f6ff" stroke="#83a9e0" strokeWidth="1.1"/>
+        <path d="m7 17 26-15" stroke="#426ba4" strokeWidth="1.6"/>
+        <g transform="translate(0 7)">
+            {/* Two layers of correspondence, lying flat rather than a skewed upright plane. */}
+            <path d="M-9.53 -53.5 42.44 -23.5 9.53 -4.5-42.44 -34.5Z" fill="#dce8f9"/>
+            <path d="M-42.44 -34.5 9.53-4.5v5L-42.44-29.5Z" fill="#a5c1e8"/>
+            <path d="M9.53-4.5 42.44-23.5v5L9.53 .5Z" fill="#7296c9"/>
+            <path d="M-9.53 -60.5 42.44 -30.5 9.53 -11.5-42.44 -41.5Z" fill="#f1f6ff"/>
+            <path d="M-42.44 -41.5 9.53-11.5v5L-42.44-36.5Z" fill="#c6dafa"/>
+            <path d="M9.53-11.5 42.44-30.5v5L9.53-6.5Z" fill="#83a9e0"/>
+            {/* The flap and seams are part of the envelope's horizontal surface. */}
+            <path d="M-42.44-41.5 0-36 9.53-11.5 42.44-30.5 0-36" fill="#e4edfc"/>
+            <path d="M-9.53-60.5 42.44-30.5-1.6-31.5Z" fill="#b5cdee"/>
+            <ellipse cx="9.5" cy="-35.7" rx="5.9" ry="3.5" fill="#ed9548" stroke="white" strokeWidth="1.3"/>
+        </g>
+    </g>;
+}
+
+/** Three isometric storage drawers and a database cylinder share the same 30° ground axes. */
+function IsometricDataWarehouse() {
+    return <g>
+        {[0, -13, -26].map((y, index) => <g key={y} transform={`translate(0 ${y})`}>
+            <path d="M-43 -9 0 -33.83 43 -9 0 15.83Z" fill="#e9f1ff" />
+            <path d="M-43 -9 0 15.83V24.83L-43 0Z" fill="#c6dafa" />
+            <path d="M0 15.83 43 -9V0L0 24.83Z" fill="#7296c9" />
+            <path d="m-35 -1 18 10.39M6 17 20 8.92M24 6.61 34 .84" stroke="#426ba4" strokeWidth="1.6"/>
+            <circle cx="-8" cy="15.2" r="1.8" fill={index === 2 ? '#ed9548' : '#17386c'} stroke="none"/>
+        </g>)}
+        {/* A database sits on top of the storage array, not three loose blocks. */}
+        <path d="M-23 -62v25c0 7.3 10.3 13.3 23 13.3S23-29.7 23-37v-25Z" fill="#c6dafa"/>
+        <path d="M-23 -53.7c0 7.3 10.3 13.3 23 13.3s23-6 23-13.3M-23 -45.4c0 7.3 10.3 13.3 23 13.3s23-6 23-13.3" stroke="#7296c9"/>
+        <path d="M0-48.7V-23.7c12.7 0 23-6 23-13.3v-25Z" fill="#7196cc" opacity=".22" stroke="none"/>
+        <ellipse cy="-62" rx="23" ry="13.28" fill="#f1f6ff"/>
+        <ellipse cy="-62" rx="15" ry="8.66" fill="#e4edfc" stroke="#a2bcdf" strokeWidth=".8"/>
+    </g>;
+}
+
+/** All four systems are the same distance from the robot on the isometric ground plane. */
+function ConnectedIllustration() {
+    const grid = useId();
+    const cx = 224;
+    const cy = 188;
+    const dx = 140;
+    const dy = dx / Math.sqrt(3);
+    const anchors = [[cx - dx, cy - dy], [cx + dx, cy - dy], [cx - dx, cy + dy], [cx + dx, cy + dy]];
+    const routes = anchors.map(([x, y]) => `M${x} ${y} L${cx} ${cy}`);
+    const face = 'matrix(.8660254 .5 0 1';
+    return <div className={s.illustration + ' ' + s.connectedIllustration} data-illustration="hub" aria-hidden="true">
+        <svg viewBox="0 0 448 306" fill="none" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+            <defs>
+                <pattern id={grid} x={cx} y={cy} width="32" height={32 / Math.sqrt(3)} patternUnits="userSpaceOnUse">
+                    <path d={`M0 0 32 ${32 / Math.sqrt(3)}M0 ${32 / Math.sqrt(3)} 32 0`} stroke="#dae6f6" strokeWidth=".7"/>
+                    <circle cx="16" cy={16 / Math.sqrt(3)} r="1.15" fill="#b9ccea"/>
+                </pattern>
+            </defs>
+            <ellipse cx={cx} cy={cy} rx="224" ry="138" fill={'url(#' + grid + ')'} className={s.hubGround}/>
+            {routes.map((route, index) => <g key={route} data-hub-route={index}>
+                <path d={route} stroke="#7296c9" strokeWidth="2" strokeDasharray="3 6"/>
+                <path d={route} stroke="#2464bd" strokeWidth="3" pathLength="100" className={s.hubSignal} style={{animationDelay: (index * .48) + 's'}}/>
+            </g>)}
+            {anchors.map(([x, y], i) => <ellipse key={i} cx={x} cy={y + 3} rx="49" ry="9" fill="#d0e0f5" opacity=".72"/>)}
+            <g stroke="#365d94" strokeWidth="1.5">
+                {/* A volumetric mail tray with a flat envelope in the same isometric ground projection. */}
+                <g transform={`translate(${anchors[0][0]} ${anchors[0][1]})`} data-hub-tool="mail">
+                    <IsometricMailInbox />
+                </g>
+                <g transform={`translate(${anchors[1][0]} ${anchors[1][1]})`} data-hub-tool="checklist">
+                    <g transform={`${face} -33.775 -95.5)`}>
+                        <path d="M0 1 6-6h78v79l-6 7H0Z" fill="#aac5eb"/>
+                        <rect width="78" height="80" rx="4" fill="white"/>
+                        <path d="M12 14h35" stroke="#254b86" strokeWidth="4"/>
+                        {[31, 48, 65].map(y => <g key={y} transform={'translate(12 ' + y + ')'}><rect y="-5" width="10" height="10" rx="2" fill="#edf4ff" stroke="#acc3e3"/><path d="m2 0 3 3 7-8" strokeWidth="2"/><path d="M22 0h31" stroke="#b1c9eb" strokeWidth="3"/></g>)}
+                    </g>
+                </g>
+                <g transform={`translate(${anchors[2][0]} ${anchors[2][1]})`} data-hub-tool="internal">
+                    <g transform={`${face} -46.765 -92)`}>
+                        <path d="M0 2 6-5h108v65l-6 7H0Z" fill="#a5c1e8"/>
+                        <rect width="108" height="67" rx="4" fill="white"/>
+                        <path d="M0 13h108" stroke="#9ebbe3"/>
+                        <circle cx="8" cy="7" r="1.3" fill="#426ba4"/><circle cx="13" cy="7" r="1.3" fill="#9ebbe3" stroke="none"/>
+                        <path d="M28 13v54" stroke="#9ebbe3"/><path d="M7 23h13M7 34h13M7 45h10" stroke="#83a9e0" strokeWidth="2.5"/>
+                        <rect x="35" y="20" width="64" height="13" rx="2" fill="#e4edfc" stroke="none"/>
+                        <path d="M35 41h64M35 51h64M35 60h64M61 35v29" stroke="#b1c9eb"/>
+                        <path d="M40 26h13M40 46h13M67 46h24M67 56h18" stroke="#7296c9" strokeWidth="2.2"/>
+                    </g>
+                </g>
+                {/* A data warehouse, with storage drawers and a database cylinder. */}
+                <g transform={`translate(${anchors[3][0]} ${anchors[3][1]})`} data-hub-tool="warehouse">
+                    <IsometricDataWarehouse />
+                </g>
+            </g>
+        </svg>
+        <PromptbookRobot turnBothWays idleLookAround />
+    </div>;
+}
+
+/** Preview variant: keep the original illustration available without duplicating page content. */
+export function AutomationIllustration() {
+    const [original, setOriginal] = useState(false);
+    useEffect(() => { setOriginal(new URLSearchParams(window.location.search).get('illustration') === 'original'); }, []);
+    return original ? <OriginalIllustration /> : <ConnectedIllustration />;
 }

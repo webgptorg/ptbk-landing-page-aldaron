@@ -3,7 +3,7 @@ import { PromptbookRobotHead } from './PromptbookRobotHead';
 import s from './hero-headline.module.css';
 
 /** The working pose of the Robot Studio mascot (4cab138) at its default angle. */
-export const PromptbookRobot = memo(function PromptbookRobot({ turnBothWays = false }: { turnBothWays?: boolean }) {
+export const PromptbookRobot = memo(function PromptbookRobot({ turnBothWays = false, idleLookAround = false }: { turnBothWays?: boolean; idleLookAround?: boolean }) {
     const groundId = useId();
     return <svg viewBox="0 0 112 112" fill="none" aria-hidden="true" focusable="false" data-promptbook-robot>
         <defs><radialGradient id={groundId}>
@@ -48,7 +48,7 @@ export const PromptbookRobot = memo(function PromptbookRobot({ turnBothWays = fa
             <polygon points="32.19,86.21 32.19,77.02 32.68,81.13 32.68,90.33" fill="#AFC8EE"/>
             <polygon points="60.23,89.24 32.68,90.33 32.68,81.13 39.8,80.85 39.8,84.22 60.23,83.41" fill="#426BA4"/>
             <polygon points="32.19,77.02 39.32,76.74 39.8,80.85 32.68,81.13" fill="#DFEBFF"/>
-            <PromptbookRobotHead turnBothWays={turnBothWays} />
+            <PromptbookRobotHead turnBothWays={turnBothWays} idleLookAround={idleLookAround} />
         </g>
     </svg>;
 });

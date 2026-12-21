@@ -3,12 +3,12 @@ import { APPROACH_COMPARISONS } from '@/businesses/new/approachComparisons';
 import { ApproachComparisonPage } from '@/businesses/new/ApproachComparisonPage';
 import { GuidesPage, CapabilitiesPage, ReferralPage } from '@/businesses/new/GuidePages';
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { NewLandingPage } from '@/businesses/new/NewLandingPage';
 import { AgendasPage, AgendaPage, ComparisonsPage, ComparisonPage, PricingPage, SecurityPage, FaqPage, PageIntro } from '@/businesses/new/InformationPages';
 import { EconomicsCalculator } from '@/businesses/new/EconomicsCalculator';
 import { CalculatorUrlSync } from '@/businesses/new/CalculatorUrlSync';
-import { COMPARISONS } from '@/businesses/new/comparisons';
+import { SHEET_COMPARISONS, RETIRED_COMPARISON_SLUGS, MISSING_DIFFERENCE } from '@/businesses/new/sheetComparisonData';
 import { SCENARIOS, type ScenarioId } from '@/businesses/new/economics';
 import { newPageMetadata, LICENCE_PAGE_DEFINITIONS, PARTNERSHIP_PAGE_DEFINITIONS, LICENCE_EN_METADATA, PARTNERSHIP_EN_METADATA } from '@/businesses/new/newMetadata';
 import { licencePrice, translate } from '@/businesses/new/localization';
@@ -35,7 +35,7 @@ const pages: Record<string, [string, string]> = {
 };
 type Props = { params: Promise<{ path: string[] }>; searchParams: Promise<{ testimonials?: string | string[] }> };
 export function generateStaticParams() {
-    return [...Object.keys(pages).map(path => ({ path: path.split('/') })), ...Object.keys(SCENARIOS).map(id => ({ path: ['agendy', id] })), ...[...COMPARISONS, ...APPROACH_COMPARISONS].map(item => ({ path: ['srovnani', item.slug] }))];
+    return [...Object.keys(pages).map(path => ({ path: path.split('/') })), ...Object.keys(SCENARIOS).map(id => ({ path: ['agendy', id] })), ...[...SHEET_COMPARISONS, ...APPROACH_COMPARISONS].map(item => ({ path: ['srovnani', item.slug] }))];
 }
 export async function generateMetadata({ params }: Props) {
     const route = (await params).path;
@@ -51,8 +51,8 @@ export async function generateMetadata({ params }: Props) {
     }
     const approach = route.length===2&&route[0]==='srovnani'?APPROACH_COMPARISONS.find(item=>item.slug===route[1]):undefined;
     if(approach)return newPageMetadata(key,`Promptbook versus ${approach.name.en}`,approach.difference.en,'en');
-    const item = route.length === 2 && route[0] === 'srovnani' ? COMPARISONS.find(item => item.slug === route[1]) : undefined;
-    return item ? newPageMetadata(key, `Promptbook versus ${item.name}`, item.advantage.en, 'en') : {};
+    const item = route.length === 2 && route[0] === 'srovnani' ? SHEET_COMPARISONS.find(item => item.slug === route[1]) : undefined;
+    return item ? newPageMetadata(key, `Promptbook versus ${item.name}`, (item.difference ?? MISSING_DIFFERENCE).en, 'en') : {};
 }
 export default async function Page({ params, searchParams }: Props) {
     const route = (await params).path;
@@ -63,7 +63,8 @@ export default async function Page({ params, searchParams }: Props) {
     if (key === 'doporucovani') return <ReferralPage/>;
     const query = await searchParams;
     if (route.length === 2 && route[0] === 'agendy' && Object.hasOwn(SCENARIOS, route[1])) return <AgendaPage scenarioId={route[1] as ScenarioId}/>;
-    if (route.length === 2 && route[0] === 'srovnani' && COMPARISONS.some(item => item.slug === route[1])) return <ComparisonPage slug={route[1]}/>;
+    if (route.length === 2 && route[0] === 'srovnani' && SHEET_COMPARISONS.some(item => item.slug === route[1])) return <ComparisonPage slug={route[1]}/>;
+    if (route.length === 2 && route[0] === 'srovnani' && RETIRED_COMPARISON_SLUGS.includes(route[1])) redirect('/en/srovnani');
     switch (key) {
         case 'licence': return <NewLandingPage showTestimonials={query.testimonials === '1'}/>;
         case 'partnership': return <NewLandingPage partnership/>;

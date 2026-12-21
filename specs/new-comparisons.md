@@ -1,5 +1,17 @@
 # Srovnání alternativ
 
+## Revize 21. prosince 2026 — aktuální pravidla
+
+Redakčním zdrojem pravdy je [Google Sheet – Promptbook vs srovnání](https://docs.google.com/spreadsheets/d/1DpH8WETLvaEUnvUtO9OYWr6L64ltTgOfs8zxmpDrGzE/edit?gid=1158359195), list Srovnání. `businesses/new/sheetComparisonData.ts` je veřejný, verzovaný výřez aktuální tabulky načtené 21. 12. 2026 (66 produktů včetně Promptbooku, podklady kontrolovány 20. 12.). Znovu načíst buňky i poznámky/odkazy a aktualizovat snapshot při každé redakční aktualizaci. Nezveřejňovat interní skóre podobnosti, cenu nasazení ani další interní informace. Anglické znění je překlad českých hodnot.
+
+- Pět přímých odkazů v patičce a kartách: OpenClaw, n8n, Microsoft Copilot Studio, Claude Managed Agents, UiPath Automation Suite; dalších 60 odkazů v rozbalení. Výběr je redakční, nikoli žebříček kvality.
+- Přehled zachovává karty, vodorovnou tabulku a vizuální zvýraznění Promptbooku. Na výchozí tabulce pět konkurentů, volitelně další produkt či všechny. Detail pro každý řádek, metadata, sitemap a poradce používají stejný výřez. Staré odkazy Paperclip a Google Workspace přesměrovat na přehled, protože tyto produkty nejsou v aktuálním listu (neztotožňovat odlišné varianty).
+- Jeden sloupec Promptbooku podle zdroje, s odkazem na samostatnou licenci. Nepřisuzovat automaticky vlastnosti různým licencím. Příklady licenčních cen ponechat v původních měnách z tabulky, protože jde o různě strukturované texty s jednotkami a kvalifikacemi, bez případně zavádějícího přepočtu. Cenu firemního řešení nezveřejňovat ani nedávat poradci.
+- Zachovat Ano / Ne / Částečně / Neověřeno / Dle aplikace / Mimo rozsah; Neověřeno neznamená ne. Slovní rozdíl bez hodnoty nezastupovat marketingovým tvrzením. Řádky rozsahu, hostingu a uložení dat, datum kontroly i odkazy z poznámek buněk uvést s odpovídajícími kvalifikacemi; nejde o praktické testování. Nepopisovat BUSL jako OSI open source ani vlastní běh enginu jako plně offline zpracování modelu.
+- Poradce používá shodné hodnoty a odkazy, bez živého prohlížení a bez ceny nasazení. Posílat pouze lokalizovaný kontext a omezený počet zdrojů; další odkazy jsou v detailu.
+
+Následující historické revize dokumentují předchozí katalog a chování; v případě konfliktu platí pravidla výše.
+
 ## Revize 16. prosince 2026: firemní automatizace a IT
 
 Přehled i patička staví do popředí alternativy pro automatizaci firemních agend: n8n, Make, Microsoft Copilot Studio, Google Workspace a Paperclip; vlastní řešení a člověk zůstávají samostatné přístupy. Od navazující revize 16. prosince jsou všechny nástroje ihned viditelné v kartách i podrobné tabulce, ve firemním pořadí. Výrazné upozornění nahoře a na detailech ostatních nástrojů vysvětluje, že nejde o zaměnitelné produktové kategorie; jejich detailové URL a data poradce se zachovávají. Toto rozdělení je redakční prioritou, nikoli tvrzením, že ostatní nástroje nejsou použitelné ve firmách. Tabulka ve výchozím pohledu upřednostňuje umístění enginu a dat, hranice důvěry, přístupy, integrace a modely; ceny a zdroje odpovídají právě zobrazeným sloupcům. Úvod klade otázky pro prověření nasazení, přístupů, údržby a pilotu, nikoli nedoložené sliby o SSO, auditu nebo SLA. Revize nemění ověřené hodnoty, zdroje ani data jejich kontroly.

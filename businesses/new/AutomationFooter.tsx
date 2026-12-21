@@ -13,6 +13,7 @@ import { useSiteLocale } from './LocaleProvider';
 import { TechnologyIncubation } from './TechnologyIncubation';
 import { ENGINE_REPOSITORY } from './commercialTerms';
 import s from './automation-footer.module.css';
+import { FEATURED_COMPARISONS } from './sheetComparisonData';
 
 export function AutomationFooter({ className }: { className: string }) {
     const { locale, path } = useSiteLocale();
@@ -35,23 +36,23 @@ export function AutomationFooter({ className }: { className: string }) {
                 </nav>
                 <nav aria-label={cs ? 'Pro firmy' : 'For businesses'}>
                     <strong>{cs ? 'Pro firmy' : 'For businesses'}</strong>
-                    <a href="#examples">{cs ? 'Příklady agend' : 'Example workflows'}</a>
+                    <a href="#examples">{cs ? 'Příklady využití' : 'Use cases'}</a>
+                    <a href="#collaboration">{cs ? 'Jak probíhá spolupráce' : 'How we work together'}</a>
                     <a href={cs ? '#reference' : '#projects'}>{cs ? 'Reference' : 'Projects'}</a>
-                    <Link href={path('srovnani')} prefetch={false}>Promptbook versus</Link>
+                    <Link href={path('licence')} prefetch={false}>{cs ? 'Samostatná licence' : 'Standalone licence'}</Link>
                     <Link href={path('faq')} prefetch={false}>{cs ? 'Časté dotazy' : 'FAQ'}</Link>
                     <Link href={path('partnership')} prefetch={false}>{cs ? 'Partnerství' : 'Partnership'}</Link>
                 </nav>
-                <nav aria-label={cs ? 'Pro IT' : 'For IT'}>
-                    <strong>{cs ? 'Pro IT' : 'For IT'}</strong>
-                    <Link href={path('it')} prefetch={false}>{cs ? 'Technický přehled a nasazení' : 'Technical overview and deployment'}</Link>
+                <nav aria-label="Promptbook versus">
+                    <strong>Promptbook versus</strong>
+                    {FEATURED_COMPARISONS.map(item => <Link key={item.slug} href={path('srovnani/' + item.slug)} prefetch={false}>{item.name}</Link>)}
+                    <Link href={path('srovnani')} prefetch={false}>{cs ? 'Více srovnání' : 'More comparisons'}</Link>
+                </nav>
+                <nav aria-label="Open source">
+                    <Link className={s.columnHeading} href={path('open-source')} prefetch={false}>Open source</Link>
+                    <Link href={path('whitepaper')} prefetch={false}>APT whitepaper</Link>
+                    <a href={ENGINE_REPOSITORY}>GitHub</a>
                     <Link href={path('bezpecnost')} prefetch={false}>{cs ? 'Data a bezpečnost' : 'Data and security'}</Link>
-                    <div>
-                        <Link href={path('open-source')} prefetch={false}>Open source</Link>
-                        <ul className={s.openSourceResources} aria-label="Open source">
-                            <li><Link href={path('whitepaper')} prefetch={false}>APT whitepaper</Link></li>
-                            <li><a href={ENGINE_REPOSITORY}>GitHub</a></li>
-                        </ul>
-                    </div>
                     <Link href={path('branding')} prefetch={false}>{cs ? 'Logo a značka' : 'Brand kit'}</Link>
                 </nav>
                 <nav aria-label={legal}>

@@ -5,18 +5,18 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 import { getComparisonAgentData } from './comparisonContext';
 import { SITE_AGENT_EMBEDS } from './registry';
-import { COMPARISONS } from '@/businesses/new/comparisons';
+import { SHEET_COMPARISONS, SHEET_PROMPTBOOK, SHEET_FEATURES } from '@/businesses/new/sheetComparisonData';
 
 describe('comparison adviser data and deployment', () => {
-    it('uses the complete shared catalogue, dated evidence and distinct Promptbook licence terms', () => {
+    it('uses the same sheet snapshot as the public comparison, without managed prices', () => {
         const context = getComparisonAgentData('cs');
-        expect(context.alternatives.map((item: { slug: string }) => item.slug)).toEqual(COMPARISONS.map(item => item.slug));
-        expect(context.promptbook.app.terms.price.cs).toContain('399');
-        expect(context.promptbook.openSource.terms.price.cs).toBe('0 Kč za povolené použití');
-        expect(context.promptbook.openSource.summary.remote.status).toBe('conditional');
-        expect(context.featureDefinitions.map((row: { id: string }) => row.id)).toEqual(expect.arrayContaining(['credentials', 'integrations', 'trust', 'remote', 'harnesses', 'workspace', 'model']));
-        expect(context.alternatives.every((item) => item.sources.length && item.commercial.source)).toBe(true);
+        expect(context.alternatives.map(item => item.slug)).toEqual(SHEET_COMPARISONS.map(item => item.slug));
+        expect(context.promptbook.price).toBe(SHEET_PROMPTBOOK.price.cs);
+        expect(context.promptbook.licence).toContain('BUSL');
+        expect(context.featureDefinitions.map(row => row.id)).toEqual(SHEET_FEATURES.map(row => row.id));
+        expect(context.alternatives.every(item => item.sources.length > 0)).toBe(true);
         expect(context.scope).toContain('No live web browsing');
+        expect(JSON.stringify(context)).not.toContain('50 000 Kč');
     });
     it('seeds an editable ordinary Book, preserves edits and isolates private history from existing chats', async () => {
         const db = new PGlite();

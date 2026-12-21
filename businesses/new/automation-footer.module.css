@@ -7,7 +7,7 @@
 
 .columns {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 24px;
 }
 
@@ -34,18 +34,13 @@
 }
 
 .columns .brand,
+.columns .columnHeading,
 .columns strong {
     margin-bottom: 10px;
     padding: 0;
     font-weight: 600;
     color: var(--ptbk-text);
     font-size: 1.06rem;
-}
-
-.openSourceResources {
-    margin: 0;
-    padding-inline-start: 14px;
-    list-style: none;
 }
 
 .brand img {
@@ -86,6 +81,7 @@
     }
 
     .columns .brand,
+    .columns .columnHeading,
     .columns strong {
         min-height: 44px;
         margin-bottom: 3px;

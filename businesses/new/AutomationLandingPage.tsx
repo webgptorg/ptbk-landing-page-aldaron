@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationFooter } from './AutomationFooter';
-import { AutomationDetails } from './AutomationDetails';
 import { AutomationExamples } from './AutomationExamples';
 import { AutomationIllustration } from './AutomationIllustration';
+import { AutomationFeatureIcon } from './AutomationFeatureIcon';
+import { CollaborationTimeline } from './CollaborationTimeline';
 import { DiscoveryButton, DiscoveryCall } from './DiscoveryCall';
 import { Founders } from './Founders';
 import { HeroUnderline } from './HeroUnderline';
@@ -37,7 +38,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         <a className={s.logo} href="#automation-content">
                             <Image src={PROMPTBOOK_BRAND.assets.lockupLight} width={logoWidth} height={logoHeight} alt="Promptbook" priority />
                         </a>
-                        <a className={s.itLink} href="#it">{copy.it.link}</a>
+                        <Link className={s.itLink} href={`/${locale}/open-source`} prefetch={false}>Open source</Link>
                         <a className={s.language} href={`/${alternate}`} hrefLang={alternate} lang={alternate}>
                             {alternate === 'en' ? 'English' : 'Česky'}
                         </a>
@@ -53,13 +54,15 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                                 <span className={s.accent}>{copy.heroAccent}<HeroUnderline generation={0} locale={locale} /></span>
                             </h1>
                             <p className={s.definition}>{copy.heroBody}</p>
-                            <p>{copy.heroExample}</p>
                             <div className={s.heroActions}>
-                                <DiscoveryCall copy={copy.form}>
-                                    <DiscoveryButton className={s.primary} label={copy.heroAction} />
-                                </DiscoveryCall>
-                                <Link className={s.technicalAction} href={`/${locale}/it`} prefetch={false}>
-                                    {locale === 'cs' ? 'Technické informace pro IT' : 'Technical information for IT'}<ArrowRight size={16} aria-hidden="true" />
+                                <div className={s.heroConsultation}>
+                                    <DiscoveryCall copy={copy.form}>
+                                        <DiscoveryButton className={s.primary + ' ' + s.heroPrimary} label={copy.heroAction} describedBy="hero-call-note" />
+                                    </DiscoveryCall>
+                                    <p id="hero-call-note" className={s.heroCallNote}>{copy.heroActionNote}</p>
+                                </div>
+                                <Link className={s.heroSecondary} href={`/${locale}/licence`} prefetch={false}>
+                                    {copy.licenceAction}
                                 </Link>
                             </div>
                         </div>
@@ -67,24 +70,23 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
 
                     <AutomationExamples locale={locale} />
 
-                    <div className={`${s.wrap} ${s.details}`}>
-                        <AutomationDetails id="it" title={copy.it.title} points={copy.it.points}>
+                    <section className={`${s.wrap} ${s.features}`} id="it" aria-labelledby="features-title">
+                        <h2 id="features-title">{copy.it.title}</h2>
+                        <div className={s.detailContent}>
+                            <dl className={s.featureGrid}>
+                                {copy.it.points.map(([label, body], index) => (
+                                    <div key={label}>
+                                        <dt><AutomationFeatureIcon feature={(['tools', 'hosting', 'proactive'] as const)[index] ?? 'proactive'} /><span>{label}</span></dt>
+                                        <dd>{body}</dd>
+                                    </div>
+                                ))}
+                            </dl>
                             <div className={s.comparisonLinks}>
-                                <Link href={`/${locale}/it`} prefetch={false}>{locale === 'cs' ? 'Technické informace pro IT' : 'Technical information for IT'}<ArrowRight size={16} aria-hidden="true" /></Link>
+                                <Link href={`/${locale}/it`} prefetch={false}>{locale === 'cs' ? 'Technický přehled' : 'Technical overview'}<ArrowRight size={16} aria-hidden="true" /></Link>
                                 <Link href={`/${locale}/bezpecnost`} prefetch={false}>{copy.it.more}<ArrowRight size={16} aria-hidden="true" /></Link>
-                                <a href={`/docs/promptbook-it-${locale}.pdf`} download>{locale === 'cs' ? 'Technický přehled (PDF)' : 'Technical brief (PDF)'}</a>
                             </div>
-                        </AutomationDetails>
-                        <AutomationDetails id="vs" title={copy.comparison.title} points={copy.comparison.points}>
-                            <div className={s.comparisonLinks}>
-                                <Link href={`/${locale}/srovnani/make`} prefetch={false}>Promptbook vs. Make</Link>
-                                <Link href={`/${locale}/srovnani/n8n`} prefetch={false}>Promptbook vs. n8n</Link>
-                                <Link href={`/${locale}/srovnani`} prefetch={false}>
-                                    {copy.comparison.more}<ArrowRight size={16} aria-hidden="true" />
-                                </Link>
-                            </div>
-                        </AutomationDetails>
-                    </div>
+                        </div>
+                    </section>
 
                     <section className={s.references} id={locale === 'cs' ? 'reference' : 'projects'} aria-labelledby="projects-heading">
                         <div className={s.wrap}>
@@ -116,6 +118,28 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         <h2 id="team-heading">{copy.team.title}</h2>
                         <p className={s.intro}>{copy.team.intro}</p>
                         <Founders compact directContactOnly />
+                    </section>
+
+                    <section className={`${s.wrap} ${s.faq}`} id="faq" aria-labelledby="faq-title">
+                        <h2 id="faq-title">{copy.faq.title}</h2>
+                        <details className={`${s.example} ${s.collaboration}`} id="collaboration">
+                            <summary>{copy.collaboration.title}<ChevronDown size={20} aria-hidden="true" /></summary>
+                            <CollaborationTimeline locale={locale} />
+                        </details>
+                        {copy.faq.questions.map(([question, answer]) => (
+                            <details className={s.example} key={question}>
+                                <summary>{question}<ChevronDown size={20} aria-hidden="true" /></summary>
+                                <p className={s.faqAnswer}>{answer}</p>
+                            </details>
+                        ))}
+                        <details className={s.example} id="vs">
+                            <summary>{copy.faq.comparisonQuestion}<ChevronDown size={20} aria-hidden="true" /></summary>
+                            <div className={s.detailContent}>
+                                <p>{copy.faq.comparisonAnswer}</p>
+                                <Link href={`/${locale}/srovnani`} prefetch={false}>{copy.faq.comparisonLink}<ArrowRight size={16} aria-hidden="true" /></Link>
+                            </div>
+                        </details>
+                        <Link className={s.technicalAction} href={`/${locale}/faq`} prefetch={false}>{copy.faq.more}<ArrowRight size={16} aria-hidden="true" /></Link>
                     </section>
 
                     <div className={s.contactBand}>

@@ -1,3 +1,4 @@
+/** Legacy historical comparison catalogue. The public matrix, details and adviser now use sheetComparisonData.ts (current editorial snapshot). Do not use this as a source of new marketing claims. */
 import type { SiteLocale } from './localization';
 import {
     ALTERNATIVE_CAPABILITIES, ALTERNATIVE_DATA_LOCATIONS, ALTERNATIVE_MODELS, CAPABILITY_ROWS,

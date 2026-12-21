@@ -103,6 +103,25 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://ptbk.io/${language}`);
         expect(await page.locator('meta[name="robots"]').getAttribute('content')).not.toContain('noindex');
         await expect(page.locator('main h1#automation-title')).toBeVisible();
+        await expect(page.locator('#hero-call-note')).toHaveText(language === 'cs' ? 'Bezplatný hovor na 20–30 minut.' : 'Free 20–30-minute call.');
+        await expect(page.locator('#it dt')).toHaveCount(3);
+        await expect(page.locator('#faq details#collaboration')).not.toHaveAttribute('open', '');
+        await expect(page.locator('#faq details#collaboration ol')).toBeHidden();
+        await page.locator('#faq details#collaboration summary').click();
+        await expect(page.locator('#faq details#collaboration ol > li')).toHaveCount(3);
+        await expect(page.locator('#faq details#collaboration ol')).toBeVisible();
+        await page.locator('#faq details#collaboration summary').click();
+        await expect(page.locator('#faq details#collaboration ol')).toBeHidden();
+        await expect(page.locator('#it')).toContainText('CRM');
+        await expect(page.locator('#it')).toContainText(language === 'cs' ? 'i když spíte' : 'even while you sleep');
+        await expect(page.locator('#examples details[name="automation-examples"]').first()).toContainText('Meta Business Manager');
+        await expect(page.locator('#examples details[name="automation-examples"]').first()).toContainText('POHODA');
+        await expect(page.locator('#examples details[name="automation-examples"]').first().locator('dl > div')).toHaveCount(4);
+        await expect(page.locator('[data-illustration="hub"]')).toBeVisible();
+        await expect(page.locator('[data-hub-route]')).toHaveCount(4);
+        await expect(page.locator('[data-hub-tool="warehouse"]')).toBeVisible();
+        await expect(page.locator('[data-mail-volume="inbox"]')).toBeVisible();
+        await expect(page.locator(`main section:first-child a[href="/${language}/licence"]`)).toBeVisible();
         await expect(page.locator('main button[aria-haspopup="dialog"]')).toHaveCount(1);
         await expect(page.locator('#discovery form')).toHaveCount(1);
         await expect(page.locator('[data-plan], #cenik')).toHaveCount(0);
@@ -117,6 +136,15 @@ test('localized pages retain public metadata and legacy calculation queries', as
         const switcher = page.getByRole('navigation', { name: 'Language / Jazyk' });
         await expect(switcher.locator(`a[hreflang="${other}"]`)).toHaveAttribute('href', `/${other}/licence`);
     }
+});
+
+test('original hero artwork remains accessible as a separate variant', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await visit(page, '/cs?illustration=original');
+    await expect(page.locator('[data-illustration="original"]')).toBeVisible();
+    await expect(page.locator('main h1#automation-title')).toHaveText('Váš vlastní AI tým.');
+    await visit(page, '/cs');
+    await expect(page.locator('[data-illustration="hub"]')).toBeVisible();
 });
 
 test('licence offer and partnership share a compact keyboard carousel and ungrouped testimonials',async({page})=>{
@@ -424,7 +452,7 @@ test('founder CTA uses the contact system and restores focus after success',asyn
 });
 
 test('all information and comparison routes stay within the new website',async({page})=>{
-    const paths=['partnership','pricing','agendy','agendy/email','bezpecnost','faq','soukromi','podminky','srovnani',...['claude-code','codex','n8n','make','openclaw','paperclip'].map(slug=>`srovnani/${slug}`)];
+    const paths=['partnership','pricing','agendy','agendy/email','bezpecnost','faq','soukromi','podminky','srovnani',...['claude-code','codex','n8n','make','openclaw','claude-managed-agents'].map(slug=>`srovnani/${slug}`)];
     for(const path of paths){const response=await visit(page, `/cs/${path}`);expect(response?.status(),path).toBe(200);await expect(page.locator('main h1')).toHaveCount(1);
         const links=await page.getByRole('navigation',{name:'Hlavní navigace'}).locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href')));expect(links.every(href=>href?.startsWith('/'))).toBe(true);}
     await visit(page, '/cs/pricing');await expect(page.getByText('První věcná reakce do 16 pracovních hodin',{exact:true})).toBeVisible();
@@ -434,20 +462,24 @@ test('all information and comparison routes stay within the new website',async({
     }
 });
 
-test('all comparisons are immediately available in both languages', async ({page}) => {
+test('featured and additional comparisons are available in both languages', async ({page}) => {
     for (const locale of ['cs', 'en']) {
-        await visit(page, `/${locale}/srovnani`);
+        await visit(page, '/' + locale + '/srovnani');
         const cs = locale === 'cs';
         const main = page.locator('main');
         await expect(main.getByRole('complementary', {name: cs ? 'Kontext srovnání' : 'Comparison context'})).toBeVisible();
+        await expect(main.locator('a[href="/' + locale + '/srovnani/n8n"]')).toBeVisible();
+        await main.locator('summary').filter({ hasText: cs ? 'Více srovnání' : 'More comparisons' }).click();
         for (const slug of ['make', 'openai-dots', 'chatgpt', 'claude-code']) {
-            await expect(main.locator(`a[href="/${locale}/srovnani/${slug}"]`)).toBeVisible();
+            await expect(main.locator('a[href="/' + locale + '/srovnani/' + slug + '"]')).toBeVisible();
         }
         await main.getByRole('button', { name: cs ? 'Podrobná tabulka' : 'Detailed table' }).click();
         const table = main.getByRole('table');
         await expect(table.getByRole('link', {name:'n8n', exact:true})).toBeAttached();
+        await expect(table.locator('thead th')).toHaveCount(7);
+        await main.getByRole('button', { name: cs ? 'Všech 65 alternativ' : 'All 65 alternatives' }).click();
         await expect(table.getByRole('link', {name:'OpenAI Dots', exact:true})).toBeAttached();
-        await expect(table.locator('thead th')).toHaveCount(16);
+        await expect(table.locator('thead th')).toHaveCount(67);
     }
 });
 
