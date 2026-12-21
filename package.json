@@ -5,7 +5,7 @@
     "scripts": {
         "predev": "node scripts/prepare-book-editor-assets.cjs && node --import tsx scripts/articles/publish-assets.ts && node scripts/prepare-license-api-assets.cjs",
         "dev": "npx kill-port 4009 && next dev -p 4009",
-        "prebuild": "npm run migrate-database -- --vercel-production-only && node scripts/ensure-sharp-runtime.cjs && node scripts/prepare-book-editor-assets.cjs && node --import tsx scripts/articles/publish-assets.ts && node scripts/prepare-license-api-assets.cjs",
+        "prebuild": "npm run migrate-database -- --vercel-production-only && node scripts/ensure-sharp-runtime.cjs && node scripts/telegram/profilePhoto.mjs --install-if-empty && node scripts/prepare-book-editor-assets.cjs && node --import tsx scripts/articles/publish-assets.ts && node scripts/prepare-license-api-assets.cjs",
         "build": "next build",
         "start": "next start",
         "lint": "next lint",
