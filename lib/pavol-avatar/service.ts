@@ -31,6 +31,8 @@ export type AvatarQuestion = {
     language?: 'cs'|'en'; attachments?: readonly MessageChatAttachment[]; signal?: AbortSignal; browser?: RecordedChatBrowser;
     /** Telegram only: the sender's numeric ID, kept as the thread's pseudonymous identity in administration. */
     telegramUserId?: string;
+    /** Server-only, invoked after the turn reservation. Never persist Telegram file URLs. */
+    telegramImage?: () => Promise<string>;
     /** An explicit channel grant (verified again atomically in the database) replaces the plan and allowance check. */
     quotaExempt?: boolean;
 };
@@ -71,6 +73,9 @@ export async function askAvatar(principal: AvatarPrincipal, question: AvatarQues
     const parsed = inputSchema.safeParse(question);
     if (!parsed.success) throw new AvatarServiceError('Zkontroluj otázku a přílohy. Otázka může mít nejvýše 4 000 znaků.',400);
     const input = parsed.data, db = getAvatarDatabase();
+    if (question.telegramImage && (input.channel !== 'telegram' || !question.telegramUserId || input.attachments.length)) {
+        throw new AvatarServiceError('Neplatná příloha.', 400);
+    }
     const guest = principal.email.startsWith('telegram:');
     if (guest && (input.channel !== 'telegram' || !question.telegramUserId || question.quotaExempt ||
         input.attachments.length || principal.email !== telegramGuestKey(question.telegramUserId))) {
@@ -134,9 +139,12 @@ export async function askAvatar(principal: AvatarPrincipal, question: AvatarQues
         if(previous.error) throw new AvatarServiceError('Kontext chatu se nepodařilo načíst.');
         const history:MessageChatTurn[] = [...(previous.data??[])].reverse().flatMap(row=>[{role:'user' as const,content:row.question},{role:'assistant' as const,content:row.reply??''}]);
         const conversation = selectMessageChatContext(history,{role:'user',content:input.prompt,attachments});
+        const media = question.telegramImage
+            ? [{ kind: 'image' as const, label: 'Telegram image (untrusted)', url: await question.telegramImage() }]
+            : files.length ? await createChatAttachmentInputs(files) : [];
         const reply = await runManagedAgent(agent,pavolAvatarInstructions(input.language),JSON.stringify({
-            fullContext:createPavolAvatarContext(input.language),managedSourceBook:agent.bookSource,conversation,
-        }),question.signal,files.length?await createChatAttachmentInputs(files):[],undefined,undefined,usage=>{metrics=usage;});
+            fullContext:createPavolAvatarContext(input.language, input.channel),managedSourceBook:agent.bookSource,conversation,
+        }),question.signal,media,undefined,undefined,usage=>{metrics=usage;});
         if(!reply.trim() || reply.length>48000) throw new AvatarServiceError('Odpověď se nepodařilo připravit.',502);
         const complete = await finish(reply.trim(),null);
         if(complete.error || complete.data!==true) throw new AvatarServiceError('Výsledek se nepodařilo uložit. Obnov prosím historii před dalším odesláním.',503);

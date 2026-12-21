@@ -7,13 +7,19 @@ import { telegramGuestKey, TELEGRAM_DAILY_LIMIT } from '@/lib/pavol-avatar/teleg
 import { askAvatar } from '@/lib/pavol-avatar/service';
 import { hasAvatarTelegramGrant } from './channelGrants';
 import { AvatarIntegrationError, hashCredential, readIntegrationJson, readPrincipalById } from './credentials';
+import { telegramImage } from './telegramImage';
 import { getAvatarTelegramConfiguration } from './telegramConfig';
 
+const fileSchema = z.object({ file_id: z.string().min(1).max(1024), file_size: z.number().optional() });
 const telegramUpdateSchema = z.object({
     update_id: z.number().int().nonnegative().safe(),
     message: z.object({
         from: z.object({ id: z.number().int().positive().safe(), is_bot: z.boolean().optional() }),
         chat: z.object({ id: z.number().int().safe(), type: z.string() }),
+        photo: fileSchema.array().optional(),
+        document: fileSchema.extend({ mime_type: z.string().optional() }).optional(),
+        sticker: fileSchema.extend({ emoji: z.string().optional(), is_animated: z.boolean(), is_video: z.boolean() }).optional(),
+        caption: z.string().max(4000).optional(),
         text: z.string().max(10_000).optional(),
     }).optional(),
 });
@@ -75,7 +81,7 @@ async function guestPrincipal(userId: string) {
     if (error || !data || data.email !== email) throw new Error('Telegram guest unavailable');
     return { id: data.id as string, email };
 }
-async function answerTelegramText(userId: string, text: string, updateId: number, signal: AbortSignal): Promise<string> {
+async function answerTelegramText(userId: string, text: string, updateId: number, signal: AbortSignal, image?: () => Promise<string>): Promise<string> {
     const start = /^\/start(?:@[A-Za-z0-9_]+)?(?:\s+([A-Za-z0-9_-]{43}))?\s*$/.exec(text);
     if (start?.[1]) {
         const { data, error } = await getAvatarDatabase().rpc('avatar_consume_telegram_code', {
@@ -109,7 +115,7 @@ async function answerTelegramText(userId: string, text: string, updateId: number
     const principal = account ?? await guestPrincipal(userId);
     try {
         const { reply: answer, firstGuestTurn } = await askAvatar(principal, {
-            prompt: text, channel: 'telegram', language: 'cs', signal, telegramUserId: userId, quotaExempt,
+            prompt: text, ...(image ? { telegramImage: image } : {}), channel: 'telegram', language: 'cs', signal, telegramUserId: userId, quotaExempt,
             conversationId: telegramRequestUuid('conversation:' + principal.id + ':' + userId),
             requestId: telegramRequestUuid('update:' + updateId),
         });
@@ -152,10 +158,19 @@ export async function handleAvatarTelegramWebhook(request: Request): Promise<Res
         const state = decoded.data[0];
         if (!state?.claimed) return state?.pending ? Response.json({ error: 'Update is still processing.' }, { status: 503 }) : Response.json({ ok: true });
         claimed = true;
-        const text = message.text?.trim();
+        const sticker = message.sticker;
+        const document = message.document;
+        const image = message.photo?.at(-1) ??
+            (sticker && !sticker.is_animated && !sticker.is_video ? sticker : undefined) ??
+            (document && /^image\/(jpeg|png|webp)$/.test(document.mime_type ?? '') ? document : undefined);
+        // Keep captions out of command handling. Represent animated stickers by their emoji only.
+        const text = sticker && (image || sticker.emoji)
+            ? '[Sticker] ' + (sticker.emoji ?? '')
+            : image ? '[Foto] ' + (message.caption?.trim() || 'Co je na obrázku?') : message.text?.trim();
         const reply = state.response ?? (text
-            ? await answerTelegramText(userId, text, update.update_id, request.signal)
-            : 'Zatím zpracovávám textové zprávy. Přílohy můžete poslat přes pavolhejny.cz/avatar.');
+            ? await answerTelegramText(userId, text, update.update_id, request.signal, image
+                ? () => telegramImage(configuration.botToken, image.file_id, request.signal) : undefined)
+            : 'Tuhle přílohu zatím nepřečtu. Zkus mi poslat fotku nebo napsat zprávu.');
         const saved = await database.from('pavol_avatar_telegram_updates').update({ response: reply, claimed_at: new Date().toISOString() })
             .eq('update_id', update.update_id).eq('claim_id', claimId).eq('status', 'processing').select('update_id').single();
         if (saved.error || !saved.data) throw new Error('Telegram delivery claim lost.');

@@ -1,6 +1,6 @@
 # Pavol Avatar connections
 
-The website, MCP and Telegram call the same owner-scoped `askAvatar` service, with the same managed Book (`cad89f1a-21bf-47f0-a93e-72bc33f5fe3f`), model, knowledge and context as `/avatar`; there is no second copy. Full accounts share monthly usage across channels. MCP requires Full. Telegram also supports free guests and explicit unlimited grants. The one-person licence is contractual: this implementation adds no device, IP or seat enforcement.
+The website, MCP and Telegram call the same owner-scoped `askAvatar` service, with the same managed Book (`cad89f1a-21bf-47f0-a93e-72bc33f5fe3f`), model, knowledge and context as `/avatar`; there is no second copy. Full accounts share monthly usage across channels. MCP supports independent guest questions and linked Full consultations. Telegram also supports free guests and explicit unlimited grants. The one-person licence is contractual: this implementation adds no device, IP or seat enforcement.
 
 ## Credentials and identity
 
@@ -85,7 +85,7 @@ Telegram remains visibly unavailable until all three values are configured. Regi
 
 A Full member requests a ten-minute, one-use link via `POST /api/pavol-avatar/telegram/link`. The server returns `https://t.me/<bot>?start=<random-code>`. Only the code hash is stored, and creating another link for the same account invalidates earlier ones. Opening the link and pressing Start atomically consumes the code and binds the private Telegram user ID to the verified avatar principal. No email address entered in Telegram can establish identity. `/disconnect` or authenticated `DELETE /api/pavol-avatar/telegram/link` removes the binding without cancelling the subscription.
 
-Only a private chat whose chat ID matches the sender's user ID is accepted. Groups, channels, bot senders and unrelated update types are acknowledged without running a model or sending a reply. The secret header is checked before parsing update content. Telegram currently accepts text; attachment/audio messages direct the member to the web.
+Only a private chat whose chat ID matches the sender's user ID is accepted. Groups, channels, bot senders and unrelated update types are acknowledged without running a model or sending a reply. The secret header is checked before parsing update content. Telegram accepts text, photos, JPEG/PNG/WebP documents and static stickers (5 MiB, 20 MP). Raster data is normalized to JPEG only for the current model request, after quota reservation. History retains the caption or text marker and reply, not the file. Animated stickers use their emoji when available.
 
 ### Unlimited Telegram grant
 

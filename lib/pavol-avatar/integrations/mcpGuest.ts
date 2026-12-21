@@ -25,7 +25,7 @@ export async function askGuest(subject: unknown, question: string, language: 'cs
     const agent = await loadManagedAgent(SITE_AGENT_EMBEDS['pavol-avatar'].agentId);
     if (!agent?.isEnabled) throw new AvatarIntegrationError('Avatar unavailable.', 503);
     const reply = await runManagedAgent(agent, pavolAvatarInstructions(language), JSON.stringify({
-        fullContext: createPavolAvatarContext(language), managedSourceBook: agent.bookSource,
+        fullContext: createPavolAvatarContext(language, 'mcp'), managedSourceBook: agent.bookSource,
         conversation: [{ role: 'user', content: question }],
     }), signal, []);
     if (!reply.trim() || reply.length > 48000) throw new AvatarIntegrationError('Empty response.', 502);

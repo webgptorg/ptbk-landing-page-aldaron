@@ -129,6 +129,24 @@ describe('Pavol Avatar Telegram access and history', () => {
         expect(telegramGuestKey('777')).not.toBe(telegramGuestKey('778'));
     });
 
+    it('routes photos and static stickers through the normal quota without executing captions', async () => {
+        databaseWith({}, false);
+        mocks.ask.mockResolvedValue({ reply: 'OK' });
+        for (const media of [
+            { photo: [{ file_id: 'photo' }], caption: '/disconnect' },
+            { document: { file_id: 'doc', mime_type: 'image/png' } },
+            { sticker: { file_id: 's', is_video: false, is_animated: false, emoji: '👍' } },
+        ]) {
+            await handleAvatarTelegramWebhook(update({ from: { id: 777 }, chat: { id: 777, type: 'private' }, ...media }));
+            expect(mocks.ask).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({
+                telegramImage: expect.any(Function), quotaExempt: false,
+            }));
+        }
+        expect(mocks.ask.mock.calls[0][1].prompt).toBe('[Foto] /disconnect');
+        expect(mocks.ask).toHaveBeenCalledTimes(3);
+        expect(fetch).toHaveBeenCalledTimes(3);
+    });
+
     it('gives an explicitly granted account the full avatar without the paid plan and records its Telegram identity', async () => {
         databaseWith({ pavol_avatar_telegram_links: { user_id: principalId }, avatar_principals: { id: principalId, email: 'owner@example.test' } }, true);
         mocks.ask.mockResolvedValue({ reply: 'x'.repeat(9000), conversationId: 'c' });
