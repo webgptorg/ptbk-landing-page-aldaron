@@ -35,24 +35,32 @@ export function AutomationFooter({ className }: { className: string }) {
                 </nav>
                 <nav aria-label={cs ? 'Pro firmy' : 'For businesses'}>
                     <strong>{cs ? 'Pro firmy' : 'For businesses'}</strong>
-                    <a href="#examples">{cs ? 'Příklady agend' : 'Example workflows'}</a>
+                    <a href="#examples">{cs ? 'Příklady využití' : 'Use cases'}</a>
                     <a href={cs ? '#reference' : '#projects'}>{cs ? 'Reference' : 'Projects'}</a>
-                    <Link href={path('srovnani')} prefetch={false}>Promptbook versus</Link>
+                    <Link href={path('licence')} prefetch={false}>{cs ? 'Samostatná licence' : 'Standalone licence'}</Link>
                     <Link href={path('faq')} prefetch={false}>{cs ? 'Časté dotazy' : 'FAQ'}</Link>
                     <Link href={path('partnership')} prefetch={false}>{cs ? 'Partnerství' : 'Partnership'}</Link>
                 </nav>
-                <nav aria-label={cs ? 'Pro IT' : 'For IT'}>
-                    <strong>{cs ? 'Pro IT' : 'For IT'}</strong>
-                    <Link href={path('it')} prefetch={false}>{cs ? 'Technický přehled a nasazení' : 'Technical overview and deployment'}</Link>
-                    <Link href={path('bezpecnost')} prefetch={false}>{cs ? 'Data a bezpečnost' : 'Data and security'}</Link>
+                <nav aria-label="Open source">
                     <div>
-                        <Link href={path('open-source')} prefetch={false}>Open source</Link>
+                        <Link className={s.columnHeading} href={path('open-source')} prefetch={false}>Open source</Link>
                         <ul className={s.openSourceResources} aria-label="Open source">
                             <li><Link href={path('whitepaper')} prefetch={false}>APT whitepaper</Link></li>
                             <li><a href={ENGINE_REPOSITORY}>GitHub</a></li>
                         </ul>
                     </div>
+                    <Link href={path('it')} prefetch={false}>{cs ? 'Technický přehled a nasazení' : 'Technical overview and deployment'}</Link>
+                    <Link href={path('bezpecnost')} prefetch={false}>{cs ? 'Data a bezpečnost' : 'Data and security'}</Link>
                     <Link href={path('branding')} prefetch={false}>{cs ? 'Logo a značka' : 'Brand kit'}</Link>
+                </nav>
+                <nav aria-label="Promptbook versus">
+                    <strong>Promptbook versus</strong>
+                    <Link href={path('srovnani/openclaw')} prefetch={false}>OpenClaw</Link>
+                    <Link href={path('srovnani/n8n')} prefetch={false}>n8n</Link>
+                    <Link href={path('srovnani/make')} prefetch={false}>Make</Link>
+                    <Link href={path('srovnani/microsoft-copilot-studio')} prefetch={false}>Microsoft Copilot Studio</Link>
+                    <Link href={path('srovnani/chatgpt')} prefetch={false}>ChatGPT</Link>
+                    <Link href={path('srovnani')} prefetch={false}>{cs ? 'Více srovnání' : 'More comparisons'}</Link>
                 </nav>
                 <nav aria-label={legal}>
                     <strong><Link href={getLegalHubPath(locale)} prefetch={false}>{legal}</Link></strong>
