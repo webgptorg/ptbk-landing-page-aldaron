@@ -97,6 +97,7 @@ const PAVOL_PUBLIC_PATH_SUFFIXES: PublicDomainRoute['publicPathSuffixes'] = [
     { path: '/avatar' },
     { path: '/avatar/full-time' },
     { path: '/avatar/context' },
+    { path: '/avatar/chatgpt' },
     // Never indexed; middleware serves it as a private page without analytics, cookies or chat.
     { path: '/secrets' },
     { path: '/articles', isIndexed: true },

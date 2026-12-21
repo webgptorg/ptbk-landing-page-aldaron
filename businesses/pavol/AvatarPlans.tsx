@@ -47,7 +47,7 @@ export function AvatarPlans({ language, availability, currentPlan, busy, onFree,
                 </button>
                 <ul className="avatar-plan-features">
                     <Feature icon={MessagesSquare} label={cs ? 'Webový chat s přílohami' : 'Web chat with attachments'} detail={monthlyQuestions(limits.full, cs)} />
-                    <Feature icon={Cable} label={cs ? 'MCP server' : 'MCP server'} detail="Claude Code, Codex, OpenCode" />
+                    <Feature icon={Cable} label={cs ? 'MCP server' : 'MCP server'} detail={<><a href="/avatar/chatgpt" className="avatar-text-link">{cs ? 'Plugin pro ChatGPT' : 'ChatGPT plugin'}</a>, Claude Code, Codex, OpenCode</>} />
                     <Feature icon={FileText} label="SKILL.md" detail={cs ? 'Návod, kdy a jak se má váš asistent avatara ptát' : 'Guides your assistant on when and how to consult the avatar'} />
                     {availability.telegramEnabled && <Feature icon={Send} label={cs ? 'Chat přes Telegram' : 'Chat on Telegram'} />}
                 </ul>
