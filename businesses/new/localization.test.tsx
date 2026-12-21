@@ -90,8 +90,8 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('[data-hub-tool="warehouse"]')).not.toBeNull();
         expect(page.querySelector('[data-hub-tool="mail"] [data-mail-volume="inbox"]')).not.toBeNull();
         expect(page.querySelectorAll('#faq details[open]')).toHaveLength(0);
-        expect(page.querySelectorAll('[data-hub-check]')).toHaveLength(3);
-        expect(page.querySelector('[data-hub-worker] [data-hub-parcel]')).not.toBeNull();
+        expect(page.querySelector('[data-illustration="hub"] > [data-promptbook-robot]')).not.toBeNull();
+        expect(page.querySelector('[data-hub-worker]')).toBeNull();
         const calls = page.querySelectorAll('main button[aria-haspopup="dialog"]');
         const label = locale === 'cs' ? 'Probrat automatizaci' : 'Discuss automation';
         const note = locale === 'cs' ? 'Bezplatný hovor na 20–30 minut' : 'Free 20–30-minute call';

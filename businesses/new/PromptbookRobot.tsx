@@ -3,9 +3,9 @@ import { PromptbookRobotHead } from './PromptbookRobotHead';
 import s from './hero-headline.module.css';
 
 /** The working pose of the Robot Studio mascot (4cab138) at its default angle. */
-export const PromptbookRobot = memo(function PromptbookRobot({ turnBothWays = false, idleLookAround = false, placement }: { turnBothWays?: boolean; idleLookAround?: boolean; placement?: { x: number; y: number; width: number; height: number } }) {
+export const PromptbookRobot = memo(function PromptbookRobot({ turnBothWays = false, idleLookAround = false }: { turnBothWays?: boolean; idleLookAround?: boolean }) {
     const groundId = useId();
-    return <svg {...placement} viewBox="0 0 112 112" fill="none" aria-hidden="true" focusable="false" data-promptbook-robot>
+    return <svg viewBox="0 0 112 112" fill="none" aria-hidden="true" focusable="false" data-promptbook-robot>
         <defs><radialGradient id={groundId}>
             <stop stopColor="#17386C" stopOpacity=".16"/>
             <stop offset=".65" stopColor="#17386C" stopOpacity=".06"/>
@@ -17,17 +17,13 @@ export const PromptbookRobot = memo(function PromptbookRobot({ turnBothWays = fa
             <ellipse cx="67.4" cy="102" rx="9" ry="2.4" fill="#17386C" opacity=".14"/>
         </g>
         <g stroke="#17386C" strokeWidth=".55" strokeLinejoin="round">
-            <g data-robot-foot="left">
-                <polygon points="35.6,98.11 44.57,103.29 44.57,92.93 35.6,87.74" fill="#DBE6F7"/>
-                <polygon points="35.6,87.74 44.57,92.93 53.55,87.74 44.57,82.56" fill="#EFF4FD"/>
-                <polygon points="44.57,103.29 53.55,98.11 53.55,87.74 44.57,92.93" fill="#17386C"/>
-            </g>
-            <g data-robot-foot="right">
-                <polygon points="58.45,98.11 67.43,103.29 67.43,92.93 58.45,87.74" fill="#DBE6F7"/>
-                <polygon points="58.45,87.74 67.43,92.93 76.4,87.74 67.43,82.56" fill="#EFF4FD"/>
-                <polygon points="67.43,103.29 76.4,98.11 76.4,87.74 67.43,92.93" fill="#17386C"/>
-            </g>
-            <g className={s.robotArm} data-robot-arm="reach">
+            <polygon points="35.6,98.11 44.57,103.29 44.57,92.93 35.6,87.74" fill="#DBE6F7"/>
+            <polygon points="35.6,87.74 44.57,92.93 53.55,87.74 44.57,82.56" fill="#EFF4FD"/>
+            <polygon points="58.45,98.11 67.43,103.29 67.43,92.93 58.45,87.74" fill="#DBE6F7"/>
+            <polygon points="58.45,87.74 67.43,92.93 76.4,87.74 67.43,82.56" fill="#EFF4FD"/>
+            <polygon points="44.57,103.29 53.55,98.11 53.55,87.74 44.57,92.93" fill="#17386C"/>
+            <polygon points="67.43,103.29 76.4,98.11 76.4,87.74 67.43,92.93" fill="#17386C"/>
+            <g className={s.robotArm}>
                 <polygon points="45.25,59.61 20.59,73.85 25.64,76.77 50.3,62.53" fill="#DFEBFF"/>
                 <polygon points="50.3,62.53 25.64,76.77 25.64,87.53 30.69,84.62 30.69,79.68 50.3,68.36" fill="#426BA4"/>
                 <polygon points="24.51,85.2 26.48,85.9 28.52,84.58 26.55,83.88" fill="#83A8DA"/>
@@ -56,4 +52,3 @@ export const PromptbookRobot = memo(function PromptbookRobot({ turnBothWays = fa
         </g>
     </svg>;
 });
-

@@ -655,37 +655,3 @@ test('IT page and full comparison fit the mobile visual viewport', async ({ brow
         }
     } finally { await context.close(); }
 });
-
-
-test('hub worker transports an envelope and completes checklist items in sequence', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await visit(page, '/cs');
-    const hub = page.locator('[data-illustration="hub"]');
-    await expect(hub).toHaveAttribute('data-running', 'true');
-    const sample = (milliseconds: number) => hub.evaluate((scene, time) => {
-        for (const animation of scene.getAnimations({ subtree: true })) {
-            if (animation.effect?.getTiming().duration === 18000) {
-                animation.pause();
-                animation.currentTime = time;
-            }
-        }
-        const style = (selector: string) => getComputedStyle(scene.querySelector(selector)!);
-        return {
-            worker: style('[data-hub-worker]').transform,
-            parcel: style('[data-hub-parcel]').opacity,
-            ticks: Array.from(scene.querySelectorAll('[data-hub-check]'), tick => parseFloat(getComputedStyle(tick).strokeDashoffset)),
-        };
-    }, milliseconds);
-    const start = await sample(0);
-    expect(start.ticks).toEqual([1, 1, 1]);
-    expect(start.parcel).toBe('0');
-    const picking = await sample(3000);
-    expect(picking.worker).not.toBe(start.worker);
-    expect(picking.parcel).toBe('1');
-    const stored = await sample(12300);
-    expect(stored.parcel).toBe('0');
-    expect(stored.ticks).toEqual([1, 1, 1]);
-    expect((await sample(15700)).ticks).toEqual([0, 1, 1]);
-    expect((await sample(16300)).ticks).toEqual([0, 0, 1]);
-    expect((await sample(17000)).ticks).toEqual([0, 0, 0]);
-});
