@@ -57,12 +57,22 @@ function OriginalIllustration() {
     );
 }
 
-/** A small cube in the same 30°/30° isometric projection as the mascot. Its ground centre is the origin. */
-function IsometricCube({ x, y, tone = 'light' }: { x: number; y: number; tone?: 'light' | 'dark' }) {
-    return <g transform={`translate(${x} ${y})`}>
-        <path d="M-25 -29 0 -43.43 25 -29 0 -14.57Z" fill={tone === 'dark' ? '#b5cdee' : '#f1f6ff'} />
-        <path d="M-25 -29 0 -14.57V14.3L-25 -.13Z" fill={tone === 'dark' ? '#83a9e0' : '#c6dafa'} />
-        <path d="M0 -14.57 25 -29V-.13L0 14.3Z" fill={tone === 'dark' ? '#254b86' : '#7b9fce'} />
+/** Three isometric storage drawers and a database cylinder share the same 30° ground axes. */
+function IsometricDataWarehouse() {
+    return <g>
+        {[0, -13, -26].map((y, index) => <g key={y} transform={`translate(0 ${y})`}>
+            <path d="M-43 -9 0 -33.83 43 -9 0 15.83Z" fill="#e9f1ff" />
+            <path d="M-43 -9 0 15.83V24.83L-43 0Z" fill="#c6dafa" />
+            <path d="M0 15.83 43 -9V0L0 24.83Z" fill="#7296c9" />
+            <path d="m-35 -1 18 10.39M6 17 20 8.92M24 6.61 34 .84" stroke="#426ba4" strokeWidth="1.6"/>
+            <circle cx="-8" cy="15.2" r="1.8" fill={index === 2 ? '#ed9548' : '#17386c'} stroke="none"/>
+        </g>)}
+        {/* A database sits on top of the storage array, not three loose blocks. */}
+        <path d="M-23 -62v25c0 7.3 10.3 13.3 23 13.3S23-29.7 23-37v-25Z" fill="#c6dafa"/>
+        <path d="M-23 -53.7c0 7.3 10.3 13.3 23 13.3s23-6 23-13.3M-23 -45.4c0 7.3 10.3 13.3 23 13.3s23-6 23-13.3" stroke="#7296c9"/>
+        <path d="M0-48.7V-23.7c12.7 0 23-6 23-13.3v-25Z" fill="#7196cc" opacity=".22" stroke="none"/>
+        <ellipse cy="-62" rx="23" ry="13.28" fill="#f1f6ff"/>
+        <ellipse cy="-62" rx="15" ry="8.66" fill="#e4edfc" stroke="#a2bcdf" strokeWidth=".8"/>
     </g>;
 }
 
@@ -76,6 +86,7 @@ function ConnectedIllustration() {
     const anchors = [[cx - dx, cy - dy], [cx + dx, cy - dy], [cx - dx, cy + dy], [cx + dx, cy + dy]];
     const routes = anchors.map(([x, y]) => `M${x} ${y} L${cx} ${cy}`);
     const face = 'matrix(.8660254 .5 0 1';
+    const inwardFace = 'matrix(.8660254 -.5 0 1';
     return <div className={s.illustration + ' ' + s.connectedIllustration} data-illustration="hub" aria-hidden="true">
         <svg viewBox="0 0 448 306" fill="none" strokeLinecap="round" strokeLinejoin="round" focusable="false">
             <defs>
@@ -91,11 +102,11 @@ function ConnectedIllustration() {
             </g>)}
             {anchors.map(([x, y], i) => <ellipse key={i} cx={x} cy={y + 3} rx="49" ry="9" fill="#d0e0f5" opacity=".72"/>)}
             <g stroke="#365d94" strokeWidth="1.5">
-                {/* Email, checklist and table all use the same front plane and depth axis. */}
+                {/* The envelope is turned 90° on the ground plane so its front faces the central agent. */}
                 <g transform={`translate(${anchors[0][0]} ${anchors[0][1]})`} data-hub-tool="mail">
-                    <g transform={`${face} -43.301 -106)`}>
+                    <g transform={`${inwardFace} -43.301 -56)`}>
                         <path d="M0 31 50 0l50 31v50H0Z" fill="#83a9e0"/>
-                        <path d="m100 31 6-6v50l-6 6Z" fill="#7296c9"/>
+                        <path d="M0 31-6 25v50l6 6Z" fill="#7296c9"/>
                         <rect x="12" y="12" width="73" height="58" rx="3" fill="white"/>
                         <path d="M24 25h27" stroke="#254b86" strokeWidth="3.5"/>
                         <path d="M24 36h48M24 46h35" stroke="#b1c9eb" strokeWidth="2.8"/>
@@ -124,11 +135,9 @@ function ConnectedIllustration() {
                         <path d="M40 26h13M40 46h13M67 46h24M67 56h18" stroke="#7296c9" strokeWidth="2.2"/>
                     </g>
                 </g>
-                {/* Connected data/services, represented by three actual isometric cubes. */}
-                <g transform={`translate(${anchors[3][0]} ${anchors[3][1]})`} data-hub-tool="blocks">
-                    <IsometricCube x={-25} y={-15} tone="dark"/>
-                    <IsometricCube x={25} y={-15} />
-                    <IsometricCube x={0} y={0} />
+                {/* A data warehouse, with storage drawers and a database cylinder. */}
+                <g transform={`translate(${anchors[3][0]} ${anchors[3][1]})`} data-hub-tool="warehouse">
+                    <IsometricDataWarehouse />
                 </g>
             </g>
         </svg>

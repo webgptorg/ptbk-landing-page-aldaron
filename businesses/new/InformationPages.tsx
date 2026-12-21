@@ -89,7 +89,7 @@ export function SecurityPage(){
 
 export function FaqPage(){
     const { t, locale, path } = useSiteLocale();
-return <><PageIntro title={t("Otázky před první agendou.")}/><div className={s.faq}><details id="collaboration" open><summary>{automationCopy[locale].collaboration.title}</summary><CollaborationTimeline locale={locale} /></details>{FAQ.map(([question,answer]) => <details key={question}><summary>{t(question)}</summary><p>{t(answer)}</p></details>)}</div><section className={s.section}><div className={s.actions}><Link className={s.secondaryButton} href={path('pricing')}>{t("Ceník a SLA")}</Link><Link className={s.secondaryButton} href={path('bezpecnost')}>{t("Data a bezpečnost")}</Link></div></section><ClosingCta/></>;}
+return <><PageIntro title={t("Otázky před první agendou.")}/><div className={s.faq}><details id="collaboration"><summary>{automationCopy[locale].collaboration.title}</summary><CollaborationTimeline locale={locale} /></details>{FAQ.map(([question,answer]) => <details key={question}><summary>{t(question)}</summary><p>{t(answer)}</p></details>)}</div><section className={s.section}><div className={s.actions}><Link className={s.secondaryButton} href={path('pricing')}>{t("Ceník a SLA")}</Link><Link className={s.secondaryButton} href={path('bezpecnost')}>{t("Data a bezpečnost")}</Link></div></section><ClosingCta/></>;}
 
 export function AgendasPage(){
     const { t, locale, path } = useSiteLocale();

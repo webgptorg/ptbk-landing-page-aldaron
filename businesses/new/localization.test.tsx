@@ -51,6 +51,9 @@ describe('bilingual launch site', () => {
         expect(examples[0].textContent).toContain('POHODA');
         expect(examples[0].textContent).toContain(locale === 'cs' ? 'Nahráno do účetnictví' : 'Uploaded to accounting');
         expect(examples[0].querySelectorAll('dl > div')).toHaveLength(4);
+        const documentIcons = Array.from(examples[0].querySelectorAll('dl > div:not(:last-child) dd svg'), icon => icon.innerHTML);
+        expect(documentIcons).toHaveLength(2);
+        expect(documentIcons[0]).not.toBe(documentIcons[1]);
         expect(examples[1].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
         const intro = page.querySelector('main section p')?.textContent;
         expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Váš vlastní AI tým.' : 'Your own AI team.');
@@ -64,7 +67,8 @@ describe('bilingual launch site', () => {
         expect(page.querySelectorAll('#it dt svg')).toHaveLength(3);
         expect(page.querySelector('#it')?.textContent).toContain('CRM');
         expect(page.querySelector('#it')?.textContent).toContain(locale === 'cs' ? 'i když spíte' : 'even while you sleep');
-        expect(page.querySelectorAll('#faq details#collaboration[open] ol > li')).toHaveLength(3);
+        expect(page.querySelectorAll('#faq details#collaboration ol > li')).toHaveLength(3);
+        expect(page.querySelector('#faq details#collaboration')?.hasAttribute('open')).toBe(false);
         expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? 'Assessment je samostatný výstup' : 'The assessment is a standalone deliverable');
         const moreExamples = page.querySelector('details[data-testid="more-examples"]')!;
         expect(moreExamples.hasAttribute('open')).toBe(false);
@@ -84,7 +88,9 @@ describe('bilingual launch site', () => {
             expect(Math.abs(Number(match?.[2]) - 188)).toBeCloseTo(140 / Math.sqrt(3));
         }
         expect(page.querySelectorAll('[data-hub-tool]')).toHaveLength(4);
-        expect(page.querySelector('[data-hub-tool="blocks"]')).not.toBeNull();
+        expect(page.querySelector('[data-hub-tool="warehouse"]')).not.toBeNull();
+        expect(page.querySelector('[data-hub-tool="mail"] > g')?.getAttribute('transform')).toContain('matrix(.8660254 -.5');
+        expect(page.querySelectorAll('#hero-call-note span')).toHaveLength(2);
         const calls = page.querySelectorAll('main button[aria-haspopup="dialog"]');
         const label = locale === 'cs' ? 'Probrat automatizaci' : 'Discuss automation';
         expect(calls[0].getAttribute('aria-describedby')).toBe('hero-call-note');

@@ -105,7 +105,13 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('main h1#automation-title')).toBeVisible();
         await expect(page.locator('#hero-call-note')).toContainText('20–30');
         await expect(page.locator('#it dt')).toHaveCount(3);
-        await expect(page.locator('#faq details#collaboration[open] ol > li')).toHaveCount(3);
+        await expect(page.locator('#faq details#collaboration')).not.toHaveAttribute('open', '');
+        await expect(page.locator('#faq details#collaboration ol')).toBeHidden();
+        await page.locator('#faq details#collaboration summary').click();
+        await expect(page.locator('#faq details#collaboration ol > li')).toHaveCount(3);
+        await expect(page.locator('#faq details#collaboration ol')).toBeVisible();
+        await page.locator('#faq details#collaboration summary').click();
+        await expect(page.locator('#faq details#collaboration ol')).toBeHidden();
         await expect(page.locator('#it')).toContainText('CRM');
         await expect(page.locator('#it')).toContainText(language === 'cs' ? 'i když spíte' : 'even while you sleep');
         await expect(page.locator('#examples details[name="automation-examples"]').first()).toContainText('Meta Business Manager');
@@ -113,7 +119,7 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('#examples details[name="automation-examples"]').first().locator('dl > div')).toHaveCount(4);
         await expect(page.locator('[data-illustration="hub"]')).toBeVisible();
         await expect(page.locator('[data-hub-route]')).toHaveCount(4);
-        await expect(page.locator('[data-hub-tool="blocks"]')).toBeVisible();
+        await expect(page.locator('[data-hub-tool="warehouse"]')).toBeVisible();
         await expect(page.locator('main button[aria-haspopup="dialog"]')).toHaveCount(1);
         await expect(page.locator('#discovery form')).toHaveCount(1);
         await expect(page.locator('[data-plan], #cenik')).toHaveCount(0);

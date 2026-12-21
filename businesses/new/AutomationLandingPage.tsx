@@ -55,10 +55,15 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                             </h1>
                             <p className={s.definition}>{copy.heroBody}</p>
                             <div className={s.heroActions}>
-                                <DiscoveryCall copy={copy.form}>
-                                    <DiscoveryButton className={s.primary + ' ' + s.heroPrimary} label={copy.heroAction} describedBy="hero-call-note" />
-                                </DiscoveryCall>
-                                <p id="hero-call-note" className={s.heroCallNote}>{copy.heroActionNote}</p>
+                                <div className={s.heroConsultation}>
+                                    <DiscoveryCall copy={copy.form}>
+                                        <DiscoveryButton className={s.primary + ' ' + s.heroPrimary} label={copy.heroAction} describedBy="hero-call-note" />
+                                    </DiscoveryCall>
+                                    <p id="hero-call-note" className={s.heroCallNote}>
+                                        <span>{copy.heroActionNote}</span>{' '}
+                                        <span>{copy.heroActionPurpose}</span>
+                                    </p>
+                                </div>
                                 <Link className={s.technicalAction} href={`/${locale}/licence`} prefetch={false}>
                                     {copy.licenceAction}<ArrowRight size={16} aria-hidden="true" />
                                 </Link>
@@ -120,7 +125,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
 
                     <section className={`${s.wrap} ${s.faq}`} id="faq" aria-labelledby="faq-title">
                         <h2 id="faq-title">{copy.faq.title}</h2>
-                        <details className={`${s.example} ${s.collaboration}`} id="collaboration" open>
+                        <details className={`${s.example} ${s.collaboration}`} id="collaboration">
                             <summary>{copy.collaboration.title}<ChevronDown size={20} aria-hidden="true" /></summary>
                             <CollaborationTimeline locale={locale} />
                         </details>

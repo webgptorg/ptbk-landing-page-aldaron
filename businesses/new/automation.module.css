@@ -803,8 +803,10 @@
 
 /* Owner revision: a single primary action, its concrete next step and a quieter licence link. */
 .heroActions { display: grid; justify-items: start; gap: 5px; margin-top: 24px; }
-.heroPrimary { min-height: 56px; padding: 14px 26px; font-size: 1.12rem; gap: 12px; }
-.hero .heroCallNote { margin: 0; max-width: 39ch; color: var(--automation-muted); font-size: .94rem; line-height: 1.4; }
+.heroConsultation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: max-content; max-width: 100%; }
+.heroPrimary { min-height: 56px; padding: 14px 26px; font-size: 1.12rem; gap: 12px; width: 100%; }
+.hero .heroCallNote { margin: 0; min-width: 0; color: var(--automation-muted); font-size: .94rem; line-height: 1.4; text-align: center; }
+.heroCallNote span { display: block; text-wrap: balance; }
 .heroActions .technicalAction { margin-top: 4px; }
 
 /* Three custom illustrations and three short, distinct ownership benefits. */
@@ -859,12 +861,21 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding-inline: clamp(16px, 3vw, 28px);
 }
-.threeSteps .paper { min-width: 0; }
-.threeSteps .paper dt { padding-inline: 12px; min-height: 48px; }
+.threeSteps .paper { min-width: 0; background: var(--ptbk-white); border-color: #cddcef; }
+.threeSteps .paper dt { padding-inline: 12px; min-height: 66px; background: var(--ptbk-white); border-radius: 8px 8px 0 0; }
 .threeSteps .paper dd { padding-inline: 12px; overflow-wrap: anywhere; }
 .threeSteps .product { gap: 8px; }
-.threeSteps .product svg { width: 29px; }
+.threeSteps .product svg { width: 29px; height: 29px; }
+/* All three document headers share an intrinsic-height row, including wrapped translations. */
+@supports (grid-template-rows: subgrid) {
+    .threeSteps { row-gap: 0; }
+    .threeSteps .paper { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+    .threeSteps .paper dt { min-height: 48px; }
+    .threeSteps .review { margin-top: 18px; }
+}
 @media (max-width: 730px), (max-width: 1100px) and (orientation: portrait) {
     .threeSteps { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
+    .threeSteps .paper { display: block; grid-row: auto; }
     .threeSteps .paper dt { min-height: auto; }
+    .threeSteps .review { margin-top: 14px; }
 }

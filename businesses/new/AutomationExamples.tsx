@@ -34,7 +34,7 @@ function Result({ example }: { example: Example }) {
     switch (example.kind) {
         case 'accounting':
             return <div className={s.product}>
-                <FileCheck2 size={36} strokeWidth={1.5} aria-hidden="true" />
+                <FileText size={30} strokeWidth={1.5} aria-hidden="true" />
                 <div>{example.output}<span className={s.stock}>{example.status}</span></div>
             </div>;
         case 'internal':
