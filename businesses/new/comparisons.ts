@@ -1,3 +1,4 @@
+/** Editorial source of truth for future comparison updates: https://docs.google.com/spreadsheets/d/1DpH8WETLvaEUnvUtO9OYWr6L64ltTgOfs8zxmpDrGzE/edit?gid=1158359195 (Srovnání). This is the existing published snapshot pending migration; reconcile table, details and adviser against the sheet together. See specs/new-comparisons.md. */
 import type { SiteLocale } from './localization';
 import {
     ALTERNATIVE_CAPABILITIES, ALTERNATIVE_DATA_LOCATIONS, ALTERNATIVE_MODELS, CAPABILITY_ROWS,
