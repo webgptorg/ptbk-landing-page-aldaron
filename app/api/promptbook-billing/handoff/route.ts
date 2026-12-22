@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
     const rejected = rejectCrossSiteMemberRequest(request);
     if (rejected) return rejected;
     if (!process.env.PROMPTBOOK_APP_LICENSE_SECRET)
-        return memberResponse({ error: 'Vzdálenou appku připravujeme.' }, 503);
+        return memberResponse({ error: 'Přechod do aplikace je dočasně nedostupný. Zkuste to prosím později.' }, 503);
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return memberResponse({ error: 'Invalid challenge' }, 400);
     try {

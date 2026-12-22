@@ -19,8 +19,8 @@ export function getComparisonAgentData(language: SiteAgentLanguage) {
         promptbook: product(SHEET_PROMPTBOOK),
         alternatives: SHEET_COMPARISONS.map(product),
         approaches: APPROACH_COMPARISONS,
-        currentAvailability: 'Local Console is available. Remote control app is in preparation; relay connectivity alone is not finished control. Czech trial and sale: CZ/SK only. English enquiries remain contact-only. Managed deployment price is not public; do not quote it. Listed Promptbook prices are standalone licences only.',
-        links: { overview: '/' + language + '/srovnani', pricing: '/' + language + '/pricing',
+        currentAvailability: 'Local Console is available with the standalone engine. The remote management app is included with all customer licences and the Business trial. Running the engine alone does not include app access. The customer controls the server and AI provider accounts and pays those providers directly. Czech trial and sale: CZ/SK only. English enquiries remain contact-only. Listed prices in the comparison are for standalone licences. For setup of one managed workflow and annual support refer people to the collaboration section of the homepage.',
+        links: { service: '/' + language + '#collaboration', overview: '/' + language + '/srovnani', pricing: '/' + language + '/pricing',
             installation: '/' + language + '/open-source', security: '/' + language + '/bezpecnost' },
     };
 }

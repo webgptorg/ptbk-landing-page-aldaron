@@ -16,6 +16,9 @@ describe('comparison adviser data and deployment', () => {
         expect(context.featureDefinitions.map(row => row.id)).toEqual(SHEET_FEATURES.map(row => row.id));
         expect(context.alternatives.every(item => item.sources.length > 0)).toBe(true);
         expect(context.scope).toContain('No live web browsing');
+        expect(context.currentAvailability).toContain('remote management app is included');
+        expect(context.alternatives.every(item => item.difference?.trim())).toBe(true);
+        expect(context.links.service).toBe('/cs#collaboration');
         expect(JSON.stringify(context)).not.toContain('50 000 Kč');
     });
     it('seeds an editable ordinary Book, preserves edits and isolates private history from existing chats', async () => {

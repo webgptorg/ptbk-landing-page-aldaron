@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 
 const SHARING_PREVIEW_PAGES = [
-    { hostname: 'ptbk.io', path: '/cs', title: /Váš vlastní AI tým$/ },
-    { hostname: 'ptbk.io', path: '/en', title: /Your own AI team$/ },
+    { hostname: 'ptbk.io', path: '/cs', title: /AI přímo ve Vašich systémech$/ },
+    { hostname: 'ptbk.io', path: '/en', title: /AI in the systems you already use$/ },
     { hostname: 'ptbk.io', path: '/cs/licence', title: /Dřív jste AI úkolovali/ },
     { hostname: 'ptbk.io', path: '/en/licence', title: /You used to give AI tasks/ },
     { hostname: 'ptbk.io', path: '/cs/whitepaper', title: /Od úkolování AI/ },

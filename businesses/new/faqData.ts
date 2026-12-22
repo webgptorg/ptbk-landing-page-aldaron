@@ -34,11 +34,15 @@ export const FAQ = [
     ],
     [
         'Mohu změnit AI nebo použít lokální model?',
-        'Ano, v rámci podporovaných harnessů a modelů. Role, pravidla a soubory přitom zůstávají ve vašem projektu. Lokální model vyžaduje kompatibilní napojení harnessu a odpovídající hardware; kvalitu a schopnost pracovat s nástroji ověřte na své agendě. Externí nástroje mohou data odesílat i při použití lokálního modelu.',
+        'Ano. Podporované modely můžete měnit i kombinovat podle úkolu, třeba GPT a Claude. Role, pravidla a soubory zůstávají ve Vašem projektu. U lokálního modelu ověřte vhodnost pro danou práci, nároky na hardware a podporu nástrojů. Připojené služby mohou přijímat data i při použití lokálního modelu.',
     ],
     [
         'Jak svou agendu ovládám?',
-        'Dnes použijete lokální Console v terminálu nebo desktopové aplikaci na stroji s enginem. Vzdálenou ovládací appku připravujeme; samotné propojení přes relay ještě neznamená hotové ovládání. Po jejím zpřístupnění nabídneme prvním uživatelům další Business zkoušku.',
+        'Projekt můžete spravovat na dálku v aplikaci Promptbook. Zahrnují ji všechny komerční licence i zkouška Business. Pokud používáte jen veřejně dostupný engine, máte k dispozici lokální Console v terminálu nebo v desktopové aplikaci na počítači s enginem.',
+    ],
+    [
+        'Jak získám další zkoušku Business slíbenou prvním uživatelům?',
+        'Pokud jste patřili mezi první uživatele a slíbili jsme Vám další zkoušku, napište nám z e-mailu původního účtu na jiri@ptbk.io. Domluvíme se s Vámi na jejím spuštění.',
     ],
     [
         'Co když aplikaci zavřu nebo ztratím spojení?',
@@ -69,10 +73,10 @@ export const FAQ = [
     ],
     [
         'Kdo nám řešení nasadí?',
-        'Partner, který s vámi vybere agendu a postará se o nastavení i běžnou péči podle dohody. Promptbook poskytuje technologii a licenční produktovou podporu. Samostatné technické nasazení je také možné.',
+        'S naším týmem vyberete jednu agendu, ověříte přístupy a domluvíte pravidla. Projekt zprovozníme u Vás a na přání se dál staráme o jeho chod. Se samostatnou licencí si nasazení zajistíte sami nebo s partnerem.',
     ],
     [
         'Musím odejít od svých současných nástrojů?',
-        'Ne nutně. Podívejte se na srovnání jednotlivých přístupů. Některé nástroje, například coding harnessy, mohou být součástí vašeho řešení s Promptbookem.',
+        'Obvykle můžete pracovat dál ve svých aplikacích. Agent například uloží zápis z hovoru do Vašeho CRM nebo pošle podklady účetní e-mailem. U webových systémů bez hotového propojení i u desktopových aplikací nejdřív ověříme možnosti přístupu.',
     ],
 ] as const;

@@ -1,5 +1,5 @@
 /** Original mini-illustrations matching the Promptbook mascot's isometric blue palette. */
-export function AutomationFeatureIcon({ feature }: { feature: 'tools' | 'hosting' | 'proactive' }) {
+export function AutomationFeatureIcon({ feature }: { feature: 'tools' | 'hosting' | 'control' }) {
     return <svg viewBox="0 0 88 72" fill="none" stroke="#365d94" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         <ellipse cx="44" cy="61" rx="38" ry="8" fill="#eaf1fc" stroke="none"/>
         {feature === 'tools' && <>
@@ -20,16 +20,15 @@ export function AutomationFeatureIcon({ feature }: { feature: 'tools' | 'hosting
             <path d="m50 44 17-8M50 54l17-8" stroke="#aec8ee" strokeWidth="2"/>
             <path d="m34 17 10-5 10 5-10 5Z" fill="#fff"/><path d="m34 17 10 5v12l-10-5Z" fill="#dce8f9"/><path d="m44 22 10-5v12l-10 5Z" fill="#17386c"/>
         </>}
-        {feature === 'proactive' && <>
+        {feature === 'control' && <>
             <path d="m12 30 32-16 32 16-32 16Z" fill="#e9f1ff"/>
             <path d="m12 30 32 16v14L12 44Z" fill="#c6dafa"/>
             <path d="m44 46 32-16v14L44 60Z" fill="#426ba4"/>
-            <circle cx="44" cy="27" r="20" fill="#b9d1f2"/>
-            <circle cx="41" cy="25" r="20" fill="white"/>
-            <path d="M41 12v13l10 5" stroke="#17386c" strokeWidth="2.7"/>
-            <path d="M41 8v3M41 39v3M24 25h3M55 25h3" stroke="#7296c9" strokeWidth="2"/>
-            <path d="M65 11a11 11 0 1 0 12 13 12 12 0 0 1-12-13Z" fill="#17386c" stroke="white" strokeWidth="1.5"/>
-            <path d="M72 8v7M68.5 11.5h7" stroke="#ed9548" strokeWidth="1.8"/>
+            <path d="M44 4 65 12V26Q65 43 44 53L40 51 24 12Z" fill="#94b7e5"/>
+            <path d="M40 4 61 12V25Q61 41 40 51Q19 41 19 25V12Z" fill="white"/>
+            <path d="M40 9 56 15V25Q56 38 40 46Q24 38 24 25V15Z" fill="#eaf1fc" stroke="#9ebbe3"/>
+            <path d="m31 26 6 6 12-13" stroke="#17386c" strokeWidth="3.3"/>
+            <path d="M70 5v10M65 10h10" stroke="#ed9548" strokeWidth="2"/>
         </>}
     </svg>;
 }

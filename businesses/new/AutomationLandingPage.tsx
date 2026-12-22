@@ -20,8 +20,8 @@ import s from './automation.module.css';
 const projectSites = {
     grants: { url: 'https://pasu.ptbk.io/', logo: '/brand/pasu.png' },
     lessons: { url: 'https://chutoo.com/', logo: '/brand/chutoo.svg' },
-    journal: { url: 'https://www.h-edu.cz/', logo: '/pavol/projects/h-edu.svg' },
-    mentor: { url: 'https://www.ceehacks.com/', logo: '/brand/cee-hacks.svg' },
+    maintenance: { url: 'https://www.h-edu.cz/', logo: '/pavol/projects/h-edu.svg' },
+    operations: { url: 'https://www.ceehacks.com/', logo: '/brand/cee-hacks.svg' },
 };
 
 export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
@@ -75,8 +75,25 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                             <dl className={s.featureGrid}>
                                 {copy.it.points.map(([label, body], index) => (
                                     <div key={label}>
-                                        <dt><AutomationFeatureIcon feature={(['tools', 'hosting', 'proactive'] as const)[index] ?? 'proactive'} /><span>{label}</span></dt>
+                                        <dt><AutomationFeatureIcon feature={(['tools', 'hosting', 'control'] as const)[index] ?? 'control'} /><span>{label}</span></dt>
                                         <dd>{body}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </div>
+                    </section>
+
+                    <section className={`${s.wrap} ${s.control}`} id="control" aria-labelledby="control-title">
+                        <div>
+                            <h2 id="control-title">{copy.control.title}</h2>
+                            <p className={s.intro}>{copy.control.lead}</p>
+                        </div>
+                        <div className={s.detailContent}>
+                            <dl>
+                                {copy.control.points.map(([title, detail]) => (
+                                    <div key={title}>
+                                        <dt>{title}</dt>
+                                        <dd>{detail}</dd>
                                     </div>
                                 ))}
                             </dl>
@@ -117,14 +134,26 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         <h2 id="team-heading">{copy.team.title}</h2>
                         <p className={s.intro}>{copy.team.intro}</p>
                         <Founders compact directContactOnly />
+                        <div className={`${s.detailContent} ${s.experience}`}>
+                            <p>{copy.team.experience}</p>
+                            <div className={s.comparisonLinks}>
+                                <a href="https://www.ai-ta-krajta.cz/">{copy.team.podcast}<ArrowUpRight size={16} aria-hidden="true" /></a>
+                                <a href="https://barcamp20.cz/2026/program">{copy.team.talk}<ArrowUpRight size={16} aria-hidden="true" /></a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className={`${s.wrap} ${s.collaboration}`} id="collaboration" aria-labelledby="collaboration-title">
+                        <h2 id="collaboration-title">{copy.collaboration.title}</h2>
+                        <CollaborationTimeline locale={locale} />
+                        <aside className={s.ownUse}>
+                            <h3>{copy.team.ownUseTitle}</h3>
+                            <p>{copy.team.ownUse}</p>
+                        </aside>
                     </section>
 
                     <section className={`${s.wrap} ${s.faq}`} id="faq" aria-labelledby="faq-title">
                         <h2 id="faq-title">{copy.faq.title}</h2>
-                        <details className={`${s.example} ${s.collaboration}`} id="collaboration">
-                            <summary>{copy.collaboration.title}<ChevronDown size={20} aria-hidden="true" /></summary>
-                            <CollaborationTimeline locale={locale} />
-                        </details>
                         {copy.faq.questions.map(([question, answer]) => (
                             <details className={s.example} key={question}>
                                 <summary>{question}<ChevronDown size={20} aria-hidden="true" /></summary>

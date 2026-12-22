@@ -24,11 +24,11 @@ function homepageDefinition(language: SupportedHomepageLanguage): PageMetadataDe
         title: copy.title,
         description: copy.description,
         socialTitle: headline,
-        socialDescription: copy.form.description,
+        socialDescription: copy.description,
         socialPreviewImageAlt: `Promptbook — ${headline}`,
         languageAlternates: HOMEPAGE_LANGUAGE_ALTERNATES,
         isSocialPreviewImageGenerated: true,
-        socialPreviewContentVersion: 'automation-6',
+        socialPreviewContentVersion: 'automation-7',
         sitemapPriority: 1,
         sitemapChangeFrequency: 'weekly',
     };
@@ -46,12 +46,12 @@ export const HOMEPAGE_METADATA: Readonly<Record<SupportedHomepageLanguage, Metad
 
 export const HOMEPAGE_SOCIAL_PREVIEW_OPTIONS: Readonly<Record<SupportedHomepageLanguage, SocialPreviewImageOptions>> = {
     cs: createSocialPreviewOptions(HOMEPAGE_PAGE_DEFINITIONS.cs, {
-        eyebrow: 'AI automatizace firemních procesů',
+        eyebrow: 'Promptbook',
         artwork: 'agenda',
         paletteSeed: PROMPTBOOK_SOCIAL_PREVIEW_PALETTE,
     }),
     en: createSocialPreviewOptions(HOMEPAGE_PAGE_DEFINITIONS.en, {
-        eyebrow: 'AI automation for business workflows',
+        eyebrow: 'Promptbook',
         artwork: 'agenda',
         paletteSeed: PROMPTBOOK_SOCIAL_PREVIEW_PALETTE,
     }),

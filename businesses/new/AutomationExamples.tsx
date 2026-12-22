@@ -9,7 +9,7 @@ import s from './automation.module.css';
 type Example = (typeof automationCopy)[SiteLocale]['examples'][number];
 
 const icons = {
-    accounting: [FileText, Mail, Paperclip],
+    accounting: [FileText, BookOpen, Mail],
     order: [FileCheck2, Paperclip, Mail],
     internal: [Monitor, Mail, Monitor],
     risk: [ShieldAlert, FileText, CircleAlert],
@@ -77,6 +77,10 @@ function Result({ example }: { example: Example }) {
 /** Real text stays readable when the miniature documents stack on narrow screens. */
 export function AutomationExamples({ locale }: { locale: SiteLocale }) {
     const copy = automationCopy[locale];
+    // První příklad je pracovní. Otestovat doklady proti zápisu ze schůzky do CRM.
+    // Změnou featuredKind přepneme úvodní ukázku v obou jazycích, bez úpravy rozvržení.
+    const featuredKind: Example['kind'] = 'accounting';
+    const examples = [...copy.examples].sort((a, b) => Number(b.kind === featuredKind) - Number(a.kind === featuredKind));
     function renderExample(example: Example, index: number) {
         const [Icon, Source, Output] = icons[example.kind];
         return (
@@ -110,14 +114,14 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
                         <dd><Result example={example} /></dd>
                     </div>
                     {example.kind === 'accounting' && <div className={`${s.paper} ${s.result}`}>
-                        <dt><ClipboardList size={16} aria-hidden="true" /><span>{example.destinationTitle}</span></dt>
+                        <dt><Paperclip size={16} aria-hidden="true" /><span>{example.destinationTitle}</span></dt>
                         <dd><div className={s.product}>
                             <FileCheck2 size={30} strokeWidth={1.5} aria-hidden="true" />
                             <div>{example.destination}<span className={s.stock}>{example.destinationStatus}</span></div>
                         </div></dd>
                     </div>}
                     <div className={s.review}>
-                        <dt><UserRoundCheck size={18} aria-hidden="true" />{copy.reviewLabel}</dt>
+                        <dt><UserRoundCheck size={18} aria-hidden="true" />{example.kind === 'accounting' ? example.reviewLabel : copy.reviewLabel}</dt>
                         <dd>{example.review}</dd>
                     </div>
                 </dl>
@@ -128,10 +132,10 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
     return (
         <section className={`${s.wrap} ${s.examples}`} id="examples" aria-labelledby="examples-title">
             <h2 id="examples-title">{copy.examplesTitle}</h2>
-            {copy.examples.slice(0, 4).map(renderExample)}
+            {examples.slice(0, 4).map(renderExample)}
             <details className={s.moreExamples} data-testid="more-examples">
                 <summary>{copy.examplesMore}<ChevronDown size={20} aria-hidden="true" /></summary>
-                {copy.examples.slice(4).map((example, index) => renderExample(example, index + 4))}
+                {examples.slice(4).map((example, index) => renderExample(example, index + 4))}
             </details>
         </section>
     );

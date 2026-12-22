@@ -24,6 +24,7 @@ export function PricingCards({ full = false, checkoutEnabled = false, showAction
     const start = COMMERCIAL_TERMS.startCapacity;
     const business = COMMERCIAL_TERMS.businessCapacity;
     const addons = COMMERCIAL_TERMS.businessAddonsCzk;
+    const remoteApp = en ? 'Remote management app' : 'Aplikace pro vzdálenou správu';
     const paidPlans = [
         {
             id: 'start' as const,
@@ -37,6 +38,7 @@ export function PricingCards({ full = false, checkoutEnabled = false, showAction
                 en ? `${start.harnesses} attached harness instance` : `${start.harnesses} připojená instance harnessu`,
                 en ? `${start.browserProfiles} separate browser profile` : `${start.browserProfiles} oddělený webový profil`,
                 en ? 'Core and system roles do not use specialist places' : 'Core a systémové role mimo limit odborníků',
+                remoteApp,
                 en ? 'Scheduling and continuous operation' : 'Pravidelné spouštění i nepřetržitý provoz',
                 en ? '1 Promptbook community seat' : '1 místo v komunitě Promptbook',
             ],
@@ -58,6 +60,7 @@ export function PricingCards({ full = false, checkoutEnabled = false, showAction
                 en ? 'Harness instances without a licence count limit' : 'Instance harnessů bez licenčního limitu počtu',
                 en ? `${business.browserProfiles} separate browser profiles included` : `${business.browserProfiles} oddělených webových profilů v ceně`,
                 en ? 'Core and system roles do not use specialist places' : 'Core a systémové role mimo limit odborníků',
+                remoteApp,
                 en ? 'Scheduling and continuous operation' : 'Pravidelné spouštění i nepřetržitý provoz',
                 en ? '10 Promptbook community seats' : '10 míst v komunitě Promptbook',
             ],
@@ -77,7 +80,7 @@ export function PricingCards({ full = false, checkoutEnabled = false, showAction
             period: en ? 'licence fee for permitted use' : 'licenční poplatek za povolené použití',
             features: en ? ['Development and non-production testing', 'Your own AI and infrastructure', 'Setup and maintenance in your hands'] : ['Vývoj a neprodukční testování', 'Vlastní AI a infrastruktura', 'Nasazení a správa ve Vaší režii'],
             action: <Link className={`${pricing.action} ${pricing.linkAction}`} href={path('open-source')}>{en ? 'Install the engine' : 'Nainstalovat engine'}<ArrowRight size={15} aria-hidden="true"/></Link>,
-            note: en ? 'The licence of each version defines the scope of use.' : 'Rozsah použití určuje licence konkrétní verze.',
+            note: en ? 'The remote management app is separate. Usage rights depend on the version’s licence.' : 'Samotný engine nezahrnuje aplikaci pro vzdálenou správu. Rozsah použití určuje licence konkrétní verze.',
         },
         ...paidPlans,
         {
@@ -106,7 +109,7 @@ export function PricingCards({ full = false, checkoutEnabled = false, showAction
                 </div>
                 {showActions && plan.action}
                 <ul className={pricing.features}>
-                    {(full ? plan.features : [plan.features[0], locale === 'en' ? `${plan.id === 'business' ? 10 : 1} Promptbook community ${plan.id === 'business' ? 'seats' : 'seat'}` : `${plan.id === 'business' ? 10 : 1} ${plan.id === 'business' ? 'míst' : 'místo'} v komunitě Promptbook`, locale === 'en' ? 'Recurring work in your own environment' : 'Dlouhodobé agendy ve vašem prostředí']).map(feature => <li key={feature}><Check size={17} aria-hidden="true"/><span>{feature}</span></li>)}
+                    {(full ? plan.features : [plan.features[0], locale === 'en' ? `${plan.id === 'business' ? 10 : 1} Promptbook community ${plan.id === 'business' ? 'seats' : 'seat'}` : `${plan.id === 'business' ? 10 : 1} ${plan.id === 'business' ? 'míst' : 'místo'} v komunitě Promptbook`, locale === 'en' ? 'Recurring work in your own environment' : 'Dlouhodobé agendy ve vašem prostředí', remoteApp]).map(feature => <li key={feature}><Check size={17} aria-hidden="true"/><span>{feature}</span></li>)}
                     {full && 'support' in plan && <li className={plan.id === 'start' ? pricing.excluded : ''}>
                         {plan.id === 'start' ? <span className={pricing.dash} aria-hidden="true">—</span> : <Check size={17} aria-hidden="true"/>}
                         <span>{plan.support}</span>
@@ -116,7 +119,7 @@ export function PricingCards({ full = false, checkoutEnabled = false, showAction
             </article>)}
         </div>
         <div className={pricing.terms}>
-            <p>{en ? 'Excluding VAT. AI, infrastructure and partner services are charged separately.' : 'Bez DPH. AI, infrastruktura a práce partnera se hradí zvlášť.'}</p>
+            <p>{en ? 'Prices exclude VAT, deployment and project management. You pay your providers directly for AI usage and any server rental.' : 'Ceny jsou bez DPH, nasazení a správy projektu. Spotřebu AI a případný pronájem serveru hradíte přímo poskytovatelům.'}</p>
             {!full && <Link href={path('pricing')}>{en ? 'Full pricing and terms' : 'Celý ceník a podmínky'}<ArrowRight size={15} aria-hidden="true"/></Link>}
             {full && canCheckOut && <a href={path('pricing/predplatne')}>Spravovat předplatné<ArrowRight size={15} aria-hidden="true"/></a>}
         </div>

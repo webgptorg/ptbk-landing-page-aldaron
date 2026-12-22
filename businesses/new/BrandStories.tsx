@@ -59,7 +59,7 @@ export function BrandStories({ partnership = false }: { partnership?: boolean })
                     {en ? 'Promptbook community (Czech)' : 'Komunita Promptbook'}
                 </Link>
             </div>}
-            <p className={x.notice}>{en ? 'Illustrative agenda, not a screenshot of the upcoming remote app. Today you use the local Console.' : 'Modelová ukázka agendy, nikoli snímek připravované vzdálené appky. Dnes pracujete v lokální Console.'}</p><ol className={x.timeline}>{continuity[locale][active].map(text=><li key={text}>{text}</li>)}</ol><BlueprintScene key={activeChoice.id} kind={activeChoice.id} step={playback.step} progress={playback.progress} visibleStage={playback.visibleStage}/>
+            <p className={x.notice}>{en ? 'Example of a recurring task with access and rules already set up.' : 'Modelová ukázka agendy s nastavenými přístupy a pravidly.'}</p><ol className={x.timeline}>{continuity[locale][active].map(text=><li key={text}>{text}</li>)}</ol><BlueprintScene key={activeChoice.id} kind={activeChoice.id} step={playback.step} progress={playback.progress} visibleStage={playback.visibleStage}/>
         </article>
     </section>;
 }

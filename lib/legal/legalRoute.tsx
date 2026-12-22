@@ -5,7 +5,7 @@ import { LegalHubPage } from '@/businesses/new/LegalHubPage';
 import { LEGAL_DOCUMENT_KINDS, LEGAL_PAGE_PATHS, getLegalKindBySlug } from './legalPagePaths';
 import { LEGAL_PAGE_METADATA, getPromptbookOnlineTermsPageDefinition } from './legalPageMetadata';
 import { getPromptbookOnlineTermsDocument } from './promptbookOnlineTermsDocument';
-import { PROMPTBOOK_ONLINE_TERMS_VERSIONS } from './promptbookOnlineTermsVersion';
+import { PROMPTBOOK_ONLINE_TERMS_VERSION, PROMPTBOOK_ONLINE_TERMS_VERSIONS } from './promptbookOnlineTermsVersion';
 import { createPageMetadata } from '@/lib/metadata/create-page-metadata';
 import type { PageMetadataDefinition } from '@/lib/metadata/page-metadata-definition';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
@@ -74,7 +74,11 @@ export function LegalRoute({ parts, language }: { parts: string[]; language: Sup
         return <LegalDocumentPage document={PRODUCT_TERMS_V5_DOCUMENTS[language]} language={language} />;
     const version = getOnlineTermsVersion(parts, language);
     const document = version && getPromptbookOnlineTermsDocument(version);
-    if (document) return <LegalDocumentPage document={document} language={language} />;
+    if (document) return <LegalDocumentPage
+        document={document}
+        language={language}
+        showAppAvailability={version === PROMPTBOOK_ONLINE_TERMS_VERSION}
+    />;
     const kind = parts.length === 1 && getLegalKindBySlug(parts[0], language);
     if (!kind) notFound();
     return <NewLegalPage kind={kind} language={language} />;

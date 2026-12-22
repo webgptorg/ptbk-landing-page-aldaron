@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { requestJson, sendJson } from '@/lib/api/requestJson';
 import { MembershipAccess } from './MembershipAccess';
+import { COMMERCIAL_TERMS } from './commercialTerms';
 import { referralFromBrowser } from '@/lib/promptbook-licensing/referral';
 import type { LicenseGrant } from '@/lib/promptbook-licensing/contract';
 import s from './site.module.css';
@@ -114,8 +115,12 @@ export function LicenseMemberPanel({ openSignIn = false, onVerified }: { openSig
                         Nainstalovat engine
                     </a>
                     <p>
-                        Vzdálenou ovládací appku připravujeme. Dnes pracujte v lokální Console. Po zpřístupnění vzdálené
-                        appky nabídneme prvním uživatelům další zkoušku.
+                        S licencí Promptbooku i během zkoušky Business můžete projekt spravovat na dálku v aplikaci.
+                        Na počítači s enginem máte k dispozici také lokální Console.
+                    </p>
+                    <p>
+                        Patříte k prvním uživatelům, kterým jsme slíbili další zkoušku Business? Napište nám z e-mailu
+                        původního účtu na <a href={`mailto:${COMMERCIAL_TERMS.contact}`}>{COMMERCIAL_TERMS.contact}</a>.
                     </p>
                     {!trial ? (
                         <form onSubmit={activate} className={`${styles.onboarding} ${styles.trialForm}`}>

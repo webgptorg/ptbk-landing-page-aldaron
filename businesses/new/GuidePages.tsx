@@ -25,7 +25,7 @@ export function GuidesPage() {
               ],
               [
                   'Review and continue',
-                  'Check real results in the local Console. Give feedback and let the next run build on it. Czech trial users start their 14 days explicitly after setup.',
+                  'Review the results and give feedback in the app or in the local Console on the computer running the engine. Close the app and leave the engine running for the next task.',
               ],
           ]
         : [
@@ -43,7 +43,7 @@ export function GuidesPage() {
               ],
               [
                   'Zkontrolujte výsledek a pokračujte',
-                  'Práci sledujete v lokální Console. Zpětná vazba se promítne do dalších běhů. Až budete mít engine připravený, výslovně spustíte 14denní zkoušku v členské sekci.',
+                  'Výsledky zkontrolujte a připomínky předejte v aplikaci nebo v lokální Console na počítači s enginem. Aplikaci pak můžete zavřít. Pro další úkoly stačí nechat běžet engine.',
               ],
           ];
     return (
@@ -62,8 +62,8 @@ export function GuidesPage() {
                 ))}
                 <p>
                     {en
-                        ? 'The remote app is in preparation. Today use the local terminal or desktop Console.'
-                        : 'Vzdálenou appku připravujeme. Dnes použijte lokální terminálovou nebo desktopovou Console.'}
+                        ? 'Remote management is included with all commercial Promptbook licences and the 14-day Business trial. The trial is available in Czechia and Slovakia and starts when you activate it in the member area after setup. The public engine alone comes with the local Console.'
+                        : 'Aplikaci pro vzdálenou správu získáte s každou komerční licencí Promptbooku i během 14denní zkoušky Business. V Česku a na Slovensku můžete zkoušku spustit po přípravě enginu v členské sekci. U samotného veřejně dostupného enginu máte k dispozici lokální Console.'}
                 </p>
                 <div className={s.actions}>
                     <Link className={s.button} href={path('open-source')}>

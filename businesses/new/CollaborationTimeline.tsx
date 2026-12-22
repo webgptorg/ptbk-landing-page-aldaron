@@ -2,7 +2,7 @@ import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
 import s from './automation.module.css';
 
-/** A single localized answer shared by the homepage FAQ and the full FAQ. */
+/** Shared by the visible homepage timeline and the expanded answer on the FAQ page. */
 export function CollaborationTimeline({ locale }: { locale: SiteLocale }) {
     const copy = automationCopy[locale];
     return (

@@ -14,7 +14,7 @@
       ],
       [
         "Zero Trust a data",
-        "Návrh vzdáleného ovládání používá end-to-end šifrování mezi aplikací a enginem. Relay nepřebírá klíče k pracovnímu obsahu. Externí modely a služby však vidí vstupy, které jim povolíte."
+        "Aplikace a engine si pracovní obsah předávají přes end-to-end šifrované spojení. Relay nepřebírá klíče k obsahu. Externí modely a služby dostávají povolené vstupy."
       ],
       [
         "Modely a integrace",
@@ -67,7 +67,7 @@
         "Zhodnotit přesnost, náklady a rizika. Schválit práva, provozní odpovědnost, postup při výpadku, zastavení a teprve poté rozšířit povolené akce."
       ]
     ],
-    "boundary": "Konkrétní podporu, dostupnost vzdáleného ovládání a bezpečnostní požadavky ověřujeme pro zvolenou verzi enginu a prostředí. Veřejný kód sám o sobě není bezpečnostní certifikace."
+    "boundary": "Aplikaci pro vzdálenou správu získáte se všemi komerčními licencemi i při zkoušce Business. Samotný veřejně dostupný engine zahrnuje lokální Console. Ověřte podporu a bezpečnostní požadavky pro svou verzi a prostředí. Veřejný kód sám o sobě není bezpečnostní certifikace."
   },
   "en": {
     "title": "Promptbook for IT",
@@ -84,7 +84,7 @@
       ],
       [
         "Zero Trust and data",
-        "The remote-control architecture uses end-to-end encryption between app and engine. The relay does not receive keys to work content. External models and services still see inputs you authorize."
+        "The app and engine exchange work content over an end-to-end encrypted connection. The relay does not receive the keys. External models and services receive the inputs you authorize."
       ],
       [
         "Models and integrations",
@@ -137,6 +137,6 @@
         "Review accuracy, costs and risks. Approve permissions, operating ownership, outage and stop procedures before extending permitted actions."
       ]
     ],
-    "boundary": "Confirm specific support, remote-control availability and security requirements for the selected engine version and environment. Public source code is not itself a security certification."
+    "boundary": "All commercial licences and the Business trial include the remote management app. The public engine alone comes with the local Console. Check support and security requirements for your version and environment. Public source code is not itself a security certification."
   }
 }

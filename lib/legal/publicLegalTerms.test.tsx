@@ -3,8 +3,33 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { NewLegalPage } from '@/businesses/new/NewLegalPage';
 import { LEGAL_DOCUMENT_KINDS } from './legalPagePaths';
 import { getLegalDocument } from './legalDocuments';
+import { LegalRoute } from './legalRoute';
+import { PROMPTBOOK_ONLINE_TERMS_VERSION, PROMPTBOOK_ONLINE_TERMS_V2_VERSION } from './promptbookOnlineTermsVersion';
 
 describe('published legal versions', () => {
+    it.each(['cs', 'en'] as const)('separates current app availability from the published product terms in %s', language => {
+        const html = renderToStaticMarkup(<NewLegalPage kind="productTerms" language={language}/>);
+        const [intro, terms] = html.split('<article');
+        expect(intro).toContain(language === 'cs' ? 'Vzdálená aplikace je dostupná' : 'The remote app is available');
+        expect(intro).toContain('Start');
+        expect(intro).toContain('open-source');
+        expect(intro).toContain(language === 'cs' ? 'další zkoušky Business' : 'additional Business trial');
+        expect(terms).toContain('2026-11-13-v6');
+        expect(renderToStaticMarkup(<NewLegalPage kind="partnerTerms" language={language}/>))
+            .not.toContain(language === 'cs' ? 'Vzdálená aplikace je dostupná' : 'The remote app is available');
+    });
+
+    it('shows the availability note outside the online agreement and leaves historical pages alone', () => {
+        const page = (version: string) => renderToStaticMarkup(
+            <LegalRoute language="cs" parts={['podminky-produktu', version]}/>,
+        );
+        const [intro, terms] = page(PROMPTBOOK_ONLINE_TERMS_VERSION).split('<article');
+        expect(intro).toContain('Vzdálená aplikace je dostupná');
+        expect(terms).toContain('Prvním uživatelům nabídneme novou Business zkoušku');
+        expect(page(PROMPTBOOK_ONLINE_TERMS_V2_VERSION)).not.toContain('Vzdálená aplikace je dostupná');
+        expect(page('2026-11-03-v5')).not.toContain('Vzdálená aplikace je dostupná');
+    });
+
     it.each(['cs', 'en'] as const)('renders current documents without discussion-draft labels in %s', language => {
         for (const kind of LEGAL_DOCUMENT_KINDS) {
             const document = getLegalDocument(kind, language);

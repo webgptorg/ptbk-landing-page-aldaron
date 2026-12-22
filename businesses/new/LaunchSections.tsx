@@ -13,7 +13,7 @@ const trialFaq = {
         ],
         [
             'Co licence zahrnuje a co platím zvlášť?',
-            'Start i Business jsou softwarové licence s komunitou a podporou. AI účty, API a případný server si hradíte sami. Business zkouška má po dobu zkoušky stejný rozsah včetně 10 komunitních míst.',
+            'Start i Business zahrnují engine, aplikaci pro vzdálenou správu, podporu a přístup do komunity. Zkouška nabízí rozsah Business včetně 10 míst v komunitě. Server a spotřebu AI hradíte přímo svým poskytovatelům.',
         ],
     ],
     en: [
@@ -23,7 +23,7 @@ const trialFaq = {
         ],
         [
             'What does the licence include?',
-            'Software, community access and product support. You pay for your own AI accounts, API usage and any server separately.',
+            'Start and Business include the engine, the remote management app, product support and community access. You pay your providers directly for server costs and AI usage.',
         ],
     ],
 };

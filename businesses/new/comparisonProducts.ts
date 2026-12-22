@@ -5,7 +5,7 @@ import { licencePrice, type SiteLocale } from './localization';
 export const PUBLIC_ENGINE_SUMMARY = {
     ...PROMPTBOOK_SUMMARY,
     useCase: { cs: 'Vývoj a testování u sebe', en: 'Development and testing on your own host' },
-    remote: { cs: 'Lokální Console; použití vzdálené Appky dle licence', en: 'Local Console; remote App use subject to licence', status: 'conditional' as const },
+    remote: { cs: 'Lokální Console bez aplikace pro vzdálenou správu', en: 'Local Console only, remote app excluded', status: 'no' as const },
 };
 
 export const PUBLIC_ENGINE_TERMS = {
