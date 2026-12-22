@@ -39,7 +39,16 @@ describe('bilingual launch site', () => {
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const examples = page.querySelectorAll('details[name="automation-examples"]');
         expect(examples).toHaveLength(10);
-        expect(Array.from(examples).filter(item => item.hasAttribute('open'))).toEqual([examples[0]]);
+        expect(page.querySelectorAll('main details[open]')).toHaveLength(0);
+        const initial = page.querySelector('main')!.cloneNode(true) as HTMLElement;
+        for (const fold of Array.from(initial.querySelectorAll('details'))) {
+            fold.replaceChildren(fold.querySelector('summary')!);
+        }
+        expect(initial.textContent).toContain(locale === 'cs' ? '46 dokladů za listopad' : '46 receipts for November');
+        expect(initial.textContent).not.toMatch(/Meta Business Manager|Claude|DNS|Barcamp|Collboard/);
+        expect(initial.querySelector('#collaboration h3')).not.toBeNull();
+        expect(initial.querySelectorAll('#examples dl')).toHaveLength(0);
+        expect(initial.querySelectorAll('#examples > details')).toHaveLength(2);
         for (const example of Array.from(examples)) {
             const steps = Array.from(example.querySelectorAll('dd'), step => step.textContent?.trim());
             expect(steps).toHaveLength(example === examples[0] ? 4 : 3);
@@ -70,7 +79,7 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('#it')?.textContent).toContain(locale === 'cs' ? 'Pod Vaší kontrolou' : 'Under your control');
         expect(page.querySelector('#control')?.textContent).toContain('GPT');
         expect(page.querySelector('#control')?.textContent).toContain('Claude');
-        expect(page.querySelectorAll('section#collaboration ol > li')).toHaveLength(3);
+        expect(page.querySelectorAll('section#collaboration ol:first-child > li')).toHaveLength(3);
         expect(page.querySelector('#faq #collaboration')).toBeNull();
         expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? 'Zprovoznění první agendy' : 'Set up the first workflow');
         expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? 'přímo poskytovatelům' : 'providers directly');
@@ -79,8 +88,8 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('#faq')?.textContent).toContain(locale === 'cs' ? 'na dálku spravovat' : 'remotely');
         const moreExamples = page.querySelector('details[data-testid="more-examples"]')!;
         expect(moreExamples.hasAttribute('open')).toBe(false);
-        expect(moreExamples.querySelectorAll('details[name="automation-examples"]')).toHaveLength(6);
-        expect(page.querySelectorAll('#examples > details[name="automation-examples"]')).toHaveLength(4);
+        expect(moreExamples.querySelectorAll('details[name="automation-examples"]')).toHaveLength(9);
+        expect(page.querySelectorAll('#examples > details[name="automation-examples"]')).toHaveLength(1);
         expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(1);
         expect(page.querySelector(`main section:first-child a[href="/${locale}/licence"]`)?.textContent).toBe(locale === 'cs' ? 'Chci jen licenci' : 'I just want a licence');
         expect(page.querySelector(`#control a[href="/${locale}/bezpecnost"]`)).not.toBeNull();
@@ -159,7 +168,8 @@ describe('bilingual launch site', () => {
         expect(projects[3].textContent).toContain('Tomáš Studeník');
         expect(projects[3].textContent).toContain('DNS');
         expect(references.textContent).not.toMatch(/prototyp|v plánu|planned|mentor/i);
-        expect(references.querySelector('details, figure, blockquote, a[href*="testimonials"]')).toBeNull();
+        expect(references.querySelector('figure, blockquote, a[href*="testimonials"]')).toBeNull();
+        expect(references.querySelectorAll('article details:not([open]) > summary')).toHaveLength(4);
         const sites = [
             ['https://pasu.ptbk.io/', '/brand/pasu.png'],
             ['https://chutoo.com/', '/brand/chutoo.svg'],
@@ -284,7 +294,10 @@ describe('bilingual launch site', () => {
         for (const row of rows) expect(row.querySelectorAll('td')).toHaveLength(FEATURED_COMPARISONS.length + 1);
         expect(element.textContent).toContain(locale === 'cs' ? 'Neověřeno' : 'Not verified');
         expect(element.textContent).toContain('BUSL');
-        expect(element.textContent).not.toContain('50 000 Kč');
+        const licence = Array.from(rows).find(row => row.querySelector('th')?.textContent ===
+            (locale === 'cs' ? 'Příklad ceny licence' : 'Example licence price'))?.querySelector('td');
+        expect(licence?.textContent).toMatch(/Start.*Business/);
+        expect(licence?.textContent?.match(/Kč|CZK/g)).toHaveLength(2);
     });
     it.each(['cs', 'en'] as const)('features five products and exposes all others via more in %s', locale => {
         expect(SHEET_COMPARISONS.length).toBe(65);

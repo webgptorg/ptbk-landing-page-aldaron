@@ -90,6 +90,12 @@
     border-left: 1px solid var(--automation-rule);
 }
 
+@media (max-width: 380px) {
+    .logo img { width: min(37vw, 138px); }
+    .itLink, .language { font-size: .9rem; white-space: nowrap; }
+    .headerRow { gap: 12px; }
+}
+
 .itLink:hover,
 .language:hover {
     color: var(--ptbk-blue);
@@ -177,9 +183,78 @@
     background: #204e90;
 }
 
-.examples h2 {
-    margin-bottom: 16px;
+/* Lead with a single recurring outcome. No diagram until the visitor asks for one. */
+.examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 24px;
+    background: #f3f7fd;
+    border-radius: 14px;
+    padding: clamp(18px, 3vw, 32px);
+    padding-bottom: 14px;
 }
+
+.showcase {
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 6px;
+}
+.showcase h2 {
+    font-size: clamp(1.55rem, 3vw, 2rem);
+    line-height: 1.18;
+}
+.showcase p {
+    margin-top: 8px;
+    max-width: 29rem;
+    color: #394e6d;
+    font-size: 1.08rem;
+    text-wrap: pretty;
+}
+.receipt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    color: var(--ptbk-blue);
+    background: var(--ptbk-white);
+    border: 1px solid #d5e0f0;
+    border-radius: 9px;
+    box-shadow: 0 3px 0 -1px #e1ebf8;
+    line-height: 1.4;
+}
+.receipt svg { flex: none; }
+.receipt span { display: block; color: #146448; }
+.featuredExample[open], .moreExamples[open] { flex: 0 0 100%; }
+.featuredExample > .trigger { margin: 8px 0 0; }
+.featuredExample .exampleSteps { margin-bottom: 0; }
+.examples > details { min-width: 0; }
+.examples > details > summary,
+.disclosure > summary {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--ptbk-blue);
+    font-weight: 600;
+    line-height: 1.35;
+}
+.examples > details > summary:hover, .disclosure > summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.examples > details > summary::-webkit-details-marker,
+.disclosure > summary::-webkit-details-marker { display: none; }
+.examples > details[open] > summary svg, .disclosure[open] > summary svg { transform: rotate(180deg); }
+.disclosure > summary svg { flex: none; }
+.disclosure .detailContent { padding: 8px 0 0; }
+.page details:not([open]) > :not(summary) { display: none; }
 
 .example {
     border-top: 1px solid var(--automation-rule);
@@ -446,13 +521,6 @@
     background: #f5f8fc;
 }
 
-.intro {
-    margin-top: 12px;
-    color: var(--automation-muted);
-    font-size: 1.06rem;
-    text-wrap: pretty;
-}
-
 .projects {
     margin-top: 26px;
     display: grid;
@@ -462,9 +530,8 @@
     text-wrap: pretty;
 }
 
-.projects article {
-    position: relative;
-}
+.projects .disclosure > summary { font-weight: 500; }
+.projects .disclosure > p { margin: 0 0 10px; }
 
 .projects h3 {
     font: 600 1.3rem/1.2 var(--font-promptbook-heading), sans-serif;
@@ -478,12 +545,6 @@
     align-items: center;
     gap: 10px;
     vertical-align: middle;
-}
-
-.projects h3 a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
 }
 
 .projects h3 a:hover,
@@ -520,15 +581,9 @@
     filter: grayscale(1) contrast(3) invert(1);
 }
 
-.focus {
-    margin-block: 6px 9px;
-    color: var(--ptbk-blue);
-    font-weight: 500;
-}
-
-.team .intro {
-    margin-bottom: 24px;
-}
+.team h2 { margin-bottom: 22px; }
+.team .disclosure { margin-top: 10px; }
+.team .comparisonLinks { margin: 2px 0 14px; }
 
 .contactBand {
     border-block: 1px solid var(--automation-rule);
@@ -760,27 +815,6 @@
 .triageOutcomes li[data-state="urgent"] strong{color:#8c4315}
 .triageOutcomes li span{font-size:.94rem}
 
-/* The homepage keeps four primary examples; the rest are available on demand. */
-.moreExamples {
-    border-block: 1px solid var(--automation-rule);
-}
-
-.moreExamples > summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 48px;
-    padding: 8px 4px;
-    list-style: none;
-    color: var(--ptbk-blue);
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.moreExamples > summary::-webkit-details-marker { display: none; }
-.moreExamples[open] > summary svg { transform: rotate(180deg); }
-
 .features,
 .faq {
     padding-block: clamp(32px, 5vw, 56px);
@@ -817,7 +851,6 @@
 .featureGrid dd { margin: 6px 0 0; }
 .features .comparisonLinks { margin-top: 20px; }
 
-/* Shared between the homepage and full FAQ. */
 .collaboration {
     scroll-margin-top: 24px;
     padding-top: clamp(32px, 5vw, 56px);
@@ -825,22 +858,31 @@
 }
 
 .control {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: clamp(24px, 5vw, 64px);
     border-top: 1px solid var(--automation-rule);
-    padding-block: clamp(32px, 5vw, 56px);
+    padding-block: clamp(30px, 4vw, 44px);
+    text-align: center;
 }
-.control .detailContent { padding: 0; }
-.control .detailContent dl { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.control h2 { font-size: clamp(1.55rem, 3vw, 2rem); max-width: 35rem; margin: auto; line-height: 1.22; }
+.control summary { margin: 10px auto 0; }
+.control .detailContent { text-align: left; }
+.control .detailContent dl { margin-top: 18px; }
 .control dt { font-size: 1.14rem; }
-.experience { margin-top: 22px; padding: 0; }
-.experience .comparisonLinks { margin-top: 2px; }
+.collaborationAnswer > details { margin-top: 14px; }
+.collaboration > .collaborationAnswer { padding-bottom: 0; }
+.stageDetails { padding-left: 1.35rem; color: var(--automation-muted); list-style: decimal; }
+.stageDetails li { margin-top: 8px; padding-left: 6px; }
+.stageDetails li::marker { font-weight: 600; color: var(--ptbk-blue); }
+
 .ownUse { background: #f0f5fc; border-left: 3px solid var(--ptbk-blue); padding: 16px 22px; }
 .ownUse h3 { font: 600 1.1rem/1.35 var(--font-promptbook-heading), sans-serif; color: var(--ptbk-blue); }
 .ownUse p { margin-top: 4px; text-wrap: pretty; }
 @media (max-width: 730px), (max-width: 1100px) and (orientation: portrait) {
-    .control { grid-template-columns: minmax(0, 1fr); text-align: center; }
+    .examples { justify-content: center; gap: 4px 16px; }
+    .showcase { flex-direction: column; text-align: center; gap: 16px; }
+    .receipt { text-align: left; padding: 13px 15px; }
+    .disclosure > summary, .examples > details > summary { margin-inline: auto; }
+    .featuredExample > .trigger { text-align: center; }
+    .projects .disclosure > p, .team .detailContent { text-align: left; }
     .collaboration h2 { text-align: center; }
 }
 .collaborationAnswer { --automation-muted: #526279; --automation-rule: #dce5ef; padding: 0 4px 20px; }
@@ -904,7 +946,6 @@
     .threeSteps .review { margin-top: 14px; }
 }
 
-
 /* Center mobile marketing content without centering form labels or long FAQ answers. */
 @media (max-width: 730px), (max-width: 1100px) and (orientation: portrait) {
     .hero, .features, .references, .team, .page .contact > div { text-align: center; }
@@ -921,5 +962,3 @@
     .projects h3 a { justify-content: center; }
     .faq > .technicalAction { display: flex; justify-content: center; }
 }
-/* Explicitly keep every collapsed FAQ answer hidden, including the grid timeline. */
-.faq details:not([open]) > :not(summary) { display: none; }

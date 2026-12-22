@@ -1,9 +1,10 @@
+import { ChevronDown } from 'lucide-react';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
 import s from './automation.module.css';
 
 /** Shared by the visible homepage timeline and the expanded answer on the FAQ page. */
-export function CollaborationTimeline({ locale }: { locale: SiteLocale }) {
+export function CollaborationTimeline({ locale, compact = false }: { locale: SiteLocale; compact?: boolean }) {
     const copy = automationCopy[locale];
     return (
         <div className={s.collaborationAnswer}>
@@ -13,11 +14,19 @@ export function CollaborationTimeline({ locale }: { locale: SiteLocale }) {
                         <div className={s.stageMarker} aria-hidden="true">{index + 1}</div>
                         <h3>{step.title}</h3>
                         <p className={s.stageTerm}>{step.term}</p>
-                        <p>{step.body}</p>
+                        {!compact && <p>{step.body}</p>}
                     </li>
                 ))}
             </ol>
-            <p className={s.collaborationNote}>{copy.collaboration.note}</p>
+            {compact ? (
+                <details className={s.disclosure}>
+                    <summary>{copy.collaboration.more}<ChevronDown size={18} aria-hidden="true" /></summary>
+                    <ol className={s.stageDetails}>
+                        {copy.collaboration.steps.map(step => <li key={step.title}>{step.body}</li>)}
+                    </ol>
+                    <p className={s.collaborationNote}>{copy.collaboration.note}</p>
+                </details>
+            ) : <p className={s.collaborationNote}>{copy.collaboration.note}</p>}
         </div>
     );
 }

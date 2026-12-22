@@ -84,24 +84,25 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     </section>
 
                     <section className={`${s.wrap} ${s.control}`} id="control" aria-labelledby="control-title">
-                        <div>
-                            <h2 id="control-title">{copy.control.title}</h2>
-                            <p className={s.intro}>{copy.control.lead}</p>
-                        </div>
-                        <div className={s.detailContent}>
-                            <dl>
-                                {copy.control.points.map(([title, detail]) => (
-                                    <div key={title}>
-                                        <dt>{title}</dt>
-                                        <dd>{detail}</dd>
-                                    </div>
-                                ))}
-                            </dl>
-                            <div className={s.comparisonLinks}>
-                                <Link href={`/${locale}/it`} prefetch={false}>{locale === 'cs' ? 'Technický přehled' : 'Technical overview'}<ArrowRight size={16} aria-hidden="true" /></Link>
-                                <Link href={`/${locale}/bezpecnost`} prefetch={false}>{copy.it.more}<ArrowRight size={16} aria-hidden="true" /></Link>
+                        <h2 id="control-title">{copy.control.title}</h2>
+                        <details className={s.disclosure}>
+                            <summary>{copy.control.more}<ChevronDown size={18} aria-hidden="true" /></summary>
+                            <div className={s.detailContent}>
+                                <p>{copy.control.lead}</p>
+                                <dl>
+                                    {copy.control.points.map(([title, detail]) => (
+                                        <div key={title}>
+                                            <dt>{title}</dt>
+                                            <dd>{detail}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                                <div className={s.comparisonLinks}>
+                                    <Link href={`/${locale}/it`} prefetch={false}>{locale === 'cs' ? 'Technický přehled' : 'Technical overview'}<ArrowRight size={16} aria-hidden="true" /></Link>
+                                    <Link href={`/${locale}/bezpecnost`} prefetch={false}>{copy.it.more}<ArrowRight size={16} aria-hidden="true" /></Link>
+                                </div>
                             </div>
-                        </div>
+                        </details>
                     </section>
 
                     <section className={s.references} id={locale === 'cs' ? 'reference' : 'projects'} aria-labelledby="projects-heading">
@@ -121,8 +122,10 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                                                     <ArrowUpRight size={17} aria-hidden="true" />
                                                 </a>
                                             </h3>
-                                            <p className={s.focus}>{project.focus}</p>
-                                            <p>{project.body}</p>
+                                            <details className={s.disclosure}>
+                                                <summary>{project.focus}<ChevronDown size={16} aria-hidden="true" /></summary>
+                                                <p>{project.body}</p>
+                                            </details>
                                         </article>
                                     );
                                 })}
@@ -132,24 +135,26 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
 
                     <section className={`${s.wrap} ${s.team}`} id={locale === 'cs' ? 'tym' : 'team'} aria-labelledby="team-heading">
                         <h2 id="team-heading">{copy.team.title}</h2>
-                        <p className={s.intro}>{copy.team.intro}</p>
                         <Founders compact directContactOnly />
-                        <div className={`${s.detailContent} ${s.experience}`}>
-                            <p>{copy.team.experience}</p>
-                            <div className={s.comparisonLinks}>
-                                <a href="https://www.ai-ta-krajta.cz/">{copy.team.podcast}<ArrowUpRight size={16} aria-hidden="true" /></a>
-                                <a href="https://barcamp20.cz/2026/program">{copy.team.talk}<ArrowUpRight size={16} aria-hidden="true" /></a>
+                        <details className={s.disclosure}>
+                            <summary>{copy.team.more}<ChevronDown size={18} aria-hidden="true" /></summary>
+                            <div className={s.detailContent}>
+                                <p>{copy.team.intro} {copy.team.experience}</p>
+                                <div className={s.comparisonLinks}>
+                                    <a href="https://www.ai-ta-krajta.cz/">{copy.team.podcast}<ArrowUpRight size={16} aria-hidden="true" /></a>
+                                    <a href="https://barcamp20.cz/2026/program">{copy.team.talk}<ArrowUpRight size={16} aria-hidden="true" /></a>
+                                </div>
+                                <aside className={s.ownUse}>
+                                    <h3>{copy.team.ownUseTitle}</h3>
+                                    <p>{copy.team.ownUse}</p>
+                                </aside>
                             </div>
-                        </div>
+                        </details>
                     </section>
 
                     <section className={`${s.wrap} ${s.collaboration}`} id="collaboration" aria-labelledby="collaboration-title">
                         <h2 id="collaboration-title">{copy.collaboration.title}</h2>
-                        <CollaborationTimeline locale={locale} />
-                        <aside className={s.ownUse}>
-                            <h3>{copy.team.ownUseTitle}</h3>
-                            <p>{copy.team.ownUse}</p>
-                        </aside>
+                        <CollaborationTimeline locale={locale} compact />
                     </section>
 
                     <section className={`${s.wrap} ${s.faq}`} id="faq" aria-labelledby="faq-title">

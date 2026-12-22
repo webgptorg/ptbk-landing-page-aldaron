@@ -19,7 +19,7 @@ export function getComparisonAgentData(language: SiteAgentLanguage) {
         promptbook: product(SHEET_PROMPTBOOK),
         alternatives: SHEET_COMPARISONS.map(product),
         approaches: APPROACH_COMPARISONS,
-        currentAvailability: 'Local Console is available with the standalone engine. The remote management app is included with all customer licences and the Business trial. Running the engine alone does not include app access. The customer controls the server and AI provider accounts and pays those providers directly. Czech trial and sale: CZ/SK only. English enquiries remain contact-only. Listed prices in the comparison are for standalone licences. For setup of one managed workflow and annual support refer people to the collaboration section of the homepage.',
+        currentAvailability: 'Local Console is available with the standalone engine. The remote management app is included with all customer licences and the Business trial. Running the engine alone does not include app access. The customer controls the server and AI provider accounts and pays those providers directly. Czech trial and sale: CZ/SK only. English enquiries remain contact-only. Listed prices in the comparison are for standalone licences. For managed setup and annual support, point to the collaboration section of the homepage and offer a free consultation. Service fees are private. Do not quote or estimate them.',
         links: { service: '/' + language + '#collaboration', overview: '/' + language + '/srovnani', pricing: '/' + language + '/pricing',
             installation: '/' + language + '/open-source', security: '/' + language + '/bezpecnost' },
     };

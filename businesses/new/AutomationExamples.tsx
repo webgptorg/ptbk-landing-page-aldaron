@@ -1,6 +1,6 @@
 import {
     ArrowRight, BookOpen, CalendarDays, ChevronDown, CircleAlert, ClipboardList, FileCheck2, FileText,
-    Globe2, LampDesk, Mail, MessageSquareText, Mic, Monitor, Paperclip, Podcast, ShieldAlert, ListChecks, Users, UserRound, UserRoundCheck,
+    Globe2, LampDesk, Mail, MailCheck, MessageSquareText, Mic, Monitor, Paperclip, Podcast, ShieldAlert, ListChecks, Users, UserRound, UserRoundCheck,
 } from 'lucide-react';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
@@ -81,16 +81,20 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
     // Změnou featuredKind přepneme úvodní ukázku v obou jazycích, bez úpravy rozvržení.
     const featuredKind: Example['kind'] = 'accounting';
     const examples = [...copy.examples].sort((a, b) => Number(b.kind === featuredKind) - Number(a.kind === featuredKind));
-    function renderExample(example: Example, index: number) {
+    const featured = examples[0]!;
+    function renderExample(example: Example) {
         const [Icon, Source, Output] = icons[example.kind];
+        const primary = example === featured;
         return (
-            <details className={s.example} key={example.kind} name="automation-examples" open={index === 0}>
+            <details className={primary ? s.featuredExample : s.example} key={example.kind} name="automation-examples">
                 <summary>
-                    <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
-                    {example.title}
+                    {primary ? copy.exampleDetail : <>
+                        <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+                        {example.title}
+                    </>}
                     <ChevronDown size={20} aria-hidden="true" />
                 </summary>
-                <p className={s.trigger}>{example.trigger}</p>
+                {(!primary || example.kind === 'accounting') && <p className={s.trigger}>{example.trigger}</p>}
                 <dl className={example.kind === 'accounting' ? `${s.exampleSteps} ${s.threeSteps}` : s.exampleSteps}>
                     <div className={s.paper}>
                         <dt>
@@ -131,11 +135,22 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
 
     return (
         <section className={`${s.wrap} ${s.examples}`} id="examples" aria-labelledby="examples-title">
-            <h2 id="examples-title">{copy.examplesTitle}</h2>
-            {examples.slice(0, 4).map(renderExample)}
+            <div className={s.showcase}>
+                <div>
+                    <h2 id="examples-title">{featured.title}</h2>
+                    <p>{featured.kind === 'accounting' ? featured.preview : featured.trigger}</p>
+                </div>
+                {featured.kind === 'accounting' && (
+                    <div className={s.receipt}>
+                        <MailCheck size={30} strokeWidth={1.5} aria-hidden="true" />
+                        <div><strong>{featured.receipt}</strong><span>{featured.sent}</span></div>
+                    </div>
+                )}
+            </div>
+            {renderExample(featured)}
             <details className={s.moreExamples} data-testid="more-examples">
                 <summary>{copy.examplesMore}<ChevronDown size={20} aria-hidden="true" /></summary>
-                {examples.slice(4).map((example, index) => renderExample(example, index + 4))}
+                {examples.slice(1).map(renderExample)}
             </details>
         </section>
     );

@@ -5,18 +5,21 @@ export const automationCopy = {
         skip: 'Přejít na obsah',
         heroTitle: 'AI přímo ve Vašich',
         heroAccent: 'systémech',
-        heroBody: 'Nastavíme Promptbook tak, aby za Vás na pozadí vyřizoval práci, na kterou dnes musí pořád někdo myslet. Když bude potřeba rozhodnout, ozve se.',
+        heroBody: 'Promptbook na pozadí vyřídí rutinu. Ozve se Vám, když je potřeba rozhodnout.',
         heroAction: 'Probrat automatizaci',
         heroActionNote: '30 minut zdarma',
         licenceAction: 'Chci jen licenci',
-        examplesTitle: 'Příklady využití',
+        exampleDetail: 'Jak to funguje',
         examplesMore: 'Další příklady',
         reviewLabel: 'Váš krok',
         examples: [
             {
                 kind: 'accounting',
                 title: 'Doklady pro účetní každý měsíc',
-                trigger: 'Promptbook průběžně sbírá faktury z e-mailu, z Meta Business Manageru i z dalších portálů. Porovná je s platbami a chybějící doklady si vyžádá od kolegů.',
+                preview: 'Promptbook spáruje faktury s platbami. Chybějící doklady si vyžádá od kolegů.',
+                receipt: '46 dokladů za listopad',
+                sent: 'Odesláno účetní',
+                trigger: 'Z e-mailu a portálů jako Meta Business Manager stáhl 45 dokladů. K jedné platbě chyběla faktura.',
                 inputTitle: 'Stálé zadání v Booku',
                 reviewLabel: 'Co zůstává na účetní',
                 input: '„Každý měsíc pošli účetní doklady k platbám. Co chybí, vyžádej si.“',
@@ -26,7 +29,7 @@ export const automationCopy = {
                 destinationTitle: 'E-mail účetní',
                 destination: 'Podklady za listopad',
                 destinationStatus: '46 dokladů včetně faktury od Petra',
-                review: 'Účetní rozhodne o zaúčtování. Pokud Petr neodpoví, uvidí v přehledu, který doklad chybí. V prosinci začne Promptbook sbírat doklady znovu bez připomínání.',
+                review: 'Účetní rozhodne o zaúčtování. Pokud Petr neodpoví, účetní v přehledu uvidí, co chybí.',
             },
             {
                 kind: 'order',
@@ -135,15 +138,16 @@ export const automationCopy = {
         it: {
             title: 'Proč Promptbook?',
             points: [
-                ['V systémech, které používáte', 'AI agenti doplní zápis přímo do Vašeho CRM nebo pošlou výsledek e-mailem. Zvládnou i řadu webových aplikací, které s automatizací nepočítaly.'],
-                ['Na Vaší infrastruktuře', 'Promptbook běží na Vašem počítači nebo serveru. Projekt můžete spravovat na dálku. Lidé v týmu se žádnou další aplikaci učit nemusí.'],
-                ['Pod Vaší kontrolou', 'Určíte, kam má AI přístup, co může vyřídit sama a co počká na schválení. V záznamech dohledáte, jak jednotlivé úkoly proběhly.'],
+                ['V systémech, které používáte', 'Výsledky najdete rovnou v e-mailu nebo CRM.'],
+                ['Na Vaší infrastruktuře', 'Promptbook běží na Vašem počítači nebo serveru.'],
+                ['Pod Vaší kontrolou', 'Vy určíte, co vyžaduje schválení.'],
             ],
             more: 'Data a bezpečnost',
         },
         control: {
             title: 'Čím více AI svěříte, tím důležitější je mít ji pod kontrolou',
-            lead: 'S přístupem k e-mailu najde AI fakturu. S přehledem plateb pozná, která chybí. Než začne psát kolegům, domluvíme se s Vámi, komu smí napsat a co může poslat.',
+            more: 'Přístupy, data a výběr modelů',
+            lead: 'S přístupem k e-mailu najde AI fakturu. S přehledem plateb pozná, která chybí. Vy určíte, komu smí napsat. V záznamech dohledáte, co udělala.',
             points: [
                 ['Pravidla zůstávají u Vás', 'Postupy a know-how Vaší firmy jsou v čitelných souborech projektu. Vaše IT může dohledat změny a převzít správu.'],
                 ['Modely si vybíráte sami', 'V jednom projektu můžete kombinovat třeba GPT a Claude nebo model vyměnit. U externích služeb předem určíme, jaká data jim lze předat.'],
@@ -151,6 +155,7 @@ export const automationCopy = {
         },
         collaboration: {
             title: 'Jak probíhá spolupráce?',
+            more: 'Co je součástí služby?',
             steps: [
                 { title: 'Úvodní hovor', term: '30 minut zdarma', body: 'Projdeme jednu práci, kterou dnes musí někdo hlídat. Pošleme Vám písemné doporučení, i když pro Vás bude výhodnější jiný nástroj.' },
                 { title: 'Zprovoznění první agendy', term: 'Jednorázově', body: 'Ověříme přístupy, nastavíme pravidla i výjimky a spustíme projekt u Vás. Společně na konkrétních případech ověříme, že funguje.' },
@@ -161,18 +166,18 @@ export const automationCopy = {
         faq: {
             title: 'Časté dotazy',
             questions: [
-                ['Musíme měnit stávající aplikace?', 'Často stačí přístup přes prohlížeč, i když systém nemá hotový konektor nebo API. U čistě desktopových programů jsou možnosti omezenější. Vaše konkrétní aplikace proto nejdřív prověříme.'],
+                ['Musíme měnit software?', 'Většinou můžete dál používat své aplikace. Promptbook zvládne i řadu webových systémů, které s automatizací nepočítaly. U čistě desktopových programů jsou možnosti omezenější. Vaše systémy nejdřív prověříme.'],
                 ['Kde budou naše data?', 'Projekt běží u Vás. Pokud používáte externí model, zpracovává poskytovatel vstupy potřebné pro jeho úkol. U vhodných úloh lze použít i lokální model.'],
                 ['K čemu slouží aplikace Promptbook?', 'V aplikaci můžete na dálku spravovat projekt a kontrolovat práci AI agentů. Je součástí všech našich licencí. Pokud provozujete jen samostatný engine bez licence k aplikaci, máte k dispozici místní konzoli.'],
-                ['Co když se ukáže, že naši agendu nelze automatizovat?', 'Předem domluvíme, co má projekt zvládnout a jak výsledek ověříme. Pokud narazíme na překážku, dostanete popis zjištění a doporučení dalšího postupu. Podmínky vypořádání si dohodneme před zahájením práce.'],
+                ['Co když automatizace nepůjde?', 'Předem domluvíme, co má projekt zvládnout a jak výsledek ověříme. Pokud narazíme na překážku, dostanete popis zjištění a doporučení dalšího postupu. Podmínky vypořádání si dohodneme před zahájením práce.'],
             ],
-            comparisonQuestion: 'V čem je Promptbook jiný než ostatní AI nástroje?',
+            comparisonQuestion: 'V čem se Promptbook liší?',
             comparisonAnswer: 'Promptbook je agentní platforma pro dlouhodobou práci ve Vašich systémech. Místo opakovaného zadávání jednotlivých úkolů svěříte vlastnímu týmu AI agentů jednu agendu. Její pravidla i historii máte u sebe.',
             comparisonLink: 'Porovnat s dalšími nástroji',
             more: 'Všechny časté dotazy',
         },
         references: {
-            title: 'Vybrané projekty našeho týmu',
+            title: 'Projekty našeho týmu',
             projects: [
                 {
                     kind: 'grants',
@@ -207,6 +212,7 @@ export const automationCopy = {
             ownUseTitle: 'Jak Promptbook používáme sami',
             ownUse: 'Po hovoru nám připraví shrnutí a další kroky. Poznámky doplní do CRM a kalendáře. Po našem úvodním hovoru dostanete shrnutí i Vy.',
             title: 'Kdo stojí za Promptbookem',
+            more: 'Více o nás',
             intro: 'S Jiřím spočítáte, jestli se Vám automatizace vyplatí. S Pavolem projdete, jak ji napojit na Vaše systémy.',
         },
         form: {
@@ -256,8 +262,8 @@ export const automationCopy = {
             purpose: 'Údaje použijeme k domluvě hovoru.',
         },
         contact: {
-            title: 'Co u Vás musí někdo pořád hlídat?',
-            description: 'Stačí jeden příklad. Ozveme se e-mailem a domluvíme si půlhodinu zdarma.',
+            title: 'Co chcete pustit z hlavy?',
+            description: 'Napište nám. Domluvíme si půlhodinu zdarma.',
             messageLabel: 'Vaše zpráva (nepovinné)',
             submitLabel: 'Odeslat',
             successDetails: 'Vaši zprávu jsme uložili. Odpovíme Vám e-mailem.',
@@ -270,18 +276,21 @@ export const automationCopy = {
         skip: 'Skip to content',
         heroTitle: 'AI in the systems',
         heroAccent: 'you already use',
-        heroBody: 'We set up Promptbook to handle the work someone on your team always has to remember. It runs in the background and gets in touch when you need to make a decision.',
+        heroBody: 'Promptbook handles routine work in the background and asks when you need to make a decision.',
         heroAction: 'Discuss automation',
         heroActionNote: 'Free 30-minute call',
         licenceAction: 'I just want a licence',
-        examplesTitle: 'Use cases',
+        exampleDetail: 'How it works',
         examplesMore: 'More examples',
         reviewLabel: 'Your step',
         examples: [
             {
                 kind: 'accounting',
                 title: 'Monthly receipts for your accountant',
-                trigger: 'Promptbook gathers invoices from email, Meta Business Manager and other portals throughout the month. It matches them to payments and asks colleagues for missing receipts.',
+                preview: 'Promptbook matches invoices to payments and asks colleagues for any missing receipts.',
+                receipt: '46 receipts for November',
+                sent: 'Sent to accounting',
+                trigger: 'Promptbook collected 45 receipts from email and portals such as Meta Business Manager. One payment was missing an invoice.',
                 inputTitle: 'Standing instruction in Book',
                 reviewLabel: 'Your accountant’s role',
                 input: '“Send receipts to our accountant every month. Ask for anything missing.”',
@@ -291,7 +300,7 @@ export const automationCopy = {
                 destinationTitle: 'Email to accounting',
                 destination: 'November documents',
                 destinationStatus: '46 receipts including Petr’s invoice',
-                review: 'Your accountant decides what to post. If Petr doesn’t reply, the report flags the missing invoice. Collection starts again in December without a reminder.',
+                review: 'Your accountant decides what to post. If Petr doesn’t reply, the report flags the missing invoice.',
             },
             {
                 kind: 'order',
@@ -400,15 +409,16 @@ export const automationCopy = {
         it: {
             title: 'Why Promptbook?',
             points: [
-                ['In the tools you use', 'AI agents add meeting notes to your CRM or send results by email. They can also work in many web apps that were never designed for automation.'],
-                ['On your infrastructure', 'Promptbook runs on your computer or server. You can manage the project remotely. Your team can keep working without learning another app.'],
-                ['Under your control', 'You decide what AI can access, what it can do on its own and what needs approval. Check the activity log to see how individual tasks were handled.'],
+                ['In the tools you use', 'Results go straight to your inbox or CRM.'],
+                ['On your infrastructure', 'Promptbook runs on your computer or server.'],
+                ['Under your control', 'You decide what needs approval.'],
             ],
             more: 'Data and security',
         },
         control: {
             title: 'The more you entrust to AI, the more control matters',
-            lead: 'With access to email, AI can find an invoice. With payment records, it can tell which invoice is missing. Before it contacts anyone, we agree with you on who it can email and what it can share.',
+            more: 'Access, data and model choice',
+            lead: 'Email access lets AI find an invoice. Payment records show which one is missing. You decide who it can contact and can review its activity log.',
             points: [
                 ['Your processes stay with you', 'Your procedures and expertise live in readable project files. Your IT team can review changes and take over the project.'],
                 ['You choose the models', 'Combine GPT and Claude in one project or switch models as needed. Together we decide which data can go to external providers.'],
@@ -416,6 +426,7 @@ export const automationCopy = {
         },
         collaboration: {
             title: 'How do we work together?',
+            more: 'What’s included?',
             steps: [
                 { title: 'Introductory call', term: 'Free 30-minute call', body: 'We look at one task someone always has to keep track of. You get a written recommendation, even if another tool is a better fit.' },
                 { title: 'Set up the first workflow', term: 'One-time setup', body: 'We check access, agree on rules and exceptions, and deploy the project on your infrastructure. We test it with you on real cases.' },
@@ -426,18 +437,18 @@ export const automationCopy = {
         faq: {
             title: 'Frequently asked questions',
             questions: [
-                ['Do we need to replace our applications?', 'Browser access is often enough, even without a connector or API. Desktop-only software has more limitations. We check your applications before committing to a deployment.'],
+                ['Do we need new software?', 'Usually you can keep your tools. Promptbook works with many web apps that were never designed for automation. Desktop-only apps have more limitations. We check your systems first.'],
                 ['Where does our data go?', 'The project runs on your infrastructure. External models receive the inputs they need for their tasks. Local models are also an option for suitable tasks.'],
                 ['What is the Promptbook app for?', 'The app lets you manage your project remotely and review what AI agents have done. It comes with all our licences. If you run the standalone engine without a licence for the app, you can use the local console.'],
-                ['What if our workflow cannot be automated?', 'We agree on the outcome and how to verify it before we begin. If we find a blocker, you receive our findings and recommended next steps. We agree up front on how charges will be settled in that case.'],
+                ['What if it can’t be automated?', 'We agree on the outcome and how to verify it before we begin. If we find a blocker, you receive our findings and recommended next steps. We agree up front on how charges will be settled in that case.'],
             ],
-            comparisonQuestion: 'How is Promptbook different from other AI tools?',
+            comparisonQuestion: 'What sets Promptbook apart?',
             comparisonAnswer: 'Promptbook is an agent platform for ongoing work in your systems. You assign a recurring responsibility to your own AI team once, and the team keeps working. You keep the project rules and history.',
             comparisonLink: 'Compare other tools',
             more: 'All frequently asked questions',
         },
         references: {
-            title: 'Selected projects from our team',
+            title: 'Our team’s projects',
             projects: [
                 {
                     kind: 'grants',
@@ -472,6 +483,7 @@ export const automationCopy = {
             ownUseTitle: 'How we use Promptbook ourselves',
             ownUse: 'After a call, Promptbook prepares a summary and next steps, then adds notes to our CRM and calendar. You’ll get a summary after our call, too.',
             title: 'Meet the founders',
+            more: 'More about us',
             intro: 'Jiří will help you estimate whether automation is worth the investment. Pavol will work out how to connect it to your systems.',
         },
         form: {
@@ -521,8 +533,8 @@ export const automationCopy = {
             purpose: 'We use your details to arrange this call.',
         },
         contact: {
-            title: 'What does your team have to keep track of?',
-            description: 'One example is enough. We’ll email you to arrange a free 30-minute call.',
+            title: 'What’s always on your to-do list?',
+            description: 'Get in touch for a free 30-minute call.',
             messageLabel: 'Your message (optional)',
             submitLabel: 'Send',
             successDetails: 'We’ve saved your message. We’ll reply by email.',

@@ -105,8 +105,22 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('main button[aria-haspopup="dialog"]')).toContainText(language === 'cs' ? '30 minut zdarma' : 'Free 30-minute call');
         await expect(page.locator('#faq details[open]')).toHaveCount(0);
         await expect(page.locator('#it dt')).toHaveCount(3);
-        await expect(page.locator('section#collaboration ol')).toBeVisible();
-        await expect(page.locator('#collaboration ol > li')).toHaveCount(3);
+        await expect(page.locator('section#collaboration ol:first-child')).toBeVisible();
+        await expect(page.locator('main details[open]')).toHaveCount(0);
+        const featured = page.locator('#examples > details[name="automation-examples"]');
+        await expect(page.locator('#examples strong').first()).toBeVisible();
+        await expect(featured.locator('dl')).toBeHidden();
+        await featured.locator('summary').click();
+        await expect(featured.locator('dl')).toBeVisible();
+        await featured.locator('summary').click();
+        const extra = page.getByTestId('more-examples');
+        await expect(extra.locator('details')).toHaveCount(9);
+        await expect(extra.locator('details').first()).toBeHidden();
+        await extra.locator(':scope > summary').click();
+        await expect(extra.locator('details').first()).toBeVisible();
+        await extra.locator(':scope > summary').click();
+        await expect(page.locator('#collaboration')).not.toContainText(/CZK|Kč|€|\$|\d[\s,.]*000/i);
+        await expect(page.locator('#collaboration ol:first-child > li')).toHaveCount(3);
         await expect(page.locator('#control')).toContainText('Claude');
         await expect(page.locator('#it')).toContainText('CRM');
         await expect(page.locator('#it')).toContainText(language === 'cs' ? 'Pod Vaší kontrolou' : 'Under your control');
@@ -623,7 +637,8 @@ test('IT page and full comparison fit the mobile visual viewport', async ({ brow
         for (const locale of ['cs', 'en']) {
             const cs = locale === 'cs';
             await visit(page, `/${locale}`);
-            await expect(page.locator('details:has(#it)')).not.toHaveAttribute('open', '');
+            await expect(page.locator('#control details')).not.toHaveAttribute('open', '');
+            await page.locator('#control summary').click();
             await page.locator('main a[href="/' + locale + '/it"]').first().click();
             await expect(page).toHaveURL(new RegExp(`/${locale}/it$`));
             await expect(page.getByRole('heading', { name: cs ? 'Promptbook pro IT' : 'Promptbook for IT', exact: true })).toBeVisible();
