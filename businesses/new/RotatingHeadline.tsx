@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityText } from './ActivityText';
 import { headlines } from './automationHeadlines';
 import type { SiteLocale } from './localization';
 import s from './rotating-headline.module.css';
@@ -29,6 +30,7 @@ export function RotatingHeadline({ locale }: { locale: SiteLocale }) {
         function synchronize() {
             window.clearTimeout(timer);
             setFading(false);
+            element?.toggleAttribute('data-paused', !visible || document.visibilityState === 'hidden');
             if (reduce.matches) {
                 current = 0;
                 setIndex(0);
@@ -74,14 +76,12 @@ export function RotatingHeadline({ locale }: { locale: SiteLocale }) {
 
     // Keep the original accessible name and a single visible phrase, including during SSR.
     return (
-        <h1 id="automation-title" ref={root} className={s.headline} aria-label={variants[0].filter(Boolean).join(' ')}>
+        <h1 id="automation-title" ref={root} className={s.headline} data-animated="true" aria-label={variants[0].filter(Boolean).join(' ')}>
             <span className={s.line} aria-hidden="true">{firstLine}</span>{' '}
             <span className={s.line} aria-hidden="true" data-fading={fading}>
                 {qualifier && <>{qualifier}{' '}</>}
-                <span key={accent} className={s.accent} data-motion={motions[index]}>
-                    {index === 0 ? accent : Array.from(accent, (letter, i) => (
-                        <span key={i} style={{ '--order': index === 2 ? Math.floor(i / 2) : i } as CSSProperties}>{letter}</span>
-                    ))}
+                <span key={accent} className={s.accent} data-hero-motion={motions[index]}>
+                    <ActivityText word={accent} motion={motions[index]} guides={false} />
                 </span>
             </span>
         </h1>

@@ -45,22 +45,57 @@ describe('homepage headline', () => {
         expect(heading.textContent).toBe(first);
     });
 
+    it.each(['cs', 'en'] as const)('plays each original text effect in order (%s)', locale => {
+        render(<RotatingHeadline locale={locale} />);
+        const heading = screen.getByRole('heading');
+        const letters = (motion: string) => {
+            const word = heading.querySelector(`[data-hero-motion="${motion}"]`)!;
+            const glyphs = Array.from(word.firstElementChild!.children) as HTMLElement[];
+            expect(glyphs).toHaveLength(Array.from(word.textContent!).length);
+            return glyphs.map(letter => letter.style);
+        };
+        expect(heading.querySelector('[data-hero-motion="assemble"]')).toBeTruthy();
+        wait(6200);
+        const delays = letters('ledger').map(style => parseFloat(style.getPropertyValue('--reel-delay')));
+        expect(delays[0]).toBe(120);
+        expect(delays.every((delay, i) => !i || delay > delays[i - 1])).toBe(true);
+        expect(delays[delays.length - 1] + 460).toBeLessThanOrEqual(1320);
+        wait(5000);
+        letters('plan').forEach((style, i) => {
+            expect(style.getPropertyValue('--pair-index')).toBe(String(Math.floor(i / 2)));
+        });
+        wait(5000);
+        const keys = letters('transcribe');
+        let next = 120;
+        for (const style of keys) {
+            expect(style.getPropertyValue('--transcribe-delay')).toBe(`${next}ms`);
+            next += parseFloat(style.getPropertyValue('--caret-duration'));
+        }
+        expect(next).toBeLessThanOrEqual(1320);
+        wait(5000);
+        expect(heading.querySelector('[data-hero-motion="assemble"]')).toBeTruthy();
+    });
+
     it('pauses offscreen and in hidden tabs without skipping phrases, then honors reduced motion', () => {
         render(<RotatingHeadline locale="en" />);
         const heading = screen.getByRole('heading');
         wait(6100);
         act(() => intersect(false));
+        expect(heading.hasAttribute('data-paused')).toBe(true);
         wait(30000);
         expect(heading.textContent).toBe('AI in the systems you already use');
         act(() => intersect(true));
+        expect(heading.hasAttribute('data-paused')).toBe(false);
         wait(6200);
         expect(heading.textContent).toBe('AI in your accounting tools');
         const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
         act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+        expect(heading.hasAttribute('data-paused')).toBe(true);
         wait(30000);
         expect(heading.textContent).toBe('AI in your accounting tools');
         visibility.mockReturnValue('visible');
         act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+        expect(heading.hasAttribute('data-paused')).toBe(false);
         wait(5000);
         expect(heading.textContent).toBe('AI in your task list');
         wait(5000);

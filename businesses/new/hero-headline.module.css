@@ -15,27 +15,27 @@
 .glyph{display:inline-block}
 .activityDetail{position:absolute;pointer-events:none}
 /* Working: one confident assembly, with three quiet progress blocks. */
-.headline[data-animated=true] [data-hero-motion=assemble] .wordBody{animation:work-assemble .8s cubic-bezier(.22,.75,.2,1) .12s both}
+[data-animated=true] [data-hero-motion=assemble] .wordBody{animation:work-assemble .8s cubic-bezier(.22,.75,.2,1) .12s both}
 [data-hero-motion=assemble] .activityDetail{bottom:-.12em;left:0;width:.72em;height:.045em;background:linear-gradient(90deg,currentColor 0 27%,transparent 27% 36%,currentColor 36% 63%,transparent 63% 72%,currentColor 72%);opacity:0;transform-origin:left}
-.headline[data-animated=true] [data-hero-motion=assemble] .activityDetail{animation:work-progress 1.2s .12s both}
+[data-animated=true] [data-hero-motion=assemble] .activityDetail{animation:work-progress 1.2s .12s both}
 /* Development: compact terminal lettering, a precise block caret. */
 .headline[data-animated=true] [data-hero-motion=code] .wordBody{animation:code-type 1.05s steps(var(--letter-count),end) .12s both}
 [data-hero-motion=code] .activityDetail{left:100%;top:.27em;width:.09em;height:.75em;background:currentColor;opacity:0}
 .headline[data-animated=true] [data-hero-motion=code] .activityDetail{animation:code-caret 1.05s steps(var(--letter-count),end) .12s both}
 /* Accounting/filing: short mechanical reels settle onto a receipt rule. */
-[data-hero-motion=ledger] .letter{overflow:hidden;padding-block:.16em;margin-block:-.16em}
-.headline[data-animated=true] [data-hero-motion=ledger] .glyph{animation:ledger-reel .46s steps(3,end) calc(120ms + var(--letter-index)*65ms) both}
+[data-hero-motion=ledger] .wordBody{clip-path:inset(0 -.08em)}
+[data-animated=true] [data-hero-motion=ledger] .glyph{animation:ledger-reel .46s steps(3,end) var(--reel-delay) both}
 [data-hero-motion=ledger] .activityDetail{left:0;right:0;bottom:-.1em;height:.025em;border-bottom:.025em dotted currentColor;opacity:.35}
-.headline[data-animated=true] [data-hero-motion=ledger] .activityDetail{animation:ledger-rule .32s .85s both}
+[data-animated=true] [data-hero-motion=ledger] .activityDetail{animation:ledger-rule .32s .85s both}
 /* Planning: letters arrive in ordered pairs, then align on their common baseline. */
-.headline[data-animated=true] [data-hero-motion=plan] .glyph{animation:plan-align .5s cubic-bezier(.22,.75,.2,1) calc(120ms + var(--pair-index)*140ms) both}
+[data-animated=true] [data-hero-motion=plan] .glyph{animation:plan-align .5s cubic-bezier(.22,.75,.2,1) calc(120ms + var(--pair-index)*140ms) both}
 [data-hero-motion=plan] .activityDetail{left:0;right:0;bottom:-.12em;height:.1em;border-left:1px solid currentColor;border-right:1px solid currentColor;border-bottom:1px solid currentColor;opacity:0}
-.headline[data-animated=true] [data-hero-motion=plan] .activityDetail{animation:plan-guide 1.2s .12s both}
+[data-animated=true] [data-hero-motion=plan] .activityDetail{animation:plan-guide 1.2s .12s both}
 /* Transcription/replies: phrases arrive in bursts, with a thin text caret. */
 [data-hero-motion=transcribe] .letter{position:relative}
-.headline[data-animated=true] [data-hero-motion=transcribe] .glyph{animation:transcribe-letter .01s step-end var(--transcribe-delay) both}
-[data-hero-motion=transcribe] .letter::after{content:'';position:absolute;right:-.025em;top:.2em;width:.025em;height:.8em;background:currentColor;opacity:0}
-.headline[data-animated=true] [data-hero-motion=transcribe] .letter::after{animation:transcribe-caret .18s step-end var(--transcribe-delay) both}
+[data-animated=true] [data-hero-motion=transcribe] .glyph{animation:transcribe-letter 1ms step-start var(--transcribe-delay) both}
+[data-hero-motion=transcribe] .letter::after{content:'';position:absolute;right:-.06em;top:.17em;width:max(2px,.03em);height:.82em;background:currentColor;opacity:0}
+[data-animated=true] [data-hero-motion=transcribe] .letter::after{animation:transcribe-caret var(--caret-duration) step-end var(--transcribe-delay) forwards}
 /* Analysis: a single reading beam resolves the complete word from left to right. */
 .headline[data-animated=true] [data-hero-motion=scan] .wordBody{animation:scan-resolve 1.15s linear .12s both}
 [data-hero-motion=scan] .activityDetail{left:100%;top:.12em;width:.035em;height:1em;background:currentColor;box-shadow:0 0 .13em currentColor;opacity:0}
@@ -79,7 +79,7 @@
 @keyframes plan-align{from{opacity:0;transform:translate(var(--step-offset),.25em)}to{opacity:1;transform:none}}
 @keyframes plan-guide{0%,100%{opacity:0}30%,75%{opacity:.25}}
 @keyframes transcribe-letter{from{opacity:0}to{opacity:1}}
-@keyframes transcribe-caret{0%,90%{opacity:1}100%{opacity:0}}
+@keyframes transcribe-caret{from{opacity:1}to{opacity:0}}
 @keyframes scan-resolve{0%{opacity:.2;clip-path:inset(-.2em 100% -.2em 0)}100%{opacity:1;clip-path:inset(-.2em -.02em -.2em 0)}}
 @keyframes scan-beam{0%{left:0;opacity:0}12%,86%{opacity:.6}100%{left:100%;opacity:0}}
 @keyframes test-letter{from{opacity:.22}to{opacity:1}}

@@ -1,9 +1,10 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ActivityText, type TextMotion } from './ActivityText';
 import { HeroHandwriting } from './HeroHandwriting';
 import { handwritingFor } from './heroHandwriting';
 import s from './hero-headline.module.css';
 
-export type ActivityMotion = 'assemble' | 'code' | 'ledger' | 'plan' | 'handwriting' | 'transcribe' | 'scan' | 'verify';
+export type ActivityMotion = TextMotion | 'handwriting';
 
 export const ACTIVITY_MOTIONS: Record<string, ActivityMotion> = {
     pracuje: 'assemble', works: 'assemble',
@@ -48,17 +49,7 @@ export const HeroActivity = memo(function HeroActivity({ word, generation, fadin
         <span key={generation} className={s.activityLayer} data-fading={fading}>
             {handwritten ? <HeroHandwriting word={word}/> : <span className={`${s.activityWord} ${motion === 'code' ? s.codeWord : ''}`}
                 style={{ '--letter-count': word.length } as CSSProperties}>
-                <span className={s.wordBody}>
-                    {motion === 'ledger' || motion === 'plan' || motion === 'verify' || motion === 'transcribe'
-                        ? Array.from(word).map((letter, index) => <span key={index} className={s.letter}
-                            style={{ '--letter-index': index, '--pair-index': Math.floor(index / 2), '--transcribe-delay': `${120 + index * 90 + Math.floor(index / 3) * 80}ms`, '--step-offset': `${(index % 3 - 1) * .12}em` } as CSSProperties}>
-                            <span className={s.glyph}>{letter}</span>
-                        </span>)
-                        : word}
-                </span>
-                <span className={s.activityDetail} aria-hidden="true">
-                    {motion === 'verify' && <svg viewBox="0 0 16 16" focusable="false"><path d="m3 8 3.5 3.5L13 4"/></svg>}
-                </span>
+                <ActivityText motion={motion} word={word}/>
             </span>}
         </span>
     </span>;
