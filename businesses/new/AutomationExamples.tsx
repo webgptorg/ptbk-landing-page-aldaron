@@ -1,7 +1,8 @@
 import {
-    ArrowRight, BookOpen, CalendarDays, ChevronDown, CircleAlert, ClipboardList, FileCheck2, FileText,
+    ArrowRight, BookOpen, CalendarDays, CircleAlert, ClipboardList, FileCheck2, FileText,
     Globe2, LampDesk, Mail, MailCheck, MessageSquareText, Mic, Monitor, Paperclip, Podcast, ShieldAlert, ListChecks, Users, UserRound, UserRoundCheck,
 } from 'lucide-react';
+import { ExampleCarousel } from './ExampleCarousel';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
 import s from './automation.module.css';
@@ -9,7 +10,7 @@ import s from './automation.module.css';
 type Example = (typeof automationCopy)[SiteLocale]['examples'][number];
 
 const icons = {
-    accounting: [FileText, BookOpen, Mail],
+    accounting: [MailCheck, BookOpen, Mail],
     order: [FileCheck2, Paperclip, Mail],
     internal: [Monitor, Mail, Monitor],
     risk: [ShieldAlert, FileText, CircleAlert],
@@ -81,20 +82,17 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
     // Změnou featuredKind přepneme úvodní ukázku v obou jazycích, bez úpravy rozvržení.
     const featuredKind: Example['kind'] = 'accounting';
     const examples = [...copy.examples].sort((a, b) => Number(b.kind === featuredKind) - Number(a.kind === featuredKind));
-    const featured = examples[0]!;
-    function renderExample(example: Example) {
+    const slides = examples.map(example => {
         const [Icon, Source, Output] = icons[example.kind];
-        const primary = example === featured;
-        return (
-            <details className={primary ? s.featuredExample : s.example} key={example.kind} name="automation-examples">
-                <summary>
-                    {primary ? copy.exampleDetail : <>
-                        <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
-                        {example.title}
-                    </>}
-                    <ChevronDown size={20} aria-hidden="true" />
-                </summary>
-                {(!primary || example.kind === 'accounting') && <p className={s.trigger}>{example.trigger}</p>}
+        const card = (
+            <div className={s.receipt}>
+                <Icon size={28} strokeWidth={1.5} aria-hidden="true" />
+                <div><strong>{example.outcome}</strong><span>{example.progress}</span></div>
+            </div>
+        );
+        const detail = (
+            <>
+                <p className={s.trigger}>{example.trigger}</p>
                 <dl className={example.kind === 'accounting' ? `${s.exampleSteps} ${s.threeSteps}` : s.exampleSteps}>
                     <div className={s.paper}>
                         <dt>
@@ -129,29 +127,10 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
                         <dd>{example.review}</dd>
                     </div>
                 </dl>
-            </details>
+            </>
         );
-    }
+        return { kind: example.kind, title: example.title, preview: example.preview, card, detail };
+    });
 
-    return (
-        <section className={`${s.wrap} ${s.examples}`} id="examples" aria-labelledby="examples-title">
-            <div className={s.showcase}>
-                <div>
-                    <h2 id="examples-title">{featured.title}</h2>
-                    <p>{featured.kind === 'accounting' ? featured.preview : featured.trigger}</p>
-                </div>
-                {featured.kind === 'accounting' && (
-                    <div className={s.receipt}>
-                        <MailCheck size={30} strokeWidth={1.5} aria-hidden="true" />
-                        <div><strong>{featured.receipt}</strong><span>{featured.sent}</span></div>
-                    </div>
-                )}
-            </div>
-            {renderExample(featured)}
-            <details className={s.moreExamples} data-testid="more-examples">
-                <summary>{copy.examplesMore}<ChevronDown size={20} aria-hidden="true" /></summary>
-                {examples.slice(1).map(renderExample)}
-            </details>
-        </section>
-    );
+    return <ExampleCarousel locale={locale} slides={slides} detailLabel={copy.exampleDetail} />;
 }

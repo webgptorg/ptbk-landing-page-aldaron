@@ -1,3 +1,4 @@
+import { headlines } from '@/businesses/new/automationHeadlines';
 import { automationCopy } from '@/businesses/new/automationCopy';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import { createPageMetadata } from '@/lib/metadata/create-page-metadata';
@@ -17,7 +18,7 @@ const HOMEPAGE_LANGUAGE_ALTERNATES: Readonly<Record<SupportedHomepageLanguage, s
 
 function homepageDefinition(language: SupportedHomepageLanguage): PageMetadataDefinition {
     const copy = automationCopy[language];
-    const headline = `${copy.heroTitle} ${copy.heroAccent}`;
+    const headline = headlines[language][0].filter(Boolean).join(' ');
     return {
         path: HOMEPAGE_LANGUAGE_ALTERNATES[language],
         language,

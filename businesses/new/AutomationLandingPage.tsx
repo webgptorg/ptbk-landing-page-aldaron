@@ -9,7 +9,7 @@ import { AutomationFeatureIcon } from './AutomationFeatureIcon';
 import { CollaborationTimeline } from './CollaborationTimeline';
 import { DiscoveryButton, DiscoveryCall } from './DiscoveryCall';
 import { Founders } from './Founders';
-import { HeroUnderline } from './HeroUnderline';
+import { RotatingHeadline } from './RotatingHeadline';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { InlineContactForm } from './InlineContactForm';
 import { automationCopy } from './automationCopy';
@@ -49,10 +49,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     <section className={`${s.wrap} ${s.hero}`} aria-labelledby="automation-title">
                         <AutomationIllustration />
                         <div>
-                            <h1 id="automation-title">
-                                {copy.heroTitle}{' '}
-                                <span className={s.accent}>{copy.heroAccent}<HeroUnderline generation={0} locale={locale} /></span>
-                            </h1>
+                            <RotatingHeadline locale={locale} />
                             <p className={s.definition}>{copy.heroBody}</p>
                             <div className={s.heroActions}>
                                 <div className={s.heroConsultation}>

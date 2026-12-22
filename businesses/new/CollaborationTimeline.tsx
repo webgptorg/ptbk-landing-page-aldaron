@@ -13,7 +13,7 @@ export function CollaborationTimeline({ locale, compact = false }: { locale: Sit
                     <li key={step.title}>
                         <div className={s.stageMarker} aria-hidden="true">{index + 1}</div>
                         <h3>{step.title}</h3>
-                        <p className={s.stageTerm}>{step.term}</p>
+                        {'term' in step && <p className={s.stageTerm}>{step.term}</p>}
                         {!compact && <p>{step.body}</p>}
                     </li>
                 ))}

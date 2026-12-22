@@ -1,0 +1,63 @@
+.headline {
+    container-type: inline-size;
+}
+
+/* Two stable lines sized for the widest phrase in Exo 2, even at 320px. */
+.line {
+    display: block;
+    font-size: min(1em, 12.35cqi);
+    white-space: pre;
+}
+
+.accent {
+    display: inline-block;
+    color: var(--ptbk-blue);
+}
+
+.accent > span {
+    display: inline-block;
+}
+
+/* Reuse the original activity motifs without their extra strokes and guides. */
+@media (prefers-reduced-motion: no-preference) {
+    .line[data-fading='true'] {
+        opacity: 0;
+        transition: opacity 180ms linear;
+    }
+
+    .accent[data-motion='assemble'] {
+        animation: assemble 420ms ease-out both;
+    }
+
+    .accent[data-motion='ledger'] > span {
+        animation: settle 370ms cubic-bezier(.2, .8, .25, 1) calc(var(--order) * 38ms) both;
+    }
+
+    .accent[data-motion='plan'] > span {
+        animation: align 400ms ease-out calc(var(--order) * 100ms) both;
+    }
+
+    .accent[data-motion='transcribe'] > span {
+        animation: reveal 120ms linear calc(var(--order) * 85ms) both;
+    }
+}
+
+@keyframes assemble {
+    from { opacity: 0; transform: translateX(-.12em); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes settle {
+    from { opacity: 0; transform: translateY(-.33em); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes align {
+    from { opacity: 0; transform: translateY(.24em); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

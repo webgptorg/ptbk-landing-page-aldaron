@@ -41,6 +41,7 @@ describe('bilingual launch site', () => {
         expect(examples).toHaveLength(10);
         expect(page.querySelectorAll('main details[open]')).toHaveLength(0);
         const initial = page.querySelector('main')!.cloneNode(true) as HTMLElement;
+        for (const hidden of Array.from(initial.querySelectorAll('#examples [hidden], [data-example][aria-hidden="true"]'))) hidden.remove();
         for (const fold of Array.from(initial.querySelectorAll('details'))) {
             fold.replaceChildren(fold.querySelector('summary')!);
         }
@@ -48,7 +49,11 @@ describe('bilingual launch site', () => {
         expect(initial.textContent).not.toMatch(/Meta Business Manager|Claude|DNS|Barcamp|Collboard/);
         expect(initial.querySelector('#collaboration h3')).not.toBeNull();
         expect(initial.querySelectorAll('#examples dl')).toHaveLength(0);
-        expect(initial.querySelectorAll('#examples > details')).toHaveLength(2);
+        expect(initial.querySelectorAll('#examples > details')).toHaveLength(1);
+        expect(initial.querySelector('[data-example]')?.getAttribute('data-example')).toBe('accounting');
+        expect(initial.querySelectorAll('#examples button[data-move]')).toHaveLength(2);
+        expect(initial.querySelector('#examples button[data-playback]')).not.toBeNull();
+        expect(initial.querySelector('#automation-title svg')).toBeNull();
         for (const example of Array.from(examples)) {
             const steps = Array.from(example.querySelectorAll('dd'), step => step.textContent?.trim());
             expect(steps).toHaveLength(example === examples[0] ? 4 : 3);
@@ -71,7 +76,8 @@ describe('bilingual launch site', () => {
         expect(examples[2].textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
         expect(examples[3].textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
         expect(examples[4].querySelectorAll('[data-state]')).toHaveLength(3);
-        expect(examples[9].textContent).toContain(locale === 'cs' ? 'Příspěvky k podcastu' : 'Turning podcast episodes into posts');
+        expect(page.querySelector('[data-example="podcast"] h2')?.textContent).toBe(locale === 'cs' ? 'Příspěvky k podcastu' : 'Posts for your podcast');
+        expect(examples[9].textContent).toContain('LinkedIn');
         expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();
         expect(page.querySelectorAll('#it dt')).toHaveLength(3);
         expect(page.querySelectorAll('#it dt svg')).toHaveLength(3);
@@ -86,10 +92,11 @@ describe('bilingual launch site', () => {
         // Managed-service pricing belongs in private offers, never in the homepage or shared FAQ.
         expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/CZK|Kč|€|\$|\d[\s,.]*000/i);
         expect(page.querySelector('#faq')?.textContent).toContain(locale === 'cs' ? 'na dálku spravovat' : 'remotely');
-        const moreExamples = page.querySelector('details[data-testid="more-examples"]')!;
-        expect(moreExamples.hasAttribute('open')).toBe(false);
-        expect(moreExamples.querySelectorAll('details[name="automation-examples"]')).toHaveLength(9);
-        expect(page.querySelectorAll('#examples > details[name="automation-examples"]')).toHaveLength(1);
+        expect(page.querySelectorAll('#examples [data-example]')).toHaveLength(10);
+        expect(page.querySelectorAll('#examples > details[hidden]')).toHaveLength(9);
+        expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/jednorázově|roční (služba|platba)|one-time setup|annual service/i);
+        expect(page.querySelectorAll('#collaboration ol:first-child li p')).toHaveLength(1);
+        expect(page.querySelector('#projects-heading')?.textContent).toBe(locale === 'cs' ? 'Reference' : 'Who we’ve worked with');
         expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(1);
         expect(page.querySelector(`main section:first-child a[href="/${locale}/licence"]`)?.textContent).toBe(locale === 'cs' ? 'Chci jen licenci' : 'I just want a licence');
         expect(page.querySelector(`#control a[href="/${locale}/bezpecnost"]`)).not.toBeNull();

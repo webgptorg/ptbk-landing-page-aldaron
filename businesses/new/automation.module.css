@@ -115,12 +115,6 @@
     font-size: clamp(2.35rem, 5.2vw, 3.55rem);
 }
 
-.accent {
-    position: relative;
-    white-space: nowrap;
-    color: var(--ptbk-blue);
-}
-
 .hero p {
     margin: 0 0 20px;
     color: var(--automation-muted);
@@ -183,25 +177,37 @@
     background: #204e90;
 }
 
-/* Lead with a single recurring outcome. No diagram until the visitor asks for one. */
+/* Each preview takes the same grid cell, reserving room for the longest
+   translation. Manual and automatic navigation never push the page down. */
 .examples {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    column-gap: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
     background: #f3f7fd;
     border-radius: 14px;
     padding: clamp(18px, 3vw, 32px);
-    padding-bottom: 14px;
+    padding-bottom: 16px;
 }
-
+.slides {
+    display: grid;
+    min-width: 0;
+    touch-action: pan-y pinch-zoom;
+}
 .showcase {
-    display: flex;
-    flex: 0 0 100%;
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 1fr) clamp(242px, 30vw, 288px);
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding-bottom: 6px;
+    gap: clamp(18px, 3vw, 42px);
+    min-width: 0;
+}
+.showcase[aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .showcase[aria-hidden="false"] { animation: previewIn .32s ease-out; }
+}
+@keyframes previewIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
 }
 .showcase h2 {
     font-size: clamp(1.55rem, 3vw, 2rem);
@@ -209,7 +215,7 @@
 }
 .showcase p {
     margin-top: 8px;
-    max-width: 29rem;
+    max-width: 31rem;
     color: #394e6d;
     font-size: 1.08rem;
     text-wrap: pretty;
@@ -217,8 +223,8 @@
 .receipt {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 18px 22px;
+    gap: 12px;
+    padding: 18px;
     color: var(--ptbk-blue);
     background: var(--ptbk-white);
     border: 1px solid #d5e0f0;
@@ -228,7 +234,40 @@
 }
 .receipt svg { flex: none; }
 .receipt span { display: block; color: #146448; }
-.featuredExample[open], .moreExamples[open] { flex: 0 0 100%; }
+.showcase[data-example="risk"] .receipt span { color: #884218; }
+.slideControls, .featuredExample { grid-area: 2 / 1; }
+.slideControls {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    align-self: start;
+    color: var(--ptbk-blue);
+    font-variant-numeric: tabular-nums;
+}
+.slideControls button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: inherit;
+}
+.slideControls button[data-move] {
+    background: var(--ptbk-white);
+    border: 1px solid #c8d7eb;
+}
+.slideControls button[data-playback] { color: var(--automation-muted); margin-right: 4px; }
+.slideControls button:hover { color: white; background: var(--ptbk-blue); }
+.slideControls span {
+    min-width: 64px;
+    text-align: center;
+    font-size: .94rem;
+    font-weight: 600;
+}
+.featuredExample[hidden] { display: none; }
 .featuredExample > .trigger { margin: 8px 0 0; }
 .featuredExample .exampleSteps { margin-bottom: 0; }
 .examples > details { min-width: 0; }
@@ -258,10 +297,6 @@
 
 .example {
     border-top: 1px solid var(--automation-rule);
-}
-
-.examples .example:last-child {
-    border-bottom: 1px solid var(--automation-rule);
 }
 
 .example summary {
@@ -525,11 +560,18 @@
     margin-top: 26px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px clamp(28px, 5vw, 58px);
+    gap: 16px;
     color: #394e6d;
     text-wrap: pretty;
 }
 
+.projects article {
+    min-width: 0;
+    padding: 20px 22px 10px;
+    background: var(--ptbk-white);
+    border: 1px solid #d7e2f0;
+    border-radius: 12px;
+}
 .projects .disclosure > summary { font-weight: 500; }
 .projects .disclosure > p { margin: 0 0 10px; }
 
@@ -574,6 +616,14 @@
     background: white;
     filter: grayscale(1) contrast(3);
     mix-blend-mode: lighten;
+}
+
+/* The original CEE Hacks bulb is white on red. Keep its brand colours. */
+.mark:has(img[src$="/cee-hacks.svg"]), .mark img[src$="/cee-hacks.svg"] {
+    mix-blend-mode: normal;
+    filter: none;
+    background: transparent;
+    border-radius: 4px;
 }
 
 /* The PASU site icon has a white eagle on a solid burgundy background. */
@@ -877,10 +927,10 @@
 .ownUse h3 { font: 600 1.1rem/1.35 var(--font-promptbook-heading), sans-serif; color: var(--ptbk-blue); }
 .ownUse p { margin-top: 4px; text-wrap: pretty; }
 @media (max-width: 730px), (max-width: 1100px) and (orientation: portrait) {
-    .examples { justify-content: center; gap: 4px 16px; }
-    .showcase { flex-direction: column; text-align: center; gap: 16px; }
-    .receipt { text-align: left; padding: 13px 15px; }
-    .disclosure > summary, .examples > details > summary { margin-inline: auto; }
+    .showcase { grid-template-columns: 1fr; grid-template-rows: 1fr auto; text-align: center; gap: 16px; }
+    .showcase p { margin-inline: auto; }
+    .receipt { justify-self: center; width: min(100%, 272px); text-align: left; padding: 13px 15px; }
+    .disclosure > summary { margin-inline: auto; }
     .featuredExample > .trigger { text-align: center; }
     .projects .disclosure > p, .team .detailContent { text-align: left; }
     .collaboration h2 { text-align: center; }
@@ -959,6 +1009,21 @@
     .featureGrid dt svg { grid-row: auto; }
     .featureGrid dd { grid-column: auto; max-width: 32rem; margin-inline: auto; }
     .comparisonLinks { justify-content: center; }
+    .projects article { padding: 18px 12px 8px; }
     .projects h3 a { justify-content: center; }
     .faq > .technicalAction { display: flex; justify-content: center; }
+}
+
+@media (max-width: 480px) {
+    .slideControls button { width: 38px; height: 38px; }
+    .slideControls button[data-playback] { margin-right: 0; }
+    .slideControls span { min-width: 52px; font-size: .9rem; }
+    .slideControls { margin-top: 3px; }
+    .examples > details > summary { font-size: .94rem; gap: 4px; }
+}
+@media (max-width: 360px) {
+    .examples { row-gap: 6px; padding-bottom: 8px; }
+    .slideControls { justify-self: center; margin-top: 10px; }
+    .featuredExample { grid-row: 3; }
+    .featuredExample > summary { margin-inline: auto; }
 }
