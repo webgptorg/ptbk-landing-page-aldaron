@@ -7,6 +7,7 @@ import type { SiteLocale } from './localization';
 import s from './rotating-headline.module.css';
 
 const motions = ['assemble', 'ledger', 'plan', 'transcribe'] as const;
+const PHRASE_MS = 5000;
 const FADE_MS = 180;
 
 export function RotatingHeadline({ locale }: { locale: SiteLocale }) {
@@ -18,40 +19,28 @@ export function RotatingHeadline({ locale }: { locale: SiteLocale }) {
 
     useEffect(() => {
         const element = root.current;
-        if (!element || !window.matchMedia) return;
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (!element) return;
         let visible = true;
-        let hovering = false;
-        let current = 0;
         let timer: number | undefined;
         setIndex(0);
 
-        // Resume with a full reading interval instead of catching up on skipped phrases.
+        // Only pause when the heading is out of sight. CSS handles reduced motion
+        // so the same phrases remain available without moving the letters.
         function synchronize() {
             window.clearTimeout(timer);
             setFading(false);
-            element?.toggleAttribute('data-paused', !visible || document.visibilityState === 'hidden');
-            if (reduce.matches) {
-                current = 0;
-                setIndex(0);
-                return;
-            }
-            if (!visible || hovering || document.visibilityState === 'hidden') return;
+            const paused = !visible || document.visibilityState === 'hidden';
+            element?.toggleAttribute('data-paused', paused);
+            if (paused) return;
             timer = window.setTimeout(() => {
                 setFading(true);
                 timer = window.setTimeout(() => {
-                    current = (current + 1) % variants.length;
-                    setIndex(current);
+                    setIndex(current => (current + 1) % variants.length);
                     synchronize();
                 }, FADE_MS);
-            }, (current === 0 ? 6200 : 5000) - FADE_MS);
+            }, PHRASE_MS - FADE_MS);
         }
 
-        function onPointer(event: PointerEvent) {
-            if (event.pointerType !== 'mouse') return;
-            hovering = event.type === 'pointerenter';
-            synchronize();
-        }
         const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
             const next = entries[entries.length - 1].isIntersecting;
             if (next === visible) return;
@@ -59,17 +48,11 @@ export function RotatingHeadline({ locale }: { locale: SiteLocale }) {
             synchronize();
         });
         observer?.observe(element);
-        element.addEventListener('pointerenter', onPointer);
-        element.addEventListener('pointerleave', onPointer);
-        reduce.addEventListener('change', synchronize);
         document.addEventListener('visibilitychange', synchronize);
         synchronize();
         return () => {
             window.clearTimeout(timer);
             observer?.disconnect();
-            element.removeEventListener('pointerenter', onPointer);
-            element.removeEventListener('pointerleave', onPointer);
-            reduce.removeEventListener('change', synchronize);
             document.removeEventListener('visibilitychange', synchronize);
         };
     }, [variants]);

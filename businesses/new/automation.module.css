@@ -574,6 +574,11 @@
 }
 .projects .disclosure > summary { font-weight: 500; }
 .projects .disclosure > p { margin: 0 0 10px; }
+.projectPerson {
+    font-weight: 600;
+    font-size: .95rem;
+    color: var(--automation-muted);
+}
 
 .projects h3 {
     font: 600 1.3rem/1.2 var(--font-promptbook-heading), sans-serif;
@@ -601,34 +606,15 @@
     color: #536d90;
 }
 
-/* Keep each project's own mark. Composite the dark strokes in Promptbook blue. */
+/* Use each organisation's own colours and the same frame for all four marks. */
 .mark {
-    display: grid;
-    flex: 0 0 34px;
-    background: var(--ptbk-blue);
-    mix-blend-mode: multiply;
-}
-
-.mark img {
-    width: 34px;
-    height: 34px;
+    flex: none;
+    width: 38px;
+    height: 38px;
     object-fit: contain;
-    background: white;
-    filter: grayscale(1) contrast(3);
-    mix-blend-mode: lighten;
-}
-
-/* The original CEE Hacks bulb is white on red. Keep its brand colours. */
-.mark:has(img[src$="/cee-hacks.svg"]), .mark img[src$="/cee-hacks.svg"] {
-    mix-blend-mode: normal;
-    filter: none;
-    background: transparent;
-    border-radius: 4px;
-}
-
-/* The PASU site icon has a white eagle on a solid burgundy background. */
-.mark img[src$="/pasu.png"] {
-    filter: grayscale(1) contrast(3) invert(1);
+    border-radius: 8px;
+    outline: 1px solid rgb(23 56 108 / 12%);
+    outline-offset: -1px;
 }
 
 .team h2 { margin-bottom: 22px; }

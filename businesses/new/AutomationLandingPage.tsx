@@ -18,10 +18,10 @@ import { promptbookBody, promptbookHeading } from './typography';
 import s from './automation.module.css';
 
 const projectSites = {
-    grants: { url: 'https://pasu.ptbk.io/', logo: '/brand/pasu.png' },
-    lessons: { url: 'https://chutoo.com/', logo: '/brand/chutoo.svg' },
-    maintenance: { url: 'https://www.h-edu.cz/', logo: '/pavol/projects/h-edu.svg' },
-    operations: { url: 'https://www.ceehacks.com/', logo: '/brand/cee-hacks.svg' },
+    grants: { url: 'https://pasu.ptbk.io/', logo: '/brand/pasu.png', person: null },
+    lessons: { url: 'https://chutoo.com/', logo: '/brand/chutoo.png', person: 'Martin Kotek' },
+    maintenance: { url: 'https://www.h-edu.cz/', logo: '/brand/h-edu.png', person: 'Jan Šedo' },
+    operations: { url: 'https://www.ceehacks.com/', logo: '/brand/cee-hacks.svg', person: 'Tomáš Studeník' },
 };
 
 export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
@@ -107,14 +107,12 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                             <h2 id="projects-heading">{copy.references.title}</h2>
                             <div className={s.projects}>
                                 {copy.references.projects.map(project => {
-                                    const { url, logo } = projectSites[project.kind];
+                                    const { url, logo, person } = projectSites[project.kind];
                                     return (
                                         <article key={project.kind}>
                                             <h3>
                                                 <a href={url} target="_blank" rel="noopener noreferrer">
-                                                    <span className={s.mark} aria-hidden="true">
-                                                        <Image src={logo} alt="" width={32} height={32} unoptimized />
-                                                    </span>
+                                                    <Image className={s.mark} src={logo} alt="" width={38} height={38} unoptimized />
                                                     {project.title}
                                                     <ArrowUpRight size={17} aria-hidden="true" />
                                                 </a>
@@ -122,6 +120,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                                             <details className={s.disclosure}>
                                                 <summary>{project.focus}<ChevronDown size={16} aria-hidden="true" /></summary>
                                                 <p>{project.body}</p>
+                                                {person && <p className={s.projectPerson}>{person}</p>}
                                             </details>
                                         </article>
                                     );

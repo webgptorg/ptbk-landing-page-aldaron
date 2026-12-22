@@ -166,21 +166,27 @@ describe('bilingual launch site', () => {
         expect(projects).toHaveLength(4);
         expect(projects[0].textContent).toContain(locale === 'cs' ? 'Slezská univerzita v Opavě' : 'Silesian University in Opava');
         expect(projects[0].textContent).toContain('PASU');
-        expect(projects[1].textContent).toContain('CHUTOO');
-        expect(projects[1].textContent).toContain('Martin Kotek');
+        const partners = [
+            ['CHUTOO', 'Martin Kotek'],
+            ['H-Edu', 'Jan Šedo'],
+            ['CEE Hacks', 'Tomáš Studeník'],
+        ];
+        partners.forEach(([organisation, person], i) => {
+            const project = projects[i + 1];
+            expect(project.querySelector('h3')?.textContent).toBe(organisation);
+            expect(project.querySelector('summary')?.textContent).not.toContain(person);
+            expect(project.querySelector('details:not([open]) > p + p:last-child')?.textContent).toBe(person);
+        });
         expect(projects[1].textContent).toContain(locale === 'cs' ? 'nasadili' : 'deployed');
-        expect(projects[2].textContent).toContain('H-edu');
-        expect(projects[2].textContent).toContain('Jan Šedo');
         expect(projects[2].textContent).toContain('Collboard');
-        expect(projects[3].textContent).toContain('Tomáš Studeník');
         expect(projects[3].textContent).toContain('DNS');
         expect(references.textContent).not.toMatch(/prototyp|v plánu|planned|mentor/i);
         expect(references.querySelector('figure, blockquote, a[href*="testimonials"]')).toBeNull();
         expect(references.querySelectorAll('article details:not([open]) > summary')).toHaveLength(4);
         const sites = [
             ['https://pasu.ptbk.io/', '/brand/pasu.png'],
-            ['https://chutoo.com/', '/brand/chutoo.svg'],
-            ['https://www.h-edu.cz/', '/pavol/projects/h-edu.svg'],
+            ['https://chutoo.com/', '/brand/chutoo.png'],
+            ['https://www.h-edu.cz/', '/brand/h-edu.png'],
             ['https://www.ceehacks.com/', '/brand/cee-hacks.svg'],
         ];
         expect(Array.from(projects, project => {

@@ -34,7 +34,7 @@ describe('homepage headline', () => {
         const heading = screen.getByRole('heading', { level: 1, name: first });
         expect(heading.textContent).toBe(first);
         expect(heading.querySelector('svg')).toBeNull();
-        wait(6200);
+        wait(5000);
         expect(heading.textContent).toBe('AI přímo ve Vašem účetnictví');
         expect(screen.getByRole('heading', { name: first })).toBe(heading);
         wait(5000);
@@ -55,7 +55,7 @@ describe('homepage headline', () => {
             return glyphs.map(letter => letter.style);
         };
         expect(heading.querySelector('[data-hero-motion="assemble"]')).toBeTruthy();
-        wait(6200);
+        wait(5000);
         const delays = letters('ledger').map(style => parseFloat(style.getPropertyValue('--reel-delay')));
         expect(delays[0]).toBe(120);
         expect(delays.every((delay, i) => !i || delay > delays[i - 1])).toBe(true);
@@ -76,17 +76,41 @@ describe('homepage headline', () => {
         expect(heading.querySelector('[data-hero-motion="assemble"]')).toBeTruthy();
     });
 
-    it('pauses offscreen and in hidden tabs without skipping phrases, then honors reduced motion', () => {
+    it('keeps cycling when the mouse rests on the headline', () => {
+        render(<RotatingHeadline locale="cs" />);
+        const heading = screen.getByRole('heading');
+        wait(1800);
+        const enter = Object.assign(new Event('pointerenter'), { pointerType: 'mouse' });
+        act(() => { heading.dispatchEvent(enter); });
+        wait(3200);
+        expect(heading.textContent).toBe('AI přímo ve Vašem účetnictví');
+        wait(5000);
+        expect(heading.textContent).toBe('AI přímo ve Vašich úkolech');
+    });
+
+    it('keeps the text cycle available when CSS suppresses motion', () => {
+        motion.matches = true;
+        render(<RotatingHeadline locale="cs" />);
+        const heading = screen.getByRole('heading');
+        wait(5000);
+        expect(heading.textContent).toBe('AI přímo ve Vašem účetnictví');
+        motion.matches = false;
+        act(() => { motion.dispatchEvent(new Event('change')); });
+        wait(5000);
+        expect(heading.textContent).toBe('AI přímo ve Vašich úkolech');
+    });
+
+    it('pauses offscreen and in hidden tabs without skipping phrases', () => {
         render(<RotatingHeadline locale="en" />);
         const heading = screen.getByRole('heading');
-        wait(6100);
+        wait(4900);
         act(() => intersect(false));
         expect(heading.hasAttribute('data-paused')).toBe(true);
         wait(30000);
         expect(heading.textContent).toBe('AI in the systems you already use');
         act(() => intersect(true));
         expect(heading.hasAttribute('data-paused')).toBe(false);
-        wait(6200);
+        wait(5000);
         expect(heading.textContent).toBe('AI in your accounting tools');
         const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
         act(() => { document.dispatchEvent(new Event('visibilitychange')); });
@@ -100,9 +124,7 @@ describe('homepage headline', () => {
         expect(heading.textContent).toBe('AI in your task list');
         wait(5000);
         expect(heading.textContent).toBe('AI in your inbox');
-        motion.matches = true;
-        act(() => { motion.dispatchEvent(new Event('change')); });
-        wait(30000);
+        wait(5000);
         expect(heading.textContent).toBe('AI in the systems you already use');
     });
 });
