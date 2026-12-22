@@ -74,9 +74,8 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('#faq #collaboration')).toBeNull();
         expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? 'Zprovoznění první agendy' : 'Set up the first workflow');
         expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? 'přímo poskytovatelům' : 'providers directly');
-        expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? '50 000 Kč jednorázově' : 'CZK 50,000 up front');
-        expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? '50 000 Kč ročně' : 'CZK 50,000 a year');
-        expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/15[ ,]000|35[ ,]000/);
+        // Managed-service pricing belongs in private offers, never in the homepage or shared FAQ.
+        expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/CZK|Kč|€|\$|\d[\s,.]*000/i);
         expect(page.querySelector('#faq')?.textContent).toContain(locale === 'cs' ? 'na dálku spravovat' : 'remotely');
         const moreExamples = page.querySelector('details[data-testid="more-examples"]')!;
         expect(moreExamples.hasAttribute('open')).toBe(false);

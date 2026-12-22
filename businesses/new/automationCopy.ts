@@ -153,8 +153,8 @@ export const automationCopy = {
             title: 'Jak probíhá spolupráce?',
             steps: [
                 { title: 'Úvodní hovor', term: '30 minut zdarma', body: 'Projdeme jednu práci, kterou dnes musí někdo hlídat. Pošleme Vám písemné doporučení, i když pro Vás bude výhodnější jiný nástroj.' },
-                { title: 'Zprovoznění první agendy', term: '50 000 Kč jednorázově předem', body: 'Ověříme přístupy, nastavíme pravidla i výjimky a spustíme projekt u Vás. Společně na konkrétních případech ověříme, že funguje.' },
-                { title: 'Provoz a podpora', term: 'Přibližně 50 000 Kč ročně', body: 'Pokud se po předání rozhodnete pokračovat, získáte licenci, technickou podporu, dohled nad chodem projektu, aktualizace a údržbu.' },
+                { title: 'Zprovoznění první agendy', term: 'Jednorázově', body: 'Ověříme přístupy, nastavíme pravidla i výjimky a spustíme projekt u Vás. Společně na konkrétních případech ověříme, že funguje.' },
+                { title: 'Provoz a podpora', term: 'Roční služba', body: 'Pokud se po předání rozhodnete pokračovat, získáte licenci, technickou podporu, dohled nad chodem projektu, aktualizace a údržbu.' },
             ],
             note: 'Server a účty u poskytovatelů AI máte pod vlastní kontrolou. Případný pronájem serveru a spotřebu AI hradíte přímo poskytovatelům. S nastavením Vám pomůžeme.',
         },
@@ -418,8 +418,8 @@ export const automationCopy = {
             title: 'How do we work together?',
             steps: [
                 { title: 'Introductory call', term: 'Free 30-minute call', body: 'We look at one task someone always has to keep track of. You get a written recommendation, even if another tool is a better fit.' },
-                { title: 'Set up the first workflow', term: 'CZK 50,000 up front', body: 'We check access, agree on rules and exceptions, and deploy the project on your infrastructure. We test it with you on real cases.' },
-                { title: 'Operations and support', term: 'About CZK 50,000 a year', body: 'If you decide to continue after handover, the annual service includes a licence, technical support, project monitoring, updates and maintenance.' },
+                { title: 'Set up the first workflow', term: 'One-time setup', body: 'We check access, agree on rules and exceptions, and deploy the project on your infrastructure. We test it with you on real cases.' },
+                { title: 'Operations and support', term: 'Annual service', body: 'If you decide to continue after handover, the annual service includes a licence, technical support, project monitoring, updates and maintenance.' },
             ],
             note: 'You control the server and your AI provider accounts. You pay the providers directly for any server rental and AI usage. We can help with setup.',
         },
