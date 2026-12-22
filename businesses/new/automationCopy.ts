@@ -218,7 +218,7 @@ export const automationCopy = {
                 {
                     kind: 'maintenance',
                     title: 'H-Edu',
-                    focus: 'Údržba elektronických učebnic',
+                    focus: 'Údržba učebnic a tabule',
                     body: 'Promptbook nám pomáhá s dlouhodobou údržbou a aktualizacemi Collboardu a elektronických učebnic pro učitele a žáky.',
                 },
                 {
@@ -513,7 +513,7 @@ export const automationCopy = {
                 {
                     kind: 'maintenance',
                     title: 'H-Edu',
-                    focus: 'Maintaining digital textbooks',
+                    focus: 'Textbooks and whiteboard',
                     body: 'Promptbook helps us maintain and update Collboard and digital textbooks for teachers and students over time.',
                 },
                 {

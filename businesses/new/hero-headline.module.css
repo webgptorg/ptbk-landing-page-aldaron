@@ -37,11 +37,11 @@
 [data-hero-motion=transcribe] .letter::after{content:'';position:absolute;right:-.06em;top:.17em;width:max(2px,.03em);height:.82em;background:currentColor;opacity:0}
 [data-animated=true] [data-hero-motion=transcribe] .letter::after{animation:transcribe-caret var(--caret-duration) step-end var(--transcribe-delay) forwards}
 /* Analysis: a single reading beam resolves the complete word from left to right. */
-.headline[data-animated=true] [data-hero-motion=scan] .wordBody{animation:scan-resolve 1.15s linear .12s both}
+[data-animated=true] [data-hero-motion=scan] .wordBody{animation:scan-resolve 1.15s linear .12s both}
 [data-hero-motion=scan] .activityDetail{left:100%;top:.12em;width:.035em;height:1em;background:currentColor;box-shadow:0 0 .13em currentColor;opacity:0}
 .headline[data-animated=true] [data-hero-motion=scan] .activityDetail{animation:scan-beam 1.15s linear .12s both}
 /* Testing: successive checks settle, followed by one restrained completion tick. */
-.headline[data-animated=true] [data-hero-motion=verify] .glyph{animation:test-letter .16s linear calc(120ms + var(--letter-index)*90ms) both}
+[data-animated=true] [data-hero-motion=verify] .glyph{animation:test-letter .16s linear calc(120ms + var(--letter-index)*90ms) both}
 [data-hero-motion=verify] .activityDetail{left:100%;top:-.06em;width:.22em;height:.22em;margin-left:.04em}
 [data-hero-motion=verify] .activityDetail svg{display:block;width:100%;height:100%;overflow:visible}
 [data-hero-motion=verify] .activityDetail path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:0}

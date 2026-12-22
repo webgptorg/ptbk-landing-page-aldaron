@@ -2,6 +2,7 @@ import {
     ArrowRight, BookOpen, CalendarDays, CircleAlert, ClipboardList, FileCheck2, FileText,
     Globe2, LampDesk, Mail, MailCheck, MessageSquareText, Mic, Monitor, Paperclip, Podcast, ShieldAlert, ListChecks, Users, UserRound, UserRoundCheck,
 } from 'lucide-react';
+import { scenes } from './automationHeadlines';
 import { ExampleCarousel } from './ExampleCarousel';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
@@ -78,11 +79,8 @@ function Result({ example }: { example: Example }) {
 /** Real text stays readable when the miniature documents stack on narrow screens. */
 export function AutomationExamples({ locale }: { locale: SiteLocale }) {
     const copy = automationCopy[locale];
-    // První příklad je pracovní. Otestovat doklady proti zápisu ze schůzky do CRM.
-    // Změnou featuredKind přepneme úvodní ukázku v obou jazycích, bez úpravy rozvržení.
-    const featuredKind: Example['kind'] = 'accounting';
-    const examples = [...copy.examples].sort((a, b) => Number(b.kind === featuredKind) - Number(a.kind === featuredKind));
-    const slides = examples.map(example => {
+    const slides = scenes.map(({ kind }) => {
+        const example = copy.examples.find(item => item.kind === kind)!;
         const [Icon, Source, Output] = icons[example.kind];
         const card = (
             <div className={s.receipt}>

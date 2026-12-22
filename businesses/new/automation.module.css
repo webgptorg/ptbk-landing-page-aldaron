@@ -177,38 +177,45 @@
     background: #204e90;
 }
 
-/* Each preview takes the same grid cell, reserving room for the longest
-   translation. Manual and automatic navigation never push the page down. */
+/* The clipped edges of both neighbours stay visible even across the loop seam.
+   Stretch the row to the tallest example so its controls never move. */
 .examples {
+    --card-width: min(940px, calc(100% - 2 * clamp(22px, 6vw, 42px)));
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 12px;
-    background: #f3f7fd;
-    border-radius: 14px;
-    padding: clamp(18px, 3vw, 32px);
-    padding-bottom: 16px;
+    row-gap: 8px;
+    width: min(100%, 1024px);
+    margin-inline: auto;
 }
 .slides {
-    display: grid;
+    position: relative;
     min-width: 0;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.slides:active { cursor: grabbing; }
+.track {
+    display: flex;
     touch-action: pan-y pinch-zoom;
+    /* Centre the first card before Embla takes over. */
+    transform: translateX(calc((100% - var(--card-width)) / 2));
 }
 .showcase {
+    flex: 0 0 var(--card-width);
+    margin-right: clamp(9px, 1.5vw, 14px);
+    padding: clamp(18px, 3vw, 32px);
+    border-radius: 14px;
+    background: #f3f7fd;
+    border: 1px solid #e6edf7;
     display: grid;
-    grid-area: 1 / 1;
     grid-template-columns: minmax(0, 1fr) clamp(242px, 30vw, 288px);
     align-items: center;
     gap: clamp(18px, 3vw, 42px);
     min-width: 0;
 }
-.showcase[aria-hidden="true"] { visibility: hidden; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-    .showcase[aria-hidden="false"] { animation: previewIn .32s ease-out; }
-}
-@keyframes previewIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: none; }
-}
+.showcase[aria-hidden="true"] { background: #e8eff9; }
 .showcase h2 {
     font-size: clamp(1.55rem, 3vw, 2rem);
     line-height: 1.18;
@@ -242,6 +249,7 @@
     display: flex;
     align-items: center;
     justify-self: end;
+    margin-right: calc((100% - var(--card-width)) / 2);
     align-self: start;
     color: var(--ptbk-blue);
     font-variant-numeric: tabular-nums;
@@ -270,7 +278,7 @@
 .featuredExample[hidden] { display: none; }
 .featuredExample > .trigger { margin: 8px 0 0; }
 .featuredExample .exampleSteps { margin-bottom: 0; }
-.examples > details { min-width: 0; }
+.examples > details { width: var(--card-width); min-width: 0; justify-self: center; }
 .examples > details > summary,
 .disclosure > summary {
     display: flex;
@@ -566,55 +574,113 @@
 }
 
 .projects article {
+    --pad: clamp(14px, 2vw, 22px);
+    --logo-width: 58px;
+    --indent: calc(var(--logo-width) + 16px);
+    position: relative;
     min-width: 0;
-    padding: 20px 22px 10px;
+    padding: var(--pad) var(--pad) calc(var(--pad) - 8px);
+    text-align: left;
     background: var(--ptbk-white);
     border: 1px solid #d7e2f0;
     border-radius: 12px;
 }
-.projects .disclosure > summary { font-weight: 500; }
-.projects .disclosure > p { margin: 0 0 10px; }
-.projectPerson {
-    font-weight: 600;
-    font-size: .95rem;
-    color: var(--automation-muted);
+.projects h3, .projects .disclosure > summary {
+    padding-left: var(--indent);
 }
-
 .projects h3 {
-    font: 600 1.3rem/1.2 var(--font-promptbook-heading), sans-serif;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-height: 26px;
+    font: 600 clamp(1.05rem, 4.65vw, 1.28rem)/1.2 var(--font-promptbook-heading), sans-serif;
     color: var(--ptbk-text);
     letter-spacing: -.025em;
     text-wrap: balance;
 }
-
 .projects h3 a {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    vertical-align: middle;
+    gap: 5px;
 }
-
 .projects h3 a:hover,
 .projects h3 a:focus-visible {
     color: var(--ptbk-blue);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
-
-.projects h3 svg {
-    flex: none;
-    color: #536d90;
+.projects h3 svg { flex: none; color: #647d9b; }
+.join { color: #728299; font-size: .85em; font-weight: 400; }
+.projects .disclosure > summary {
+    margin: 0;
+    width: 100%;
+    justify-content: space-between;
+    font-weight: 500;
+}
+.projects .disclosure > p { margin: 0 0 10px; }
+.projects .disclosure > p:first-of-type {
+    padding-top: 12px;
+    margin-top: 4px;
+    border-top: 1px solid var(--automation-rule);
+}
+.projectPerson {
+    font-weight: 600;
+    font-size: .95rem;
+    color: var(--automation-muted);
 }
 
-/* Use each organisation's own colours and the same frame for all four marks. */
+/* Use PASU's name, not a standalone or recoloured university eagle (SU manual §1.3).
+   The other marks use the original silhouettes, without the app icon backgrounds. */
 .mark {
-    flex: none;
-    width: 38px;
-    height: 38px;
-    object-fit: contain;
-    border-radius: 8px;
-    outline: 1px solid rgb(23 56 108 / 12%);
-    outline-offset: -1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    width: var(--logo-width);
+    height: 62px;
+    font: 700 1.15rem/1 var(--font-promptbook-heading), sans-serif;
+    letter-spacing: -.035em;
+    color: var(--ptbk-blue);
+}
+.mark::before, .mark::after {
+    width: 100%;
+    aspect-ratio: 1;
+    background-color: currentColor;
+}
+.mark[data-brand="lessons"]::before {
+    content: "";
+    mask: url('/brand/chutoo.svg') center / 88% auto no-repeat;
+}
+.mark[data-brand="maintenance"]::before {
+    content: "";
+    mask: url('/pavol/projects/h-edu.svg') center / contain no-repeat;
+}
+.mark[data-brand="maintenance"]::after {
+    content: "";
+    mask: url('/pavol/projects/collboard.svg') center / contain no-repeat;
+}
+/* White bulb from https://theaitre.com/wp-content/uploads/ceehacks-300x300.png */
+.mark[data-brand="operations"]::before {
+    content: "";
+    width: 46px;
+    mask: url('/brand/cee-hacks-mono.png') 50% 20% / 144% auto no-repeat;
+}
+@media (max-width: 480px) {
+    .projects { gap: 12px; }
+    .projects article { --logo-width: 52px; --indent: calc(var(--logo-width) + 12px); }
+    .projects .disclosure > summary { font-size: .95rem; }
+    .projects h3 a { gap: 3px; }
+    .projects h3 svg { width: 14px; }
+}
+@media (max-width: 360px) {
+    .projects article { --pad: 12px; --logo-width: 46px; }
+    .projects h3 { font-size: 1rem; gap: 3px; }
+    .mark { font-size: 1rem; gap: 4px; }
+    .projects .disclosure > summary { font-size: .9rem; }
 }
 
 .team h2 { margin-bottom: 22px; }
@@ -995,8 +1061,6 @@
     .featureGrid dt svg { grid-row: auto; }
     .featureGrid dd { grid-column: auto; max-width: 32rem; margin-inline: auto; }
     .comparisonLinks { justify-content: center; }
-    .projects article { padding: 18px 12px 8px; }
-    .projects h3 a { justify-content: center; }
     .faq > .technicalAction { display: flex; justify-content: center; }
 }
 
@@ -1009,7 +1073,7 @@
 }
 @media (max-width: 360px) {
     .examples { row-gap: 6px; padding-bottom: 8px; }
-    .slideControls { justify-self: center; margin-top: 10px; }
+    .slideControls { justify-self: center; margin: 0; }
     .featuredExample { grid-row: 3; }
     .featuredExample > summary { margin-inline: auto; }
 }

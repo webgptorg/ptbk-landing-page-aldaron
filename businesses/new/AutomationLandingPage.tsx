@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationFooter } from './AutomationFooter';
 import { AutomationExamples } from './AutomationExamples';
+import { ExampleSequence } from './ExampleSequence';
 import { AutomationIllustration } from './AutomationIllustration';
 import { AutomationFeatureIcon } from './AutomationFeatureIcon';
 import { CollaborationTimeline } from './CollaborationTimeline';
@@ -18,10 +19,10 @@ import { promptbookBody, promptbookHeading } from './typography';
 import s from './automation.module.css';
 
 const projectSites = {
-    grants: { url: 'https://pasu.ptbk.io/', logo: '/brand/pasu.png', person: null },
-    lessons: { url: 'https://chutoo.com/', logo: '/brand/chutoo.png', person: 'Martin Kotek' },
-    maintenance: { url: 'https://www.h-edu.cz/', logo: '/brand/h-edu.png', person: 'Jan Šedo' },
-    operations: { url: 'https://www.ceehacks.com/', logo: '/brand/cee-hacks.svg', person: 'Tomáš Studeník' },
+    grants: { url: 'https://pasu.ptbk.io/', person: null },
+    lessons: { url: 'https://chutoo.com/', person: 'Martin Kotek' },
+    maintenance: { url: 'https://www.h-edu.cz/', person: 'Jan Šedo' },
+    operations: { url: 'https://www.ceehacks.com/', person: 'Tomáš Studeník' },
 };
 
 export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
@@ -46,25 +47,27 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                 </header>
 
                 <main id="automation-content" tabIndex={-1}>
-                    <section className={`${s.wrap} ${s.hero}`} aria-labelledby="automation-title">
-                        <AutomationIllustration />
-                        <div>
-                            <RotatingHeadline locale={locale} />
-                            <p className={s.definition}>{copy.heroBody}</p>
-                            <div className={s.heroActions}>
-                                <div className={s.heroConsultation}>
-                                    <DiscoveryCall copy={copy.form}>
-                                        <DiscoveryButton className={s.primary + ' ' + s.heroPrimary} label={copy.heroAction} subtitle={copy.heroActionNote} />
-                                    </DiscoveryCall>
+                    <ExampleSequence>
+                        <section className={`${s.wrap} ${s.hero}`} aria-labelledby="automation-title">
+                            <AutomationIllustration />
+                            <div>
+                                <RotatingHeadline locale={locale} />
+                                <p className={s.definition}>{copy.heroBody}</p>
+                                <div className={s.heroActions}>
+                                    <div className={s.heroConsultation}>
+                                        <DiscoveryCall copy={copy.form}>
+                                            <DiscoveryButton className={s.primary + ' ' + s.heroPrimary} label={copy.heroAction} subtitle={copy.heroActionNote} />
+                                        </DiscoveryCall>
+                                    </div>
+                                    <Link className={s.heroSecondary} href={`/${locale}/licence`} prefetch={false}>
+                                        {copy.licenceAction}
+                                    </Link>
                                 </div>
-                                <Link className={s.heroSecondary} href={`/${locale}/licence`} prefetch={false}>
-                                    {copy.licenceAction}
-                                </Link>
                             </div>
-                        </div>
-                    </section>
+                        </section>
 
-                    <AutomationExamples locale={locale} />
+                        <AutomationExamples locale={locale} />
+                    </ExampleSequence>
 
                     <section className={`${s.wrap} ${s.features}`} id="it" aria-labelledby="features-title">
                         <h2 id="features-title">{copy.it.title}</h2>
@@ -107,15 +110,22 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                             <h2 id="projects-heading">{copy.references.title}</h2>
                             <div className={s.projects}>
                                 {copy.references.projects.map(project => {
-                                    const { url, logo, person } = projectSites[project.kind];
+                                    const { url, person } = projectSites[project.kind];
                                     return (
                                         <article key={project.kind}>
+                                            <span className={s.mark} data-brand={project.kind} aria-hidden="true">
+                                                {project.kind === 'grants' && 'PASU'}
+                                            </span>
                                             <h3>
                                                 <a href={url} target="_blank" rel="noopener noreferrer">
-                                                    <Image className={s.mark} src={logo} alt="" width={38} height={38} unoptimized />
-                                                    {project.title}
-                                                    <ArrowUpRight size={17} aria-hidden="true" />
+                                                    {project.title}<ArrowUpRight size={16} aria-hidden="true" />
                                                 </a>
+                                                {project.kind === 'maintenance' && <>
+                                                    <span className={s.join}>+</span>
+                                                    <a href="https://collboard.com/" target="_blank" rel="noopener noreferrer">
+                                                        Collboard<ArrowUpRight size={16} aria-hidden="true" />
+                                                    </a>
+                                                </>}
                                             </h3>
                                             <details className={s.disclosure}>
                                                 <summary>{project.focus}<ChevronDown size={16} aria-hidden="true" /></summary>

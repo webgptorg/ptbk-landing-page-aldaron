@@ -17,18 +17,6 @@
     font-variant-ligatures: none;
 }
 
-.headline[data-paused] *,
-.headline[data-paused] *::after {
-    animation-play-state: paused !important;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .line[data-fading='true'] {
-        opacity: 0;
-        transition: opacity 180ms linear;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .headline *, .headline *::after { animation: none !important; }
 }

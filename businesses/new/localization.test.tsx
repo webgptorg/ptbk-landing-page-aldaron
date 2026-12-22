@@ -45,39 +45,40 @@ describe('bilingual launch site', () => {
         for (const fold of Array.from(initial.querySelectorAll('details'))) {
             fold.replaceChildren(fold.querySelector('summary')!);
         }
-        expect(initial.textContent).toContain(locale === 'cs' ? '46 dokladů za listopad' : '46 receipts for November');
-        expect(initial.textContent).not.toMatch(/Meta Business Manager|Claude|DNS|Barcamp|Collboard/);
+        expect(initial.textContent).toContain(locale === 'cs' ? 'Příjem zboží do skladu' : 'Receiving stock');
+        expect(initial.textContent).not.toMatch(/Meta Business Manager|Claude|DNS|Barcamp/);
         expect(initial.querySelector('#collaboration h3')).not.toBeNull();
         expect(initial.querySelectorAll('#examples dl')).toHaveLength(0);
         expect(initial.querySelectorAll('#examples > details')).toHaveLength(1);
-        expect(initial.querySelector('[data-example]')?.getAttribute('data-example')).toBe('accounting');
+        expect(initial.querySelector('[data-example]')?.getAttribute('data-example')).toBe('internal');
         expect(initial.querySelectorAll('#examples button[data-move]')).toHaveLength(2);
         expect(initial.querySelector('#examples button[data-playback]')).not.toBeNull();
         expect(initial.querySelector('#automation-title svg')).toBeNull();
         for (const example of Array.from(examples)) {
             const steps = Array.from(example.querySelectorAll('dd'), step => step.textContent?.trim());
-            expect(steps).toHaveLength(example === examples[0] ? 4 : 3);
+            expect(steps).toHaveLength(example.getAttribute('data-detail') === 'accounting' ? 4 : 3);
             expect(steps.every(Boolean)).toBe(true);
             expect(example.querySelector('p')?.textContent?.trim()).toBeTruthy();
         }
-        expect(examples[0].textContent).toContain('Meta Business Manager');
-        expect(examples[0].textContent).toContain(locale === 'cs' ? '46 dokladů' : '46 receipts');
-        expect(examples[0].textContent).not.toContain('POHODA');
-        expect(examples[0].textContent).toContain(locale === 'cs' ? 'o zaúčtování' : 'decides what to post');
-        expect(examples[0].querySelectorAll('dl > div')).toHaveLength(4);
-        const documentIcons = Array.from(examples[0].querySelectorAll('dl > div:not(:last-child) dd svg'), icon => icon.innerHTML);
+        const detail = (kind: string) => page.querySelector(`#examples details[data-detail="${kind}"]`)!;
+        expect(detail('accounting').textContent).toContain('Meta Business Manager');
+        expect(detail('accounting').textContent).toContain(locale === 'cs' ? '46 dokladů' : '46 receipts');
+        expect(detail('accounting').textContent).not.toContain('POHODA');
+        expect(detail('accounting').textContent).toContain(locale === 'cs' ? 'o zaúčtování' : 'decides what to post');
+        expect(detail('accounting').querySelectorAll('dl > div')).toHaveLength(4);
+        const documentIcons = Array.from(detail('accounting').querySelectorAll('dl > div:not(:last-child) dd svg'), icon => icon.innerHTML);
         expect(documentIcons).toHaveLength(2);
         expect(documentIcons[0]).not.toBe(documentIcons[1]);
-        expect(examples[1].textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
+        expect(detail('order').textContent).toContain(locale === 'cs' ? 'Chybí doručovací adresa' : 'Missing delivery address');
         const intro = page.querySelector('main section p')?.textContent;
         expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'AI přímo ve Vašich systémech' : 'AI in the systems you already use');
         expect(intro).toContain(locale === 'cs' ? 'na pozadí' : 'in the background');
         expect(intro).toContain(locale === 'cs' ? 'rozhodnout' : 'a decision');
-        expect(examples[2].textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
-        expect(examples[3].textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
-        expect(examples[4].querySelectorAll('[data-state]')).toHaveLength(3);
+        expect(detail('internal').textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
+        expect(detail('risk').textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
+        expect(detail('triage').querySelectorAll('[data-state]')).toHaveLength(3);
         expect(page.querySelector('[data-example="podcast"] h2')?.textContent).toBe(locale === 'cs' ? 'Příspěvky k podcastu' : 'Posts for your podcast');
-        expect(examples[9].textContent).toContain('LinkedIn');
+        expect(detail('podcast').textContent).toContain('LinkedIn');
         expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();
         expect(page.querySelectorAll('#it dt')).toHaveLength(3);
         expect(page.querySelectorAll('#it dt svg')).toHaveLength(3);
@@ -173,7 +174,7 @@ describe('bilingual launch site', () => {
         ];
         partners.forEach(([organisation, person], i) => {
             const project = projects[i + 1];
-            expect(project.querySelector('h3')?.textContent).toBe(organisation);
+            expect(project.querySelector('h3 a')?.textContent).toBe(organisation);
             expect(project.querySelector('summary')?.textContent).not.toContain(person);
             expect(project.querySelector('details:not([open]) > p + p:last-child')?.textContent).toBe(person);
         });
@@ -183,17 +184,12 @@ describe('bilingual launch site', () => {
         expect(references.textContent).not.toMatch(/prototyp|v plánu|planned|mentor/i);
         expect(references.querySelector('figure, blockquote, a[href*="testimonials"]')).toBeNull();
         expect(references.querySelectorAll('article details:not([open]) > summary')).toHaveLength(4);
-        const sites = [
-            ['https://pasu.ptbk.io/', '/brand/pasu.png'],
-            ['https://chutoo.com/', '/brand/chutoo.png'],
-            ['https://www.h-edu.cz/', '/brand/h-edu.png'],
-            ['https://www.ceehacks.com/', '/brand/cee-hacks.svg'],
-        ];
-        expect(Array.from(projects, project => {
-            const link = project.querySelector('h3 a')!;
+        expect(Array.from(references.querySelectorAll('h3 a'), link => {
             expect(link.getAttribute('rel')).toContain('noopener');
-            return [link.getAttribute('href'), link.querySelector('img')?.getAttribute('src')];
-        })).toEqual(sites);
+            return link.getAttribute('href');
+        })).toEqual(['https://pasu.ptbk.io/', 'https://chutoo.com/', 'https://www.h-edu.cz/', 'https://collboard.com/', 'https://www.ceehacks.com/']);
+        expect(Array.from(references.querySelectorAll('[data-brand]'), mark => mark.getAttribute('data-brand')))
+            .toEqual(['grants', 'lessons', 'maintenance', 'operations']);
     });
     it.each(['cs', 'en'] as const)('shows the focused homepage links, cookie controls and localized legal catalogue in %s', locale => {
         const page = document.createElement('div');
