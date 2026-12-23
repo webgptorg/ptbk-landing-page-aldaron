@@ -160,7 +160,7 @@ export const automationCopy = {
             },
         ],
         it: {
-            title: 'Proč Promptbook?',
+            title: 'Vaše systémy, Váš server, Vaše pravidla',
             points: [
                 ['V systémech, které používáte', 'Výsledky najdete rovnou v e-mailu nebo CRM.'],
                 ['Na Vaší infrastruktuře', 'Promptbook běží na Vašem počítači nebo serveru.'],
@@ -455,7 +455,7 @@ export const automationCopy = {
             },
         ],
         it: {
-            title: 'Why Promptbook?',
+            title: 'Your tools, your server, your rules',
             points: [
                 ['In the tools you use', 'Results go straight to your inbox or CRM.'],
                 ['On your infrastructure', 'Promptbook runs on your computer or server.'],

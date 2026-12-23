@@ -128,7 +128,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                                                 </>}
                                             </h3>
                                             <details className={s.disclosure}>
-                                                <summary>{project.focus}<ChevronDown size={16} aria-hidden="true" /></summary>
+                                                <summary>{project.focus}<ChevronDown size={18} aria-hidden="true" /></summary>
                                                 <p>{project.body}</p>
                                                 {person && <p className={s.projectPerson}>{person}</p>}
                                             </details>
@@ -167,12 +167,12 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         <h2 id="faq-title">{copy.faq.title}</h2>
                         {copy.faq.questions.map(([question, answer]) => (
                             <details className={s.example} key={question}>
-                                <summary>{question}<ChevronDown size={20} aria-hidden="true" /></summary>
+                                <summary>{question}<ChevronDown size={18} aria-hidden="true" /></summary>
                                 <p className={s.faqAnswer}>{answer}</p>
                             </details>
                         ))}
                         <details className={s.example} id="vs">
-                            <summary>{copy.faq.comparisonQuestion}<ChevronDown size={20} aria-hidden="true" /></summary>
+                            <summary>{copy.faq.comparisonQuestion}<ChevronDown size={18} aria-hidden="true" /></summary>
                             <div className={s.detailContent}>
                                 <p>{copy.faq.comparisonAnswer}</p>
                                 <Link href={`/${locale}/srovnani`} prefetch={false}>{copy.faq.comparisonLink}<ArrowRight size={16} aria-hidden="true" /></Link>
