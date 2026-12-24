@@ -958,7 +958,7 @@
 /* Three custom illustrations and three short, distinct ownership benefits. */
 .features .featureGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .featureGrid > div { min-width: 0; }
-.featureGrid dt { display: grid; gap: 8px; align-content: start; font-size: 1.16rem; }
+.featureGrid dt { display: grid; gap: 8px; align-content: start; font: 600 1.18rem/1.26 var(--font-promptbook-heading), sans-serif; }
 .featureGrid dt svg { width: 82px; height: 67px; }
 .featureGrid dd { margin: 8px 0 0; }
 .features .comparisonLinks { margin-top: 20px; }
@@ -972,10 +972,9 @@
 .control {
     border-top: 1px solid var(--automation-rule);
     padding-block: clamp(32px, 4vw, 44px);
-    text-align: center;
 }
-.control h2 { font-size: clamp(1.55rem, 3vw, 2rem); max-width: 35rem; margin: auto; line-height: 1.22; }
-.control summary { margin: 12px auto 0; }
+.control h2 { font-size: clamp(1.55rem, 3vw, 2rem); max-width: 35rem; line-height: 1.22; }
+.control summary { margin: 12px 0 0; }
 .control .detailContent { text-align: left; }
 .control .detailContent dl { margin-top: 20px; }
 .control dt { font-size: 1.14rem; }
@@ -1060,7 +1059,8 @@
 
 /* Center mobile marketing content without centering form labels or long FAQ answers. */
 @media (max-width: 730px), (max-width: 1100px) and (orientation: portrait) {
-    .hero, .features, .references, .team, .page .contact > div { text-align: center; }
+    .hero, .features, .control, .references, .team, .page .contact > div { text-align: center; }
+    .control h2 { margin-inline: auto; }
     .hero .definition, .page .contact > div > p { margin-inline: auto; }
     .heroActions { justify-content: center; align-items: center; }
     .heroConsultation { width: min(100%, 290px); }

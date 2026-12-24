@@ -1,6 +1,6 @@
 .footer {
-    padding-block: clamp(36px, 5vw, 58px) 32px;
-    color: #435670;
+    padding-block: clamp(36px, 5vw, 56px) 32px;
+    color: #394e6d;
     font-size: .96rem;
     line-height: 1.4;
 }
@@ -19,7 +19,7 @@
 
 .footer a,
 .columns strong {
-    min-height: 34px;
+    min-height: 36px;
     display: inline-flex;
     align-items: center;
     max-width: 100%;
@@ -36,9 +36,9 @@
 .columns .brand,
 .columns .columnHeading,
 .columns strong {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     padding: 0;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--ptbk-text);
     font-size: 1.06rem;
 }
@@ -49,9 +49,9 @@
 }
 
 .operator {
-    margin-block: 30px 20px;
+    margin-block: 32px 20px;
     border-top: 1px solid var(--automation-rule);
-    padding-top: 22px;
+    padding-top: 24px;
     font-size: .91rem;
     line-height: 1.55;
 }
@@ -61,7 +61,7 @@
     align-items: center;
     flex-wrap: wrap;
     margin-top: 8px;
-    gap: 4px 22px;
+    gap: 4px 24px;
 }
 
 .operator a {
@@ -84,7 +84,7 @@
     .columns .columnHeading,
     .columns strong {
         min-height: 44px;
-        margin-bottom: 3px;
+        margin-bottom: 4px;
     }
 }
 
