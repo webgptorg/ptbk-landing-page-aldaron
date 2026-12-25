@@ -4,14 +4,14 @@ import type { NextRequest, NextResponse } from 'next/server';
 import { readContactSubmissionEvidence, createContactNoticeFields } from '@/lib/contacts/contactSubmissionPolicy';
 import { runDatabaseTransaction, type DatabaseTransaction } from '@/lib/database/runDatabaseTransaction';
 import { generateShortcode } from '@/lib/shortener/generateShortcode';
-import { FROM_PROJECT_SOURCE, projectPath, type ProjectLanguage, type ProjectPlan, type ProjectResult } from './model';
+import { FROM_PROJECT_SOURCE, projectPath, type ProjectLanguage, type ProjectPlan, type ProjectResult, type ProjectPreview } from './model';
 
 export class ProjectError extends Error {
     constructor(message: string, public readonly status = 400) { super(message); }
 }
 export type ProjectRow = {
     id:string; contact_id:number; owner_hash:string; language:ProjectLanguage; input:string;
-    stage:ProjectResult['stage']; attempts:number; lease_until:Date|null; project_url:string|null;
+    stage:ProjectResult['stage']; scan_preview?:ProjectPreview|null; attempts:number; lease_until:Date|null; project_url:string|null;
     suggested_email:string|null; suggested_phone:string|null; public_plan:ProjectPlan|null; context:string|null;
     shortcode:string|null; pending_email:string|null; email_verified_at:Date|null; verified_email:string|null;
     email_send_count:number; last_email_sent_at:Date|null; access_hash:string|null;
@@ -49,7 +49,7 @@ async function syncContact(tx:DatabaseTransaction,row:ProjectRow) {
         suggestedEmail:row.suggested_email, suggestedPhone:row.suggested_phone,
         requestedEmail:row.pending_email, emailVerified:!!row.email_verified_at,
         emailVerifiedAt:row.email_verified_at, verifiedEmail:row.verified_email,
-        plan:row.public_plan, shareUrl:row.shortcode ? 'https://ptbk.io/'+row.shortcode : null,
+        plan:row.public_plan?{...row.public_plan,logo:undefined}:null, shareUrl:row.shortcode ? 'https://ptbk.io/'+row.shortcode : null,
     };
     await tx.query(`UPDATE public."Contact" SET "userNote"=$1,email=$2,phone=$3 WHERE id=$4`,[
         JSON.stringify(note), row.verified_email ?? row.pending_email ?? row.suggested_email, row.suggested_phone, row.contact_id,
@@ -89,17 +89,17 @@ export async function claimProjectGeneration(id:string,key:string,ip:string) {
         if (row.attempts>=2) throw new ProjectError('rate_limit',429);
         await takeBudget(tx,'generate:'+ip,5);
         await takeBudget(tx,'generate:global',100);
-        const updated=await tx.query<ProjectRow>(`UPDATE public.from_project_leads SET stage='generating', attempts=attempts+1,
+        const updated=await tx.query<ProjectRow>(`UPDATE public.from_project_leads SET stage='generating', scan_preview=NULL, attempts=attempts+1,
             lease_until=now()+interval '100 seconds',updated_at=now() WHERE id=$1 RETURNING *`,[id]);
         await syncContact(tx,updated.rows[0]);
         return {row:updated.rows[0],claimed:true};
     });
 }
-export async function recordProjectEvidence(id:string,attempt:number,url:string|null,email:string|null,phone:string|null) {
+export async function recordProjectEvidence(id:string,attempt:number,url:string|null,email:string|null,phone:string|null,preview:ProjectPreview|null=null) {
     await runDatabaseTransaction('save project evidence',async tx => {
         const result=await tx.query<ProjectRow>(`UPDATE public.from_project_leads
-            SET project_url=$3,suggested_email=$4,suggested_phone=$5,updated_at=now()
-            WHERE id=$1 AND attempts=$2 AND stage='generating' RETURNING *`,[id,attempt,url,email,phone]);
+            SET project_url=$3,suggested_email=$4,suggested_phone=$5,scan_preview=$6,updated_at=now()
+            WHERE id=$1 AND attempts=$2 AND stage='generating' RETURNING *`,[id,attempt,url,email,phone,preview?JSON.stringify(preview):null]);
         if (result.rows[0]) await syncContact(tx,result.rows[0]);
     });
 }
@@ -137,7 +137,7 @@ export function presentProject(row:ProjectRow,key:string|null,request:NextReques
     const owner=ownerMatches(row,key);
     const unlocked=!!row.email_verified_at && (owner || accessMatches(row,request));
     return {id:row.id,stage:row.stage,plan:row.public_plan,shareUrl:row.shortcode?'https://ptbk.io/'+row.shortcode:null,owner,unlocked,
-        ...(owner?{suggestedEmail:row.suggested_email,pendingEmail:row.pending_email}:{}),
+        ...(owner?{suggestedEmail:row.suggested_email,pendingEmail:row.pending_email,preview:row.scan_preview??null}:{}),
         ...(unlocked?{context:row.context}:{}),
     };
 }

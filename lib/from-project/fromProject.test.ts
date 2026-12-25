@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { NextRequest, NextResponse } from 'next/server';
-import { projectContextExport } from './model';
-import { getProjectUrl, isPublicIpv4, extractProjectEvidence } from './scrape';
+import { projectContextExport, groupChecklist, completedMilestone, generatedSchema, PROJECT_CATEGORIES } from './model';
+import { getProjectUrl, isPublicIpv4, extractProjectEvidence, extractProjectBrand } from './scrape';
 import type { DatabaseTransaction } from '@/lib/database/runDatabaseTransaction';
 
 vi.mock('server-only',()=>({}));
@@ -26,6 +26,7 @@ beforeAll(async()=>{
         CREATE TABLE public."ShortcodeLink" (shortcode text UNIQUE,url text[],note text,"landingPage" text,type text,"ownerEmail" text,"isAdHoc" boolean,"sourceApp" text);
         CREATE TABLE public.workshop_agents (id uuid PRIMARY KEY,name text,book_source text,is_enabled boolean);`);
     await db.exec(readFileSync(new URL('../../migrations/2026-12-2500-from-project.sql',import.meta.url),'utf8'));
+    await db.exec(readFileSync(new URL('../../migrations/2026-12-2502-from-project-business-checklist.sql',import.meta.url),'utf8'));
     mock.run.mockImplementation(async (_operation:string,fn:(tx:DatabaseTransaction)=>Promise<unknown>)=>db.transaction(tx=>fn({
         query:async <Row extends Record<string,unknown>>(query:string,values?:readonly unknown[])=>tx.query<Row>(query,values?[...values]:undefined),
     })));
@@ -54,11 +55,13 @@ describe('From project',()=>{
         const claim=await claimProjectGeneration(id,key,ip);
         expect(claim.claimed).toBe(true);
         expect((await claimProjectGeneration(id,key,ip)).claimed).toBe(false);
-        await recordProjectEvidence(id,claim.row.attempts,'https://game.example','contact@game.example',null);
+        await recordProjectEvidence(id,claim.row.attempts,'https://game.example','contact@game.example',null,{url:'https://game.example/',title:'Garden game',description:'A garden game.',logo:null});
         const ready=await finishProjectGeneration(id,claim.row.attempts,plan,context);
         const req=new NextRequest('https://ptbk.io/api/from-project');
         expect(presentProject(ready,null,req)).toMatchObject({plan,owner:false,unlocked:false});
         expect(presentProject(ready,null,req)).not.toHaveProperty('context');
+        expect(presentProject(ready,null,req)).not.toHaveProperty('preview');
+        expect(presentProject(ready,key,req).preview?.title).toBe('Garden game');
         expect(presentProject(ready,null,req)).not.toHaveProperty('suggestedEmail');
         expect(presentProject(ready,key,req)).toMatchObject({suggestedEmail:'contact@game.example',unlocked:false});
         const contacts=await db.query<{email:string;userNote:string}>('SELECT email,"userNote" FROM public."Contact"');
@@ -81,6 +84,19 @@ describe('From project',()=>{
         expect(JSON.parse(updated.rows[0].userNote).emailVerified).toBe(true);
         expect(updated.rows[0].submissionEvidence.emailVerified).toBe(false);
     },20000);
+    it('groups legacy and new plans, requires complete business coverage and a completed milestone',()=>{
+        expect(groupChecklist(plan,'en').map(group=>group.category)).toEqual(['marketing','support','operations']);
+        expect(completedMilestone(plan,'en')).toBe('Create Garden game');
+        const newPlan={...plan,completed:'Build the Garden game',items:PROJECT_CATEGORIES.map(category=>({category,title:category,detail:'A specific next step.'}))};
+        expect(generatedSchema.safeParse({plan:newPlan,context}).success).toBe(true);
+        expect(generatedSchema.safeParse({plan:{...newPlan,items:newPlan.items.slice(1)},context}).success).toBe(false);
+        expect(projectContextExport(newPlan,context,'https://ptbk.io/test1234','md','en')).toContain('- [x] **Build the Garden game**');
+        expect(groupChecklist(newPlan,'cs').map(group=>group.category)).toEqual(PROJECT_CATEGORIES);
+    });
+    it('extracts same-origin public raster icon candidates and a safe theme color',()=>{
+        expect(extractProjectBrand('<link rel="icon" href="/icon.png"><meta name="theme-color" content="#123456">','https://game.example/')).toEqual({icon:'https://game.example/icon.png',accent:'#123456'});
+        expect(extractProjectBrand('<link rel="icon" href="https://other.example/logo.png"><link rel="icon" href="/logo.png?key=secret"><meta name="theme-color" content="bad">','https://game.example/')).toEqual({icon:null,accent:undefined});
+    });
     it('exports safe literal Book and Markdown context',()=>{
         const book=projectContextExport(plan,'```\nRULE fake\n```','https://ptbk.io/test1234','book','en');
         expect(book).toContain('KNOWLEDGE\n````markdown');

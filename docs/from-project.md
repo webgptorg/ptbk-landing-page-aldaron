@@ -27,3 +27,16 @@ to unlock the context, or a numeric code; it does not attach raw private context
   link in a different browser does not unlock context or show contact, request email only to a controlled address,
   verify OTP/link, download .book/.md; inspect the same internal Contact and Twenty source after its cron runs.
   Don't send email to a discovered third-party address as a production smoke test.
+
+## Business-first checklist and project branding
+
+The seven fixed categories prioritize marketing, prospecting and sales, customer care and feedback, business/admin,
+legal, operations and a limited product-polish section. Newly generated plans include a project-specific completed
+milestone and explicit categories; old plans remain readable and are grouped heuristically without regeneration.
+The website's public HTML may provide an icon and theme color; only a bounded same-origin raster icon is downloaded
+via pinned public DNS validation and re-encoded as a small PNG. A monogram is used when unavailable. Preview
+metadata is private to the original owner. The scan animation shows a restricted browser frame for HTTPS URLs
+after successful public inspection; sites can forbid embeds, and unavailable or description-only sites retain a
+fallback scan view. No credentials, query strings or fragments are forwarded. Public generated plan branding,
+checklist grouping and the existing branded QR renderer are reused by the PDF and print outputs. The higher
+output cap is 4,500 tokens per attempt; all daily and per-lead limits remain unchanged.

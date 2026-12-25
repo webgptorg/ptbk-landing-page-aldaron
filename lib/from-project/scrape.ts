@@ -28,7 +28,7 @@ export function isPublicIpv4(address: string): boolean {
         (a === 198 && (b === 18 || b === 19 || b === 51)) || (a === 203 && b === 0));
 }
 /** Pin the checked IPv4 address to the actual connection. Follow only checked public redirects. */
-async function fetchPage(url: string, deadline: number, redirects = 0): Promise<{html:string; url:string}> {
+async function fetchResource(url: string, deadline: number, kind:'page'|'icon'='page', redirects = 0): Promise<{bytes:Buffer; url:string}> {
     const parsed = new URL(url);
     const remaining = deadline - Date.now();
     if (remaining <= 0 || redirects > 3 || !getProjectUrl(url)) throw new Error('Public page unavailable');
@@ -38,17 +38,17 @@ async function fetchPage(url: string, deadline: number, redirects = 0): Promise<
     })]).finally(() => clearTimeout(timer));
     if (!addresses.length || addresses.some(address => !isPublicIpv4(address))) throw new Error('Non-public destination');
     const address = addresses[0];
-    const response = await new Promise<{html?:string;redirect?:string}>((resolve,reject) => {
+    const response = await new Promise<{bytes?:Buffer;redirect?:string}>((resolve,reject) => {
         const requester = parsed.protocol === 'https:' ? httpsRequest : httpRequest;
         const req = requester(parsed, {
             method:'GET', family:4, agent:false,
             lookup: (_hostname, _options, callback) => callback(null, address, 4),
-            headers: { Accept:'text/html,application/xhtml+xml,text/plain', 'User-Agent':'Promptbook Project Planner/1.0' },
+            headers: { Accept:kind==='page'?'text/html,application/xhtml+xml,text/plain':'image/png,image/jpeg,image/webp', 'User-Agent':'Promptbook Project Planner/1.0' },
         }, res => {
             if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
                 res.destroy(); resolve({redirect:res.headers.location}); return;
             }
-            if (res.statusCode !== 200 || !/text\/html|application\/xhtml\+xml|text\/plain/i.test(res.headers['content-type'] ?? '')) {
+            if (res.statusCode !== 200 || !(kind==='page'?/text\/html|application\/xhtml\+xml|text\/plain/i:/^image\/(?:png|jpeg|webp)(?:;|$)/i).test(res.headers['content-type'] ?? '')) {
                 res.destroy(); reject(new Error('Unsupported or inaccessible page')); return;
             }
             const chunks:Buffer[] = []; let bytes = 0;
@@ -57,7 +57,7 @@ async function fetchPage(url: string, deadline: number, redirects = 0): Promise<
                 if (bytes > MAX_BYTES) { res.destroy(); reject(new Error('Page too large')); }
                 else chunks.push(chunk);
             });
-            res.on('end', () => resolve({html:Buffer.concat(chunks).toString('utf8')}));
+            res.on('end', () => resolve({bytes:Buffer.concat(chunks)}));
             res.on('error', reject);
         });
         const timeout = setTimeout(() => req.destroy(new Error('Page timed out')), Math.max(1,deadline-Date.now()));
@@ -66,9 +66,9 @@ async function fetchPage(url: string, deadline: number, redirects = 0): Promise<
     if (response.redirect) {
         const target = getProjectUrl(new URL(response.redirect,url).href);
         if (!target) throw new Error('Disallowed redirect');
-        return fetchPage(target,deadline,redirects+1);
+        return fetchResource(target,deadline,kind,redirects+1);
     }
-    return { html:response.html ?? '',url };
+    return { bytes:response.bytes ?? Buffer.alloc(0),url };
 }
 const decode = (text:string) => text.replace(/&amp;/gi,'&').replace(/&nbsp;/gi,' ').replace(/&#64;|&#x40;/gi,'@').replace(/&quot;/gi,'"').replace(/&#39;/gi,"'");
 export function extractProjectEvidence(html:string, url:string) {
@@ -80,12 +80,50 @@ export function extractProjectEvidence(html:string, url:string) {
     const suggestedPhone = html.match(/href\s*=\s*["']tel:([+\d ().-]{7,30})["']/i)?.[1] ?? null;
     return { title:preview.title, description:preview.description, text:visible.slice(0,12000), suggestedEmail, suggestedPhone };
 }
+/** Only public, bounded raster icons. Never render remote SVG or pass its URL to shared viewers. */
+export function extractProjectBrand(html:string,url:string) {
+    const tags=html.match(/<link\b[^>]*>/gi)??[];
+    const attr=(tag:string,name:string)=>tag.match(new RegExp('(?:^|\\s)'+name+'\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))','i'))?.slice(1).find(Boolean);
+    let icon:string|null=null;
+    for(const tag of tags){
+        if(!/\b(?:icon|apple-touch-icon)\b/i.test(attr(tag,'rel')??''))continue;
+        const href=attr(tag,'href');
+        if(!href)continue;
+        try{
+            const candidate=new URL(decode(href),url);
+            // Do not share path or query-bearing private asset references; resolve only same-origin icons.
+            if(candidate.origin===new URL(url).origin&&!candidate.search&&!candidate.hash){
+                icon=getProjectUrl(candidate.href);if(icon)break;
+            }
+        }catch{}
+    }
+    const theme=(html.match(/<meta\b[^>]*>/gi)??[]).find(tag=>attr(tag,'name')?.toLowerCase()==='theme-color');
+    const accent=theme?attr(theme,'content'):undefined;
+    return {icon,accent:accent&&/^#[a-f0-9]{6}$/i.test(accent)?accent:undefined};
+}
+async function loadProjectLogo(icon:string|null) {
+    if(!icon)return null;
+    try{
+        const {bytes}=await fetchResource(icon,Date.now()+2500,'icon');
+        const {default:sharp}=await import('sharp');
+        const image=sharp(bytes,{limitInputPixels:1_000_000,failOn:'error'});
+        const metadata=await image.metadata();
+        if(!['png','jpeg','webp'].includes(metadata.format??''))return null;
+        const png=await image.resize(64,64,{fit:'contain',background:{r:255,g:255,b:255,alpha:0}}).png().toBuffer();
+        const logo='data:image/png;base64,'+png.toString('base64');
+        return logo.length<=32000?logo:null;
+    }catch{return null;}
+}
 export async function inspectProject(input:string) {
     const url = getProjectUrl(input);
     if (!url) return { url:null, evidence:null, status:'description-only' };
     try {
-        const page = await fetchPage(url,Date.now()+7000);
-        return {url:page.url,evidence:extractProjectEvidence(page.html,page.url),status:'public-page'};
+        const page = await fetchResource(url,Date.now()+6500);
+        const html=page.bytes.toString('utf8');
+        const evidence=extractProjectEvidence(html,page.url);
+        const brand=extractProjectBrand(html,page.url);
+        const logo=await loadProjectLogo(brand.icon);
+        return {url:page.url,evidence,status:'public-page',logo,accent:brand.accent};
     } catch {
         return {url,evidence:null,status:'unavailable'};
     }
