@@ -160,6 +160,7 @@ describe('Twenty contact sources', () => {
                     "placeName" text, url text, "appName" text, referrer text, "userNote" text,
                     "isWaitlisted" boolean, "submissionEvidence" jsonb
                 );
+                CREATE TABLE public.from_project_leads (id uuid, contact_id integer, verified_email text, email_verified_at timestamptz, updated_at timestamptz);
                 CREATE TABLE workshops (id text, title text, slug text, room_kind text);
                 CREATE TABLE workshop_participants (id text, workshop_id text, connected_at timestamptz, email text, fullname text);
                 CREATE TABLE workshop_feedback (
@@ -295,6 +296,22 @@ describe('Twenty contact sources', () => {
             const clearedConsumerRows = await loadTwentyContactSyncRows(transaction, FROM, 10);
             expect(clearedConsumerRows).toHaveLength(1);
             expect(clearedConsumerRows[0].details.message).toBe('Poznámka k nákupu');
+            await recordTwentyContactSyncResult(transaction,clearedConsumerRows[0],null);
+            const projectId='c49c38fa-0de4-425c-ac4e-520238f0c991';
+            await database.exec(`INSERT INTO public."Contact" (id,"createdAt","placeName",email,"userNote")
+                VALUES (100,'2026-11-09T12:30:00Z','from-project','owner@game.invalid','{"input":"game","stage":"draft","emailVerified":true}');
+                INSERT INTO public.from_project_leads (id,contact_id,updated_at) VALUES ('${projectId}',100,now());`);
+            const draft=(await loadTwentyContactSyncRows(transaction,FROM,10))[0];
+            expect(draft.external_id).toBe('web:contact:100');
+            expect(mapTwentyContactSource(draft)).toMatchObject({email:null,details:{identityReview:'unverified_project_contact',emailVerified:false}});
+            await recordTwentyContactSyncResult(transaction,draft,null);
+            await database.exec(`UPDATE public."Contact" SET "userNote"='{"input":"game","stage":"ready","plan":{"title":"Garden game"}}' WHERE id=100;
+                UPDATE public.from_project_leads SET verified_email='owner@game.invalid',email_verified_at=now(),updated_at=now() WHERE id='${projectId}';`);
+            const verified=(await loadTwentyContactSyncRows(transaction,FROM,10))[0];
+            expect(verified.external_id).toBe(draft.external_id);
+            expect(verified.source_version).not.toBe(draft.source_version);
+            expect(mapTwentyContactSource(verified)).toMatchObject({name:'Garden game',email:'owner@game.invalid',details:{emailVerified:true}});
+
         } finally {
             await database.close();
         }

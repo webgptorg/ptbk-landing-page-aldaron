@@ -2,9 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 const mocks = vi.hoisted(() => ({
     verify: vi.fn(), account: vi.fn(), memberCookie: vi.fn(), communityCookie: vi.fn(),
-    avatarVerify: vi.fn(), avatarSession: vi.fn(), rate: vi.fn(),
+    avatarVerify: vi.fn(), avatarSession: vi.fn(), rate: vi.fn(), project:vi.fn(), projectVerify:vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
+vi.mock('@/lib/from-project/database',()=>({readProject:mocks.project,verifyProjectEmail:mocks.projectVerify}));
 vi.mock('@/lib/promptbook-licensing/accounts', () => ({ ensureLicenseAccount: mocks.account }));
 vi.mock('@/lib/promptbook-billing/memberAccess', () => ({
     getMemberEmailAuth: () => ({ verifyOtp: mocks.verify }), writeMemberEmailCookie: mocks.memberCookie,
@@ -72,6 +73,19 @@ describe('clickable email sign-in', () => {
         expect(response.status).toBe(200);
         expect(mocks.communityCookie).toHaveBeenCalledWith(expect.anything(), 'person@example.com');
         expect(mocks.memberCookie).not.toHaveBeenCalled();
+    });
+    it('unlocks only the project whose pending mailbox matches the verified email', async () => {
+        const id='c49c38fa-0de4-425c-ac4e-520238f0c991';
+        const next='/en/from-project?id='+id;
+        mocks.project.mockResolvedValue({id,stage:'ready',pending_email:'wrong@example.com'});
+        expect((await POST(request('from-project',{next}))).status).toBe(403);
+        expect(mocks.projectVerify).not.toHaveBeenCalled();
+        mocks.project.mockResolvedValue({id,stage:'ready',pending_email:'person@example.com'});
+        const response=await POST(request('from-project',{next}));
+        expect(response.status).toBe(200);
+        expect(mocks.projectVerify).toHaveBeenCalledWith(id,'person@example.com',expect.anything());
+        expect(mocks.account).not.toHaveBeenCalled();
+        expect(mocks.communityCookie).not.toHaveBeenCalled();
     });
     it.each([
         { data: { user: null }, error: null },

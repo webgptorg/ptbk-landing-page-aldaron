@@ -1213,3 +1213,19 @@ capacity and Contact outbox behavior. Do not backfill historical receipts or fab
 This bypass does not test a real card charge or introduce automatic one-time invoicing. Recurring positive
 below-minimum prices remain refused; permanent zero subscriptions skip cards and temporary ones collect a renewal
 card. Schema updates are additive and older RPC signatures remain available. See docs/discount-price-rules.md.
+
+### Progressive public lead intake — 25 December 2026
+
+New multi-step lead forms should keep a single idempotent internal Contact source and progressively commit the
+information actually supplied (including abandoned, partial submissions) instead of waiting for a final conversion.
+Tell the visitor about progressive intake before saving; do not capture unrelated keystrokes or secrets, infer newsletter
+consent or treat discovered addresses as verified. Keep draft and verification evidence separate from immutable
+submission evidence. Re-project the committed record into Twenty using a revision/source version; preserve manually
+chosen CRM relationships, and link an identity only with appropriate evidence. Apply bounded intake/generation budgets.
+
+`/cs/from-project` and `/en/from-project` are standalone, unlisted lead magnets for AI/vibe-coded projects, not a new
+homepage offer. One adaptive input accepts a URL or description; a managed Book makes a short, shareable checklist
+and separate detailed context. Public QR/short links, print/PDF show the checklist only. The existing email OTP/link
+delivery unlocks Book/Markdown downloads for a verified mailbox; the original creator capability is separate from
+the public URL. No project is started, no orders or prospecting are performed, and neither navigation nor pricing
+is changed. See `docs/from-project.md`.

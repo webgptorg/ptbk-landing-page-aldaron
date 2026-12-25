@@ -56,6 +56,7 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set('x-promptbook-private-billing', '0');
     requestHeaders.set('x-promptbook-private-avatar', '0');
     requestHeaders.set('x-promptbook-private-secrets', '0');
+    requestHeaders.set('x-promptbook-private-from-project','0');
     requestHeaders.delete(PAVOL_QUIZ_HEADER);
     const publicDomainRoute = getPublicDomainRouteByHostname(requestHostname);
     requestHeaders.set(PUBLIC_SITE_FAVICON_PATH_HEADER, getBrandedFaviconPath(publicDomainRoute, request.nextUrl.pathname) ?? '');
@@ -215,6 +216,15 @@ export async function middleware(request: NextRequest) {
     }
 
     const { pathname } = request.nextUrl;
+    if (/^\/(cs|en)\/from-project\/?$/.test(pathname)) {
+        requestHeaders.set('x-promptbook-page-language', pathname.startsWith('/cs') ? 'cs' : 'en');
+        requestHeaders.set('x-promptbook-private-from-project','1');
+        const response=NextResponse.next({request:{headers:requestHeaders}});
+        response.headers.set('Cache-Control','private, no-store');
+        response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
+        response.headers.set('Referrer-Policy','no-referrer');
+        return response;
+    }
     // Shared preview links now land on the same language's homepage, retaining the query.
     if (pathname === '/cs/automatizace' || pathname === '/en/automation') {
         const url = request.nextUrl.clone();

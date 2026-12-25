@@ -1,3 +1,5 @@
+import { readProject, verifyProjectEmail } from '@/lib/from-project/database';
+import { projectIdSchema } from '@/lib/from-project/model';
 import { randomBytes } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -20,7 +22,7 @@ const PRIVATE_HEADERS = {
     'X-Content-Type-Options': 'nosniff',
 };
 const schema = z.object({
-    flow: z.enum(['billing', 'avatar', 'community']),
+    flow: z.enum(['billing', 'avatar', 'community', 'from-project']),
     next: z.string().max(4096),
     tokenHash: z.string().regex(/^[a-zA-Z0-9_-]{20,256}$/),
 }).strict();
@@ -56,6 +58,21 @@ export async function POST(request: NextRequest) {
             const email = await verifyAvatarEmail({ tokenHash });
             const response = reply({ isVerified: true, returnTo });
             await createAvatarSession(request, response, email);
+            return response;
+        }
+        if (flow === 'from-project') {
+            const target = new URL(returnTo, origin);
+            const id = projectIdSchema.safeParse(target.searchParams.get('id'));
+            if (!/^\/(cs|en)\/from-project$/.test(target.pathname) || !id.success) return reply({ error: 'Odkaz je neplatný.' }, 400);
+            const row = await readProject(id.data);
+            if (!row?.pending_email || row.stage !== 'ready') return reply({ error: 'Odkaz je neplatný.' }, 400);
+            const auth = createCommunityEmailVerificationClient()?.auth;
+            if (!auth) return reply({ error: 'Ověření není dostupné.' }, 503);
+            const { data, error } = await auth.verifyOtp({ token_hash: tokenHash, type: 'email' });
+            const email = data.user?.email?.trim().toLowerCase();
+            if (error || !email || email !== row.pending_email || !data.user?.email_confirmed_at) return reply({ error: 'Odkaz je neplatný.' }, 403);
+            const response = reply({ isVerified: true, returnTo });
+            await verifyProjectEmail(row.id, email, response);
             return response;
         }
         if (flow === 'community' && (!isCommunityEmailVerificationEnabled() || !process.env.SUPABASE_SERVICE_ROLE_KEY)) {

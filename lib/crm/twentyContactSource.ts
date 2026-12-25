@@ -57,7 +57,15 @@ function mapContactDetails(row: TwentyContactSyncRow, sourceName: string): Recor
     if (referrerUrl !== null) details.referrer = referrerUrl;
     if (typeof userNote !== 'string') return details;
 
-    if (sourceName === COMMUNITY_MEMBERSHIP_REGISTRATION_PLACE_NAME) {
+    if (sourceName === 'from-project') {
+        // This is a private, server-authored progress envelope, not consent or a claim that a scraped address is owned.
+        try {
+            const progress = JSON.parse(userNote) as Record<string, unknown>;
+            details.projectProgress = progress;
+            details.emailVerified = details.projectEmailVerified === true;
+            details.message = typeof progress.input === 'string' ? progress.input : '';
+        } catch { details.message = userNote; details.emailVerified = false; }
+    } else if (sourceName === COMMUNITY_MEMBERSHIP_REGISTRATION_PLACE_NAME) {
         const registration = readWorkshopRegistrationNotePayload(userNote);
         details.planId = registration?.planId;
         details.billingPeriod = registration?.billingPeriod;
@@ -99,12 +107,17 @@ export function mapTwentyContactSource(row: TwentyContactSyncRow): TwentyContact
 
     const sourceName = row.source_name?.trim() || (row.kind === 'contact' ? 'Unspecified form' : row.kind);
     const sourceType = getSourceType(row, sourceName);
-    const name = row.kind === 'promptbook-order'
+    const baseName = row.kind === 'promptbook-order'
         ? row.details.planId === 'business' ? 'Promptbook Business' : 'Promptbook Start'
         : sourceName;
-    const identityReview = !isEmailAddressValid(email) ? 'missing_or_invalid_email'
-        : SHARED_EMAIL_LOCAL_PARTS.has(localPart.split('+')[0]) ? 'shared_email' : undefined;
     const details = row.kind === 'contact' ? mapContactDetails(row, sourceName) : row.details;
+    const progress = sourceName === 'from-project' && details.projectProgress && typeof details.projectProgress === 'object'
+        ? details.projectProgress as {plan?: {title?: unknown}; projectUrl?: unknown} : null;
+    const projectLabel = progress?.plan?.title ?? progress?.projectUrl;
+    const name = typeof projectLabel === 'string' && projectLabel.trim() ? projectLabel.slice(0,150) : baseName;
+    const identityReview = sourceName === 'from-project' && (details.projectEmailVerified !== true || details.projectVerifiedEmail !== email) ? 'unverified_project_contact'
+        : !isEmailAddressValid(email) ? 'missing_or_invalid_email'
+        : SHARED_EMAIL_LOCAL_PARTS.has(localPart.split('+')[0]) ? 'shared_email' : undefined;
     const sourceUrl = parseWebUrl(row.source_url);
     return {
         externalId: row.external_id,

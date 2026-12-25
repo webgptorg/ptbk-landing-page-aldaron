@@ -27,14 +27,20 @@ export async function acquireTwentyContactSyncLock(transaction: DatabaseTransact
 // Re-read the committed source rows every run. A high-water mark could permanently miss a delayed transaction.
 const CONTACT_SYNC_CANDIDATES_SQL = `
     WITH sources AS (
-        SELECT 'web:contact:' || id AS external_id, '1' AS source_version, "createdAt"::timestamptz AS occurred_at,
-               'contact' AS kind, email, fullname, phone, "placeName" AS source_name, url AS source_url,
+        SELECT 'web:contact:' || c.id AS external_id,
+               CASE WHEN p.id IS NOT NULL THEN 'from-project:' || md5(jsonb_build_array(c.email,c.phone,c."userNote",p.updated_at,p.email_verified_at)::text) ELSE '1' END AS source_version,
+               c."createdAt"::timestamptz AS occurred_at, 'contact' AS kind,
+               CASE WHEN p.id IS NOT NULL THEN p.verified_email ELSE c.email END AS email,
+               c.fullname, CASE WHEN p.id IS NOT NULL THEN NULL ELSE c.phone END AS phone, c."placeName" AS source_name, c.url AS source_url,
                jsonb_strip_nulls(jsonb_build_object(
-                   'appName', "appName", 'referrer', referrer, 'userNote', "userNote",
-                   'isWaitlisted', "isWaitlisted", 'submissionEvidence', "submissionEvidence"
+                   'appName', c."appName", 'referrer', c.referrer, 'userNote', c."userNote",
+                   'isWaitlisted', c."isWaitlisted", 'submissionEvidence', c."submissionEvidence",
+                   'projectEmailVerified', CASE WHEN p.id IS NOT NULL THEN p.email_verified_at IS NOT NULL ELSE NULL END,
+                   'projectVerifiedEmail',p.verified_email
                )) AS details
-        FROM public."Contact"
-        WHERE "promptbookBillingOrderId" IS NULL AND "createdAt" >= $1::timestamptz
+        FROM public."Contact" c
+        LEFT JOIN public.from_project_leads p ON p.contact_id=c.id
+        WHERE c."promptbookBillingOrderId" IS NULL AND c."createdAt" >= $1::timestamptz
 
         UNION ALL
         SELECT 'web:contact:' || c.id, 'promptbook-order:' || md5(jsonb_build_array(o.phone, projection.details)::text),

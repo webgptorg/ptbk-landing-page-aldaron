@@ -1,7 +1,7 @@
 import PUBLIC_DOMAIN_HOSTS from '@/lib/domains/publicDomainHosts.json';
 
 export const EMAIL_LOGIN_PATH = '/api/auth/email';
-export type EmailLoginFlow = 'billing' | 'avatar' | 'community';
+export type EmailLoginFlow = 'billing' | 'avatar' | 'community' | 'from-project';
 
 /** Keep the visitor's exact approved host, including www, instead of choosing a global Site URL. */
 export function getEmailLoginOrigin(request: Request): string {

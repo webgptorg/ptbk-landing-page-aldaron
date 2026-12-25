@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     }
 
     // A quiz enquiry has to be attached atomically to the completed run which produced it.
-    const submissionEvidence = contactTextFields.placeName === PAVOL_QUIZ_CONTACT_SOURCE
+    const submissionEvidence = (contactTextFields.placeName === PAVOL_QUIZ_CONTACT_SOURCE || contactTextFields.placeName === 'from-project')
         ? null
         : readContactSubmissionEvidence(body, contactTextFields.placeName ?? '');
     if (!submissionEvidence) {

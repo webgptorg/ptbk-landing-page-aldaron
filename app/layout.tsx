@@ -54,7 +54,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const isPrivatePage = isSecretsPage || requestHeaders.get('x-promptbook-private-message') === '1'
         || requestHeaders.get('x-promptbook-private-story') === '1'
         || requestHeaders.get('x-promptbook-private-avatar') === '1'
-        || requestHeaders.get('x-promptbook-private-billing') === '1';
+        || requestHeaders.get('x-promptbook-private-billing') === '1'
+        || requestHeaders.get('x-promptbook-private-from-project') === '1';
 
     return (
         <html lang={publicDomainRoute?.notFound.language ?? (marketingLanguage === 'cs' ? 'cs' : 'en')} suppressHydrationWarning>

@@ -11,6 +11,7 @@ const SOURCES: Readonly<Record<string, ContactPurpose>> = {
     'newsletter-footer': 'promptbook-newsletter',
     AiTaKrajtaEmailSubscription: 'podcast-newsletter',
     'new-website-contact': 'request',
+    'from-project': 'request',
     'promptbook-article-proposal': 'request',
     'promptbook-business-trial': 'registration',
     'new-calculator-pdf': 'pdf',
