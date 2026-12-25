@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { NextRequest, NextResponse } from 'next/server';
 import { projectContextExport, groupChecklist, completedMilestone, generatedSchema, PROJECT_CATEGORIES } from './model';
-import { getProjectUrl, isPublicIpv4, extractProjectEvidence, extractProjectBrand } from './scrape';
+import { getProjectUrl, isPublicIpv4, extractProjectEvidence, extractProjectBrand, allowsProjectFrame } from './scrape';
 import type { DatabaseTransaction } from '@/lib/database/runDatabaseTransaction';
 
 vi.mock('server-only',()=>({}));
@@ -92,6 +92,12 @@ describe('From project',()=>{
         expect(generatedSchema.safeParse({plan:{...newPlan,items:newPlan.items.slice(1)},context}).success).toBe(false);
         expect(projectContextExport(newPlan,context,'https://ptbk.io/test1234','md','en')).toContain('- [x] **Build the Garden game**');
         expect(groupChecklist(newPlan,'cs').map(group=>group.category)).toEqual(PROJECT_CATEGORIES);
+    });
+    it('honors websites that disallow embedding rather than showing a blocked browser frame',()=>{
+        expect(allowsProjectFrame({})).toBe(true);
+        expect(allowsProjectFrame({'x-frame-options':'SAMEORIGIN'})).toBe(false);
+        expect(allowsProjectFrame({'content-security-policy':"default-src 'self'; frame-ancestors 'none'"})).toBe(false);
+        expect(allowsProjectFrame({'content-security-policy':"default-src 'self'"})).toBe(true);
     });
     it('extracts same-origin public raster icon candidates and a safe theme color',()=>{
         expect(extractProjectBrand('<link rel="icon" href="/icon.png"><meta name="theme-color" content="#123456">','https://game.example/')).toEqual({icon:'https://game.example/icon.png',accent:'#123456'});

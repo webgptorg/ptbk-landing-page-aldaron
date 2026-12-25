@@ -1,6 +1,6 @@
 import 'server-only';
 import { resolve4 } from 'node:dns/promises';
-import { request as httpRequest } from 'node:http';
+import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { isEmailAddressValid } from '@/lib/isEmailAddressValid';
@@ -27,8 +27,14 @@ export function isPublicIpv4(address: string): boolean {
         (a === 172 && b >= 16 && b <= 31) || (a === 192 && (b === 168 || b === 0 || b === 88)) ||
         (a === 198 && (b === 18 || b === 19 || b === 51)) || (a === 203 && b === 0));
 }
+/** Respect third-party framing restrictions. A metadata preview is better than a blocked browser frame. */
+export function allowsProjectFrame(headers:IncomingHttpHeaders):boolean {
+    if(headers['x-frame-options'])return false;
+    const csp=headers['content-security-policy'];
+    return !csp||!/(?:^|[;,])\s*frame-ancestors\b/i.test(Array.isArray(csp)?csp.join(';'):csp);
+}
 /** Pin the checked IPv4 address to the actual connection. Follow only checked public redirects. */
-async function fetchResource(url: string, deadline: number, kind:'page'|'icon'='page', redirects = 0): Promise<{bytes:Buffer; url:string}> {
+async function fetchResource(url: string, deadline: number, kind:'page'|'icon'='page', redirects = 0): Promise<{bytes:Buffer; url:string; frameAllowed:boolean}> {
     const parsed = new URL(url);
     const remaining = deadline - Date.now();
     if (remaining <= 0 || redirects > 3 || !getProjectUrl(url)) throw new Error('Public page unavailable');
@@ -38,7 +44,7 @@ async function fetchResource(url: string, deadline: number, kind:'page'|'icon'='
     })]).finally(() => clearTimeout(timer));
     if (!addresses.length || addresses.some(address => !isPublicIpv4(address))) throw new Error('Non-public destination');
     const address = addresses[0];
-    const response = await new Promise<{bytes?:Buffer;redirect?:string}>((resolve,reject) => {
+    const response = await new Promise<{bytes?:Buffer;redirect?:string;frameAllowed?:boolean}>((resolve,reject) => {
         const requester = parsed.protocol === 'https:' ? httpsRequest : httpRequest;
         const req = requester(parsed, {
             method:'GET', family:4, agent:false,
@@ -57,7 +63,7 @@ async function fetchResource(url: string, deadline: number, kind:'page'|'icon'='
                 if (bytes > MAX_BYTES) { res.destroy(); reject(new Error('Page too large')); }
                 else chunks.push(chunk);
             });
-            res.on('end', () => resolve({bytes:Buffer.concat(chunks)}));
+            res.on('end', () => resolve({bytes:Buffer.concat(chunks),frameAllowed:allowsProjectFrame(res.headers)}));
             res.on('error', reject);
         });
         const timeout = setTimeout(() => req.destroy(new Error('Page timed out')), Math.max(1,deadline-Date.now()));
@@ -68,7 +74,7 @@ async function fetchResource(url: string, deadline: number, kind:'page'|'icon'='
         if (!target) throw new Error('Disallowed redirect');
         return fetchResource(target,deadline,kind,redirects+1);
     }
-    return { bytes:response.bytes ?? Buffer.alloc(0),url };
+    return { bytes:response.bytes ?? Buffer.alloc(0),url,frameAllowed:response.frameAllowed??false };
 }
 const decode = (text:string) => text.replace(/&amp;/gi,'&').replace(/&nbsp;/gi,' ').replace(/&#64;|&#x40;/gi,'@').replace(/&quot;/gi,'"').replace(/&#39;/gi,"'");
 export function extractProjectEvidence(html:string, url:string) {
@@ -123,7 +129,7 @@ export async function inspectProject(input:string) {
         const evidence=extractProjectEvidence(html,page.url);
         const brand=extractProjectBrand(html,page.url);
         const logo=await loadProjectLogo(brand.icon);
-        return {url:page.url,evidence,status:'public-page',logo,accent:brand.accent};
+        return {url:page.url,evidence,status:'public-page',logo,accent:brand.accent,frameAllowed:page.frameAllowed};
     } catch {
         return {url,evidence:null,status:'unavailable'};
     }

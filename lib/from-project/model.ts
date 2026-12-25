@@ -12,7 +12,7 @@ export const CATEGORY_LABELS: Record<ProjectLanguage,Record<ProjectCategory,stri
 const logoSchema=z.string().max(32000).regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/);
 const categorySchema=z.enum(PROJECT_CATEGORIES);
 export const projectPreviewSchema=z.object({
-    url:z.string().url(),title:z.string().max(200),description:z.string().max(500),logo:logoSchema.nullable(),
+    url:z.string().url(),title:z.string().max(200),description:z.string().max(500),logo:logoSchema.nullable(),frameAllowed:z.boolean().optional(),
 }).strict();
 export type ProjectPreview=z.infer<typeof projectPreviewSchema>;
 export const checklistSchema = z.object({

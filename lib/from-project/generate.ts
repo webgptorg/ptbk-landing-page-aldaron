@@ -18,7 +18,7 @@ export async function generateProject(id:string,attempt:number,input:string,lang
     const inspected=await inspectProject(input);
     const emailFromInput=(input.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)??[]).find(isEmailAddressValid)?.toLowerCase()??null;
     await recordProjectEvidence(id,attempt,inspected.url,inspected.evidence?.suggestedEmail??emailFromInput,inspected.evidence?.suggestedPhone??null,inspected.evidence&&inspected.url?{
-        url:inspected.url,title:inspected.evidence.title,description:inspected.evidence.description.slice(0,500),logo:inspected.logo??null,
+        url:inspected.url,title:inspected.evidence.title,description:inspected.evidence.description.slice(0,500),logo:inspected.logo??null,frameAllowed:inspected.frameAllowed??false,
     }:null);
     const agent=await loadManagedAgent(FROM_PROJECT_AGENT_ID);
     if (!agent) throw new Error('Project planner not configured');

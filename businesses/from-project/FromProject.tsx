@@ -271,13 +271,13 @@ export function FromProject({language}:{language:ProjectLanguage}) {
                             {preview?.logo?<img src={preview.logo} alt="" width={56} height={56}/>:preview?<Globe size={42}/>:<FileText size={42}/>}
                             <strong>{preview?.title??(inputDomain?t.scanPending:t.scanDescription)}</strong>
                             {preview?.description&&<p>{preview.description}</p>}
-                            {preview&&<small>{t.scanFallback}</small>}
+                            {preview&&!preview.frameAllowed&&<small>{t.scanFallback}</small>}
                         </div>
-                        {preview&&preview.url.startsWith('https://')&&<iframe src={preview.url} title={preview.title} sandbox="allow-scripts" referrerPolicy="no-referrer" tabIndex={-1} aria-hidden="true" className={s.scanFrame}/>}
+                        {preview?.frameAllowed&&preview.url.startsWith('https://')&&<iframe src={preview.url} title={preview.title} sandbox="allow-scripts" referrerPolicy="no-referrer" tabIndex={-1} aria-hidden="true" className={s.scanFrame}/>}
                         <div className={s.scanBeam} aria-hidden="true"/>
                     </div>
                 </div>
-                {preview&&<p className={s.scanCaption}>{preview.title} · {scanSource}<small>{t.scanFallback}</small></p>}
+                {preview&&<p className={s.scanCaption}>{preview.title} · {scanSource}{preview.frameAllowed&&<small>{t.scanFallback}</small>}</p>}
             </section>:<section className={s.hero}>
                 <h1>{t.heading}<span>{t.intro}</span></h1>
                 <form onSubmit={generate} className={s.form}>
