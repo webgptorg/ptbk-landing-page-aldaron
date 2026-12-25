@@ -7,10 +7,11 @@ import {
     ADMIN_FEEDS_PATH,
     ADMIN_WORKSHOPS_PATH,
 } from '@/lib/admin/adminConstants';
+import { ADMIN_ARTIFACTS_PATH } from '@/lib/artifacts/artifact';
 import { ADMIN_SHORTENER_PATH } from '@/lib/shortener/shortcodeLinkConstants';
 import { STUDIO_PATH } from '@/lib/recording-studio/studioProjectTypes';
 import { ADMIN_USERS_PATH } from '@/lib/admin/adminUserSchemas';
-import { Bot, CircleHelp, KeyRound, LockKeyhole, MessageCircle, MessageSquareText, ContactRound, FileText, LayoutDashboard, Link2, Radio, Rss, ShieldCheck, TicketPercent, UsersRound, Video, type LucideIcon } from 'lucide-react';
+import { Bot, CircleHelp, KeyRound, LockKeyhole, MessageCircle, MessageSquareText, ContactRound, FileCode, FileText, LayoutDashboard, Link2, Radio, Rss, ShieldCheck, TicketPercent, UsersRound, Video, type LucideIcon } from 'lucide-react';
 
 export type AdminNavigationItem = {
     readonly path: string;
@@ -70,6 +71,12 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
         label: 'Kontakty a leady',
         description: 'Kontakty získané z registračních a poptávkových formulářů.',
         icon: ContactRound,
+    },
+    {
+        path: ADMIN_ARTIFACTS_PATH,
+        label: 'Artefakty',
+        description: 'Zveřejňování HTML ukázek s krátkým odkazem na ptbk.io.',
+        icon: FileCode,
     },
     {
         path: ADMIN_SHORTENER_PATH,

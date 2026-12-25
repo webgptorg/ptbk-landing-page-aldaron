@@ -790,6 +790,9 @@ use cases, and audiences. Keep these rules current when behavior changes.
   the configured public sites; www and the existing new.ptbk.io alias follow their canonical scope. Copy/open/QR and
   room material references use an enabled domain. Scope checks precede redirects, click recording and metadata/image
   generation; omission by a legacy PATCH client preserves an existing scope. Public page routes keep precedence.
+- `/admin/artifacts` publishes standalone HTML and atomically creates a Promptbook-scoped ad hoc short link.
+  Creation is superadmin-only. The public document runs with an opaque origin under a response CSP; its HTML
+  is never interpolated into the website layout or embedded in the admin.
 - `/admin/login` authenticates the environment-backed `admin` superadmin with `ADMIN_PASSWORD`, or a private
   `admin_users` account with its salted scrypt password hash. Only the environment account manages `/admin/users`;
   it cannot be renamed, disabled or deleted in the website. Delegated accounts get explicit section permissions. Shortener access additionally separates
