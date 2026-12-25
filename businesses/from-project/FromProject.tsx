@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type CSSProperties } from 
 import { ArrowRight, Check, Copy, Download, LoaderCircle, Mail, Plus, Printer, ScanLine, Globe, FileText, Megaphone, Users, MessageCircle, BriefcaseBusiness, Scale, Server, Sparkles } from 'lucide-react';
 import { PromptbookQrCode } from '@/components/promptbook-qr-code';
 import Image from 'next/image';
+import type { Content } from 'pdfmake/interfaces';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { promptbookBody, promptbookHeading } from '@/businesses/new/typography';
 import { getPersonalDataConsentNote } from '@/lib/legal/personalDataConsentNotes';
@@ -202,7 +203,8 @@ export function FromProject({language}:{language:ProjectLanguage}) {
             const {renderBrowserPdf}=await import('@/lib/exports/browserPdf');
             const plan=result.plan;
             // Use the very same branded canvas renderer as the shortener, in both PDF and print.
-            const qr=qrContainer.current?.querySelector('canvas');
+            let qr=qrContainer.current?.querySelector('canvas');
+            for(let attempt=0;!qr&&attempt<10;attempt++){await new Promise(resolve=>setTimeout(resolve,150));qr=qrContainer.current?.querySelector('canvas');}
             if(!qr||!qr.width)throw new Error('QR is not ready');
             const groups=groupChecklist(plan,language);
             const blob=await renderBrowserPdf({
@@ -214,7 +216,7 @@ export function FromProject({language}:{language:ProjectLanguage}) {
                     {text:plan.title,font:'Outfit',fontSize:27,bold:true,margin:[0,0,0,6]},
                     {text:plan.summary,margin:[0,0,0,14],color:'#687383'},
                     {columns:[{text:'✓',bold:true,color:'#08785A',width:18},{text:completedMilestone(plan,language),bold:true}],margin:[0,0,0,14]},
-                    ...groups.map(group=>({unbreakable:true,stack:[
+                    ...groups.map((group):Content=>({unbreakable:true,stack:[
                         {text:group.label,bold:true,fontSize:13,color:'#17386C',margin:[0,0,0,6]},
                         ...group.items.map(item=>({columns:[
                             {canvas:[{type:'rect' as const,x:0,y:2,w:9,h:9,lineWidth:0.8,lineColor:'#8A9BB0'}],width:18},
@@ -250,6 +252,7 @@ export function FromProject({language}:{language:ProjectLanguage}) {
     const groups=plan?groupChecklist(plan,language):[];
     const categoryIcons={marketing:Megaphone,sales:Users,support:MessageCircle,business:BriefcaseBusiness,legal:Scale,operations:Server,product:Sparkles};
     const scanSource=preview?new URL(preview.url).hostname:null;
+    const inputDomain=input.match(/^(?:https?:\/\/)?([a-z0-9.-]+\.[a-z]{2,})(?:[/:?#]|$)/i)?.[1];
     const brandStyle={...PROMPTBOOK_BRAND_STYLE,...(plan?.accent?{'--project-accent':plan.accent}:{})} as CSSProperties;
     return <div className={`${s.page} ${!plan?s.entryPage:s.resultPage} ${promptbookHeading.variable} ${promptbookBody.variable}`} style={brandStyle} lang={language}>
         <header className={s.header}>
@@ -262,11 +265,11 @@ export function FromProject({language}:{language:ProjectLanguage}) {
             !plan?pending?<section className={s.scan} aria-live="polite">
                 <div className={s.scanStatus}><ScanLine size={22}/><h1>{t.generating}</h1></div>
                 <div className={s.scanWindow}>
-                    <div className={s.browserBar}><span className={s.browserDots}><i/><i/><i/></span><span>{scanSource??(input.match(/^(?:https?:\/\/)?([a-z0-9.-]+\.[a-z]{2,})(?:[/:?#]|$)/i)?.[1]??t.scanDescription)}</span></div>
+                    <div className={s.browserBar}><span className={s.browserDots}><i/><i/><i/></span><span>{scanSource??inputDomain??t.scanDescription}</span></div>
                     <div className={s.scanViewport}>
                         <div className={s.scanStub}>
                             {preview?.logo?<img src={preview.logo} alt="" width={56} height={56}/>:preview?<Globe size={42}/>:<FileText size={42}/>}
-                            <strong>{preview?.title??t.scanPending}</strong>
+                            <strong>{preview?.title??(inputDomain?t.scanPending:t.scanDescription)}</strong>
                             {preview?.description&&<p>{preview.description}</p>}
                             {preview&&<small>{t.scanFallback}</small>}
                         </div>
