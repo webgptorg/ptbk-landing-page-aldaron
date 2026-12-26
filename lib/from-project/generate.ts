@@ -31,6 +31,15 @@ export async function generateProject(id:string,attempt:number,input:string,lang
         Write 10–14 actionable items across all seven categories, at most two product items. Use short infinitive
         titles (aim for 45 characters), one concrete sentence per detail (aim for 100 characters).
         Each task is ONE observable outcome. Name a relevant channel, audience and small experiment.
+        Turn the product into a lasting business. Make at least half the open checklist recurring work.
+        Across marketing, sales, support and business include at least one concrete repeating task each.
+        State its cadence or event trigger and its output directly in the localized title or detail.
+        Tailor examples to the creator: share a weekly demo in a fitting community and track signups,
+        review five new prospects each Monday and draft appropriate individual outreach for approval,
+        follow up in the pipeline, turn weekly support themes into coding tasks, reconcile monthly receipts.
+        Link setup to the routine it enables, e.g. choose a business structure then prepare monthly books.
+        Do not mark ongoing work as finished just because its setup exists. Avoid bulk or unsolicited spam.
+        In the private context give these routines a schedule, inputs, handoffs, success measure and approval gate.
         Distinguish connecting a domain, publishing on hosting and monitoring uptime. Never infer ownership,
         purchases or registration from a URL. For a hosted artifact suggest a custom domain and suitable hosting.
         Include a launch on Product Hunt if appropriate or a more relevant named channel, e.g. itch.io for a game.

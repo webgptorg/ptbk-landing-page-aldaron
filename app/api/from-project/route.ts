@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveProjectBudget } from '@/lib/from-project/budget';
 import { z } from 'zod';
 import { getCrossSiteResponseOrNull } from '@/lib/api/getCrossSiteResponseOrNull';
 import { CONTACT_NOTICE_VERSION } from '@/lib/contacts/contactSubmissionPolicy';
@@ -6,7 +7,7 @@ import { createEmailLoginRedirect, getEmailLoginOrigin } from '@/lib/auth/emailL
 import { createCommunityEmailVerificationClient } from '@/lib/community-membership/communityMembershipIdentity';
 import { isEmailAddressValid } from '@/lib/isEmailAddressValid';
 import { projectIdSchema, keySchema, languageSchema, inputSchema, projectPath } from '@/lib/from-project/model';
-import { ProjectError, getProjectBudgetKey, saveProjectDraft, claimProjectGeneration, finishProjectGeneration,
+import { ProjectError, saveProjectDraft, claimProjectGeneration, finishProjectGeneration,
     failProjectGeneration, readProject, presentProject, reserveProjectEmail, reserveProjectVerification, verifyProjectEmail } from '@/lib/from-project/database';
 import { generateProject } from '@/lib/from-project/generate';
 
@@ -64,7 +65,7 @@ export async function POST(request:NextRequest) {
         const parsed=schema.safeParse(await boundedBody(request));
         if (!parsed.success) return reply({error:'invalid'},400);
         const body=parsed.data;
-        const ip=getProjectBudgetKey(request);
+        const ip=await resolveProjectBudget(request);
         if (body.action==='draft'||body.action==='generate') {
             const saved=await saveProjectDraft(body.id,body.key,body.language,body.input,ip);
             if (body.action==='draft') return reply({saved:true});

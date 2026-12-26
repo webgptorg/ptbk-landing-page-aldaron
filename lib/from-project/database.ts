@@ -55,13 +55,15 @@ async function syncContact(tx:DatabaseTransaction,row:ProjectRow) {
         JSON.stringify(note), row.verified_email ?? row.pending_email ?? row.suggested_email, row.suggested_phone, row.contact_id,
     ]);
 }
-export async function saveProjectDraft(id:string,key:string,language:ProjectLanguage,input:string,ip:string) {
+export async function saveProjectDraft(id:string,key:string,language:ProjectLanguage,input:string,ip:string|null) {
     return runDatabaseTransaction('save project draft',async tx => {
         await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))',[id]);
         let row=await readRow(tx,id,true);
         if (!row) {
-            await takeBudget(tx,'new:'+ip,15);
-            await takeBudget(tx,'new:global',1000);
+            if (ip!==null) {
+                await takeBudget(tx,'new:'+ip,15);
+                await takeBudget(tx,'new:global',1000);
+            }
             const evidence=readContactSubmissionEvidence(createContactNoticeFields(language),FROM_PROJECT_SOURCE);
             const result=await tx.query<{id:number}>(`INSERT INTO public."Contact" ("placeName","appName","userNote","isContacted","submissionEvidence",url)
                 VALUES ($1,$2,$3,false,$4,$5) RETURNING id`,[FROM_PROJECT_SOURCE,'Promptbook',JSON.stringify({projectId:id,stage:'draft',input,emailVerified:false}),JSON.stringify(evidence),'https://ptbk.io/'+language+'/from-project']);
@@ -71,7 +73,7 @@ export async function saveProjectDraft(id:string,key:string,language:ProjectLang
         } else {
             if (!ownerMatches(row,key)) throw new ProjectError('not_found',404);
             if ((row.stage==='draft'||row.stage==='failed') && row.input!==input) {
-                await takeBudget(tx,'draft:'+ip,200);
+                if (ip!==null) await takeBudget(tx,'draft:'+ip,200);
                 const updated=await tx.query<ProjectRow>(`UPDATE public.from_project_leads SET input=$2,updated_at=now() WHERE id=$1 RETURNING *`,[id,input]);
                 row=updated.rows[0];
                 await syncContact(tx,row);
@@ -81,14 +83,16 @@ export async function saveProjectDraft(id:string,key:string,language:ProjectLang
         return row;
     });
 }
-export async function claimProjectGeneration(id:string,key:string,ip:string) {
+export async function claimProjectGeneration(id:string,key:string,ip:string|null) {
     return runDatabaseTransaction('claim project generation', async tx => {
         const row=await requireOwner(tx,id,key);
         if (row.stage==='ready') return {row,claimed:false};
         if (row.stage==='generating' && row.lease_until && row.lease_until.getTime()>Date.now()) return {row,claimed:false};
-        if (row.attempts>=2) throw new ProjectError('rate_limit',429);
-        await takeBudget(tx,'generate:'+ip,5);
-        await takeBudget(tx,'generate:global',100);
+        if (ip!==null) {
+            if (row.attempts>=2) throw new ProjectError('rate_limit',429);
+            await takeBudget(tx,'generate:'+ip,5);
+            await takeBudget(tx,'generate:global',100);
+        }
         const updated=await tx.query<ProjectRow>(`UPDATE public.from_project_leads SET stage='generating', scan_preview=NULL, attempts=attempts+1,
             lease_until=now()+interval '100 seconds',updated_at=now() WHERE id=$1 RETURNING *`,[id]);
         await syncContact(tx,updated.rows[0]);
@@ -141,26 +145,30 @@ export function presentProject(row:ProjectRow,key:string|null,request:NextReques
         ...(unlocked?{context:row.context}:{}),
     };
 }
-export async function reserveProjectEmail(id:string,key:string,email:string,ip:string) {
+export async function reserveProjectEmail(id:string,key:string,email:string,ip:string|null) {
     return runDatabaseTransaction('request project email',async tx => {
         const row=await requireOwner(tx,id,key);
         if (row.stage!=='ready' || row.email_verified_at) throw new ProjectError('not_ready',409);
-        if (row.email_send_count>=4 || (row.last_email_sent_at && Date.now()-row.last_email_sent_at.getTime()<60000)) throw new ProjectError('rate_limit',429);
-        await takeBudget(tx,'email:'+ip,12);
-        await takeBudget(tx,'email-address:'+hashProjectKey(email),3);
-        await takeBudget(tx,'email:global',120);
+        if (ip!==null) {
+            if (row.email_send_count>=4 || (row.last_email_sent_at && Date.now()-row.last_email_sent_at.getTime()<60000)) throw new ProjectError('rate_limit',429);
+            await takeBudget(tx,'email:'+ip,12);
+            await takeBudget(tx,'email-address:'+hashProjectKey(email),3);
+            await takeBudget(tx,'email:global',120);
+        }
         const result=await tx.query<ProjectRow>(`UPDATE public.from_project_leads SET pending_email=$2,email_send_count=email_send_count+1,
             last_email_sent_at=now(),updated_at=now() WHERE id=$1 RETURNING *`,[id,email]);
         await syncContact(tx,result.rows[0]);
         return result.rows[0];
     });
 }
-export async function reserveProjectVerification(id:string,key:string,ip:string) {
+export async function reserveProjectVerification(id:string,key:string,ip:string|null) {
     return runDatabaseTransaction('verify project email attempt',async tx => {
         const row=await requireOwner(tx,id,key);
         if (!row.pending_email || !row.public_plan || row.email_verified_at) throw new ProjectError('not_ready',409);
-        await takeBudget(tx,'verify:'+ip,30);
-        await takeBudget(tx,'verify-id:'+id,10);
+        if (ip!==null) {
+            await takeBudget(tx,'verify:'+ip,30);
+            await takeBudget(tx,'verify-id:'+id,10);
+        }
         return row;
     });
 }
@@ -178,7 +186,7 @@ export async function verifyProjectEmail(id:string,email:string,response:NextRes
 }
 
 /** One bounded capture per finished project. Browsers can supply only an existing ID, never a URL. */
-export function claimProjectArtwork(id:string) {
+export function claimProjectArtwork(id:string, exempt=false) {
     return runDatabaseTransaction('claim project artwork', async tx=>{
         const {rows}=await tx.query<{
             public_artwork:ProjectArtwork|null; project_url:string|null; scanned:string|null; busy:boolean;
@@ -190,7 +198,7 @@ export function claimProjectArtwork(id:string) {
         if (row.public_artwork) return {artwork:row.public_artwork};
         if (!row.project_url || row.project_url!==row.scanned) return {artwork:{}};
         if (row.busy) return {pending:true};
-        await takeBudget(tx,'artwork:global',150);
+        if (!exempt) await takeBudget(tx,'artwork:global',150);
         await tx.query('UPDATE public.from_project_leads SET artwork_started_at=now() WHERE id=$1',[id]);
         return {url:row.project_url};
     });

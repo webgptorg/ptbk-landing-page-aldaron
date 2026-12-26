@@ -2,6 +2,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveProjectBudget } from './budget';
+import { writeVerifiedCommunityEmailCookie } from '@/lib/community-membership/communityMembershipIdentity';
+import { writeMemberEmailCookie } from '@/lib/promptbook-billing/memberAccess';
 import { checkAchievements, hasPublicSite } from './achievements';
 import { artworkSchema, projectContextExport, groupChecklist, completedMilestone, generatedSchema, PROJECT_CATEGORIES } from './model';
 import { getProjectUrl, isPublicIpv4, extractProjectEvidence, extractProjectBrand, allowsProjectFrame } from './scrape';
@@ -10,7 +13,7 @@ import type { DatabaseTransaction } from '@/lib/database/runDatabaseTransaction'
 vi.mock('server-only',()=>({}));
 const mock=vi.hoisted(()=>({run:vi.fn()}));
 vi.mock('@/lib/database/runDatabaseTransaction',()=>({runDatabaseTransaction:mock.run}));
-import { claimProjectArtwork, storeProjectArtwork, saveProjectDraft, claimProjectGeneration, recordProjectEvidence, finishProjectGeneration,
+import { failProjectGeneration, reserveProjectVerification, claimProjectArtwork, storeProjectArtwork, saveProjectDraft, claimProjectGeneration, recordProjectEvidence, finishProjectGeneration,
     reserveProjectEmail, verifyProjectEmail, readProject, presentProject } from './database';
 const db=new PGlite();
 const id='c49c38fa-0de4-425c-ac4e-520238f0c991',key='a'.repeat(64),ip='test';
@@ -92,6 +95,68 @@ describe('From project',()=>{
         expect(JSON.parse(updated.rows[0].userNote).emailVerified).toBe(true);
         expect(updated.rows[0].submissionEvidence.emailVerified).toBe(false);
     },20000);
+    it('recognizes only currently verified mailboxes for the exact team domain', async()=>{
+        const url='https://www.ptbk.io/api/from-project';
+        vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY','unit-test-only');
+        vi.stubEnv('PROMPTBOOK_BILLING_ACCESS_SECRET','z'.repeat(32));
+        vi.stubEnv('PROMPTBOOK_BILLING_EMAIL_VERIFICATION_ENABLED','true');
+        vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','https://unit-test.example');
+        vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY','unit-test-only');
+        try {
+            const anonymous=new NextRequest(url,{headers:{'x-email':'test@ptbk.io'}});
+            const limited=await resolveProjectBudget(anonymous);
+            expect(limited).toMatch(/^[a-f0-9]{64}$/);
+            for(const mail of ['team+demo@PTBK.IO','demo@sub.ptbk.io','test@ptbk.io.example','test@example.org']){
+                for(const flow of ['member','community']){
+                    const response=new NextResponse();
+                    if(flow==='member')writeMemberEmailCookie(anonymous,response,mail);
+                    else writeVerifiedCommunityEmailCookie(response,mail);
+                    const {name,value}=response.cookies.getAll()[0];
+                    const req=(cookie:string)=>new NextRequest(url,{headers:{cookie:name+'='+cookie}});
+                    expect(await resolveProjectBudget(req(value))).toBe(mail==='team+demo@PTBK.IO'?null:limited);
+                    expect(await resolveProjectBudget(req(value+'0'))).toBe(limited);
+                    expect(await resolveProjectBudget(req('test@ptbk.io'))).toBe(limited);
+                }
+            }
+        }finally{vi.unstubAllEnvs();}
+    });
+    it('skips all page quotas for a team session while retaining ownership, leases and email verification',async()=>{
+        const teamId='f25f2bed-7f6a-4a2d-b512-eccda202ac98',mail='tester@ptbk.io';
+        const url='https://www.ptbk.io/api/from-project';
+        const budgets=async()=> (await db.query('SELECT * FROM public.from_project_budget ORDER BY bucket,day')).rows;
+        const initial=await budgets();
+        await saveProjectDraft(teamId,key,'cs','First draft',null);
+        await saveProjectDraft(teamId,key,'cs','Second draft',null);
+        await expect(claimProjectGeneration(teamId,'f'.repeat(64),null)).rejects.toMatchObject({status:404});
+        for(let i=1;i<=2;i++){
+            const start=await claimProjectGeneration(teamId,key,null);
+            expect(start.claimed).toBe(true);
+            expect((await claimProjectGeneration(teamId,key,null)).claimed).toBe(false);
+            await failProjectGeneration(teamId,i);
+        }
+        await expect(claimProjectGeneration(teamId,key,ip)).rejects.toMatchObject({status:429});
+        const start=await claimProjectGeneration(teamId,key,null);
+        expect(start.row.attempts).toBe(3);
+        await recordProjectEvidence(teamId,3,'https://game.example/',mail,null,{url:'https://game.example/',title:'Game',description:'demo',logo:null});
+        await finishProjectGeneration(teamId,3,plan,context);
+        expect(await claimProjectArtwork(teamId,true)).toEqual({url:'https://game.example/'});
+        await reserveProjectEmail(teamId,key,mail,null);
+        await expect(reserveProjectEmail(teamId,key,mail,ip)).rejects.toMatchObject({status:429});
+        await reserveProjectEmail(teamId,key,mail,null);
+        await reserveProjectVerification(teamId,key,null);
+        expect(await budgets()).toEqual(initial);
+        const owner=new NextRequest(url,{headers:{'x-project-key':key}});
+        expect(await resolveProjectBudget(owner)).not.toBeNull();
+        expect(presentProject((await readProject(teamId))!,key,owner).unlocked).toBe(false);
+        const response=new NextResponse();
+        await verifyProjectEmail(teamId,mail,response);
+        const {name,value}=response.cookies.getAll()[0];
+        const fromLink=new NextRequest(url,{headers:{cookie:name+'='+value}});
+        expect(await resolveProjectBudget(fromLink)).toBeNull();
+        expect(await resolveProjectBudget(owner)).not.toBeNull();
+        await db.query("UPDATE public.from_project_leads SET email_verified_at=now()-interval '31 days' WHERE id=$1",[teamId]);
+        expect(await resolveProjectBudget(fromLink)).not.toBeNull();
+    });
     it('groups legacy and new plans, requires complete business coverage and a completed milestone',()=>{
         expect(groupChecklist(plan,'en').map(group=>group.category)).toEqual(['product','marketing','support','operations']);
         expect(completedMilestone(plan,'en')).toBe('Create Garden game');

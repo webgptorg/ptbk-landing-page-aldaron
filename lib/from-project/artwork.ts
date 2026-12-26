@@ -30,8 +30,8 @@ export async function renderProjectPage(url:string,html:string,load=fetchResourc
     const artwork:ProjectArtwork={};
     const executablePath=await (binary??=serverChromium.executablePath().catch(error=>{binary=undefined;throw error;}));
     const browser=await chromium.launch({
-        executablePath, headless:true, timeout:5000,
-        args:['--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND'],
+        executablePath, headless:true, timeout:8000,
+        args:['--no-zygote','--in-process-gpu','--disable-webgl','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND'],
         env:{HOME:'/tmp',LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH??'',FONTCONFIG_PATH:process.env.FONTCONFIG_PATH??'/tmp/fonts'},
     });
     try {
@@ -90,24 +90,56 @@ export async function renderProjectPage(url:string,html:string,load=fetchResourc
     return artwork;
 }
 
-export async function captureProjectArtwork(url:string):Promise<ProjectArtwork> {
-    if(getProjectUrl(url)!==url)return {};
+/** Log only a failure category. Browser errors may include project URLs, page text or filesystem paths. */
+function snapshotFailure(error:unknown) {
+    const message = error instanceof Error ? error.message : '';
+    if (/shared libraries|cannot open shared/i.test(message)) return 'runtime-library';
+    if (/executable|ENOENT|input directory|module not found/i.test(message)) return 'binary';
+    if (/ETXTBSY|EAGAIN|ENOSPC|EACCES|EPERM/.test(message)) return 'runtime-resources';
+    if (/timeout/i.test(message)) return 'timeout';
+    if (/launch|Target closed|browser has been closed/i.test(message)) return 'launch';
+    if (/page\.goto|navigation/i.test(message)) return 'document';
+    if (/evaluate|not defined/i.test(message)) return 'evaluation';
+    if (/screenshot/i.test(message)) return 'capture';
+    return 'render';
+}
+
+/** The fallback accepts only small raster icons and simple, self-contained geometric SVGs. */
+export async function fallbackIcon(bytes:Buffer,contentType:string) {
+    if (bytes.length>100_000) return;
+    if (contentType==='image/svg+xml') {
+        const svg=bytes.toString('utf8').trim();
+        if (!/^<svg\s/.test(svg) || !/<\/svg>$/.test(svg) ||
+            /<(?!\/?(?:svg|g|circle|rect|path|line|polygon|polyline|ellipse)\b)|[&\\]|url\s*\(|href|style|on\w+\s*=/i.test(svg)) return;
+    } else if (!['image/png','image/jpeg','image/webp'].includes(contentType) ||
+        !['png','jpeg','webp'].includes((await sharp(bytes,{limitInputPixels:1_000_000}).metadata()).format??'')) return;
+    const png=await sharp(bytes,{limitInputPixels:1_000_000}).resize(72,72,{fit:'contain',background:'#0000'}).png().toBuffer();
+    if (png.length<23900) return 'data:image/png;base64,'+png.toString('base64');
+}
+
+export async function captureProjectArtwork(url:string):Promise<{artwork:ProjectArtwork;cacheable:boolean}> {
+    if(getProjectUrl(url)!==url)return {artwork:{},cacheable:true};
     const origin=new URL(url).origin;
     const response=await fetchResource(url,Date.now()+5500,'page',0,origin);
-    if(response.url!==url || response.contentType==='text/plain')return {};
+    if(response.url!==url || response.contentType==='text/plain')return {artwork:{},cacheable:true};
     const html=response.bytes.toString('utf8');
     let failed=false;
     const artwork=await renderProjectPage(url,html).catch(error=>{
         failed=true;
-        console.warn('Project snapshot unavailable',error instanceof Error?error.name:'unknown');
+        console.warn('Project snapshot unavailable',snapshotFailure(error));
         return {} as ProjectArtwork;
     });
+    if (failed) {
+        const {icon}=extractProjectBrand(html,url);
+        if (icon) artwork.logo=await fetchResource(icon,Date.now()+2000,'image',0,origin)
+            .then(file=>fallbackIcon(file.bytes,file.contentType)).catch(()=>undefined);
+    }
     if(!artwork.image){
         const preview=assetUrl(extractPublicWebPagePreview(html,url).previewImageUrl,url);
         if(preview) artwork.image=await fetchResource(preview,Date.now()+2500,'icon',0,origin)
             .then(file=>thumbnail(file.bytes)).catch(()=>undefined);
     }
     // A transient renderer failure must not permanently cache a missing preview.
-    if(failed&&!artwork.image)throw new Error('Project snapshot unavailable');
-    return artwork;
+    if(failed&&!artwork.image&&!artwork.logo)throw new Error('Project snapshot unavailable');
+    return {artwork, cacheable:!failed};
 }

@@ -22,6 +22,11 @@ import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand
 import {
     ArrowRight,
     BriefcaseBusiness,
+    CircleAlert,
+    Clock3,
+    Link2,
+    ShieldCheck,
+    X,
     Check,
     Copy,
     Download,
@@ -41,19 +46,21 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { ProjectHeading } from './ProjectHeading';
+import { ProjectBackdrop } from './ProjectBackdrop';
 import { BOX, INK, tickPath } from './checklistMark';
 import s from './fromProject.module.css';
 
 const copy = {
     cs: {
-        heading: 'Vy děláte skvělý produkt,',
+        heading: 'Vy děláte',
         intro: 'my se staráme o zbytek.',
         placeholders: [
             'https://moje-hra.cz',
             'github.com/…',
             'Odkaz na ChatGPT Site',
             'Odkaz na Claude Artifact',
-            'https://moje-aplikace.lovable.app',
+            'moje-hra.lovable.app',
             'Popište svůj projekt…',
         ],
         input: 'Odkaz nebo popis vašeho projektu',
@@ -94,14 +101,14 @@ const copy = {
         notFound: 'Tento plán se nepodařilo najít.',
     },
     en: {
-        heading: 'Earn doing what you love,',
-        intro: 'we’ll take care of the rest.',
+        heading: 'You build',
+        intro: 'we take care of the rest.',
         placeholders: [
             'https://my-game.com',
             'github.com/…',
             'A ChatGPT Site link',
             'A Claude Artifact link',
-            'https://my-app.lovable.app',
+            'my-game.lovable.app',
             'Describe your project…',
         ],
         input: 'A link or description of your project',
@@ -244,6 +251,7 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
     const [busy, setBusy] = useState(false);
     const [saved, setSaved] = useState(false);
     const [saveError, setSaveError] = useState(false);
+    const [editing, setEditing] = useState(false);
     const [placeholder, setPlaceholder] = useState(0);
     const [error, setError] = useState('');
     const [email, setEmail] = useState('');
@@ -304,11 +312,11 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
         };
     }, []);
     useEffect(() => {
-        if (input || typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        if (editing || input || typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
             return;
         const timer = setInterval(() => setPlaceholder((i) => (i + 1) % t.placeholders.length), 3000);
         return () => clearInterval(timer);
-    }, [input, t.placeholders.length]);
+    }, [editing, input, t.placeholders.length]);
     useEffect(() => {
         const field = textarea.current;
         if (!field) return;
@@ -397,6 +405,7 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
         const local = identity ?? createIdentity();
         if (!identity) setIdentity(local);
         setInput(value);
+        setSaveError(false);
         remember(local, value);
         setError('');
     };
@@ -408,6 +417,7 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
         remember(local, input);
         if (draftTimer.current) clearTimeout(draftTimer.current);
         setBusy(true);
+        setSaveError(false);
         setPreview(null);
         setError('');
         history.replaceState(null, '', projectPath(language, local.id));
@@ -514,6 +524,18 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
                   : error === 'not_found'
                     ? t.notFound
                     : t.unavailable;
+    const noticeText = error ? errorText : saveError ? t.saveFailed : '';
+    const NoticeIcon = error === 'rate_limit' ? Clock3 : CircleAlert;
+    const notice = noticeText && (
+        <div className={s.notice} role="alert">
+            <NoticeIcon size={19} aria-hidden="true"/>
+            <span>{noticeText}</span>
+            <button type="button" aria-label={cs ? 'Zavřít upozornění' : 'Dismiss notice'}
+                onClick={() => { setError(''); setSaveError(false); }}>
+                <X size={16} aria-hidden="true"/>
+            </button>
+        </div>
+    );
     const plan = result?.plan;
     const pending = busy || result?.stage === 'generating';
     const note = getPersonalDataConsentNote(language, 'informal');
@@ -542,6 +564,7 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
             style={brandStyle}
             lang={language}
         >
+            {!plan && <ProjectBackdrop />}
             <header className={s.header}>
                 {!plan ? (
                     <a href={'/' + language}>
@@ -567,7 +590,7 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
                         href={'/' + alternate + '/from-project' + (result ? '?id=' + result.id : '')}
                         hrefLang={alternate}
                     >
-                        {cs ? 'EN' : 'CZ'}
+                        {!plan && <Globe size={16} aria-hidden="true"/>}{cs ? 'EN' : 'CZ'}
                     </a>
                 </nav>
             </header>
@@ -630,46 +653,43 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
                         </section>
                     ) : (
                         <section className={s.hero}>
-                            <h1>
-                                {t.heading}
-                                <span>{t.intro}</span>
-                            </h1>
+                            <ProjectHeading language={language} paused={editing || !!input} prefix={t.heading} intro={t.intro} />
                             <form onSubmit={generate} className={s.form}>
-                                <div className={s.inputLabel}>
-                                    <span id="project-notice">{t.privacy}</span>
-                                    <a href={getLegalLink('privacyPolicy', language).href}>{t.privacyLink}</a>
+                                <div className={s.composer}>
+                                    <Link2 aria-hidden="true" size={24} strokeWidth={1.7}/>
+                                    <textarea
+                                        ref={textarea}
+                                        onFocus={() => setEditing(true)}
+                                        onBlur={() => setEditing(false)}
+                                        aria-label={t.input}
+                                        aria-describedby="project-notice"
+                                        placeholder={t.placeholders[placeholder % t.placeholders.length]}
+                                        value={input}
+                                        onChange={(e) => edit(e.target.value)}
+                                        maxLength={MAX_PROJECT_INPUT}
+                                        className={
+                                            input.length > 90 || input.includes('\n')
+                                                ? s.longInput
+                                                : input.length > 45
+                                                  ? s.mediumInput
+                                                  : s.largeInput
+                                        }
+                                        rows={1}
+                                        required
+                                    />
                                 </div>
-                                <textarea
-                                    ref={textarea}
-                                    aria-label={t.input}
-                                    aria-describedby="project-notice"
-                                    placeholder={t.placeholders[placeholder % t.placeholders.length]}
-                                    value={input}
-                                    onChange={(e) => edit(e.target.value)}
-                                    maxLength={MAX_PROJECT_INPUT}
-                                    className={
-                                        input.length > 90 || input.includes('\n')
-                                            ? s.longInput
-                                            : input.length > 45
-                                              ? s.mediumInput
-                                              : s.largeInput
-                                    }
-                                    rows={1}
-                                    required
-                                />
                                 <div className={s.formActions}>
-                                    {saveError && (
-                                        <span className={s.saveStatus} role="status">
-                                            {t.saveFailed}
-                                        </span>
-                                    )}
+                                    <div className={s.inputLabel}>
+                                        <ShieldCheck aria-hidden="true" size={15}/>
+                                        <span id="project-notice">{t.privacy} <a href={getLegalLink('privacyPolicy', language).href}>{t.privacyLink}</a></span>
+                                    </div>
                                     <button className={s.primary} type="submit" disabled={!input.trim()}>
-                                        <ScanLine size={21} />
                                         {t.generate}
-                                        <ArrowRight size={17} className={s.ctaArrow} />
+                                        <ArrowRight size={17} aria-hidden="true" />
                                     </button>
                                 </div>
                             </form>
+                            {notice}
                         </section>
                     )
                 ) : (
@@ -875,11 +895,7 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
                         </section>
                     </>
                 )}
-                {error && (
-                    <p className={s.error} role="alert">
-                        {errorText}
-                    </p>
-                )}
+                {plan && error && notice}
             </main>
         </div>
     );
