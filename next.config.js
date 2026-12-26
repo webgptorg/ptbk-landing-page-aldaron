@@ -34,8 +34,9 @@ const nextConfig = {
         ignoreBuildErrors: true,
     },
     images: { unoptimized: true },
-    serverExternalPackages: ['pg', '@promptbook/node', '@promptbook/core'],
+    serverExternalPackages: ['@sparticuz/chromium', 'playwright-core', 'pg', '@promptbook/node', '@promptbook/core'],
     outputFileTracingIncludes: {
+        '/api/from-project/artwork': ['./node_modules/@sparticuz/chromium/bin/*.br'],
         '/*': ['./migrations/**/*.sql', './legal/**/*.md', './legal/**/*.json'],
         '/api/ai-ta-krajta/episodes/search': ['./podcasts/transcripts/**/*.vtt'],
         '/api/site-favicon/*': ['./public/brand/promptbook-symbol-blue.svg', './public/logo/pavol-hejny-ph.svg'],

@@ -4,7 +4,7 @@ import type { NextRequest, NextResponse } from 'next/server';
 import { readContactSubmissionEvidence, createContactNoticeFields } from '@/lib/contacts/contactSubmissionPolicy';
 import { runDatabaseTransaction, type DatabaseTransaction } from '@/lib/database/runDatabaseTransaction';
 import { generateShortcode } from '@/lib/shortener/generateShortcode';
-import { FROM_PROJECT_SOURCE, projectPath, type ProjectLanguage, type ProjectPlan, type ProjectResult, type ProjectPreview } from './model';
+import { FROM_PROJECT_SOURCE, projectPath, type ProjectLanguage, type ProjectPlan, type ProjectArtwork, type ProjectResult, type ProjectPreview } from './model';
 
 export class ProjectError extends Error {
     constructor(message: string, public readonly status = 400) { super(message); }
@@ -175,4 +175,30 @@ export async function verifyProjectEmail(id:string,email:string,response:NextRes
         await syncContact(tx,result.rows[0]);
     });
     response.cookies.set(accessCookie(id),access,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:60*60*24*30});
+}
+
+/** One bounded capture per finished project. Browsers can supply only an existing ID, never a URL. */
+export function claimProjectArtwork(id:string) {
+    return runDatabaseTransaction('claim project artwork', async tx=>{
+        const {rows}=await tx.query<{
+            public_artwork:ProjectArtwork|null; project_url:string|null; scanned:string|null; busy:boolean;
+        }>(`SELECT public_artwork,project_url,scan_preview->>'url' AS scanned,
+                artwork_started_at > now()-interval '60 seconds' AS busy
+            FROM public.from_project_leads WHERE id=$1 AND stage='ready' AND public_plan IS NOT NULL FOR UPDATE`,[id]);
+        const row=rows[0];
+        if (!row) throw new ProjectError('not_found',404);
+        if (row.public_artwork) return {artwork:row.public_artwork};
+        if (!row.project_url || row.project_url!==row.scanned) return {artwork:{}};
+        if (row.busy) return {pending:true};
+        await takeBudget(tx,'artwork:global',150);
+        await tx.query('UPDATE public.from_project_leads SET artwork_started_at=now() WHERE id=$1',[id]);
+        return {url:row.project_url};
+    });
+}
+
+export function storeProjectArtwork(id:string,artwork:ProjectArtwork) {
+    return runDatabaseTransaction('cache project artwork', async tx=>{
+        await tx.query(`UPDATE public.from_project_leads SET public_artwork=$2
+            WHERE id=$1 AND stage='ready' AND public_artwork IS NULL`,[id,JSON.stringify(artwork)]);
+    });
 }

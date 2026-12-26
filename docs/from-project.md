@@ -30,13 +30,25 @@ to unlock the context, or a numeric code; it does not attach raw private context
 
 ## Business-first checklist and project branding
 
-The seven fixed categories prioritize marketing, prospecting and sales, customer care and feedback, business/admin,
-legal, operations and a limited product-polish section. Newly generated plans include a project-specific completed
-milestone and explicit categories; old plans remain readable and are grouped heuristically without regeneration.
-The website's public HTML may provide an icon and theme color; only a bounded same-origin raster icon is downloaded
-via pinned public DNS validation and re-encoded as a small PNG. A monogram is used when unavailable. Preview
-metadata is private to the original owner. The scan animation shows a restricted browser frame for HTTPS URLs
-after successful public inspection; sites can forbid embeds, and unavailable or description-only sites retain a
-fallback scan view. No credentials, query strings or fragments are forwarded. Public generated plan branding,
-checklist grouping and the existing branded QR renderer are reused by the PDF and print outputs. The higher
-output cap is 4,500 tokens per attempt; all daily and per-lead limits remain unchanged.
+The first Product row records the project-specific creation milestone. The remaining work focuses on marketing,
+sales, support, running a business, legal checks and operations. Keep recommendations concrete and relevant to
+the audience. A named launch channel, a first test with a small number of prospects or a domain to check can
+be useful. Never imply a purchase, registration, availability or compliance from a URL.
+
+The agent may propose two more completed steps. The server requires matching evidence, reserves PUBLIC_PAGE
+for a successfully inspected public homepage and discards all private proof strings before persistence. Only
+the resulting done flags are shared. Web, print, PDF, Markdown and Book read the same ordered checklist.
+Historic plans keep their text and creation milestone. They are never resubmitted to the model.
+
+The artwork endpoint accepts only the UUID of an existing completed checklist with a matching inspected URL.
+It loads optional project visuals separately from generation and caches only rasterized images on that lead.
+A 60-second lease and a global daily budget of 150 attempts limit repeated captures. Screenshots are limited
+to public homepages. Chromium renders a static document offline with JavaScript and service workers disabled.
+The pinned fetcher supplies bounded same-origin resources. Form controls, contact links and contact-like text
+are filtered before capture. SVG and ICO icons are rasterized in isolation. If the page cannot be rendered, a
+same-origin social preview or the available icon may be used. The header works with just a project title.
+No raw HTML, scan metadata, URL parameters, browser cookies or icon source URLs are returned by this endpoint.
+
+The PDF uses the local Inter and Outfit files, a measured A4 layout, the same tick drawings, the branded QR
+renderer and the horizontal Promptbook wordmark. Keep section headings with their rows, preserve full step
+descriptions and test both short and multi-page exports. Generation retains the existing 4,500-token output cap.

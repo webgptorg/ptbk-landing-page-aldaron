@@ -33,28 +33,37 @@ export function allowsProjectFrame(headers:IncomingHttpHeaders):boolean {
     const csp=headers['content-security-policy'];
     return !csp||!/(?:^|[;,])\s*frame-ancestors\b/i.test(Array.isArray(csp)?csp.join(';'):csp);
 }
+const accepted={
+    page: ['text/html','application/xhtml+xml','text/plain'],
+    icon: ['image/png','image/jpeg','image/webp'],
+    image: ['image/png','image/jpeg','image/webp','image/svg+xml','image/x-icon','image/vnd.microsoft.icon','image/avif'],
+    stylesheet: ['text/css'],
+    font: ['font/woff2','font/woff','application/font-woff'],
+};
 /** Pin the checked IPv4 address to the actual connection. Follow only checked public redirects. */
-async function fetchResource(url: string, deadline: number, kind:'page'|'icon'='page', redirects = 0): Promise<{bytes:Buffer; url:string; frameAllowed:boolean}> {
-    const parsed = new URL(url);
-    const remaining = deadline - Date.now();
-    if (remaining <= 0 || redirects > 3 || !getProjectUrl(url)) throw new Error('Public page unavailable');
+export async function fetchResource(url:string,deadline:number,kind:keyof typeof accepted='page',redirects=0,origin?:string):
+    Promise<{bytes:Buffer;url:string;frameAllowed:boolean;contentType:string}> {
+    const parsed=new URL(url);
+    const remaining=deadline-Date.now();
+    if (remaining<=0 || redirects>3 || getProjectUrl(url)!==url || (origin && parsed.origin!==origin)) throw new Error('Public page unavailable');
     let timer: ReturnType<typeof setTimeout> | undefined;
     const addresses = await Promise.race([resolve4(parsed.hostname), new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error('DNS timed out')), remaining);
     })]).finally(() => clearTimeout(timer));
     if (!addresses.length || addresses.some(address => !isPublicIpv4(address))) throw new Error('Non-public destination');
     const address = addresses[0];
-    const response = await new Promise<{bytes?:Buffer;redirect?:string;frameAllowed?:boolean}>((resolve,reject) => {
+    const response = await new Promise<{bytes?:Buffer;redirect?:string;frameAllowed?:boolean;contentType?:string}>((resolve,reject) => {
         const requester = parsed.protocol === 'https:' ? httpsRequest : httpRequest;
         const req = requester(parsed, {
             method:'GET', family:4, agent:false,
             lookup: (_hostname, _options, callback) => callback(null, address, 4),
-            headers: { Accept:kind==='page'?'text/html,application/xhtml+xml,text/plain':'image/png,image/jpeg,image/webp', 'User-Agent':'Promptbook Project Planner/1.0' },
+            headers: { Accept:accepted[kind].join(','), 'User-Agent':'Promptbook Project Planner/1.0' },
         }, res => {
             if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
                 res.destroy(); resolve({redirect:res.headers.location}); return;
             }
-            if (res.statusCode !== 200 || !(kind==='page'?/text\/html|application\/xhtml\+xml|text\/plain/i:/^image\/(?:png|jpeg|webp)(?:;|$)/i).test(res.headers['content-type'] ?? '')) {
+            const contentType=(res.headers['content-type']??'').split(';')[0].trim().toLowerCase();
+            if (res.statusCode !== 200 || !accepted[kind].includes(contentType)) {
                 res.destroy(); reject(new Error('Unsupported or inaccessible page')); return;
             }
             const chunks:Buffer[] = []; let bytes = 0;
@@ -63,7 +72,7 @@ async function fetchResource(url: string, deadline: number, kind:'page'|'icon'='
                 if (bytes > MAX_BYTES) { res.destroy(); reject(new Error('Page too large')); }
                 else chunks.push(chunk);
             });
-            res.on('end', () => resolve({bytes:Buffer.concat(chunks),frameAllowed:allowsProjectFrame(res.headers)}));
+            res.on('end', () => resolve({bytes:Buffer.concat(chunks),contentType,frameAllowed:allowsProjectFrame(res.headers)}));
             res.on('error', reject);
         });
         const timeout = setTimeout(() => req.destroy(new Error('Page timed out')), Math.max(1,deadline-Date.now()));
@@ -72,9 +81,9 @@ async function fetchResource(url: string, deadline: number, kind:'page'|'icon'='
     if (response.redirect) {
         const target = getProjectUrl(new URL(response.redirect,url).href);
         if (!target) throw new Error('Disallowed redirect');
-        return fetchResource(target,deadline,kind,redirects+1);
+        return fetchResource(target,deadline,kind,redirects+1,origin);
     }
-    return { bytes:response.bytes ?? Buffer.alloc(0),url,frameAllowed:response.frameAllowed??false };
+    return { bytes:response.bytes ?? Buffer.alloc(0),url,contentType:response.contentType!,frameAllowed:response.frameAllowed??false };
 }
 const decode = (text:string) => text.replace(/&amp;/gi,'&').replace(/&nbsp;/gi,' ').replace(/&#64;|&#x40;/gi,'@').replace(/&quot;/gi,'"').replace(/&#39;/gi,"'");
 export function extractProjectEvidence(html:string, url:string) {
@@ -86,19 +95,20 @@ export function extractProjectEvidence(html:string, url:string) {
     const suggestedPhone = html.match(/href\s*=\s*["']tel:([+\d ().-]{7,30})["']/i)?.[1] ?? null;
     return { title:preview.title, description:preview.description, text:visible.slice(0,12000), suggestedEmail, suggestedPhone };
 }
-/** Only public, bounded raster icons. Never render remote SVG or pass its URL to shared viewers. */
+/** Choose same-origin icons. The scanner accepts rasters, the isolated artwork renderer also rasterizes SVG and ICO. */
 export function extractProjectBrand(html:string,url:string) {
     const tags=html.match(/<link\b[^>]*>/gi)??[];
     const attr=(tag:string,name:string)=>tag.match(new RegExp('(?:^|\\s)'+name+'\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))','i'))?.slice(1).find(Boolean);
     let icon:string|null=null;
-    for(const tag of tags){
+    const priority=(tag:string)=>/apple-touch-icon/i.test(tag)?2:/\.(png|webp)\b/i.test(tag)?1:0;
+    for(const tag of [...tags].sort((a,b)=>priority(b)-priority(a))){
         if(!/\b(?:icon|apple-touch-icon)\b/i.test(attr(tag,'rel')??''))continue;
         const href=attr(tag,'href');
         if(!href)continue;
         try{
             const candidate=new URL(decode(href),url);
             // Do not share path or query-bearing private asset references; resolve only same-origin icons.
-            if(candidate.origin===new URL(url).origin&&!candidate.search&&!candidate.hash){
+            if(candidate.origin===new URL(url).origin&&!candidate.search&&!candidate.hash&&!candidate.username&&!candidate.password){
                 icon=getProjectUrl(candidate.href);if(icon)break;
             }
         }catch{}
@@ -108,9 +118,9 @@ export function extractProjectBrand(html:string,url:string) {
     return {icon,accent:accent&&/^#[a-f0-9]{6}$/i.test(accent)?accent:undefined};
 }
 async function loadProjectLogo(icon:string|null) {
-    if(!icon)return null;
+    if(!icon || /\.(svg|ico)$/i.test(icon))return null;
     try{
-        const {bytes}=await fetchResource(icon,Date.now()+2500,'icon');
+        const {bytes}=await fetchResource(icon,Date.now()+2500,'icon',0,new URL(icon).origin);
         const {default:sharp}=await import('sharp');
         const image=sharp(bytes,{limitInputPixels:1_000_000,failOn:'error'});
         const metadata=await image.metadata();

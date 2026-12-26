@@ -2,14 +2,15 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { NextRequest, NextResponse } from 'next/server';
-import { projectContextExport, groupChecklist, completedMilestone, generatedSchema, PROJECT_CATEGORIES } from './model';
+import { checkAchievements, hasPublicSite } from './achievements';
+import { artworkSchema, projectContextExport, groupChecklist, completedMilestone, generatedSchema, PROJECT_CATEGORIES } from './model';
 import { getProjectUrl, isPublicIpv4, extractProjectEvidence, extractProjectBrand, allowsProjectFrame } from './scrape';
 import type { DatabaseTransaction } from '@/lib/database/runDatabaseTransaction';
 
 vi.mock('server-only',()=>({}));
 const mock=vi.hoisted(()=>({run:vi.fn()}));
 vi.mock('@/lib/database/runDatabaseTransaction',()=>({runDatabaseTransaction:mock.run}));
-import { saveProjectDraft, claimProjectGeneration, recordProjectEvidence, finishProjectGeneration,
+import { claimProjectArtwork, storeProjectArtwork, saveProjectDraft, claimProjectGeneration, recordProjectEvidence, finishProjectGeneration,
     reserveProjectEmail, verifyProjectEmail, readProject, presentProject } from './database';
 const db=new PGlite();
 const id='c49c38fa-0de4-425c-ac4e-520238f0c991',key='a'.repeat(64),ip='test';
@@ -27,6 +28,7 @@ beforeAll(async()=>{
         CREATE TABLE public.workshop_agents (id uuid PRIMARY KEY,name text,book_source text,is_enabled boolean);`);
     await db.exec(readFileSync(new URL('../../migrations/2026-12-2500-from-project.sql',import.meta.url),'utf8'));
     await db.exec(readFileSync(new URL('../../migrations/2026-12-2502-from-project-business-checklist.sql',import.meta.url),'utf8'));
+    await db.exec(readFileSync(new URL('../../migrations/2026-12-2600-from-project-artwork.sql',import.meta.url),'utf8'));
     mock.run.mockImplementation(async (_operation:string,fn:(tx:DatabaseTransaction)=>Promise<unknown>)=>db.transaction(tx=>fn({
         query:async <Row extends Record<string,unknown>>(query:string,values?:readonly unknown[])=>tx.query<Row>(query,values?[...values]:undefined),
     })));
@@ -55,9 +57,15 @@ describe('From project',()=>{
         const claim=await claimProjectGeneration(id,key,ip);
         expect(claim.claimed).toBe(true);
         expect((await claimProjectGeneration(id,key,ip)).claimed).toBe(false);
-        await recordProjectEvidence(id,claim.row.attempts,'https://game.example','contact@game.example',null,{url:'https://game.example/',title:'Garden game',description:'A garden game.',logo:null});
+        await recordProjectEvidence(id,claim.row.attempts,'https://game.example/','contact@game.example',null,{url:'https://game.example/',title:'Garden game',description:'A garden game.',logo:null});
         const ready=await finishProjectGeneration(id,claim.row.attempts,plan,context);
+        expect(await claimProjectArtwork(id)).toEqual({url:'https://game.example/'});
+        expect(await claimProjectArtwork(id)).toEqual({pending:true});
+        const artwork={logo:'data:image/png;base64,AAAA'};
+        await storeProjectArtwork(id,artwork);
+        expect(await claimProjectArtwork(id)).toEqual({artwork});
         const req=new NextRequest('https://ptbk.io/api/from-project');
+        expect(presentProject((await readProject(id))!,null,req)).not.toHaveProperty('public_artwork');
         expect(presentProject(ready,null,req)).toMatchObject({plan,owner:false,unlocked:false});
         expect(presentProject(ready,null,req)).not.toHaveProperty('context');
         expect(presentProject(ready,null,req)).not.toHaveProperty('preview');
@@ -85,13 +93,47 @@ describe('From project',()=>{
         expect(updated.rows[0].submissionEvidence.emailVerified).toBe(false);
     },20000);
     it('groups legacy and new plans, requires complete business coverage and a completed milestone',()=>{
-        expect(groupChecklist(plan,'en').map(group=>group.category)).toEqual(['marketing','support','operations']);
+        expect(groupChecklist(plan,'en').map(group=>group.category)).toEqual(['product','marketing','support','operations']);
         expect(completedMilestone(plan,'en')).toBe('Create Garden game');
         const newPlan={...plan,completed:'Build the Garden game',items:PROJECT_CATEGORIES.map(category=>({category,title:category,detail:'A specific next step.'}))};
         expect(generatedSchema.safeParse({plan:newPlan,context}).success).toBe(true);
         expect(generatedSchema.safeParse({plan:{...newPlan,items:newPlan.items.slice(1)},context}).success).toBe(false);
         expect(projectContextExport(newPlan,context,'https://ptbk.io/test1234','md','en')).toContain('- [x] **Build the Garden game**');
         expect(groupChecklist(newPlan,'cs').map(group=>group.category)).toEqual(PROJECT_CATEGORIES);
+    });
+    it('keeps the creation milestone and at most two sourced achievements in their actual categories',()=>{
+        const input='Published Garden Quest on itch.io. I have active subscribers. I plan to buy a domain.';
+        const source={...plan,completed:'Build Garden Quest',items:[
+            {category:'legal' as const,title:'Review licensing',detail:'Check redistribution.',proof:'active subscribers'},
+            {category:'business' as const,title:'Buy a domain',detail:'Review renewal costs.',proof:'I plan to buy a domain'},
+            {category:'marketing' as const,title:'Launch on Product Hunt',detail:'Post a clip.',proof:'Live on Product Hunt'},
+            {category:'marketing' as const,title:'Launch on itch.io',detail:'Let players try the game.',proof:'Published Garden Quest on itch.io'},
+            {category:'sales' as const,title:'Sign up subscribers',detail:'Offer a subscription.',proof:'I have active subscribers'},
+            {category:'operations' as const,title:'Pay for hosting',detail:'Buy a paid plan.',proof:'PUBLIC_PAGE'},
+        ]};
+        const verified=checkAchievements(source,input,null,true,'en');
+        const done=(value:typeof verified)=>groupChecklist(value,'en').flatMap(group=>group.items.filter(item=>item.done).map(item=>item.title));
+        expect(done(verified)).toEqual(['Build Garden Quest','Launch on itch.io','Publish the project page']);
+        expect(done(checkAchievements(source,input,null,false,'en'))).toEqual(['Build Garden Quest','Launch on itch.io','Sign up subscribers']);
+        expect(done(checkAchievements(source,'',null,false,'en'))).toEqual(['Build Garden Quest']);
+        expect(done(checkAchievements(source,'',null,true,'en'))).toEqual(['Build Garden Quest','Publish the project page']);
+        expect(JSON.stringify(verified)).not.toMatch(/proof|Published Garden Quest|PUBLIC_PAGE/);
+        for(const format of ['md','book'] as const){
+            const output=projectContextExport(verified,context,'https://ptbk.io/test1234',format,'en');
+            expect(output).toContain('- [x] **Launch on itch.io**');
+            expect(output).toContain('- [ ] **Launch on Product Hunt**');
+        }
+    });
+    it('accepts only project homepage signals and re-encoded artwork',()=>{
+        const description='Play a co-op garden game with friends. Plant your first flower today.';
+        expect(hasPublicSite('https://game.example/',description)).toBe(true);
+        expect(hasPublicSite('https://github.com/example/game',description)).toBe(false);
+        expect(hasPublicSite('https://game.example/', 'Just a moment '+description)).toBe(false);
+        expect(hasPublicSite(null,description)).toBe(false);
+        expect(artworkSchema.safeParse({logo:'data:image/svg+xml;base64,AAAA'}).success).toBe(false);
+        expect(artworkSchema.safeParse({image:'https://game.example/screenshot.jpg'}).success).toBe(false);
+        expect(artworkSchema.safeParse({logo:'data:image/png;base64,AAAA',image:'data:image/jpeg;base64,AAAA'}).success).toBe(true);
+        expect(extractProjectBrand('<link rel="icon" href="/mark.svg">','https://game.example/').icon).toBe('https://game.example/mark.svg');
     });
     it('honors websites that disallow embedding rather than showing a blocked browser frame',()=>{
         expect(allowsProjectFrame({})).toBe(true);

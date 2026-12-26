@@ -55,33 +55,38 @@
 @keyframes scan{0%{top:2%}100%{top:97%}}
 .scanCaption small{display:block;color:#9eb4d1;font-size:.74rem}.scanCaption{color:#c3d6f1;font-size:.87rem;overflow-wrap:anywhere;margin:12px auto 0}
 .plan{padding:clamp(21px,4vw,36px);background:#fff;border:1px solid #e0e6ee;border-radius:22px;box-shadow:0 12px 40px #223a5c08}
-.planHeader{display:flex;align-items:center;gap:20px;padding:5px 0 24px;border-bottom:3px solid var(--project-accent)}
-.productLogo,.productMonogram{flex:none;width:76px;height:76px;border-radius:18px;object-fit:contain;background:#f0f3f8;border:1px solid #e3e9f0}
-.productMonogram{display:grid;place-items:center;background:color-mix(in srgb,var(--project-accent) 9%,white);font-family:var(--font-promptbook-heading);font-size:2.4rem;font-weight:600;color:#1b2739}
-.plan h1{font-size:clamp(1.9rem,5vw,3.1rem);margin:0 0 6px;overflow-wrap:anywhere}
-.summary{color:#526279;font-size:1rem;margin:0;overflow-wrap:anywhere}
-.milestone{display:flex;align-items:center;gap:14px;border:1px solid #bfdfd1;background:#eff9f3;border-radius:12px;padding:15px;margin:22px 0 24px}
-.milestoneIcon{display:grid;place-items:center;flex:none;width:38px;height:38px;color:#fff;background:#16805a;border-radius:50%}
-.milestoneLabel{display:block;color:#176346;font-size:.78rem;font-weight:600}
-.milestone strong{display:block;color:#164e3b;font-size:1.13rem;line-height:1.3}
+.planHeader{display:flex;align-items:center;gap:26px;padding:2px 0 24px;border-bottom:2px solid var(--project-accent);margin-bottom:22px}
+.headingText,.titleRow,.checklist li>div{min-width:0}
+.headingText{flex:1}
+.titleRow{display:flex;align-items:center;gap:14px}
+.productLogo{flex:none;width:52px;height:52px;object-fit:contain}
+.projectImage{flex:none;width:39%;height:auto;border-radius:11px;border:1px solid #dfe5ec;box-shadow:0 6px 20px #17386c12}
+.plan h1{font-size:clamp(1.9rem,5vw,3rem);margin:0;overflow-wrap:anywhere}
+.subtitle{margin:14px 0 5px;color:#17386c;font-weight:600;line-height:1.28;text-wrap:balance;font-size:1.14rem}
+.summary{color:#526279;font-size:.96rem;margin:0;overflow-wrap:anywhere}
 .groups{display:grid;gap:16px}
 .category{border:1px solid #e0e7f0;border-radius:13px;padding:15px 17px}
 .category h2{display:flex;align-items:center;gap:9px;font-family:var(--font-promptbook-heading);font-weight:600;font-size:1rem;color:#17386c;margin:0 0 6px}
 .category h2 svg{flex:none}
 .checklist{list-style:none;padding:0;margin:0}
-.checklist li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid #edf1f6}
+.checklist li{display:flex;gap:7px;align-items:flex-start;padding:11px 0;border-top:1px solid #edf1f6}
 .checklist li:first-child{border-top:0}
 .checklist li:last-child{padding-bottom:0}
-.emptyBox{flex:0 0 17px;width:17px;height:17px;border:1.5px solid #94a5bc;border-radius:4px;margin:3px 0 0}
+.checkbox{flex:none;width:26px;height:25px;margin:-2px 0 0 -1px}
 .checklist strong{display:block;font-size:1.04rem;line-height:1.3;margin-bottom:4px;overflow-wrap:anywhere}
 .checklist p{display:block;color:#526279;margin:0;font-size:.94rem;line-height:1.45;overflow-wrap:anywhere}
-.share{display:flex;align-items:center;gap:12px;padding:20px 0 12px}
-.qr{flex:none;width:112px;height:112px}.qr>div{transform:scale(.5);transform-origin:top left}
-.shareLink{display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1;min-width:0}
+.planFooter{border-top:1px solid #d9e3ed;margin-top:24px;padding-top:22px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:.94rem;color:#526279}
+.offer{flex:1 1 232px;min-width:0}
+.offer img{width:160px;height:auto;display:block}
+.offer p{margin:9px 0 5px;line-height:1.4;max-width:39ch}
+.offer a{display:inline-block;font-weight:600;overflow-wrap:anywhere}
+.share{display:flex;align-items:center;gap:10px;max-width:100%}
+.qr{flex:none;width:112px;height:112px;overflow:hidden}
+.qr>div{transform:scale(.333333);transform-origin:top left}
+.shareLink{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 .shareLink a{overflow-wrap:anywhere;font-weight:600}
 .tools,.downloads{display:flex;gap:8px;flex-wrap:wrap}
-.planFooter{border-top:1px solid #e4e9f0;display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:16px;font-size:.9rem;color:#526279}
-.planFooter img{width:148px;height:auto;display:block}
+.tools button{min-height:36px;font-size:.89rem;padding:7px 10px}
 .unlock{margin-top:20px;border:1px solid #dce5ef;background:#eef4fb;border-radius:16px;padding:26px}
 .unlock h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 8px}
 .unlock>p{color:#526279;margin:0 0 20px}
@@ -95,7 +100,7 @@
 .error{margin:18px 0;color:#a52b2b;text-align:center}
 .entryPage .error{color:#ffbcb9}
 @media(min-width:700px){.groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.category:last-child:nth-child(odd){grid-column:1/-1}}
-@media(max-width:580px){.main{width:calc(100% - 24px)}.entryMain{width:calc(100% - 30px);padding:10px 0 34px}.header{padding:14px 16px;min-height:55px}.header img{width:145px}.header nav{gap:9px}.hero h1{font-size:clamp(2.02rem,7.9vw,3.3rem);margin-bottom:26px}.form{padding:13px;border-radius:17px}.formActions{align-items:stretch;flex-direction:column;gap:8px}.form .primary{width:100%;padding:12px}.saveStatus{max-width:none;font-size:.68rem}.ctaArrow{margin-left:auto}.form textarea{padding:11px 3px}.share{flex-wrap:wrap;gap:8px}.shareLink{min-width:calc(100% - 136px)}.tools{width:100%;justify-content:flex-end}.plan{padding:15px;border-radius:16px}.planHeader{gap:12px;padding-bottom:16px}.productLogo,.productMonogram{width:54px;height:54px;border-radius:12px;font-size:1.85rem}.category{padding:13px}.planFooter{flex-wrap:wrap}.planFooter img{width:133px}.unlock{padding:18px}.emailForm .fieldLabel,.codeForm .fieldLabel{min-width:100%}.emailForm .primary{width:100%}.downloads .primary{width:auto}.scanWindow{border-radius:12px}}
+@media(max-width:580px){.main{width:calc(100% - 24px)}.entryMain{width:calc(100% - 30px);padding:10px 0 34px}.header{padding:14px 16px;min-height:55px}.header img{width:145px}.header nav{gap:9px}.hero h1{font-size:clamp(2.02rem,7.9vw,3.3rem);margin-bottom:26px}.form{padding:13px;border-radius:17px}.formActions{align-items:stretch;flex-direction:column;gap:8px}.form .primary{width:100%;padding:12px}.saveStatus{max-width:none;font-size:.68rem}.ctaArrow{margin-left:auto}.form textarea{padding:11px 3px}.share{gap:7px}.tools{gap:6px}.tools button{padding:7px;gap:5px}.plan{padding:15px;border-radius:16px}.planHeader{gap:15px;flex-direction:column;align-items:stretch;padding-bottom:19px;margin-bottom:16px}.productLogo{width:42px;height:42px}.titleRow{gap:10px}.projectImage{width:100%}.subtitle{font-size:1.07rem}.category{padding:13px}.planFooter{margin-top:20px;padding-top:18px;gap:16px}.unlock{padding:18px}.emailForm .fieldLabel,.codeForm .fieldLabel{min-width:100%}.emailForm .primary{width:100%}.downloads .primary{width:auto}.scanWindow{border-radius:12px}}
 @media(max-height:520px){.entryMain{padding:5px 0 16px}.hero h1{font-size:clamp(1.75rem,4vw,3rem);margin-bottom:15px}.header{padding-top:8px;padding-bottom:8px;min-height:42px}}
 @media(prefers-reduced-motion:reduce){.spin,.scanBeam{animation:none}.scanBeam{top:50%}}
-@media print{.header,.unlock,.tools,.shareLink button,.error,.hero,.scan{display:none!important}.page{min-height:0;background:#fff}.main{width:100%;padding:0}.plan{padding:0;border:0;box-shadow:none}.plan h1{font-size:25pt}.groups{display:block}.category{break-inside:avoid;margin-bottom:10px}.checklist li,.milestone,.share,.planFooter{break-inside:avoid}.shareLink a{color:#17386c}.milestone,.milestoneIcon,.productMonogram{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{.header,.unlock,.tools,.shareLink button,.error,.hero,.scan{display:none!important}.page{min-height:0;background:#fff}.main{width:100%;padding:0}.plan{padding:0;border:0;box-shadow:none}.plan h1{font-size:25pt}.groups{display:block}.category{break-inside:avoid;margin-bottom:10px}.checklist li,.planHeader,.share,.planFooter{break-inside:avoid}.shareLink a{color:#17386c}.checkbox,.qr{print-color-adjust:exact;-webkit-print-color-adjust:exact}.projectImage{box-shadow:none}.planHeader{flex-direction:row;align-items:center}.projectImage{width:33%}.checklist p{font-size:10pt}.checklist strong{font-size:11pt}.category h2{break-after:avoid}.checklist li{padding:7px 0}}

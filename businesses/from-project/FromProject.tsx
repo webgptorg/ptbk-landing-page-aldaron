@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, type FormEvent, type CSSProperties } from 
 import { ArrowRight, Check, Copy, Download, LoaderCircle, Mail, Plus, Printer, ScanLine, Globe, FileText, Megaphone, Users, MessageCircle, BriefcaseBusiness, Scale, Server, Sparkles } from 'lucide-react';
 import { PromptbookQrCode } from '@/components/promptbook-qr-code';
 import Image from 'next/image';
-import type { Content } from 'pdfmake/interfaces';
+import { BOX, INK, tickPath } from './checklistMark';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { promptbookBody, promptbookHeading } from '@/businesses/new/typography';
 import { getPersonalDataConsentNote } from '@/lib/legal/personalDataConsentNotes';
 import { getLegalLink } from '@/lib/legal/legalLinks';
 import { CONTACT_NOTICE_VERSION } from '@/lib/contacts/contactSubmissionPolicy';
-import { MAX_PROJECT_INPUT, projectPath, projectContextExport, publicResultSchema, groupChecklist, completedMilestone, type ProjectPreview, type ProjectLanguage, type ProjectResult } from '@/lib/from-project/model';
+import { MAX_PROJECT_INPUT, projectPath, projectContextExport, publicResultSchema, groupChecklist, artworkSchema, checklistCopy, type ProjectArtwork, type ProjectPreview, type ProjectLanguage, type ProjectResult } from '@/lib/from-project/model';
 import s from './fromProject.module.css';
 
 const copy = {
@@ -18,7 +18,7 @@ const copy = {
         heading:'Vydělejte, co vás baví,',intro:'my se postaráme o zbytek.',
         placeholders:['https://moje-hra.cz','github.com/…','Odkaz na ChatGPT Site','Odkaz na Claude Artifact','https://moje-aplikace.lovable.app','Popište svůj projekt…'],
         input:'Odkaz nebo popis vašeho projektu',generate:'Analyzovat projekt',generating:'Analyzujeme váš projekt…',
-        privacy:'Zadání ukládáme pro analýzu a komunikaci.',privacyLink:'Soukromí',scanPending:'Načítáme náhled projektu',scanFallback:'Některé weby nedovolují vložený náhled.',scanDescription:'Analyzujeme váš popis projektu',help:'S dalšími kroky vám pomůže',milestone:'Už máte hotovo',
+        privacy:'Zadání ukládáme pro analýzu a komunikaci.',privacyLink:'Soukromí',scanPending:'Načítáme náhled projektu',scanFallback:'Některé weby nedovolují vložený náhled.',scanDescription:'Analyzujeme váš popis projektu',
         saved:'Uloženo',saveFailed:'Zadání se zatím nepodařilo uložit.',newProject:'Nový projekt',
         share:'Sdílet',copied:'Zkopírováno',pdf:'PDF',print:'Tisk',checklist:'Co automatizovat',
         contextTitle:'Podrobný kontext pro vaše AI',contextIntro:'Plán, konkrétní prompty a postup pro Claude, Codex nebo vašeho agenta.',
@@ -33,7 +33,7 @@ const copy = {
         heading:'Earn doing what you love,',intro:'we’ll take care of the rest.',
         placeholders:['https://my-game.com','github.com/…','A ChatGPT Site link','A Claude Artifact link','https://my-app.lovable.app','Describe your project…'],
         input:'A link or description of your project',generate:'Analyze project',generating:'Analyzing your project…',
-        privacy:'We save your input for analysis and related communication.',privacyLink:'Privacy',scanPending:'Loading project preview',scanFallback:'Some sites do not allow embedded previews.',scanDescription:'Analyzing your project description',help:'Get help with your next steps from',milestone:'Already done',
+        privacy:'We save your input for analysis and related communication.',privacyLink:'Privacy',scanPending:'Loading project preview',scanFallback:'Some sites do not allow embedded previews.',scanDescription:'Analyzing your project description',
         saved:'Saved',saveFailed:'Your input could not be saved yet.',newProject:'New project',
         share:'Share',copied:'Copied',pdf:'PDF',print:'Print',checklist:'What to automate',
         contextTitle:'Detailed context for your AI',contextIntro:'Your plan, concrete prompts and next steps for Claude, Codex or your own agent.',
@@ -74,8 +74,30 @@ function download(blob:Blob,name:string) {
     setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
+async function loadArtwork(id:string):Promise<ProjectArtwork> {
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),25000);
+    try {
+        for(let i=0;i<15;i++){
+            const response=await fetch('/api/from-project/artwork?id='+encodeURIComponent(id),{signal:controller.signal});
+            if(response.status!==202)return response.ok?artworkSchema.parse(await response.json()):{};
+            await new Promise(resolve=>setTimeout(resolve,1300));
+        }
+    }catch{ /* The report also works offline or without a public homepage. */ }
+    finally{clearTimeout(timeout);}
+    return {};
+}
+
+function ChecklistMark({done,index,language}:{done:boolean;index:number;language:ProjectLanguage}) {
+    const t=checklistCopy[language];
+    return <svg viewBox="0 0 28 27" className={s.checkbox} role="img" aria-label={done?t.done:t.open}>
+        <rect x={BOX.x} y={BOX.y} width={BOX.size} height={BOX.size} rx={BOX.radius} fill="none" stroke={BOX.stroke} strokeWidth="1.5"/>
+        {done&&<path d={tickPath(index)} fill={INK}/>}
+    </svg>;
+}
+
 export function FromProject({language}:{language:ProjectLanguage}) {
-    const t=copy[language], cs=language==='cs';
+    const t=copy[language], labels=checklistCopy[language], cs=language==='cs';
     const [input,setInput]=useState('');
     const [identity,setIdentity]=useState<Identity|null>(null);
     const [result,setResult]=useState<ProjectResult|null>(null);
@@ -91,6 +113,16 @@ export function FromProject({language}:{language:ProjectLanguage}) {
     const [mailBusy,setMailBusy]=useState(false);
     const [pdfBusy,setPdfBusy]=useState(false);
     const [preview,setPreview]=useState<ProjectPreview|null>(null);
+    const [art,setArt]=useState<ProjectArtwork>({});
+    const artworkRequest=useRef<Promise<ProjectArtwork>|null>(null);
+    const planId=result?.plan?result.id:null;
+    useEffect(()=>{
+        if(!planId)return;
+        let active=true;
+        const request=artworkRequest.current??=loadArtwork(planId);
+        void request.then(value=>{if(active)setArt(value);});
+        return ()=>{active=false;};
+    },[planId]);
     const qrContainer=useRef<HTMLDivElement>(null);
     const [copied,setCopied]=useState(false);
     const textarea=useRef<HTMLTextAreaElement>(null);
@@ -200,37 +232,10 @@ export function FromProject({language}:{language:ProjectLanguage}) {
         if(!result?.plan||!result.shareUrl)return;
         setPdfBusy(true);setError('');
         try{
-            const {renderBrowserPdf}=await import('@/lib/exports/browserPdf');
-            const plan=result.plan;
-            // Use the very same branded canvas renderer as the shortener, in both PDF and print.
-            let qr=qrContainer.current?.querySelector('canvas');
-            for(let attempt=0;!qr&&attempt<10;attempt++){await new Promise(resolve=>setTimeout(resolve,150));qr=qrContainer.current?.querySelector('canvas');}
-            if(!qr||!qr.width)throw new Error('QR is not ready');
-            const groups=groupChecklist(plan,language);
-            const blob=await renderBrowserPdf({
-                pageSize:'A4',pageMargins:[36,36,36,36],
-                defaultStyle:{font:'Inter',fontSize:10,lineHeight:1.2,color:'#1B2739'},
-                info:{title:plan.title,author:'Promptbook'},
-                content:[
-                    ...(plan.logo?[{image:plan.logo,width:44,height:44,margin:[0,0,0,9] as [number,number,number,number]}]:[]),
-                    {text:plan.title,font:'Outfit',fontSize:27,bold:true,margin:[0,0,0,6]},
-                    {text:plan.summary,margin:[0,0,0,14],color:'#687383'},
-                    {columns:[{text:'✓',bold:true,color:'#08785A',width:18},{text:completedMilestone(plan,language),bold:true}],margin:[0,0,0,14]},
-                    ...groups.map((group):Content=>({unbreakable:true,stack:[
-                        {text:group.label,bold:true,fontSize:13,color:'#17386C',margin:[0,0,0,6]},
-                        ...group.items.map(item=>({columns:[
-                            {canvas:[{type:'rect' as const,x:0,y:2,w:9,h:9,lineWidth:0.8,lineColor:'#8A9BB0'}],width:18},
-                            {stack:[{text:item.title,bold:true},{text:item.detail,color:'#394e6d'}],width:'*' as const},
-                        ],margin:[0,0,0,7] as [number,number,number,number]})),
-                    ],margin:[0,0,0,10] as [number,number,number,number]})),
-                    {unbreakable:true,columns:[{image:qr.toDataURL('image/png'),width:76},{stack:[
-                        {image:'promptbook-logo',width:112,margin:[0,0,0,5]},
-                        {text:result.shareUrl,link:result.shareUrl,color:'#17386C'},
-                        {text:'Pavol Hejný · '+PROMPTBOOK_BRAND.contact,link:'mailto:'+PROMPTBOOK_BRAND.contact,color:'#526279',fontSize:9},
-                    ],margin:[10,5,0,0]}],margin:[0,12,0,0]},
-                ],
-            });
-            download(blob,'promptbook-checklist.pdf');
+            const [{renderProjectPdf},artwork]=await Promise.all([import('./projectPdf'),artworkRequest.current??art]);
+            const blob=await renderProjectPdf(result.plan,language,result.shareUrl,artwork,qrContainer.current);
+            const name=result.plan.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,70).replace(/^-|-$/g,'')||'promptbook';
+            download(blob,name+'-checklist.pdf');
         }catch{setError('unavailable');}finally{setPdfBusy(false);}
     };
     const exportContext=(format:'book'|'md')=>{
@@ -249,6 +254,7 @@ export function FromProject({language}:{language:ProjectLanguage}) {
     const note=getPersonalDataConsentNote(language,'informal');
     const alternate=cs?'en':'cs';
     const [logoWidth,logoHeight]=PROMPTBOOK_BRAND.logo.lockupSize;
+    const logo=art.logo??plan?.logo;
     const groups=plan?groupChecklist(plan,language):[];
     const categoryIcons={marketing:Megaphone,sales:Users,support:MessageCircle,business:BriefcaseBusiness,legal:Scale,operations:Server,product:Sparkles};
     const scanSource=preview?new URL(preview.url).hostname:null;
@@ -296,28 +302,44 @@ export function FromProject({language}:{language:ProjectLanguage}) {
             <>
                 <section className={s.plan} aria-labelledby="plan-title">
                     <div className={s.planHeader}>
-                        {plan.logo?<img className={s.productLogo} src={plan.logo} alt="" width={76} height={76}/>:<div className={s.productMonogram} aria-hidden="true">{Array.from(plan.title.trim())[0]?.toUpperCase()??'P'}</div>}
-                        <div><h1 id="plan-title">{plan.title}</h1><p className={s.summary}>{plan.summary}</p></div>
+                        <div className={s.headingText}>
+                            <div className={s.titleRow}>
+                                {logo&&<img className={s.productLogo} src={logo} alt="" width={56} height={56}/>}
+                                <h1 id="plan-title">{plan.title}</h1>
+                            </div>
+                            <p className={s.subtitle}>{labels.subtitle}</p>
+                            <p className={s.summary}>{plan.summary}</p>
+                        </div>
+                        {art.image&&<img className={s.projectImage} src={art.image} alt={labels.preview+' · '+plan.title} width={800} height={500}/>}
                     </div>
-                    <div className={s.milestone}><span className={s.milestoneIcon}><Check size={24} strokeWidth={3}/></span><div><span className={s.milestoneLabel}>{t.milestone}</span><strong>{completedMilestone(plan,language)}</strong></div></div>
-                    <div className={s.groups}>{groups.map(group=>{
+                    <div className={s.groups}>{groups.map((group,groupIndex)=>{
                         const Icon=categoryIcons[group.category];
                         return <section className={s.category} key={group.category}>
                             <h2><Icon size={20} strokeWidth={1.8}/>{group.label}</h2>
                             <ul className={s.checklist}>{group.items.map((item,i)=><li key={i}>
-                                <span className={s.emptyBox} aria-hidden="true"/>
-                                <div><strong>{item.title}</strong><p>{item.detail}</p></div>
+                                <ChecklistMark done={!!item.done} index={groupIndex+i} language={language}/>
+                                <div><strong>{item.title}</strong>{item.detail&&<p>{item.detail}</p>}</div>
                             </li>)}</ul>
                         </section>;
                     })}</div>
-                    {result?.shareUrl&&<div className={s.share}>
-                        <div ref={qrContainer} className={s.qr}><PromptbookQrCode value={result.shareUrl} size={224}/></div>
-                        <div className={s.shareLink}><a href={result.shareUrl}>{result.shareUrl.replace('https://','')}</a>
-                            <button type="button" className={s.link} onClick={()=>copyText(result.shareUrl!)}><Copy size={15}/>{copied?t.copied:t.share}</button></div>
-                        <div className={s.tools}><button type="button" onClick={()=>void exportPdf()} disabled={pdfBusy}>{pdfBusy?<LoaderCircle className={s.spin} size={16}/>:<Download size={16}/>} {t.pdf}</button>
-                            <button type="button" onClick={()=>window.print()}><Printer size={16}/>{t.print}</button></div>
-                    </div>}
-                    <footer className={s.planFooter}><a href={'/'+language}><Image src={PROMPTBOOK_BRAND.assets.lockupLight} width={logoWidth} height={logoHeight} alt="Promptbook"/></a><span>{t.help} <a href={'mailto:'+PROMPTBOOK_BRAND.contact}>Pavol Hejný</a></span></footer>
+                    <footer className={s.planFooter}>
+                        <div className={s.offer}>
+                            <a href={'/'+language}><Image src={PROMPTBOOK_BRAND.assets.lockupLight} width={logoWidth} height={logoHeight} alt="Promptbook"/></a>
+                            <p>{labels.offer}</p>
+                            <a href={'mailto:'+PROMPTBOOK_BRAND.contact}>Pavol Hejný · {PROMPTBOOK_BRAND.contact}</a>
+                        </div>
+                        {result?.shareUrl&&<div className={s.share}>
+                            <div ref={qrContainer} className={s.qr}><PromptbookQrCode value={result.shareUrl} size={336}/></div>
+                            <div className={s.shareLink}>
+                                <a href={result.shareUrl}>{result.shareUrl.replace('https://','')}</a>
+                                <button type="button" className={s.link} onClick={()=>copyText(result.shareUrl!)}><Copy size={15}/>{copied?t.copied:t.share}</button>
+                                <div className={s.tools}>
+                                    <button type="button" onClick={()=>void exportPdf()} disabled={pdfBusy}>{pdfBusy?<LoaderCircle className={s.spin} size={16}/>:<Download size={16}/>} {t.pdf}</button>
+                                    <button type="button" onClick={()=>window.print()}><Printer size={16}/>{t.print}</button>
+                                </div>
+                            </div>
+                        </div>}
+                    </footer>
                 </section>
                 <section className={s.unlock}>
                     <h2>{result?.unlocked?t.unlocked:t.contextTitle}</h2>
