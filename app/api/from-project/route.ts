@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { resolveProjectBudget } from '@/lib/from-project/budget';
 import { z } from 'zod';
 import { getCrossSiteResponseOrNull } from '@/lib/api/getCrossSiteResponseOrNull';
@@ -70,15 +70,20 @@ export async function POST(request:NextRequest) {
             const saved=await saveProjectDraft(body.id,body.key,body.language,body.input,ip);
             if (body.action==='draft') return reply({saved:true});
             const claim=await claimProjectGeneration(saved.id,body.key,ip);
-            if (!claim.claimed) return reply(presentProject(claim.row,body.key,request),claim.row.stage==='ready'?200:202);
-            try {
-                const generated=await generateProject(saved.id,claim.row.attempts,claim.row.input,claim.row.language);
-                const ready=await finishProjectGeneration(saved.id,claim.row.attempts,generated.plan,generated.context);
-                return reply(presentProject(ready,body.key,request));
-            } catch {
-                await failProjectGeneration(saved.id,claim.row.attempts).catch(()=>console.warn('Could not save project generation failure'));
-                return reply({error:'generation_failed'},502);
+            // A mobile connection need only stay open until the lease is acquired.
+            // The same owner-only status read serves both this tab and a reload.
+            if (claim.claimed) {
+                const {id,attempts,input,language}=claim.row;
+                after(async () => {
+                    try {
+                        const generated=await generateProject(id,attempts,input,language);
+                        await finishProjectGeneration(id,attempts,generated.plan,generated.context);
+                    } catch {
+                        await failProjectGeneration(id,attempts).catch(()=>console.warn('Could not save project generation failure'));
+                    }
+                });
             }
+            return reply(presentProject(claim.row,body.key,request),claim.row.stage==='ready'?200:202);
         }
         const auth=createCommunityEmailVerificationClient()?.auth;
         if (!auth) return reply({error:'unavailable'},503);

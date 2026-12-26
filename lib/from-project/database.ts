@@ -94,6 +94,7 @@ export async function claimProjectGeneration(id:string,key:string,ip:string|null
             await takeBudget(tx,'generate:global',100);
         }
         const updated=await tx.query<ProjectRow>(`UPDATE public.from_project_leads SET stage='generating', scan_preview=NULL, attempts=attempts+1,
+            public_artwork=NULL, artwork_started_at=NULL,
             lease_until=now()+interval '100 seconds',updated_at=now() WHERE id=$1 RETURNING *`,[id]);
         await syncContact(tx,updated.rows[0]);
         return {row:updated.rows[0],claimed:true};
@@ -185,14 +186,17 @@ export async function verifyProjectEmail(id:string,email:string,response:NextRes
     response.cookies.set(accessCookie(id),access,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:60*60*24*30});
 }
 
-/** One bounded capture per finished project. Browsers can supply only an existing ID, never a URL. */
-export function claimProjectArtwork(id:string, exempt=false) {
+/** Only the owner can start or see the preview while a checklist is being generated. */
+export function claimProjectArtwork(id:string, exempt=false, key?:string) {
     return runDatabaseTransaction('claim project artwork', async tx=>{
         const {rows}=await tx.query<{
-            public_artwork:ProjectArtwork|null; project_url:string|null; scanned:string|null; busy:boolean;
-        }>(`SELECT public_artwork,project_url,scan_preview->>'url' AS scanned,
+            public_artwork:ProjectArtwork|null; project_url:string|null; scanned:string|null; busy:boolean; attempts:number;
+        }>(`SELECT public_artwork,project_url,scan_preview->>'url' AS scanned,attempts,
                 artwork_started_at > now()-interval '60 seconds' AS busy
-            FROM public.from_project_leads WHERE id=$1 AND stage='ready' AND public_plan IS NOT NULL FOR UPDATE`,[id]);
+            FROM public.from_project_leads WHERE id=$1 AND (
+                (stage='ready' AND public_plan IS NOT NULL) OR
+                (stage='generating' AND owner_hash=$2 AND lease_until>now())
+            ) FOR UPDATE`,[id,key ? hashProjectKey(key) : null]);
         const row=rows[0];
         if (!row) throw new ProjectError('not_found',404);
         if (row.public_artwork) return {artwork:row.public_artwork};
@@ -200,13 +204,14 @@ export function claimProjectArtwork(id:string, exempt=false) {
         if (row.busy) return {pending:true};
         if (!exempt) await takeBudget(tx,'artwork:global',150);
         await tx.query('UPDATE public.from_project_leads SET artwork_started_at=now() WHERE id=$1',[id]);
-        return {url:row.project_url};
+        return {url:row.project_url,attempt:row.attempts};
     });
 }
 
-export function storeProjectArtwork(id:string,artwork:ProjectArtwork) {
+export function storeProjectArtwork(id:string,attempt:number,artwork:ProjectArtwork) {
     return runDatabaseTransaction('cache project artwork', async tx=>{
         await tx.query(`UPDATE public.from_project_leads SET public_artwork=$2
-            WHERE id=$1 AND stage='ready' AND public_artwork IS NULL`,[id,JSON.stringify(artwork)]);
+            WHERE id=$1 AND attempts=$3 AND stage IN ('generating','ready') AND public_artwork IS NULL`,
+            [id,JSON.stringify(artwork),attempt]);
     });
 }

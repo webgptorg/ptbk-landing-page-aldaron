@@ -13,7 +13,6 @@ import {
     publicResultSchema,
     type ProjectArtwork,
     type ProjectLanguage,
-    type ProjectPreview,
     type ProjectResult,
 } from '@/lib/from-project/model';
 import { getLegalLink } from '@/lib/legal/legalLinks';
@@ -54,7 +53,7 @@ import s from './fromProject.module.css';
 const copy = {
     cs: {
         heading: 'Vy děláte',
-        intro: 'my se staráme o zbytek.',
+        intro: 'my se staráme o zbytek',
         placeholders: [
             'https://moje-hra.cz',
             'github.com/…',
@@ -69,7 +68,6 @@ const copy = {
         privacy: 'Zadání ukládáme pro analýzu a komunikaci.',
         privacyLink: 'Soukromí',
         scanPending: 'Načítáme náhled projektu',
-        scanFallback: 'Některé weby nedovolují vložený náhled.',
         scanDescription: 'Analyzujeme váš popis projektu',
         saved: 'Uloženo',
         saveFailed: 'Zadání se zatím nepodařilo uložit.',
@@ -102,7 +100,7 @@ const copy = {
     },
     en: {
         heading: 'You build',
-        intro: 'we take care of the rest.',
+        intro: 'we take care of the rest',
         placeholders: [
             'https://my-game.com',
             'github.com/…',
@@ -117,7 +115,6 @@ const copy = {
         privacy: 'We save your input for analysis and related communication.',
         privacyLink: 'Privacy',
         scanPending: 'Loading project preview',
-        scanFallback: 'Some sites do not allow embedded previews.',
         scanDescription: 'Analyzing your project description',
         saved: 'Saved',
         saveFailed: 'Your input could not be saved yet.',
@@ -172,21 +169,26 @@ function remember(identity: Identity, input: string) {
         sessionStorage.setItem(STORAGE + ':' + identity.id, value);
     } catch {}
 }
-async function post(body: object) {
+async function post(body: object, signal?: AbortSignal) {
     const response = await fetch('/api/from-project', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',
         body: JSON.stringify(body),
+        signal,
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'unavailable');
+    if (!response.ok) {
+        const reason = data && typeof data === 'object' && 'error' in data ? data.error : null;
+        throw new Error(typeof reason === 'string' ? reason : 'unavailable');
+    }
     return data;
 }
 async function getResult(id: string, key?: string) {
     const response = await fetch('/api/from-project?id=' + encodeURIComponent(id), {
         cache: 'no-store',
         headers: key ? { 'x-project-key': key } : {},
+        signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw new Error(response.status === 404 ? 'not_found' : 'unavailable');
     return publicResultSchema.parse(await response.json());
@@ -202,13 +204,14 @@ function download(blob: Blob, name: string) {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-async function loadArtwork(id: string): Promise<ProjectArtwork> {
+async function loadArtwork(id: string, key?: string): Promise<ProjectArtwork> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
     try {
         for (let i = 0; i < 15; i++) {
             const response = await fetch('/api/from-project/artwork?id=' + encodeURIComponent(id), {
                 signal: controller.signal,
+                headers: key ? { 'x-project-key': key } : {},
             });
             if (response.status !== 202) return response.ok ? artworkSchema.parse(await response.json()) : {};
             await new Promise((resolve) => setTimeout(resolve, 1300));
@@ -259,21 +262,24 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
     const [sent, setSent] = useState(false);
     const [mailBusy, setMailBusy] = useState(false);
     const [pdfBusy, setPdfBusy] = useState(false);
-    const [preview, setPreview] = useState<ProjectPreview | null>(null);
+    const preview = result?.preview;
     const [art, setArt] = useState<ProjectArtwork>({});
     const artworkRequest = useRef<Promise<ProjectArtwork> | null>(null);
-    const planId = result?.plan ? result.id : null;
+    // Start the optional snapshot as soon as the server has inspected the URL.
+    // The scan, finished checklist and PDF all share the same request.
+    const artworkId = result?.plan || (result?.stage === 'generating' && preview) ? result.id : null;
+    const artworkKey = result?.owner ? identity?.key : undefined;
     useEffect(() => {
-        if (!planId) return;
+        if (!artworkId) return;
         let active = true;
-        const request = (artworkRequest.current ??= loadArtwork(planId));
+        const request = (artworkRequest.current ??= loadArtwork(artworkId, artworkKey));
         void request.then((value) => {
             if (active) setArt(value);
         });
         return () => {
             active = false;
         };
-    }, [planId]);
+    }, [artworkId, artworkKey]);
     const qrContainer = useRef<HTMLDivElement>(null);
     const [copied, setCopied] = useState(false);
     const textarea = useRef<HTMLTextAreaElement>(null);
@@ -282,7 +288,7 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
     const alive = useRef(true);
     const applyResult = (value: ProjectResult) => {
         setResult(value);
-        if (value.preview) setPreview(value.preview);
+        setError(value.stage === 'failed' ? 'generation_failed' : '');
         if (value.plan) {
             setEmail(value.pendingEmail ?? value.suggestedEmail ?? '');
         }
@@ -301,7 +307,7 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
                     if (alive.current) applyResult(value);
                 })
                 .catch((e) => {
-                    if (alive.current) setError(e.message);
+                    if (alive.current) setError(e instanceof Error ? e.message : 'unavailable');
                 })
                 .finally(() => {
                     if (alive.current) setInitializing(false);
@@ -366,41 +372,30 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
         return () => window.removeEventListener('pagehide', flush);
     }, [identity, input, busy, result?.plan, result?.stage, saved, language]);
     useEffect(() => {
-        // A refresh or duplicate generation request resumes the existing lease instead of buying another model run.
-        if (result?.stage !== 'generating' || busy || !identity) return;
-        const started = Date.now();
-        const timer = setInterval(() => {
-            getResult(identity.id, identity.key)
-                .then((value) => {
-                    if (value.stage !== 'generating') {
-                        applyResult(value);
-                        if (value.stage === 'failed') setError('generation_failed');
-                    } else if (Date.now() - started > 105000) {
-                        setResult(null);
-                        setError('generation_failed');
-                    }
-                })
-                .catch(() => {});
-        }, 2400);
-        return () => clearInterval(timer);
-    }, [result?.stage, busy, identity]);
-    // Read only the owner's bounded scan metadata while the generation POST is in flight.
-    useEffect(() => {
-        if (!identity || (!busy && result?.stage !== 'generating')) return;
+        // One status request at a time. A slow preview cannot overwrite a finished plan.
+        if (!identity || result?.stage !== 'generating') return;
+        const deadline = Date.now() + 105000;
         let cancelled = false;
-        const read = () =>
-            getResult(identity.id, identity.key)
-                .then((value) => {
-                    if (!cancelled && value.preview) setPreview(value.preview);
-                })
-                .catch(() => {});
-        const timer = setInterval(read, 1800);
-        void read();
+        const read = async () => {
+            const value = await getResult(identity.id, identity.key).catch(() => null);
+            if (cancelled) return;
+            if (value) {
+                applyResult(value);
+                if (value.stage !== 'generating') return;
+            }
+            if (Date.now() >= deadline) {
+                setResult(null);
+                setError(value ? 'generation_failed' : 'unavailable');
+                return;
+            }
+            timer = setTimeout(read, 1800);
+        };
+        let timer = setTimeout(read, 1200);
         return () => {
             cancelled = true;
-            clearInterval(timer);
+            clearTimeout(timer);
         };
-    }, [identity, busy, result?.stage]);
+    }, [identity, result?.stage]);
     const edit = (value: string) => {
         const local = identity ?? createIdentity();
         if (!identity) setIdentity(local);
@@ -418,7 +413,9 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
         if (draftTimer.current) clearTimeout(draftTimer.current);
         setBusy(true);
         setSaveError(false);
-        setPreview(null);
+        setResult(null);
+        setArt({});
+        artworkRequest.current = null;
         setError('');
         history.replaceState(null, '', projectPath(language, local.id));
         try {
@@ -429,10 +426,24 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
                 input,
                 language,
                 noticeVersion: CONTACT_NOTICE_VERSION,
-            });
+            }, AbortSignal.timeout(15000));
             applyResult(publicResultSchema.parse(data));
         } catch (e) {
-            setError(e instanceof Error ? e.message : 'unavailable');
+            const reason = e instanceof Error ? e.message : 'unavailable';
+            // A dropped acknowledgement does not mean generation failed. Only read
+            // the existing lead, never resubmit a paid generation automatically.
+            if (!['rate_limit', 'invalid', 'forbidden', 'not_found'].includes(reason)) {
+                for (const delay of [0, 1200, 2400]) {
+                    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+                    if (!alive.current) return;
+                    const current = await getResult(local.id, local.key).catch(() => null);
+                    if (current && current.stage !== 'draft') {
+                        applyResult(current);
+                        return;
+                    }
+                }
+            }
+            setError(reason);
         } finally {
             setBusy(false);
         }
@@ -541,7 +552,7 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
     const note = getPersonalDataConsentNote(language, 'informal');
     const alternate = cs ? 'en' : 'cs';
     const [logoWidth, logoHeight] = PROMPTBOOK_BRAND.logo.lockupSize;
-    const logo = art.logo ?? plan?.logo;
+    const logo = art.logo ?? plan?.logo ?? preview?.logo;
     const groups = plan ? groupChecklist(plan, language) : [];
     const categoryIcons = {
         marketing: Megaphone,
@@ -616,44 +627,31 @@ export function FromProject({ language }: { language: ProjectLanguage }) {
                                     <span>{scanSource ?? inputDomain ?? t.scanDescription}</span>
                                 </div>
                                 <div className={s.scanViewport}>
-                                    <div className={s.scanStub}>
-                                        {preview?.logo ? (
-                                            <img src={preview.logo} alt="" width={56} height={56} />
-                                        ) : preview ? (
-                                            <Globe size={42} />
-                                        ) : (
-                                            <FileText size={42} />
-                                        )}
-                                        <strong>
-                                            {preview?.title ?? (inputDomain ? t.scanPending : t.scanDescription)}
-                                        </strong>
-                                        {preview?.description && <p>{preview.description}</p>}
-                                        {preview && !preview.frameAllowed && <small>{t.scanFallback}</small>}
-                                    </div>
-                                    {preview?.frameAllowed && preview.url.startsWith('https://') && (
-                                        <iframe
-                                            src={preview.url}
-                                            title={preview.title}
-                                            sandbox="allow-scripts"
-                                            referrerPolicy="no-referrer"
-                                            tabIndex={-1}
-                                            aria-hidden="true"
-                                            className={s.scanFrame}
-                                        />
+                                    {art.image ? (
+                                        <img src={art.image} alt={labels.preview} className={s.scanImage} />
+                                    ) : (
+                                        <div className={s.scanStub}>
+                                            {logo ? (
+                                                <img src={logo} alt="" width={56} height={56} />
+                                            ) : preview || inputDomain ? (
+                                                <Globe size={42} />
+                                            ) : (
+                                                <FileText size={42} />
+                                            )}
+                                            <strong>
+                                                {preview?.title ?? (inputDomain ? t.scanPending : t.scanDescription)}
+                                            </strong>
+                                            {preview?.description && <p>{preview.description}</p>}
+                                        </div>
                                     )}
                                     <div className={s.scanBeam} aria-hidden="true" />
                                 </div>
                             </div>
-                            {preview && (
-                                <p className={s.scanCaption}>
-                                    {preview.title} · {scanSource}
-                                    {preview.frameAllowed && <small>{t.scanFallback}</small>}
-                                </p>
-                            )}
+                            <p className={s.scanCaption}>{art.image && preview?.title}</p>
                         </section>
                     ) : (
                         <section className={s.hero}>
-                            <ProjectHeading language={language} paused={editing || !!input} prefix={t.heading} intro={t.intro} />
+                            <ProjectHeading language={language} paused={editing} prefix={t.heading} intro={t.intro} />
                             <form onSubmit={generate} className={s.form}>
                                 <div className={s.composer}>
                                     <Link2 aria-hidden="true" size={24} strokeWidth={1.7}/>

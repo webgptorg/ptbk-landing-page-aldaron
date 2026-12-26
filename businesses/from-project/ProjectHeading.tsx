@@ -20,17 +20,17 @@ export function ProjectHeading({ language, paused, prefix, intro }: {
                 const random = Math.random();
                 setUsed(previous => nextProjectExample(previous, () => random));
             }
-        }, 6000);
+        }, 3000);
         return () => clearInterval(tick);
     }, [paused]);
 
     return (
-        <h1 aria-label={prefix + ' ' + projectExamples[0][language] + ', ' + intro}
+        <h1 aria-label={prefix + ' ' + projectExamples[0][language] + ' ' + intro}
             data-animated={used.length > 1} className={s.claim}>
             <span className={s.firstLine} aria-hidden="true">
                 <span>{prefix}</span>{' '}
                 <span key={current} className={s.phrase} data-hero-motion={current % 2 ? 'assemble' : 'scan'}>
-                    <ActivityText word={projectExamples[current][language] + ','} motion={current % 2 ? 'assemble' : 'scan'} guides={false}/>
+                    <ActivityText word={projectExamples[current][language]} motion={current % 2 ? 'assemble' : 'scan'} guides={false}/>
                 </span>
             </span>
             <span className={s.secondLine} aria-hidden="true">{intro}</span>

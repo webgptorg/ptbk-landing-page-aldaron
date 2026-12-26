@@ -15,6 +15,17 @@ export function assetUrl(candidate:string|null,source:string) {
     return new URL(candidate).origin===new URL(source).origin?candidate:null;
 }
 
+// Locale roots are public homepages too. Keep invitation paths out of shared captures.
+export function isProjectHomepage(pathname:string) {
+    return pathname==='/' || /^\/(?:cs|en)\/?$/.test(pathname);
+}
+
+/** Some sites version CSS via query parameters. Request only the same-origin, query-free file. */
+export function stylesheetUrl(resource:string,source:string) {
+    const url=getProjectUrl(resource);
+    return url && new URL(url).pathname.endsWith('.css') ? assetUrl(url,source) : assetUrl(resource,source);
+}
+
 async function thumbnail(bytes:Buffer) {
     const image=sharp(bytes,{limitInputPixels:10_000_000,failOn:'error'});
     const {width,height,format}=await image.metadata();
@@ -48,15 +59,17 @@ export async function renderProjectPage(url:string,html:string,load=fetchResourc
                         'Content-Security-Policy':policy,'X-DNS-Prefetch-Control':'off',
                     },body:html.replace(/<meta\b[^>]*http-equiv[^>]*>/gi,'')});
                 }
-                if((kind==='image'||kind==='stylesheet'||kind==='font') && remaining-- > 0 && assetUrl(resource,url)){
-                    const file=await load(resource,deadline,kind,0,origin);
+                if(kind==='image'||kind==='stylesheet'||kind==='font'){
+                    const asset=kind==='stylesheet'?stylesheetUrl(resource,url):assetUrl(resource,url);
+                    if(!asset || remaining-- <= 0) return await route.abort();
+                    const file=await load(asset,deadline,kind,0,origin);
                     return await route.fulfill({contentType:file.contentType,body:file.bytes});
                 }
             }catch{}
             await route.abort().catch(()=>{});
         });
         // Only a public landing page may become a shared screenshot. Paths may contain invitation tokens.
-        if(pathname==='/'){
+        if(isProjectHomepage(pathname)){
             await page.goto(url,{waitUntil:'load',timeout:6200});
             const visible=await page.evaluate(()=>{
                 document.querySelectorAll('input,textarea,select,iframe,video,audio,object,embed,[contenteditable],a[href^="mailto:"],a[href^="tel:"]').forEach(node=>node.remove());
@@ -68,7 +81,7 @@ export async function renderProjectPage(url:string,html:string,load=fetchResourc
                 }
                 return document.body.innerText.trim().slice(0,1000);
             });
-            if(visible.length>=18 && !/captcha|just a moment|access denied|page not found|enable javascript/i.test(visible)){
+            if(visible.length>=18 && !/captcha|just a moment|access denied|page not found|enable javascript|application error:|client-side exception/i.test(visible)){
                 artwork.image=await thumbnail(await page.screenshot({type:'png',animations:'disabled',timeout:2200}));
             }
         }

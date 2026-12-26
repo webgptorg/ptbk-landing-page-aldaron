@@ -7,6 +7,8 @@ to unlock the context, or a numeric code; it does not attach raw private context
 
 - Progressive intake: the input is debounced and persisted after a brief pause; explicit generation flushes the latest
   input. One private lead and one Contact row share a stable ID. A public result never returns input, contact, or context.
+- Generation acknowledges the database lease with HTTP 202 and runs the agent via Next.js `after`. The owner reads
+  progress and the final checklist from the same status endpoint. A lost acknowledgement triggers read-only recovery.
 - Editable managed Book: `Promptbook · From project` (Admin → Agents); default model uses the existing runtime's
   `gpt-6-luna`, optionally overridden by server-only `FROM_PROJECT_MODEL`. It returns bounded structured output.
 - Public HTML is fetched without cookies or credentials, using a pinned public IPv4 address, bounded redirect/deadline/
@@ -40,10 +42,13 @@ for a successfully inspected public homepage and discards all private proof stri
 the resulting done flags are shared. Web, print, PDF, Markdown and Book read the same ordered checklist.
 Historic plans keep their text and creation milestone. They are never resubmitted to the model.
 
-The artwork endpoint accepts only the UUID of an existing completed checklist with a matching inspected URL.
-It loads optional project visuals separately from generation and caches only rasterized images on that lead.
+The artwork endpoint accepts a project UUID and uses the matching inspected URL stored on that lead.
+During generation, only the creator with the matching owner key can load the preview. Once ready, the checklist
+reuses the same raster images. A new generation attempt invalidates both the cache and any late capture writes.
+The scan shows this static snapshot or project metadata. The visitor's browser never embeds the submitted website.
 A 60-second lease and a global daily budget of 150 attempts limit repeated captures. Screenshots are limited
-to public homepages. Chromium renders a static document offline with JavaScript and service workers disabled.
+to public homepages including the Czech and English locale roots. Chromium renders a static document offline
+with JavaScript and service workers disabled.
 The pinned fetcher supplies bounded same-origin resources. Form controls, contact links and contact-like text
 are filtered before capture. SVG and ICO icons are rasterized in isolation. If the page cannot be rendered, a
 same-origin social preview or the available icon may be used. The header works with just a project title.

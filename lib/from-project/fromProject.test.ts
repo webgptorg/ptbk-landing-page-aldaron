@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { NextRequest, NextResponse } from 'next/server';
+import { POST, GET } from '@/app/api/from-project/route';
+import { CONTACT_NOTICE_VERSION } from '@/lib/contacts/contactSubmissionPolicy';
 import { resolveProjectBudget } from './budget';
 import { writeVerifiedCommunityEmailCookie } from '@/lib/community-membership/communityMembershipIdentity';
 import { writeMemberEmailCookie } from '@/lib/promptbook-billing/memberAccess';
@@ -11,7 +13,9 @@ import { getProjectUrl, isPublicIpv4, extractProjectEvidence, extractProjectBran
 import type { DatabaseTransaction } from '@/lib/database/runDatabaseTransaction';
 
 vi.mock('server-only',()=>({}));
-const mock=vi.hoisted(()=>({run:vi.fn()}));
+const mock=vi.hoisted(()=>({run:vi.fn(),after:vi.fn(),generate:vi.fn()}));
+vi.mock('next/server',async importOriginal=>({...await importOriginal<typeof import('next/server')>(),after:mock.after}));
+vi.mock('./generate',()=>({generateProject:mock.generate}));
 vi.mock('@/lib/database/runDatabaseTransaction',()=>({runDatabaseTransaction:mock.run}));
 import { failProjectGeneration, reserveProjectVerification, claimProjectArtwork, storeProjectArtwork, saveProjectDraft, claimProjectGeneration, recordProjectEvidence, finishProjectGeneration,
     reserveProjectEmail, verifyProjectEmail, readProject, presentProject } from './database';
@@ -62,10 +66,10 @@ describe('From project',()=>{
         expect((await claimProjectGeneration(id,key,ip)).claimed).toBe(false);
         await recordProjectEvidence(id,claim.row.attempts,'https://game.example/','contact@game.example',null,{url:'https://game.example/',title:'Garden game',description:'A garden game.',logo:null});
         const ready=await finishProjectGeneration(id,claim.row.attempts,plan,context);
-        expect(await claimProjectArtwork(id)).toEqual({url:'https://game.example/'});
+        expect(await claimProjectArtwork(id)).toEqual({url:'https://game.example/',attempt:1});
         expect(await claimProjectArtwork(id)).toEqual({pending:true});
         const artwork={logo:'data:image/png;base64,AAAA'};
-        await storeProjectArtwork(id,artwork);
+        await storeProjectArtwork(id,1,artwork);
         expect(await claimProjectArtwork(id)).toEqual({artwork});
         const req=new NextRequest('https://ptbk.io/api/from-project');
         expect(presentProject((await readProject(id))!,null,req)).not.toHaveProperty('public_artwork');
@@ -77,7 +81,7 @@ describe('From project',()=>{
         expect(presentProject(ready,key,req)).toMatchObject({suggestedEmail:'contact@game.example',unlocked:false});
         const contacts=await db.query<{email:string;userNote:string}>('SELECT email,"userNote" FROM public."Contact"');
         expect(contacts.rows).toHaveLength(1);
-        expect(JSON.parse(contacts.rows[0].userNote).emailVerified).toBe(false);
+        expect(JSON.parse(contacts.rows[0].userNote)).toMatchObject({emailVerified:false});
         expect((await db.query('SELECT shortcode FROM public."ShortcodeLink"')).rows).toHaveLength(1);
         await reserveProjectEmail(id,key,'owner@game.example',ip);
         await expect(verifyProjectEmail(id,'contact@game.example',new NextResponse())).rejects.toMatchObject({status:403});
@@ -92,7 +96,7 @@ describe('From project',()=>{
         const updated=await db.query<{email:string;userNote:string;submissionEvidence:{emailVerified:boolean}}>('SELECT email,"userNote","submissionEvidence" FROM public."Contact"');
         expect(updated.rows).toHaveLength(1);
         expect(updated.rows[0].email).toBe('owner@game.example');
-        expect(JSON.parse(updated.rows[0].userNote).emailVerified).toBe(true);
+        expect(JSON.parse(updated.rows[0].userNote)).toMatchObject({emailVerified:true});
         expect(updated.rows[0].submissionEvidence.emailVerified).toBe(false);
     },20000);
     it('recognizes only currently verified mailboxes for the exact team domain', async()=>{
@@ -139,7 +143,7 @@ describe('From project',()=>{
         expect(start.row.attempts).toBe(3);
         await recordProjectEvidence(teamId,3,'https://game.example/',mail,null,{url:'https://game.example/',title:'Game',description:'demo',logo:null});
         await finishProjectGeneration(teamId,3,plan,context);
-        expect(await claimProjectArtwork(teamId,true)).toEqual({url:'https://game.example/'});
+        expect(await claimProjectArtwork(teamId,true)).toEqual({url:'https://game.example/',attempt:3});
         await reserveProjectEmail(teamId,key,mail,null);
         await expect(reserveProjectEmail(teamId,key,mail,ip)).rejects.toMatchObject({status:429});
         await reserveProjectEmail(teamId,key,mail,null);
@@ -156,6 +160,49 @@ describe('From project',()=>{
         expect(await resolveProjectBudget(owner)).not.toBeNull();
         await db.query("UPDATE public.from_project_leads SET email_verified_at=now()-interval '31 days' WHERE id=$1",[teamId]);
         expect(await resolveProjectBudget(fromLink)).not.toBeNull();
+    });
+    it('acknowledges the lease before running the agent, then serves the saved result even after a lost response',async()=>{
+        const origin='https://www.ptbk.io';
+        const url=origin+'/api/from-project';
+        const lead='bea0de8c-f5a9-4192-8066-cad379facaaa';
+        const submit=()=>POST(new NextRequest(url,{method:'POST',headers:{origin},body:JSON.stringify({
+            action:'generate',id:lead,key,input:'A garden game',language:'en',noticeVersion:CONTACT_NOTICE_VERSION,
+        })}));
+        const status=()=>GET(new NextRequest(url+'?id='+lead,{headers:{'x-project-key':key}}));
+        mock.generate.mockResolvedValueOnce({plan,context});
+        expect((await submit()).status).toBe(202);
+        expect(await (await status()).json()).toMatchObject({stage:'generating',owner:true});
+        expect((await GET(new NextRequest(url+'?id='+lead))).status).toBe(404);
+        expect((await submit()).status).toBe(202);
+        expect(mock.generate).not.toHaveBeenCalled();
+        await mock.after.mock.calls[0][0]();
+        expect(await (await status()).json()).toMatchObject({stage:'ready',plan});
+        expect((await submit()).status).toBe(200);
+        expect(mock.after).toHaveBeenCalledTimes(1);
+        expect(mock.generate).toHaveBeenCalledTimes(1);
+    });
+    it('only lets the owner preview a running scan, reusing its capture once ready and rejecting stale attempts',async()=>{
+        const scan='97cb93f3-38a3-4f17-a117-f899c12da577';
+        const preview={url:'https://game.example/',title:'Game',description:'demo',logo:null};
+        const start=async (url:string,attempt:number)=>{
+            await saveProjectDraft(scan,key,'en',url,ip);
+            await claimProjectGeneration(scan,key,ip);
+            await recordProjectEvidence(scan,attempt,url,null,null,{...preview,url});
+            await expect(claimProjectArtwork(scan)).rejects.toMatchObject({status:404});
+            await expect(claimProjectArtwork(scan,true,'e'.repeat(64))).rejects.toMatchObject({status:404});
+            expect(await claimProjectArtwork(scan,false,key)).toEqual({url,attempt});
+        };
+        await start(preview.url,1);
+        await failProjectGeneration(scan,1);
+        await start('https://new.example/en',2);
+        await storeProjectArtwork(scan,1,{image:'data:image/jpeg;base64,OLD0'});
+        expect(await claimProjectArtwork(scan,false,key)).toEqual({pending:true});
+        const artwork={image:'data:image/jpeg;base64,NEW0'};
+        await storeProjectArtwork(scan,2,artwork);
+        await expect(claimProjectArtwork(scan)).rejects.toMatchObject({status:404});
+        expect(await claimProjectArtwork(scan,false,key)).toEqual({artwork});
+        await finishProjectGeneration(scan,2,plan,context);
+        expect(await claimProjectArtwork(scan)).toEqual({artwork});
     });
     it('groups legacy and new plans, requires complete business coverage and a completed milestone',()=>{
         expect(groupChecklist(plan,'en').map(group=>group.category)).toEqual(['product','marketing','support','operations']);
