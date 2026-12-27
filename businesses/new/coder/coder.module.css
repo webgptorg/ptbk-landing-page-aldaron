@@ -1,0 +1,214 @@
+.page {
+    --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    --detail: #475b75;
+    --accent: #315d9f;
+    --divider: #dbe5f1;
+}
+.page h2 { font-size: clamp(32px, 3.5vw, 46px); line-height: 1.14; letter-spacing: -.032em; }
+.page p { color: var(--detail); text-wrap: pretty; }
+.page [id] { scroll-margin-top: 104px; }
+.page svg { flex: none; }
+.hero, .start {
+    display: grid;
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+    gap: clamp(34px, 5vw, 76px);
+    align-items: center;
+}
+.hero { padding: clamp(68px, 7.7vw, 116px) 0; position: relative; isolation: isolate; }
+.hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 -18% 0 25%;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, #000 32%, transparent 72%);
+}
+.hero::before { background: radial-gradient(ellipse, #bfd5ef 0%, #e8f1fb 60%, transparent 78%); }
+.hero::after { background: radial-gradient(#8ca7c76b 1px, transparent 1.2px) 0 0 / 16px 16px; }
+.eyebrow, .actions, .repo, .repo > span, .repo a, .source, .steps button, .copy, .commands > div {
+    display: flex;
+    align-items: center;
+}
+.eyebrow { gap: 12px; color: var(--accent); font-size: 15px; font-weight: 600; }
+.mascot { font: 600 14px/1 var(--mono); color: #8de3e1; background: #192f42; padding: 8px; border-radius: 6px; }
+.intro h1 {
+    margin: 20px 0 24px;
+    font-size: clamp(49px, 5.65vw, 76px);
+    letter-spacing: -.045em;
+    line-height: 1.05;
+}
+.intro h1:lang(en) { font-size: clamp(40px, 4.65vw, 58px); }
+.intro h1 span { display: block; color: var(--accent); }
+.intro p { font-size: clamp(18px, 1.54vw, 21px); line-height: 1.55; max-width: 46ch; }
+.actions { flex-wrap: wrap; margin-top: 32px; gap: 12px; }
+.page .actions a { font-size: 16px; font-weight: 600; gap: 10px; min-height: 50px; }
+
+/* Repository excerpt. Both the text and the real source are available without running a demo. */
+.example {
+    --edge: #344865;
+    --hint: #b6c8df;
+    min-width: 0;
+    background: #111f35;
+    color: #f5f9ff;
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 1px #ffffff12, 0 25px 55px -22px #142b544f, 0 6px 12px -6px #0f24451c;
+}
+.repo {
+    justify-content: space-between;
+    padding: 8px 26px;
+    background: #ffffff08;
+    border-bottom: 1px solid var(--edge);
+    border-radius: 18px 18px 0 0;
+    font: 13px/1.4 var(--mono);
+}
+.repo > span { gap: 7px; color: var(--hint); }
+.repo strong, .repo svg { color: white; }
+.repo .slash { color: #7890ae; }
+.repo a, .stage .source { color: #afd3ff; font: 13px/1.4 var(--mono); min-height: 44px; gap: 5px; }
+.repo a:hover, .stage .source:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
+.example :focus-visible { outline-color: #9de0ff; outline-offset: 1px; }
+.steps { display: flex; padding: 0 26px; gap: 26px; }
+.steps button {
+    justify-content: center;
+    color: var(--hint);
+    border-block: 2px solid transparent;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 0 3px;
+    gap: 8px;
+    min-height: 54px;
+}
+.steps button:hover { color: white; }
+.steps button[aria-pressed='true'] { color: #8aeee0; border-bottom-color: currentColor; }
+.stage { padding: 26px 28px 16px; }
+.stage h2 { font-size: clamp(22px, 2.1vw, 28px); letter-spacing: -.018em; }
+.code { display: grid; margin: 22px 0 18px; font: 15px/1.6 var(--mono); letter-spacing: -.01em; }
+.code > span {
+    display: block;
+    padding: 7px 14px;
+    background: #1b2e49;
+    border-inline-start: 2px solid #799dd7;
+    overflow-wrap: anywhere;
+}
+.code > span:first-child { border-radius: 6px 6px 0 0; }
+.code > span:last-child { border-radius: 0 0 6px 6px; }
+.code > .removed { background: #412735; border-color: #ef889a; color: #ffb1b8; }
+.code > .added { background: #143937; border-color: #6bdfaf; color: #94f5cc; }
+.code small { float: right; opacity: .9; font-size: .82em; line-height: 1.95; }
+.code i { color: #cfb8ff; font-style: normal; }
+.code b { font-weight: 600; color: inherit; }
+.stage p { color: #ccd9e9; font-size: 17px; line-height: 1.5; min-height: 4.5em; }
+.stage .source { width: fit-content; margin-top: 12px; gap: 8px; overflow-wrap: anywhere; }
+
+/* The same three roles live in the public engine repository. */
+.team { padding: clamp(52px, 5vw, 80px) 0 72px; border-block: 1px solid var(--divider); }
+.team > p, .setup > p { font-size: 19px; line-height: 1.55; margin: 18px 0 0; }
+.team > p { max-width: 74ch; }
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5%; margin-top: 48px; }
+.roles article { display: flex; flex-direction: column; align-items: flex-start; position: relative; }
+.roles article::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: 21px;
+    height: 1px;
+    width: 116.7%;
+    background: var(--divider);
+}
+.roles article:last-child::before { width: 100%; }
+.roles .agent, .page .link {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    min-height: 44px;
+    gap: 6px;
+    color: var(--accent);
+}
+.roles .agent {
+    background: var(--paper);
+    padding-right: 13px;
+    position: relative;
+    font: 600 14px/1 var(--mono);
+}
+.agent::before { content: ''; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px #e6effc; }
+.roles article:nth-child(2) .agent { color: #6752a1; }
+.roles article:nth-child(2) .agent::before { box-shadow: 0 0 0 4px #eeeafb; }
+.roles article:nth-child(3) .agent { color: #177762; }
+.roles article:nth-child(3) .agent::before { box-shadow: 0 0 0 4px #def3eb; }
+.roles h3, .brief h3 { font-size: clamp(21px, 1.96vw, 25px); letter-spacing: -.02em; line-height: 1.25; }
+.roles h3 { margin: 11px 0; }
+.roles p { flex: 1; font-size: 17px; line-height: 1.55; }
+.page .link { font-size: 16px; font-weight: 600; margin-top: 10px; }
+.roles .agent:hover, .page .link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.start { padding: clamp(52px, 7vw, 94px) 0 56px; gap: 30px clamp(34px, 5vw, 76px); }
+.commands { margin-top: 20px; border: 1px solid var(--divider); border-radius: 12px; }
+.commands > div { padding: 1px 18px; color: var(--detail); justify-content: space-between; }
+.commands pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 15px 18px; border-top: 1px solid var(--divider); font: 15px/1.65 var(--mono); }
+.brief { background: #eef4fb; padding: clamp(24px, 3vw, 44px); border-radius: 18px; }
+.choices { display: flex; gap: 5px; margin: 20px 0; flex-wrap: wrap; }
+.choices button { border-radius: 8px; padding: 0 13px; font-size: 15px; font-weight: 600; min-height: 44px; color: var(--detail); }
+.choices button:hover { background: #e0ebf9; }
+.choices button[aria-pressed='true'] { background: #fff; box-shadow: 0 2px 6px #23456817; color: var(--brand); }
+.brief p { color: #233858; font-size: 18px; line-height: 1.55; }
+.page .copy { gap: 7px; color: var(--accent); font-weight: 600; font-size: 15px; min-height: 44px; }
+.copy:hover { text-decoration: underline; text-underline-offset: 3px; }
+.brief .copy { margin-top: 14px; }
+.start .operation { grid-column: 1 / -1; color: var(--detail); font-size: 16px; }
+.operation code { white-space: nowrap; font: .9em var(--mono); background: #edf2f8; padding: 2px 5px; border-radius: 4px; color: var(--brand); }
+
+@media (max-width: 1050px) {
+    .stage, .repo, .steps { padding-inline: 20px; }
+    .code { font-size: 14px; }
+    .stage p { min-height: 6em; }
+    .roles { gap: 4%; }
+    .intro h1:lang(en) { font-size: 4.55vw; }
+    .page .actions a { padding-inline: 16px; }
+}
+@media (max-width: 880px) {
+    .hero, .team, .start { grid-template-columns: minmax(0, 1fr); max-width: 620px; margin: auto; padding-block: 54px; }
+    .hero::after, .hero::before { inset: 30% -32% -6%; }
+    .intro h1, .intro h1:lang(en) { font-size: clamp(44px, 8.6vw, 64px); }
+    .intro p { max-width: 55ch; }
+    .roles { grid-template-columns: minmax(0, 1fr); margin-top: 26px; gap: 20px; }
+    .roles article::before { width: 100%; }
+    .roles h3 { margin: 5px 0 8px; }
+    .page .link { margin-top: 4px; }
+    .stage p { min-height: 4.5em; }
+    .setup > p, .team > p { font-size: 18px; }
+}
+@media (max-width: 540px) {
+    .hero, .team, .start { padding-block: 40px; }
+    .intro h1 { font-size: 11.7vw; margin-block: 16px; }
+    .intro h1:lang(en) { font-size: 9.6vw; }
+    .eyebrow { font-size: 14px; }
+    .actions { margin-top: 22px; gap: 8px; }
+    .page .actions a { font-size: 15px; min-height: 46px; gap: 7px; padding: 10px 15px; }
+    .stage, .repo, .steps { padding-inline: 16px; }
+    .stage { padding-block: 20px 10px; }
+    .repo { padding-block: 3px; }
+    .repo > span { gap: 4px; }
+    .steps { justify-content: space-between; gap: 0; }
+    .steps button { gap: 5px; min-height: 48px; }
+    .repo, .repo a, .stage .source { font-size: 12px; }
+    .stage .source { gap: 6px; margin-top: 8px; }
+    .code { font-size: clamp(12px, 3.35vw, 14px); margin-block: 16px; }
+    .code > span { padding: 8px 10px; }
+    .stage p { font-size: 16px; min-height: 6em; }
+    .brief { padding: 22px 18px; }
+    .choices { margin-block: 16px; gap: 2px; }
+    .choices button { padding: 0 9px; font-size: 14px; }
+    .brief p { font-size: 17px; }
+    .commands pre { font-size: 14px; }
+}
+@media (max-width: 375px) {
+    .repo > span, .repo a, .stage .source { font-size: 11px; }
+    .repo a svg:first-child { display: none; }
+    .steps button { font-size: 14px; }
+    .page .actions a { padding-inline: 10px; font-size: 14px; }
+    .code small { display: none; }
+    .code { font-size: clamp(11.5px, 3.5vw, 13px); letter-spacing: -.025em; }
+    .code > span { padding-inline: 6px; }
+    .stage p { min-height: 7.5em; }
+    .choices button { padding: 0 6px; font-size: 13px; }
+}

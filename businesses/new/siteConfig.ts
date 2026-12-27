@@ -8,7 +8,7 @@ export function isPromptbookBillingPagePath(pathname: string): boolean {
 
 export const NEW_SITE_SECTIONS = [
     'agendy', 'partnership', 'pricing', 'srovnani', 'kalkulacka', 'co-umi', 'navody', 'doporucovani',
-    'it', 'bezpecnost', 'faq', 'soukromi', 'podminky', 'open-source',
+    'it', 'coder', 'bezpecnost', 'faq', 'soukromi', 'podminky', 'open-source',
     'podminky-produktu', 'partnerske-podminky', 'licence', 'legal', 'releases', 'branding',
 ] as const;
 
