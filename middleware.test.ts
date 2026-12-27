@@ -221,7 +221,7 @@ describe('domain middleware', () => {
     });
 
     it.each(['https://ptbk.io', 'https://www.ptbk.io'])('keeps explicit marketing language URLs at %s stable', async origin => {
-        for (const path of ['/cs', '/en', '/cs/licence', '/en/licence', '/cs/legal/licence', '/en/legal/engine-license', '/cs/pricing', '/en/pricing', '/cs/agendy/email', '/en/agendy/email', '/cs/partnership', '/en/partnership', '/cs/open-source', '/en/open-source', '/opengraph-image', '/en/opengraph-image']) {
+        for (const path of ['/cs', '/en', '/cs/coder', '/en/coder', '/cs/licence', '/en/licence', '/cs/legal/licence', '/en/legal/engine-license', '/cs/pricing', '/en/pricing', '/cs/agendy/email', '/en/agendy/email', '/cs/partnership', '/en/partnership', '/cs/open-source', '/en/open-source', '/opengraph-image', '/en/opengraph-image']) {
             const response = await middleware(createRequest(`${origin}${path}?volume=47`, { 'accept-language': 'en-US' }));
             expect(response.headers.get('location')).toBeNull();
             expect(response.headers.get('x-middleware-rewrite')).toBeNull();
