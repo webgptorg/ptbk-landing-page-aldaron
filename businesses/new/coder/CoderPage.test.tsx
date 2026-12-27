@@ -3,9 +3,18 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SiteLocaleProvider } from '../LocaleProvider';
 import { ENGINE_REPOSITORY } from '../commercialTerms';
+import { getCookieConsentTheme } from '@/lib/legal/cookieConsentAppearance';
+import { NewSiteShell } from '../NewSiteShell';
+import { PROMPTBOOK_BRAND } from '@/lib/promptbook-brand';
 import { CoderPage } from './CoderPage';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/en/coder' }));
+const { currentPath } = vi.hoisted(() => ({ currentPath: vi.fn(() => '/en/coder') }));
+vi.mock('next/navigation', () => ({ usePathname: currentPath, useSearchParams: () => new URLSearchParams() }));
+vi.mock('../typography', () => ({
+    promptbookHeading: { variable: 'heading' },
+    promptbookBody: { variable: 'body' },
+}));
+vi.mock('../TechnologyIncubation', () => ({ TechnologyIncubation: () => null }));
 
 afterEach(() => {
     cleanup();
@@ -13,6 +22,20 @@ afterEach(() => {
 });
 
 describe('Promptbook for developers', () => {
+    it.each(['cs', 'en'] as const)('matches dark branding and cookie settings to the %s developer page', (locale) => {
+        const path = `/${locale}/coder`;
+        currentPath.mockReturnValue(path);
+        render(
+            <NewSiteShell>
+                <CoderPage />
+            </NewSiteShell>,
+        );
+        expect(screen.getByAltText('promptbook').getAttribute('src')).toBe(PROMPTBOOK_BRAND.assets.lockupDark);
+        expect(document.querySelector('header a[aria-current="page"]')?.getAttribute('href')).toBe(path);
+        expect(getCookieConsentTheme(path)).toBe('dark');
+        expect(getCookieConsentTheme(`/${locale}/open-source`)).toBe('light');
+    });
+
     it.each(['cs', 'en'] as const)('uses the %s installation path and source for each stage of the fix', (locale) => {
         render(
             <SiteLocaleProvider locale={locale}>
@@ -27,15 +50,24 @@ describe('Promptbook for developers', () => {
         expect(document.querySelector('a[href*="coder.ptbk.io"]')).toBeNull();
 
         const stages = within(screen.getByRole('group', { name: cs ? 'Fáze opravy' : 'Stages of the fix' }));
-        const files = ['specification-audit', 'src/engine/harnesses.ts', 'test/harness-refresh.test.mjs'];
+        expect(screen.getByText('HTTP 500 Internal Server Error')).toBeTruthy();
+        const files = [
+            'tasks/2026-10-27-1945-restore-and-verify-the-ptbk-publishing-workflow.book#L11-L15',
+            'scripts/ensure-github-release.mjs#L26-L41',
+            'test/github-release.test.mjs#L57-L64',
+        ];
+        const source = within(
+            screen.getByRole('region', {
+                name: cs ? 'Oprava v repozitáři Promptbooku' : 'A fix in the Promptbook repository',
+            }),
+        );
         for (let index = 0; index < files.length; index++) {
             const file = files[index];
             const button = stages.getAllByRole('button')[index];
             fireEvent.click(button);
             expect(button.getAttribute('aria-pressed')).toBe('true');
-            const source = screen.getByRole('link', { name: new RegExp(file) }).getAttribute('href');
-            expect(source).toContain(`${ENGINE_REPOSITORY}/blob/`);
-            expect(source).toContain(index === 0 ? 'e9c4ae7' : 'd54340f');
+            const evidence = source.getAllByRole('link').map((link) => link.getAttribute('href'));
+            expect(evidence).toContain(`${ENGINE_REPOSITORY}/blob/70b259b22969385bef8374fdc702433e99768cfe/${file}`);
         }
     });
 

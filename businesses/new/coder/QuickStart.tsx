@@ -11,18 +11,18 @@ const COMMANDS = 'npm install --global ptbk\nptbk init';
 const BRIEFS = [
     {
         title: { cs: 'Specifikace', en: 'Specs' },
-        cs: 'Průběžně porovnávej specifikaci s kódem a testy. Začni jedním rozdílem, který umíš reprodukovat. Přidej regresní test, oprav příčinu a spusť kontroly projektu. Pokud je nejasné, jak se má produkt chovat, nejdřív se mě zeptej. Nic nepublikuj ani nenasazuj.',
-        en: 'Keep comparing the specs with the code and tests. Start with one gap you can reproduce. Add a regression test, fix the cause and run the project checks. If the intended behavior is unclear, ask me first. Do not publish or deploy anything.',
+        cs: 'Porovnávej kód se specifikací. Když najdeš rozpor, přidej regresní test, oprav chybu a spusť testy. Při nejasnostech se zeptej. Nic nepublikuj ani nenasazuj.',
+        en: 'Check the code against the specs. For each gap, add a regression test, fix the bug and run the tests. Ask if anything is unclear. Do not publish or deploy.',
     },
     {
         title: { cs: 'Testy', en: 'Tests' },
-        cs: 'U každé nové opravy chyby zkontroluj, zda ji pokrývá regresní test. Pokud chybí, doplň ho a ověř, že před opravou selže a po ní projde. Neměň chování produktu. Napiš mi, co se nepodařilo ověřit. Nic nepublikuj ani nenasazuj.',
-        en: 'Check each new bug fix for regression coverage. If a test is missing, add one and verify that it fails before the fix and passes afterwards. Keep product behavior unchanged. Tell me what you could not verify. Do not publish or deploy anything.',
+        cs: 'Ke každé opravě doplň chybějící regresní test. Ověř, že před opravou selže a po ní projde. Nic nepublikuj ani nenasazuj.',
+        en: 'Add missing regression tests for bug fixes. Verify that each test fails before the fix and passes afterwards. Do not publish or deploy.',
     },
     {
         title: { cs: 'Dokumentace', en: 'Docs' },
-        cs: 'Po změnách veřejného API zkontroluj příklady v README proti aktuálnímu kódu. Oprav zastaralé příklady a ověř je lokálně. Změny API nech na mně. Uveď, které ukázky se nepodařilo spustit. Nic nepublikuj ani nenasazuj.',
-        en: 'Whenever the public API changes, check the README examples against the current code. Update stale examples and verify them locally. Leave API changes to me. Report any examples you could not run. Do not publish or deploy anything.',
+        cs: 'Po každé změně veřejného API vyzkoušej příklady v README. Zastaralé ukázky oprav a znovu spusť. Nic nepublikuj ani nenasazuj.',
+        en: 'Whenever the public API changes, run the README examples. Update outdated examples and run them again. Do not publish or deploy.',
     },
 ] as const;
 
@@ -56,11 +56,11 @@ export function QuickStart() {
     return (
         <section className={s.start} aria-labelledby="start">
             <div className={s.setup}>
-                <h2 id="start">{cs ? 'Začněte ve svém repozitáři' : 'Start in your own repository'}</h2>
+                <h2 id="start">{cs ? 'Začněte v repozitáři' : 'Start in your repo'}</h2>
                 <p>
                     {cs
-                        ? 'Spusťte příkazy v kořeni repozitáře. Do průvodce vložte zadání, vyberte aktuální adresář a připojte třeba Codex nebo Claude Code. Pro první pokus nechte automatickou synchronizaci vypnutou.'
-                        : 'Run these commands at the root of your repo. Paste your brief into the wizard, choose the current directory and connect a tool like Codex or Claude Code. Leave automatic sync off for your first run.'}
+                        ? 'V kořeni projektu spusťte tyto příkazy. V průvodci vyberte aktuální složku, vložte zadání a připojte třeba Codex nebo Claude Code.'
+                        : 'Run these commands in the project root. In the wizard, choose the current folder, paste your brief and connect a tool like Codex or Claude Code.'}
                 </p>
                 <div className={s.commands}>
                     <div>
@@ -72,12 +72,12 @@ export function QuickStart() {
                     </pre>
                 </div>
                 <Link className={s.link} href={path('open-source')}>
-                    {cs ? 'Požadavky a další možnosti instalace' : 'Requirements and other installation options'}
+                    {cs ? 'Další možnosti instalace' : 'More installation options'}
                     <ArrowRight size={16} aria-hidden="true" />
                 </Link>
             </div>
             <div className={s.brief}>
-                <h3>{cs ? 'Co má agent hlídat?' : 'What should your agent look after?'}</h3>
+                <h3>{cs ? 'Co má agent hlídat?' : 'What should your agent check?'}</h3>
                 <div className={s.choices} role="group" aria-label={cs ? 'První zadání' : 'First brief'}>
                     {BRIEFS.map(({ title }, index) => (
                         <button
@@ -97,22 +97,24 @@ export function QuickStart() {
                     label={cs ? 'Kopírovat zadání' : 'Copy brief'}
                 />
             </div>
-            <p className={s.operation}>
-                {cs ? (
-                    <>
-                        V <code>ptbk.json</code> nastavte <code>execution.check</code> na příkaz, který u Vás spouští
-                        testy, například <code>npm test</code>. Engine po inicializaci běží na Vašem počítači nebo
-                        serveru. Stav zobrazíte přes <code>ptbk status</code>, práci pozastavíte přes{' '}
-                        <code>ptbk pause</code>.
-                    </>
-                ) : (
-                    <>
-                        In <code>ptbk.json</code>, set <code>execution.check</code> to your project’s test command, such
-                        as <code>npm test</code>. After setup the engine runs on your computer or server. Check progress
-                        with <code>ptbk status</code> or pause work with <code>ptbk pause</code>.
-                    </>
-                )}
-            </p>
+            <details className={s.operation}>
+                <summary>{cs ? 'Nastavení testů a ovládání' : 'Test settings and controls'}</summary>
+                <p>
+                    {cs ? (
+                        <>
+                            Pro první běh nechte automatickou synchronizaci vypnutou. V <code>ptbk.json</code> nastavte{' '}
+                            <code>execution.check</code> na příkaz pro testy, třeba <code>npm test</code>. Stav zjistíte
+                            přes <code>ptbk status</code>, práci pozastavíte přes <code>ptbk pause</code>.
+                        </>
+                    ) : (
+                        <>
+                            Leave automatic sync off for your first run. In <code>ptbk.json</code>, set{' '}
+                            <code>execution.check</code> to your test command, such as <code>npm test</code>. Check
+                            progress with <code>ptbk status</code> or pause work with <code>ptbk pause</code>.
+                        </>
+                    )}
+                </p>
+            </details>
         </section>
     );
 }

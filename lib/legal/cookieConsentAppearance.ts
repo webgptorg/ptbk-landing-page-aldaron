@@ -6,6 +6,7 @@ import type { CSSProperties } from 'react';
 export type CookieConsentTheme = 'light' | 'dark' | 'podcast' | 'room';
 
 const DARK_COOKIE_CONSENT_PATHS = [
+    '/cs/coder', '/en/coder',
     '/ai-supervize', '/ai-supervize-mini', '/cs/online-workshop', LEGACY_COMMUNITY_PATH, `${COMMUNITY_PATH}/clenstvi`,
 ];
 
