@@ -20,3 +20,9 @@
 @media (prefers-reduced-motion: reduce) {
     .headline *, .headline *::after { animation: none !important; }
 }
+
+/* Never leave part of the promise blank while the video switches. */
+@media (prefers-reduced-motion: no-preference) {
+    .accent { animation: lift .28s ease-out; }
+}
+@keyframes lift { from { opacity: .8; transform: translateY(.05em); } }

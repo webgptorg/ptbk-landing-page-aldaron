@@ -39,6 +39,11 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         <a className={s.logo} href="#automation-content">
                             <Image src={PROMPTBOOK_BRAND.assets.lockupLight} width={logoWidth} height={logoHeight} alt="Promptbook" priority />
                         </a>
+                        <nav className={s.navigation} aria-label={locale === 'cs' ? 'Hlavní navigace' : 'Main navigation'}>
+                            <a href="#examples">{locale === 'cs' ? 'Ukázky' : 'Examples'}</a>
+                            <a href={locale === 'cs' ? '#reference' : '#projects'}>{locale === 'cs' ? 'Reference' : 'Projects'}</a>
+                            <a href="#discovery">{locale === 'cs' ? 'Kontakt' : 'Contact'}</a>
+                        </nav>
                         <Link className={s.itLink} href={`/${locale}/open-source`} prefetch={false}>Open source</Link>
                         <a className={s.language} href={`/${alternate}`} hrefLang={alternate} lang={alternate}>
                             {alternate === 'en' ? 'English' : 'Česky'}

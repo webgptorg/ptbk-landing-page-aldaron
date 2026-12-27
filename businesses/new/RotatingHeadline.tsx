@@ -7,12 +7,12 @@ import type { SiteLocale } from './localization';
 import s from './rotating-headline.module.css';
 
 export function RotatingHeadline({ locale }: { locale: SiteLocale }) {
-    const { heading, active } = useExampleSequence();
+    const { active } = useExampleSequence();
     const scene = scenes[active];
     const [firstLine, qualifier, accent] = scene[locale];
 
     return (
-        <h1 id="automation-title" ref={heading} className={s.headline} data-animated="true"
+        <h1 id="automation-title" className={s.headline}
             data-topic={scene.kind} aria-label={scenes[0][locale].filter(Boolean).join(' ')}>
             <span className={s.line} aria-hidden="true">{firstLine}</span>{' '}
             <span className={s.line} aria-hidden="true">

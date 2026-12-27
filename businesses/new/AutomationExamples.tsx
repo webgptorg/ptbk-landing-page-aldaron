@@ -1,6 +1,7 @@
 import {
-    ArrowRight, BookOpen, CalendarDays, CircleAlert, ClipboardList, FileCheck2, FileText,
-    Globe2, LampDesk, Mail, MailCheck, MessageSquareText, Mic, Monitor, Paperclip, Podcast, ShieldAlert, ListChecks, Users, UserRound, UserRoundCheck,
+    ArrowRight, BookOpen, CalendarClock, CalendarDays, CircleAlert, ClipboardList, Factory, FileCheck2, FileSearch,
+    FileText, Globe2, LampDesk, ListChecks, Mail, MailCheck, MessageSquareText, Mic, Monitor, PackageCheck, Paperclip,
+    ShieldAlert, Truck, UserPlus, UserRound, UserRoundCheck, Users, Video, Warehouse,
 } from 'lucide-react';
 import { scenes } from './automationHeadlines';
 import { ExampleCarousel } from './ExampleCarousel';
@@ -20,7 +21,14 @@ const icons = {
     supplier: [BookOpen, FileText, BookOpen],
     meeting: [Mic, Mic, ClipboardList],
     proposal: [Users, MessageSquareText, Mail],
-    podcast: [Podcast, Mic, MessageSquareText],
+    shipment: [Truck, PackageCheck, Warehouse],
+    onboarding: [UserPlus, Users, ClipboardList],
+    production: [Factory, FileText, CalendarDays],
+    grant: [FileSearch, FileText, Paperclip],
+    prospect: [Warehouse, Globe2, Users],
+    report: [CalendarClock, Monitor, Mail],
+    maintenance: [Globe2, FileText, FileCheck2],
+    podcast: [Video, Mic, Video],
 } as const;
 
 function AudioExcerpt() {
@@ -82,8 +90,9 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
     const slides = scenes.map(({ kind }) => {
         const example = copy.examples.find(item => item.kind === kind)!;
         const [Icon, Source, Output] = icons[example.kind];
+        const flagged = ['internal', 'risk', 'grant', 'report', 'production', 'shipment', 'order', 'website'].includes(kind);
         const card = (
-            <div className={s.receipt}>
+            <div className={s.receipt} data-flagged={flagged || undefined}>
                 <Icon size={28} strokeWidth={1.5} aria-hidden="true" />
                 <div><strong>{example.outcome}</strong><span>{example.progress}</span></div>
             </div>
@@ -95,8 +104,6 @@ export function AutomationExamples({ locale }: { locale: SiteLocale }) {
                     <div className={s.paper}>
                         <dt>
                             <Source size={16} aria-hidden="true" />{example.inputTitle}
-                            {example.kind === 'meeting' && <span className={s.recording}>08:24</span>}
-                            {example.kind === 'podcast' && <span className={s.recording}>12:08</span>}
                         </dt>
                         <dd>
                             {example.kind === 'podcast' && <AudioExcerpt />}

@@ -38,7 +38,7 @@ describe('bilingual launch site', () => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const examples = page.querySelectorAll('details[name="automation-examples"]');
-        expect(examples).toHaveLength(10);
+        expect(examples).toHaveLength(17);
         expect(page.querySelectorAll('main details[open]')).toHaveLength(0);
         const initial = page.querySelector('main')!.cloneNode(true) as HTMLElement;
         for (const hidden of Array.from(initial.querySelectorAll('#examples [hidden], [data-example][aria-hidden="true"]'))) hidden.remove();
@@ -77,8 +77,8 @@ describe('bilingual launch site', () => {
         expect(detail('internal').textContent).toContain(locale === 'cs' ? 'API ani MCP' : 'API or MCP');
         expect(detail('risk').textContent).toContain(locale === 'cs' ? 'Agent platbu neprovádí' : 'agent does not make the payment');
         expect(detail('triage').querySelectorAll('[data-state]')).toHaveLength(3);
-        expect(page.querySelector('[data-example="podcast"] h2')?.textContent).toBe(locale === 'cs' ? 'Příspěvky k podcastu' : 'Posts for your podcast');
-        expect(detail('podcast').textContent).toContain('LinkedIn');
+        expect(page.querySelector('[data-example="podcast"] h2')?.textContent).toBe(locale === 'cs' ? 'Titulky a kapitoly k videu' : 'Video subtitles and chapters');
+        expect(detail('podcast').textContent).toContain(locale === 'cs' ? 'Přehrávač' : 'Video player');
         expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();
         expect(page.querySelectorAll('#it dt')).toHaveLength(3);
         expect(page.querySelectorAll('#it dt svg')).toHaveLength(3);
@@ -93,8 +93,8 @@ describe('bilingual launch site', () => {
         // Managed-service pricing belongs in private offers, never in the homepage or shared FAQ.
         expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/CZK|Kč|€|\$|\d[\s,.]*000/i);
         expect(page.querySelector('#faq')?.textContent).toContain(locale === 'cs' ? 'na dálku spravovat' : 'remotely');
-        expect(page.querySelectorAll('#examples [data-example]')).toHaveLength(10);
-        expect(page.querySelectorAll('#examples > details[hidden]')).toHaveLength(9);
+        expect(page.querySelectorAll('#examples [data-example]')).toHaveLength(17);
+        expect(page.querySelectorAll('#examples > details[hidden]')).toHaveLength(16);
         expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/jednorázově|roční (služba|platba)|one-time setup|annual service/i);
         expect(page.querySelectorAll('#collaboration ol:first-child li p')).toHaveLength(1);
         expect(page.querySelector('#projects-heading')?.textContent).toBe(locale === 'cs' ? 'Reference' : 'Who we’ve worked with');

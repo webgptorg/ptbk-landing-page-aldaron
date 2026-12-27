@@ -1,10 +1,13 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, ChevronDown, Pause, Play } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, ChevronDown, ListVideo } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { scenes } from './automationHeadlines';
+import { ExampleFilm } from './ExampleFilm';
 import { useExampleSequence } from './ExampleSequence';
 import type { SiteLocale } from './localization';
 import s from './automation.module.css';
+import v from './showcase.module.css';
 
 type Slide = {
     kind: string;
@@ -14,7 +17,6 @@ type Slide = {
     detail: ReactNode;
 };
 
-/** Keep the example diagrams server-rendered. Only the switcher needs client state. */
 export function ExampleCarousel({ locale, slides, detailLabel }: {
     locale: SiteLocale;
     slides: Slide[];
@@ -22,90 +24,106 @@ export function ExampleCarousel({ locale, slides, detailLabel }: {
 }) {
     const cs = locale === 'cs';
     const root = useRef<HTMLElement>(null);
-    const { viewport, api, active, playing, setPlaying } = useExampleSequence();
+    const start = useRef<{ x: number; y: number } | null>(null);
+    const dragged = useRef(false);
+    const { select, active } = useExampleSequence();
+    const [automatic, setAutomatic] = useState(true);
+    const [muted, setMuted] = useState(true);
+    const { film, seconds } = scenes[active];
     const count = slides.length;
+    const stop = () => setAutomatic(false);
 
     useEffect(() => {
         const previous = root.current?.querySelector<HTMLDetailsElement>('details[hidden][open]');
         if (previous) previous.open = false;
     }, [active]);
 
-    function closeDetail() {
-        const detail = root.current?.querySelector<HTMLDetailsElement>('details[open]');
-        if (detail) detail.open = false;
-    }
-
-    function move(delta: number) {
-        setPlaying(false);
-        if (delta < 0) api?.scrollPrev();
-        else api?.scrollNext();
+    function choose(index: number) {
+        stop();
+        select(index);
     }
 
     return (
         <section
-            className={s.examples}
-            id="examples"
-            ref={root}
-            aria-label={cs ? 'Příklady využití' : 'Use cases'}
+            className={s.wrap + ' ' + v.examples}
+            id="examples" ref={root}
+            aria-label={cs ? 'Ukázky využití Promptbooku' : 'Promptbook examples'}
             aria-roledescription={cs ? 'karusel' : 'carousel'}
             onKeyDown={event => {
                 if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
                 if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                const target = event.target as HTMLElement;
+                if (document.fullscreenElement || target.closest('select, input, video')) return;
                 event.preventDefault();
-                // When a summary is replaced, leave focus on a visible control.
-                if (event.target instanceof HTMLElement && event.target.closest('summary')) {
+                if (target.closest('summary, [data-film]')) {
                     root.current?.querySelector<HTMLButtonElement>('[data-move="next"]')?.focus({ preventScroll: true });
                 }
-                move(event.key === 'ArrowLeft' ? -1 : 1);
+                choose(active + (event.key === 'ArrowLeft' ? -1 : 1));
             }}
-            onPointerDownCapture={event => {
-                if (!(event.target as Element).closest('[data-playback]')) setPlaying(false);
+            onPointerDown={event => {
+                dragged.current = false;
+                if (document.fullscreenElement || !event.isPrimary || event.button !== 0 || (event.target as Element).closest('summary, input, select, a, button:not([aria-hidden])')) return;
+                start.current = { x: event.clientX, y: event.clientY };
             }}
-            onClick={event => {
-                if (!(event.target as Element).closest('[data-playback]')) setPlaying(false);
+            onPointerCancel={() => { start.current = null; }}
+            onPointerUp={event => {
+                const from = start.current;
+                start.current = null;
+                if (!from) return;
+                const dx = event.clientX - from.x;
+                if (Math.abs(dx) < Math.max(45, 1.6 * Math.abs(event.clientY - from.y))) return;
+                dragged.current = true;
+                choose(active + (dx > 0 ? -1 : 1));
             }}
-            onFocus={event => {
-                if (!event.target.closest('[data-playback]')) setPlaying(false);
+            onClickCapture={event => {
+                if (dragged.current && event.detail) {
+                    dragged.current = false;
+                    event.stopPropagation();
+                    event.preventDefault();
+                }
             }}
+            onFocus={stop}
         >
-            <div
-                id="example-slides"
-                className={s.slides}
-                aria-live={playing ? 'off' : 'polite'}
-                ref={viewport}
-            >
-                <div className={s.track}>
-                    {slides.map(({ kind, title, preview, card }, index) => (
-                        <div className={s.showcase} key={kind} aria-hidden={active !== index}
-                            role="group" aria-label={cs ? `${index + 1} z ${count}` : `${index + 1} of ${count}`}
-                            data-example={kind}>
-                            <div><h2>{title}</h2><p>{preview}</p></div>
-                            {card}
-                        </div>
-                    ))}
+            <div className={v.switcher}>
+                <label className={v.picker}>
+                    <ListVideo aria-hidden="true" size={22} />
+                    {cs ? 'Všechny ukázky' : 'All examples'}
+                    <ChevronDown aria-hidden="true" size={16} />
+                    <select aria-label={cs ? 'Vybrat ukázku' : 'Choose an example'} value={active}
+                        onChange={event => choose(Number(event.target.value))}>
+                        {slides.map(({ kind, title }, index) => (
+                            <option key={kind} value={index}>{title} · {scenes[index].seconds} s</option>
+                        ))}
+                    </select>
+                </label>
+                <div className={v.arrows}>
+                    <button type="button" data-move="previous" aria-controls="example-slides"
+                        aria-label={cs ? 'Předchozí příklad' : 'Previous example'} onClick={() => choose(active - 1)}>
+                        <ArrowLeft size={20} aria-hidden="true" />
+                    </button>
+                    <span aria-hidden="true">{active + 1} / {count}</span>
+                    <button type="button" data-move="next" aria-controls="example-slides"
+                        aria-label={cs ? 'Další příklad' : 'Next example'} onClick={() => choose(active + 1)}>
+                        <ArrowRight size={20} aria-hidden="true" />
+                    </button>
                 </div>
             </div>
-            <div className={s.slideControls}>
-                <button type="button" data-playback=""
-                    aria-label={playing
-                        ? (cs ? 'Pozastavit střídání příkladů' : 'Pause examples')
-                        : (cs ? 'Spustit střídání příkladů' : 'Play examples')}
-                    onClick={() => { closeDetail(); setPlaying(!playing); }}>
-                    {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-                </button>
-                <button type="button" data-move="previous" aria-controls="example-slides"
-                    aria-label={cs ? 'Předchozí příklad' : 'Previous example'} onClick={() => move(-1)}>
-                    <ArrowLeft size={20} aria-hidden="true" />
-                </button>
-                <span aria-hidden="true">{active + 1} / {count}</span>
-                <button type="button" data-move="next" aria-controls="example-slides"
-                    aria-label={cs ? 'Další příklad' : 'Next example'} onClick={() => move(1)}>
-                    <ArrowRight size={20} aria-hidden="true" />
-                </button>
+            <ExampleFilm key={film} film={film} seconds={seconds} locale={locale} title={slides[active].title}
+                muted={muted} setMuted={setMuted} autoAdvance={automatic} stopSequence={stop} advance={() => select(active + 1)} />
+            <div id="example-slides" className={v.text} aria-live={automatic ? 'off' : 'polite'} aria-atomic="true">
+                {slides.map(({ kind, title, preview, card }, index) => (
+                    <div key={kind} aria-hidden={active !== index} hidden={active !== index}
+                        role="group" aria-label={cs ? `${index + 1} z ${count}` : `${index + 1} of ${count}`}
+                        data-example={kind}>
+                        <h2>{title}</h2>
+                        <p>{preview}</p>
+                        {card}
+                    </div>
+                ))}
             </div>
             {slides.map(({ kind, detail }, index) => (
-                <details className={s.featuredExample} key={kind} name="automation-examples" data-detail={kind} hidden={active !== index}
-                    onToggle={event => { if (event.currentTarget.open) setPlaying(false); }}>
+                <details className={v.detail} key={kind} name="automation-examples" data-detail={kind} hidden={active !== index}
+                    onToggle={event => { if (event.currentTarget.open) stop(); }}>
                     <summary>{detailLabel}<ChevronDown size={18} aria-hidden="true" /></summary>
                     {detail}
                 </details>

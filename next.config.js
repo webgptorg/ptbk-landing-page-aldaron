@@ -80,6 +80,10 @@ const nextConfig = {
                 ],
             })),
             {
+                source: '/showcase/v1/:path*',
+                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+            },
+            {
                 source: '/article-assets/:path*',
                 headers: [
                     { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },

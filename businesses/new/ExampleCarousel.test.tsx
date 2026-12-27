@@ -9,7 +9,7 @@ import type { SiteLocale } from './localization';
 
 const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 const button = (name: string) => screen.getByRole('button', { name });
-let intersect: (id: string, visible: boolean) => void;
+let intersect: (visible: boolean) => void;
 
 function show(locale: SiteLocale = 'en') {
     render(<ExampleSequence>
@@ -20,6 +20,12 @@ function show(locale: SiteLocale = 'en') {
 
 function check(index: number, locale: SiteLocale = 'en') {
     const scene = scenes[index];
+    expect(document.querySelectorAll('video')).toHaveLength(1);
+    const video = document.querySelector('video')!;
+    expect(video.getAttribute('src')).toBe('/showcase/v1/' + scene.film + '.mp4');
+    expect(video.getAttribute('poster')).toBe('/showcase/v1/' + scene.film + '.webp');
+    expect(video.querySelectorAll('track')).toHaveLength(locale === 'en' ? 1 : 0);
+    expect(document.querySelector('select')?.selectedIndex).toBe(index);
     expect(document.querySelector('h1')?.textContent).toBe(scene[locale].filter(Boolean).join(' '));
     expect(document.querySelector('[data-example][aria-hidden="false"]')?.getAttribute('data-example')).toBe(scene.kind);
     expect(document.querySelector('#examples details:not([hidden])')?.getAttribute('data-detail')).toBe(scene.kind);
@@ -28,21 +34,14 @@ function check(index: number, locale: SiteLocale = 'en') {
 beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     vi.stubGlobal('IntersectionObserver', class {
-        constructor(callback: (entries: Partial<IntersectionObserverEntry>[]) => void, options?: IntersectionObserverInit) {
-            if (!options?.root) intersect = (id, visible) => callback([{ target: document.getElementById(id)!, isIntersecting: visible }]);
+        constructor(callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+            intersect = visible => callback([{ isIntersecting: visible, intersectionRatio: visible ? 1 : 0 }]);
         }
         observe() {}
         disconnect() {}
-    });
-    // Supply the geometry missing from jsdom, then use the real carousel engine.
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(320);
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(240);
-    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
-        if (!this.hasAttribute('data-example')) return 0;
-        this.style.marginRight = '0px';
-        return Array.from(this.parentElement!.children).indexOf(this) * 320;
     });
 });
 
@@ -54,70 +53,69 @@ afterEach(() => {
 });
 
 describe('synchronised homepage examples', () => {
-    it.each(['cs', 'en'] as const)('wraps all ten matching titles, previews and details in either direction (%s)', locale => {
+    it.each(['cs', 'en'] as const)('wraps all matching titles, previews and details in either direction (%s)', locale => {
         show(locale);
         check(0, locale);
         const next = document.querySelector('[data-move="next"]')!;
         const previous = document.querySelector('[data-move="previous"]')!;
-        for (let i = 1; i <= 10; i++) {
+        for (let i = 1; i <= scenes.length; i++) {
             fireEvent.click(next);
-            check(i % 10, locale);
+            check(i % scenes.length, locale);
         }
         fireEvent.click(previous);
-        check(9, locale);
+        check(scenes.length - 1, locale);
         fireEvent.keyDown(previous, { key: 'ArrowRight' });
         check(0, locale);
         fireEvent.keyDown(next, { key: 'ArrowLeft' });
-        check(9, locale);
+        check(scenes.length - 1, locale);
     });
 
-    it('runs one clock while either part is visible, including with a stationary pointer', () => {
+    it('advances only at the end of the visible film and pauses when hidden', () => {
         show();
-        wait(7000);
+        const film = document.querySelector('video')!;
+        expect(film.play).not.toHaveBeenCalled();
+        act(() => intersect(true));
+        expect(film.play).toHaveBeenCalled();
+        wait(18000);
         check(0);
-        act(() => intersect('automation-title', true));
-        wait(4000);
-        fireEvent.pointerEnter(document.querySelector('h1')!, { pointerType: 'mouse' });
-        act(() => intersect('example-slides', true));
-        act(() => intersect('automation-title', false));
-        wait(2000);
-        check(1);
-        act(() => intersect('example-slides', false));
-        wait(12000);
-        check(1);
-        act(() => intersect('automation-title', true));
-        wait(6000);
-        check(2);
+        const pause = vi.mocked(film.pause);
+        pause.mockClear();
+        act(() => intersect(false));
+        expect(pause).toHaveBeenCalled();
+        act(() => intersect(true));
         const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
         fireEvent(document, new Event('visibilitychange'));
-        wait(9000);
-        check(2);
+        fireEvent.ended(film);
+        check(0);
         hidden.mockReturnValue(false);
         fireEvent(document, new Event('visibilitychange'));
-        wait(6000);
-        check(3);
+        fireEvent.ended(film);
+        check(1);
     });
 
-    it('keeps both parts paused after interaction, until explicitly restarted', () => {
+    it('keeps a manually selected example and lets range keys seek without changing it', () => {
         show();
-        act(() => intersect('example-slides', true));
-        wait(5900);
-        fireEvent.pointerDown(document.getElementById('example-slides')!);
-        wait(18000);
-        check(0);
-        fireEvent.click(button('Next example'));
-        wait(18000);
-        check(1);
-        fireEvent.click(button('Play examples'));
-        act(() => intersect('example-slides', true));
-        wait(6000);
-        check(2);
+        fireEvent.change(screen.getByRole('combobox'), { target: { value: '4' } });
+        check(4);
+        fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' });
+        fireEvent.ended(document.querySelector('video')!);
+        check(4);
         fireEvent.click(document.querySelector('details:not([hidden]) summary')!);
-        wait(9000);
-        check(2);
         expect(document.querySelector('details[open]')).not.toBeNull();
-        fireEvent.keyDown(button('Next example'), { key: 'ArrowRight' });
-        check(3);
+        fireEvent.click(button('Next example'));
         expect(document.querySelector('details[open]')).toBeNull();
+        check(5);
+    });
+
+    it('does not autoplay with reduced motion and allows explicit playback', () => {
+        vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+        show();
+        act(() => intersect(true));
+        const film = document.querySelector('video')!;
+        expect(film.play).not.toHaveBeenCalled();
+        fireEvent.click(button('Play video'));
+        expect(film.play).toHaveBeenCalledOnce();
+        fireEvent.ended(film);
+        check(0);
     });
 });
