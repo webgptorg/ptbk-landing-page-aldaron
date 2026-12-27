@@ -1,0 +1,59 @@
+.shell.shell {
+    color-scheme: dark;
+    --ink: #f1f5fa;
+    --muted: #b1bdd0;
+    --accent: #70ebcf;
+    --line: #273242;
+    --paper: #090e16;
+    --panel: #111a27;
+    --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    background: var(--paper);
+    color: var(--ink);
+}
+.shell.shell :focus-visible { outline-color: var(--accent); }
+.shell.shell > a:first-child { background: var(--panel); }
+.header, .footer {
+    max-width: 1184px;
+    margin-inline: auto;
+    padding-inline: 32px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+.header { min-height: 78px; }
+.header > a { margin-right: auto; min-width: 0; }
+.header img { width: min(164px, 42vw); }
+.header nav { display: flex; align-items: center; gap: 26px; font-size: 14px; }
+.header nav:last-child { gap: 0; margin-left: 0; font: 13px var(--mono); }
+.shell .header nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
+.shell .header nav a[aria-current], .shell .header nav a:hover, .footer a:hover { color: var(--accent); }
+.shell .header nav a + a::before { color: #64748b; }
+.footer {
+    justify-content: space-between;
+    padding-block: 26px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+}
+.footer > div:last-child { max-width: 50%; }
+/* The official incubation logo includes light text and requires a light surface. */
+.footer img { width: 134px; background: #f3f6f9; border-radius: 6px; margin: 0; }
+.links { display: flex; align-items: center; gap: 2px 18px; font-size: 13px; flex-wrap: wrap; }
+.links a { display: inline-flex; align-items: center; min-height: 32px; }
+.links a:first-child { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 880px) {
+    .footer { max-width: 684px; flex-direction: column; align-items: flex-start; gap: 14px; }
+    .footer > div:last-child { max-width: 100%; }
+}
+@media (max-width: 760px) {
+    .header, .footer { padding-inline: 20px; }
+    .header { min-height: 66px; gap: 12px; }
+    .header nav:first-of-type { gap: 15px; font-size: 13px; }
+}
+@media (max-width: 540px) {
+    .header nav:first-of-type { display: none; }
+    .links { gap: 0 14px; }
+}
+@media (max-width: 420px) {
+    .header, .footer { padding-inline: 15px; }
+}

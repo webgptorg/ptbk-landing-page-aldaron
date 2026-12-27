@@ -22,10 +22,14 @@ import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand
 import { promptbookBody, promptbookHeading } from './typography';
 import s from './site.module.css';
 import f from './footer.module.css';
+import coder from './coder/shell.module.css';
 
 function LocalizedShell({ children, checkoutEnabled }: { children: ReactNode; checkoutEnabled: boolean }) {
     const { t, locale, path } = useSiteLocale();
     const pathname = usePathname();
+    if (/^\/(?:cs|en)\/coder\/?$/.test(pathname ?? '')) {
+        return <CoderShell>{children}</CoderShell>;
+    }
     const communityLink = <><Link href={COMMUNITIES.promptbook.path} hrefLang="cs">{locale === 'cs' ? 'Komunita' : 'Community (CZ)'}</Link><Link href={path('pricing')}>{locale === 'cs' ? 'Ceník' : 'Pricing'}</Link></>;
     const showCheckout = locale === 'cs';
     const partnerPage = /^\/(?:cs|en)\/partnership(?:\/|$)/.test(pathname ?? '');
@@ -84,12 +88,42 @@ function LocalizedShell({ children, checkoutEnabled }: { children: ReactNode; ch
     </div></LeadCaptureProvider>;
 }
 
+/** Keep the developer entry point focused, with the same language switch and brand assets. */
+function CoderShell({ children }: { children: ReactNode }) {
+    const { locale, path, t } = useSiteLocale();
+    const cs = locale === 'cs';
+    return (
+        <div className={`${s.site} ${coder.shell} ${promptbookHeading.variable} ${promptbookBody.variable}`} lang={locale} style={PROMPTBOOK_BRAND_STYLE}>
+            <a href="#obsah" className={s.skip}>{t('Přejít na obsah')}</a>
+            <header className={coder.header}>
+                <BrandLogo dark priority />
+                <nav aria-label={t('Hlavní navigace')}>
+                    <Link href={path('open-source')}>Open source</Link>
+                    <Link href={path('releases')}>{cs ? 'Vydání' : 'Releases'}</Link>
+                </nav>
+                <LanguageSwitch />
+            </header>
+            <main id="obsah" className={s.container}>{children}</main>
+            <footer className={coder.footer}>
+                <div className={coder.links}>
+                    <Link href={path()}>Promptbook</Link>
+                    <a href={ENGINE_REPOSITORY}>GitHub</a>
+                    <a href="https://discord.gg/x3QWNaa89N">Discord</a>
+                    <Link href={path('legal')}>{cs ? 'Právní dokumenty' : 'Legal documents'}</Link>
+                    <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>
+                </div>
+                <TechnologyIncubation />
+            </footer>
+        </div>
+    );
+}
+
 /** The website and downloadable kit use the identical outlined vector lockup. */
-function BrandLogo({ priority = false }: { priority?: boolean }) {
+function BrandLogo({ priority = false, dark = false }: { priority?: boolean; dark?: boolean }) {
     const { path, t } = useSiteLocale();
     const [width, height] = PROMPTBOOK_BRAND.logo.lockupSize;
     return <Link className={s.logo} href={path()} aria-label={t('Promptbook — úvod')}>
-        <Image src={PROMPTBOOK_BRAND.assets.lockupLight} width={width} height={height} alt="promptbook" priority={priority}/>
+        <Image src={dark ? PROMPTBOOK_BRAND.assets.lockupDark : PROMPTBOOK_BRAND.assets.lockupLight} width={width} height={height} alt="promptbook" priority={priority}/>
     </Link>;
 }
 
