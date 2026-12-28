@@ -20,12 +20,15 @@ test.beforeEach(async ({page,baseURL}) => {
     });
 });
 
-test.describe('discovery dialog with classic scrollbars', () => {
-    // Chromium headless normally hides scrollbars, masking the Windows layout shift.
-    test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
-
+// Launch options are worker-scoped. Only this pair needs a visible scrollbar.
+const scrollbarTest = test.extend({
+    launchOptions: [async ({ launchOptions }, use) => {
+        await use({ ...launchOptions, ignoreDefaultArgs: ['--hide-scrollbars'] });
+    }, { scope: 'worker' }],
+});
+scrollbarTest.describe('discovery dialog with classic scrollbars', () => {
     for (const locale of ['cs', 'en']) {
-        test(`opening and closing keeps the homepage in place in ${locale}`, async ({ page }) => {
+        scrollbarTest(`opening and closing keeps the homepage in place in ${locale}`, async ({ page }) => {
             await page.emulateMedia({ reducedMotion: 'reduce' });
             await visit(page, `/${locale}`);
             await page.addStyleTag({ content: 'html::-webkit-scrollbar { width: 16px; }' });
@@ -72,7 +75,7 @@ test.describe('discovery dialog with five workflows on mobile', () => {
             await page.locator('main button[aria-describedby="consultation-note"]').click();
             const dialog = page.getByRole('dialog');
             await expect(dialog.getByRole('heading', { name: title, exact: true })).toBeVisible();
-            await expect(dialog.getByRole('button', { pressed: false })).toHaveCount(5);
+            await expect(dialog.locator('button[aria-pressed="false"]')).toHaveCount(5);
             const last = dialog.getByRole('button', { name: advice, exact: true });
             await expect(last).toBeInViewport();
             await expect(page.locator('main h1#automation-title')).toHaveCSS('text-align', 'center');
