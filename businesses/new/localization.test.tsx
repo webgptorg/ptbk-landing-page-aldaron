@@ -113,8 +113,9 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('main dialog[open], main video[src], main video[autoplay], #examples [data-move]')).toBeNull();
         expect(page.querySelectorAll('#examples video track[srclang="en"]')).toHaveLength(locale === 'en' ? 1 : 0);
         expect(page.querySelector('header a[href="#examples"]')).not.toBeNull();
-        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'AI přímo ve Vaší logistice' : 'AI in your logistics');
+        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'AI přímo ve Vašich systémech' : 'AI in your systems');
         const intro = page.querySelector('main section p')?.textContent;
+        expect(intro).toContain(locale === 'cs' ? 'propojí e-mail, CRM' : 'connects your email, CRM');
         expect(intro).toContain(locale === 'cs' ? 'na pozadí' : 'in the background');
         expect(intro).toContain(locale === 'cs' ? 'rozhodnout' : 'a decision');
         expect(page.querySelector('#collaboration h3')).not.toBeNull();

@@ -1,5 +1,16 @@
 // Coordinates share the hero's 560 x 390 isometric stage. The existing parcel
 // lives in the HTML, so the first frame paints before any JavaScript runs.
+const slope = 1 / Math.sqrt(3);
+const hinge = [39, 267];
+const screenHeight = 142,
+    lean = 17 / screenHeight;
+const chartEnd = [115, 56];
+// The laser points at the last value even when the laptop geometry changes.
+export const reportTarget = {
+    x: hinge[0] + chartEnd[0] + (chartEnd[1] - screenHeight) * lean,
+    y: hinge[1] - chartEnd[0] * slope + chartEnd[1] - screenHeight,
+};
+
 export function makeHeroObjects(stage, locale) {
     const en = locale === 'en';
     const ink = '#243E62',
@@ -131,30 +142,41 @@ export function makeHeroObjects(stage, locale) {
                 line('M-6 55V79 M-6 92V107', '#345582', 3),
         );
 
-    // Revenue report on an open notebook.
+    // The screen and deck use one hinge, width and isometric basis. Everything
+    // drawn on either surface (including the keys and trackpad) inherits its axes.
+    const width = 148,
+        depth = 94,
+        height = screenHeight;
+    const left = [depth, depth * slope];
+    const right = [width, -width * slope];
+    const front = [width + depth, (depth - width) * slope];
+    const lower = ([x, y]) => [x, y + 11];
     objects['05'] =
-        shadow(152, 310, 139, 49) +
-        mark(60, 77, 0.67) +
-        shape('M34 263 176 195 268 265V277L129 355 34 277Z', '#6795D1') +
-        shape('M34 263 176 194 268 265 129 343Z', '#D7E9FE') +
-        shape('M34 263 18 123Q17 118 22 115L156 61Q161 59 166 62L176 71 185 202 43 269Z', '#6E97D0') +
-        `<g transform="matrix(1 -.43 .108 1 27 123)">
-      ${rect(0, 0, 143, 145, 'url(#navy)', 6, ink)}
-      ${rect(7, 11, 129, 126, 'url(#paper)', 3)}
-      ${dot(71, 6, 1.8, pale)}
-      ${text(19, 38, 21, '+17 %', blue)}
-      ${ruled(89, 24, [34, 21], 8, '#A9C3E4', 3)}
-      <g data-part="bars">${[29, 48, 38, 67, 48].map((h, i) => rect(20 + i * 22, 120 - h, 14, h, i === 4 ? 'url(#apricot)' : 'url(#sky)', 2)).join('')}</g>
-      ${line('M20 79 49 56 71 64 93 39 115 56', blue, 3.8)}
-      ${dot(115, 56, 5.5, bright, ink, 1.4)}
-      ${line('M16 121H126', '#416394', 1.7)}
-    </g>` +
-        `<g transform="matrix(.87 -.377 .95 .76 62 269)">
-      ${rect(0, 0, 139, 47, '#9BBCDE', 3)}
-      ${many(4, (j) => many(10, (i) => rect(2 + i * 13.7, 2 + j * 11.1, 11.4, 9, '#365B8B', 1)))}
-      ${rect(47, 52, 45, 17, '#B6D0EF', 2, '#6B93C8', 1)}
-    </g>` +
-        line('M129 344V353M141 342l19-11', '#264A73', 2);
+        shadow(157, 302, 143, 48) +
+        mark(66, 84, 0.67) +
+        `<g transform="translate(${hinge})">
+          ${shape(`M0 0 L${left} ${lower(left)} 0 11Z`, '#91B4E2')}
+          ${shape(`M${left} L${front} ${lower(front)} ${lower(left)}Z`, '#6591C9')}
+          <g transform="matrix(1 ${-slope} 1 ${slope} 0 0)">
+            ${rect(0, 0, width, depth, '#D9EAFF', 1, ink)}
+            ${rect(7, 8, 134, 51, '#9BBCDE', 3)}
+            ${many(4, (j) => many(10, (i) => rect(10 + i * 13, 10 + j * 12, 11, 10, '#355C8F', 1)))}
+            ${rect(50, 65, 48, 21, '#BACFE9', 2, '#648CC4', 1.3)}
+            ${rect(53, 92, 42, 2, '#91B0D6', 1)}
+          </g>
+          <g transform="matrix(1 ${-slope} ${lean} 1 0 0) translate(0 ${-height})">
+            ${plate(width, height, 'url(#navy)', '#7099CD', 6, 7)}
+            ${rect(7, 10, 134, 124, 'url(#paper)', 3)}
+            ${dot(74, 5, 1.8, pale)}
+            ${text(17, 38, 21, '+17 %', blue)}
+            ${ruled(92, 23, [34, 21], 8, '#A9C3E4', 3)}
+            <g data-part="bars">${[29, 48, 38, 67, 48].map((h, i) => rect(20 + i * 22, 120 - h, 14, h, i === 4 ? 'url(#apricot)' : 'url(#sky)', 2)).join('')}</g>
+            ${line(`M20 79 49 56 71 64 93 39 ${chartEnd}`, blue, 3.8)}
+            ${dot(...chartEnd, 5.5, bright, ink, 1.4)}
+            ${line('M16 121H126', '#416394', 1.7)}
+          </g>
+        </g>` +
+        line('M146 319.9l20-11.55 M261 253.8l10-5.77', ink, 2.7);
 
     // Inbox. Three lines go with the three incoming requests.
     objects['10'] =
@@ -166,10 +188,12 @@ export function makeHeroObjects(stage, locale) {
             -0.33,
             shape('M-8 120V-6L76 -79Q87 -88 97 -80L184 -5 193 3V134L4 136Z', '#628EC7') +
                 shape('M0 0 85 -70Q91 -75 98 -70L194 0V129H0Z', '#8EB5EB') +
+                '<g data-part="letter">' +
                 rect(16, -59, 159, 165, 'url(#paper)', 5, ink) +
                 dot(42, -30, 13, bright) +
                 ruled(68, -36, [77, 53], 11, '#42679C', 5) +
                 ruled(32, -2, [125, 97, 111], 14, '#B9D2F2', 6) +
+                '</g>' +
                 shape('M0 0 97 75 194 0V129Q194 137 186 137H8Q0 137 0 129Z', 'url(#sky)') +
                 shape('M2 134 87 61Q96 53 106 61L192 134Q190 137 184 137H10Q5 137 2 134Z', '#E7F1FF') +
                 line('M22 124 86 69Q96 62 105 69L171 126', 'white', 2.4) +
@@ -195,8 +219,10 @@ export function makeHeroObjects(stage, locale) {
                 text(16, 115, 23, en ? 'CZK 84,000' : '84 000 Kč') +
                 rect(13, 135, 138, 40, '#FFE2B5', 5, '#EC9847', 1.7) +
                 text(24, 161, 20, '•••• 8173', '#7F4223') +
-                dot(130, 155, 13, '#F6892A') +
+                '<g data-part="warning">' +
+                dot(130, 155, 13, '#F6892A', ink, 1.4) +
                 text(130, 162, 20, '!', '#fff', 'middle') +
+                '</g>' +
                 ruled(18, 189, [91], 10, '#A4BBDD', 5),
         );
 
@@ -230,11 +256,15 @@ export function makeHeroObjects(stage, locale) {
         shape('M154 148 166 155V311L154 304Z', '#7299CA') +
         shape('M196 128 208 121 220 127V275L207 284 196 278Z', '#42699A') +
         shape('M196 128 207 134V284L196 278Z', '#7299CA') +
+        '<g data-part="bolt">' +
+        shape('M200 230l5.5-9.53h11l5.5 9.53-5.5 9.53h-11Z', '#FFD073') +
+        line('M206 230h10', '#B8601E', 3) +
+        '</g>' +
         '<g data-part="forks">' +
-        line('M171 229 206 211M171 255 206 237', ink, 6) +
-        dot(213, 257, 6.6, bright, ink, 1.8) +
-        shape('M208 266 218 263 274 291 264 297 208 275Z', '#95B2D6') +
-        shape('M166 294 178 289 235 318 225 325 166 304Z', '#ACC6E7') +
+        line('M166 245 206 225M166 268 206 248', ink, 6) +
+        shape('M208 269 220 263 276 291 264 297 208 278Z', '#95B2D6') +
+        shape('M166 290 178 284 234 312 222 318 166 299Z', '#ACC6E7') +
+        shape('M208 269l56 28v8l-56-27Z M166 290l56 28v8l-56-27Z', '#678BBD') +
         '</g>';
 
     // A folded street map with the delivery pin sitting on its central fold.
@@ -269,19 +299,19 @@ export function makeHeroObjects(stage, locale) {
     objects['17'] =
         shadow(148, 305, 131, 56) +
         mark(74, 114, 0.79) +
-        leg(159, 125, 124) +
-        leg(34, 184, 121) +
-        leg(235, 174, 116) +
-        leg(109, 235, 126) +
-        shape('M25 181 122 233 268 158 163 106Z', 'url(#cardboard)') +
-        shape('M25 181 122 233V253L25 201Z', '#E69843') +
-        shape('M122 233 268 158V179L122 253Z', '#C97532') +
+        leg(158, 120, 119) +
+        leg(30, 185, 120) +
+        leg(242, 165, 121) +
+        leg(110, 228, 120) +
+        shape('M25 181 122 231 268 156 171 106Z', 'url(#cardboard)') +
+        shape('M25 181 122 231V251L25 201Z', '#E69843') +
+        shape('M122 231 268 156V176L122 251Z', '#C97532') +
         line(
             'M46 183 91 160Q101 156 111 149L172 118M65 190l114-59M93 204l113-58M134 212l27-14M181 188l45-24',
             '#DD9445',
             1.8,
         ) +
-        line('M30 181 122 230 263 159', '#FFF2C6', 2.4) +
+        line('M30 181 122 228 263 156', '#FFF2C6', 2.4) +
         line('M122 247V236', '#FFCC83', 2);
 
     // The actual product from the "skladem" episode is a lamp.
@@ -381,11 +411,11 @@ export function makeHeroObjects(stage, locale) {
             163,
             -0.32,
             rect(-39, -45, 10, 204, '#5F81AE', 2, ink) +
-                rect(130, -45, 10, 204, blue, 2, ink) +
+                rect(135, -42, 10, 206, blue, 2, ink) +
                 many(
                     3,
                     (i) => `<g transform="translate(0 ${177 - i * 78})">
-      ${shape('M-38 -31H134L178 0H2Z', '#B3CDEE')}
+      ${shape('M-39 -36H142L182 0H1Z', '#B3CDEE')}
       ${rect(-1, 0, 180, 10, blue, 1, ink)}
       ${i === 0 ? box(20, -58, 54, 51, true) + box(88, -43, 68, 36, false) : ''}
       ${i === 1 ? box(22, -46, 36, 39, false) + box(72, -52, 41, 45, true) + box(127, -52, 36, 45, true) : ''}
@@ -394,7 +424,7 @@ export function makeHeroObjects(stage, locale) {
                 rect(-4, -6, 12, 206, '#83A6D4', 2, ink) +
                 rect(170, -6, 12, 206, '#83A6D4', 2, ink) +
                 many(8, (i) => dot(2, 12 + i * 25, 1.9, blue) + dot(176, 12 + i * 25, 1.9, blue)) +
-                shape('M-39 -42 142 -42 182 -6 -4 -6Z', '#DCEBFB'),
+                shape('M-39 -42 147 -42 182 -6 -4 -6Z', '#DCEBFB'),
         );
 
     objects['14'] =

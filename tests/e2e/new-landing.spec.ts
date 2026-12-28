@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
+import { heroStories } from '../../businesses/new/story-hero/stories';
 
 const visit = async (page: Page, path: string) => {
     const response = await page.goto(path, {waitUntil:'load'});
@@ -88,6 +89,7 @@ test.describe('discovery dialog with five workflows on mobile', () => {
 
 // Contact/PDF writes are intercepted: this suite never submits test leads to production.
 test('localized pages retain public metadata and legacy calculation queries', async ({page,request}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
     const legacy = await request.get('/new/kalkulacka?volume=47&mode=partner', {maxRedirects:0});
     expect(legacy.status()).toBe(308);
     const destination = new URL(legacy.headers().location, legacy.url());
@@ -120,12 +122,26 @@ test('localized pages retain public metadata and legacy calculation queries', as
         };
         await expect(video).not.toHaveAttribute('src');
         await expect(page.locator('#mascot')).toBeVisible();
+        await checkPair('13', language === 'cs' ? 'Vašich systémech' : 'your systems');
+        const stories = heroStories(language === 'cs' ? 'cs' : 'en');
+        const films = new Set(['13']);
+        const activeTool = poster.locator('#implement [data-tool][display="inline"]');
+        await expect(activeTool).toHaveAttribute('data-tool', 'scanner');
+        const implementsSeen = new Set(['scanner']);
+        for (let i = 1; i < stories.length; i++) {
+            await poster.press('ArrowRight');
+            const id = await poster.getAttribute('data-film');
+            const story = stories.find(item => item.film === id)!;
+            await checkPair(story.film, story.topic);
+            await expect(poster).toHaveAccessibleName(story.label);
+            films.add(story.film);
+            await expect(activeTool).toHaveCount(1);
+            implementsSeen.add((await activeTool.getAttribute('data-tool'))!);
+        }
+        expect(films.size).toBe(17);
+        expect(implementsSeen.size).toBe(17);
+        for (let i = 1; i < stories.length; i++) await poster.press('ArrowLeft');
         await checkPair('13', language === 'cs' ? 'Vaší logistice' : 'your logistics');
-        await poster.press('ArrowRight');
-        await checkPair('01', language === 'cs' ? 'Vašem účetnictví' : 'your accounting');
-        await poster.press('ArrowLeft');
-        await poster.press('ArrowLeft');
-        await checkPair('07', language === 'cs' ? 'Vašich videích' : 'your videos');
         await page.locator('header a[href="#examples"]').click();
         const choices = page.locator('#story-list button[data-film]');
         await expect(choices).toHaveCount(17);

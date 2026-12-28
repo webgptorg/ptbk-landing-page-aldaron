@@ -5,6 +5,7 @@ import { automationCopy } from '../automationCopy';
 import type { SiteLocale } from '../localization';
 import { artwork } from './artwork';
 import { HeroStage } from './HeroStage';
+import { openingHeadline } from './storyOrder';
 import { heroStories } from './stories';
 import s from './storyHero.module.css';
 
@@ -14,23 +15,18 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
     const stories = heroStories(locale);
     const first = stories[0];
     const pause = cs ? 'Pozastavit střídání ukázek' : 'Pause example rotation';
-    const lineBreak = copy.heroBody.indexOf(cs ? ' Ozve' : ' and ');
+    const opening = openingHeadline(locale);
     return (
         <HeroStage stories={stories} locale={locale}>
             <div className={s.message}>
                 <h1 id="automation-title">
-                    {cs ? 'AI přímo' : 'AI'} <span className={s.preposition}>{first.preposition}</span> <br />
-                    <span className={s.topic}>{first.topic}</span>
+                    {cs ? 'AI přímo' : 'AI'} <span className={s.preposition}>{opening.preposition}</span> <br />
+                    <span className={s.topic}>{opening.topic}</span>
                 </h1>
                 <p>
-                    {lineBreak < 0 ? (
-                        copy.heroBody
-                    ) : (
-                        <>
-                            {copy.heroBody.slice(0, lineBreak)} <br />
-                            {copy.heroBody.slice(lineBreak + 1)}
-                        </>
-                    )}
+                    {cs
+                        ? 'Promptbook propojí e-mail, CRM i další systémy. Rutinu vyřídí na pozadí a ozve se Vám, když je potřeba rozhodnout.'
+                        : 'Promptbook connects your email, CRM and other systems. It handles routine work in the background and lets you know when a decision is needed.'}
                 </p>
                 <div className={s.actions}>
                     <DiscoveryCall copy={copy.form}>
