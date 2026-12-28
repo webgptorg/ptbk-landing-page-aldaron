@@ -1,25 +1,28 @@
+import { reportTarget } from './heroObjects';
+import { makeTools } from './tools';
+
 // Stage space is the same 560 × 390 drawing used by the subject and mascot.
 // The origin of each tool is the palm. Its tip points along the negative x axis.
 // Coordinates below are contact points on the actual illustrations, in that space.
-const heroActions = {
-    //          tool         first contact       end of stroke      gaze
-    13: ['scanner', [232, 227, 24], [231, 244, 16], 0], // parcel label
-    '01': ['glass', [184, 166, 35], [157, 137, 40], 0.022], // receipt
-    '02': ['stylus', [187, 219, 21], [187, 219, 21], 0.062], // call waveform
-    '05': ['stylus', [148, 130, 45], [148, 130, 45], 0.034], // last point in the chart
-    10: ['finger', [244, 173, 36], [244, 173, 36], 0.015], // message count
-    '09': ['glass', [141, 272, -17], [203, 251, 1], 0.023], // account and warning
-    '08': ['finger', [214, 257, 5], [214, 211, 13], 0.019], // forklift carriage
-    11: ['stylus', [182, 269, 0], [226, 263, 2], 0.065], // delivery address
-    17: ['tape', [263, 162, 68], [263, 162, 68], 0.02], // front edge of the table
-    15: ['finger', [218, 301, -37], [218, 301, -37], 0.066], // lamp switch
-    '03': ['marker', [160, 231, 15], [233, 204, 28], 0.042], // page 18
-    12: ['stylus', [179, 252, 12], [195, 241, 20], 0.028], // date in the calendar
-    '04': ['glass', [178, 201, 31], [226, 187, 36], 0.022], // boxes on the shelf
-    14: ['marker', [116, 310, 6], [202, 282, 14], 0.03], // price on the quotation
-    16: ['scanner', [235, 206, 33], [238, 240, 16], 0.046], // access badge
-    '06': ['stylus', [174, 234, 17], [174, 234, 17], 0.04], // download button
-    '07': ['finger', [207, 243, 14], [207, 243, 14], 0.015], // closed captions
+export const heroActions = {
+    //        tool           first contact       end of stroke     gaze
+    13: ['scanner', [232, 227, 24], [231, 244, 16], 0],
+    '01': ['glass', [184, 166, 35], [157, 137, 40], 0.022],
+    '02': ['handset', [288, 148, 91], [291, 150, 86], 0.062],
+    '05': ['pointer', [217, 164, 29], [206, 151, 27], 0.034],
+    10: ['opener', [161, 256, 1], [207, 205, 12], 0.015],
+    '09': ['calculator', [236, 181, 77], [253, 184, 85], 0.023],
+    '08': ['wrench', [211, 230, 18], [211, 230, -32], 0.019],
+    11: ['compass', [211, 248, 60], [236, 243, 79], 0.065],
+    17: ['tape', [263, 162, 68], [263, 162, 68], 0.02],
+    15: ['screwdriver', [218, 302, -37], [218, 302, -25], 0.066],
+    '03': ['marker', [159, 231, 15], [235, 203, 28], 0.042],
+    12: ['stamp', [186, 249, 21], [216, 224, 31], 0.028],
+    '04': ['binoculars', [337, 145, 106], [355, 153, 114], 0.022],
+    14: ['pen', [116, 310, 6], [202, 282, 14], 0.03],
+    16: ['key', [226, 268, 12], [226, 268, -20], 0.046],
+    '06': ['usb', [246, 223, 13], [224, 223, 13], 0.04],
+    '07': ['microphone', [243, 179, 73], [233, 174, 68], 0.015],
 };
 
 export function makeHeroGestures(subject, setGaze) {
@@ -40,70 +43,7 @@ export function makeHeroGestures(subject, setGaze) {
     const circle = (x, y, r, fill, stroke = ink, sw = 1.8, alpha = 1) =>
         `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" fill-opacity="${alpha}" stroke="${stroke}" stroke-width="${sw}"/>`;
 
-    const tools = {
-        scanner: {
-            length: 53,
-            rest: 63,
-            shape:
-                face('M7 -6 -27 -12 -32 1 4 9Z', steel) +
-                face('M-53 -14 -21 -14 -13 -6 -13 8 -22 14 -53 12Z', steel) +
-                face('M-53 -14 -21 -14 -13 -6H-44Z', ice) +
-                face('M-44 -6H-14V7L-22 13 -44 12Z', '#A4C7F2') +
-                face('M-53 -14 -44 -6V12L-53 8Z', ink) +
-                line('M-50 -7V5', '#FFAD47', 3.6) +
-                line('M-36 2H-27', ink, 3),
-        },
-        glass: {
-            length: 70,
-            rest: 62,
-            shape:
-                face('M8 -6H-42L-47 -3V3L-42 6H8Z', steel) +
-                face('M-45 -5H-36V5H-45Z', gold) +
-                line('M-30 -2H-16', ice, 2.4) +
-                circle(-70, 0, 27, '#D6EDFF', ink, 2.3, 0.22) +
-                circle(-70, 0, 24, 'none', steel, 4.6) +
-                circle(-70, 0, 21.5, 'none', ink, 1.4) +
-                line('M-88 -4A18.5 18.5 0 0 1 -76 -17', '#fff', 3.4),
-        },
-        stylus: {
-            length: 74,
-            rest: 72,
-            shape:
-                face('M-74 0 -57 -6H9V6H-57Z', steel) +
-                face('M-74 0 -57 -6V6Z', '#FFE0A6') +
-                face('M-74 0 -68 -2V2Z', ink) +
-                face('M-57 -6H-50V6H-57Z', gold) +
-                line('M-46 -2H-15', ice, 2.8),
-        },
-        marker: {
-            length: 72,
-            rest: 70,
-            shape:
-                face('M-72 -4 -57 -7V7L-72 4Z', '#D56A21') +
-                face('M-60 -9H6V9H-60Z', '#FFB649') +
-                face('M-60 -9H6V-3H-60Z', '#FFE3A0') +
-                face('M-61 -8H-54V8H-61Z', ice) +
-                line('M-47 3H-35', '#BF661F', 2),
-        },
-        finger: {
-            length: 46,
-            rest: 49,
-            shape:
-                face('M-46 -4 -39 -9H-21L-15 -4H-4V7H-41L-46 4Z', '#A9C9F0') +
-                face('M-46 -4 -39 -9H-21L-15 -4Z', ice) +
-                face('M-46 -4H-38V7L-46 4Z', steel) +
-                line('M-25 -4V6', ink, 1.5),
-        },
-        tape: {
-            length: 31,
-            rest: 68,
-            shape:
-                face('M-40 -17Q-50 -17 -50 -6V12H-13V-6Q-13 -17 -24 -17Z', gold) +
-                face('M-50 7H-13V14H-50Z', ink) +
-                circle(-32, -2, 10, '#FFDB96') +
-                line('M-36 0 -32 -5 -28 0', ink, 2.6),
-        },
-    };
+    const tools = makeTools({ face, line, circle, ink, steel, ice, gold });
 
     const link = (name) => `<g data-link="${name}">
       <polygon fill="#B5D1F2"/><polygon fill="#537DB5"/>
@@ -131,8 +71,15 @@ export function makeHeroGestures(subject, setGaze) {
         </g>
         <path d="M0 -7V9H5V-7Z" fill="${steel}"/>
       </g>
+      <g id="laser" stroke="#E95728">
+        <path stroke-width="2.4"/>${circle(0, 0, 6, '#FFE5A9', '#F45631', 2.4)}
+      </g>
+      <g id="signal" fill="none" stroke="#F68B24" stroke-width="4">
+        <path d="M0 -9Q8 0 0 9"/><path d="M9 -16Q23 0 9 16"/>
+      </g>
       <g id="touch" fill="none" stroke="#F59232" stroke-width="3.4"><circle/></g>
       ${link('upper')}
+      <g id="forearm" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
       <g id="elbow">${circle(0, 0, 14, '#B3CFF0')}${circle(0, 0, 8, steel)}${circle(0, 0, 3, ice)}</g>
       ${link('lower')}
       <g id="grip">
@@ -145,9 +92,15 @@ export function makeHeroGestures(subject, setGaze) {
         ${face('M1 0 9 -5V14L1 19Z', steel)}
         ${line('M-12 3 1 10 8 6', ink, 1.5)}
       </g>
+      </g>
     </g>`,
     );
     const el = (selector) => svg.querySelector(selector);
+    const rig = el('#working-arm'),
+        forearm = el('#forearm');
+    const laser = el('#laser'),
+        signal = el('#signal'),
+        needle = el('[data-needle]');
     const upper = el('[data-link="upper"]'),
         lower = el('[data-link="lower"]');
     const elbow = el('#elbow'),
@@ -173,7 +126,7 @@ export function makeHeroGestures(subject, setGaze) {
     const arc = (ms, from, to) => Math.sin(Math.PI * progress(ms, from, to)) ** 2;
 
     // Project two rigid, bevelled sections, joined at a pinned elbow. The wrist
-    // rotates independently, so the stylus stays on the page during a stroke.
+    // rotates independently, keeping the tool registered to its target.
     function linkTo(g, x, y, xx, yy, r) {
         const l = Math.hypot(xx - x, yy - y) || 1;
         const dx = ((y - yy) * r) / l,
@@ -183,11 +136,12 @@ export function makeHeroGestures(subject, setGaze) {
         g.children[0].setAttribute('points', [[a[0] - 7, a[1] - 5], [b[0] - 7, b[1] - 5], b, a].join(' '));
         g.children[1].setAttribute('points', [a, b, [xx + dx, yy + dy], [x + dx, y + dy]].join(' '));
     }
-    function arm(x, y) {
+    function arm(x, y, lift) {
         const shoulderX = 365,
             shoulderY = 218;
-        const midX = mix(x, shoulderX, 0.54);
-        const midY = (y + shoulderY) / 2 + Math.min(28, Math.max(8, 41 - (shoulderX - x) * 0.19));
+        // Swing the elbow out when lifting a tool in front of the face.
+        const midX = mix(mix(x, shoulderX, 0.54), 291, lift);
+        const midY = mix((y + shoulderY) / 2 + Math.min(28, Math.max(8, 41 - (shoulderX - x) * 0.19)), 252, lift);
         linkTo(upper, midX, midY, shoulderX, shoulderY, 12);
         translate(elbow, midX, midY);
         linkTo(lower, x + 3, y, midX, midY, 10.5);
@@ -196,16 +150,13 @@ export function makeHeroGestures(subject, setGaze) {
 
     function magnify(x, y, k) {
         // Re-project the real illustration through a clipped copy. This keeps the
-        // account digits, shelf labels and moving receipt registered with the lens.
+        // moving receipt registered with the lens.
         aperture.setAttribute('cx', x);
         aperture.setAttribute('cy', y);
         move(lens.firstElementChild, `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`);
     }
-    function scan(id, x, y, stroke, brightness) {
-        const [x0, y0, x1, y1] =
-            id === '13'
-                ? [68, 249 + stroke * 13, 119, 278 + stroke * 13]
-                : [83, 234 + stroke * 66, 209, 196 + stroke * 66];
+    function scan(x, y, stroke, brightness) {
+        const [x0, y0, x1, y1] = [68, 249 + stroke * 13, 119, 278 + stroke * 13];
         const path = `M${x0} ${y0} L${x1} ${y1}`;
         beam.children[0].setAttribute('d', `${path} L${x} ${y}Z`);
         beam.children[1].setAttribute('d', `M${x} ${y} L${(x0 + x1) / 2} ${(y0 + y1) / 2}`);
@@ -233,6 +184,9 @@ export function makeHeroGestures(subject, setGaze) {
         pitch = 0;
     function prepare(id, drawing) {
         const tool = heroActions[id][0];
+        // When the hand rises above the shoulder it passes in front of the face.
+        if (['handset', 'binoculars', 'pointer'].includes(tool)) robot.after(forearm);
+        else rig.append(forearm);
         gazeStart = pitch;
         if (oldTool) show(oldTool, false);
         oldTool = el(`[data-tool="${tool}"]`);
@@ -265,19 +219,25 @@ export function makeHeroGestures(subject, setGaze) {
                 });
                 break;
             case '10':
-                scaleAt(parts.mail, 164, 4, 1 - 0.16 * arc(ms, 810, 1070) + 0.2 * arc(ms, 1020, 1530));
+                translate(parts.letter, 0, -27 * (ease(ms, 1110, 1580) - ease(ms, 1840, 2340)));
+                scaleAt(parts.mail, 164, 4, 1 + 0.17 * arc(ms, 1270, 1840));
+                break;
+            case '09':
+                scaleAt(parts.warning, 130, 155, 1 + 0.32 * arc(ms, 920, 1400) + 0.16 * arc(ms, 1390, 1870));
                 break;
             case '08':
-                translate(parts.forks, 0, -46 * (stroke - ease(ms, 1790, 2370)));
+                move(parts.bolt, `rotate(${-50 * stroke} 211 230)`);
+                translate(parts.forks, 0, -43 * (ease(ms, 1400, 1880) - ease(ms, 2000, 2390)));
                 break;
             case '11':
+                move(needle, `rotate(${-62 + 124 * ease(ms, 550, 1210) - 86 * ease(ms, 1130, 1620)} 0 -44)`);
                 translate(parts.pin, 0, -24 * arc(ms, 1340, 1980) - 5 * arc(ms, 1980, 2220));
                 break;
             case '15': {
                 const on = ease(ms, 903, 1210);
                 opacity(parts.light, on);
                 opacity(parts.bulb, 0.12 + 0.88 * on);
-                translate(parts.switch, 0, 3 * arc(ms, 820, 1130));
+                move(parts.switch, `rotate(${90 * stroke} 218 302)`);
                 break;
             }
             case '03':
@@ -285,8 +245,9 @@ export function makeHeroGestures(subject, setGaze) {
                 break;
             case '12': {
                 const tick = parts.day.firstElementChild;
+                scaleAt(parts.day, 120, 126, 1 + 0.18 * arc(ms, 1190, 1550));
                 tick.setAttribute('stroke-dasharray', '26');
-                tick.setAttribute('stroke-dashoffset', 26 * (1 - stroke));
+                tick.setAttribute('stroke-dashoffset', 26 * (1 - ease(ms, 900, 1170)));
                 break;
             }
             case '14':
@@ -318,23 +279,17 @@ export function makeHeroGestures(subject, setGaze) {
         const [name, from, to, gaze] = heroActions[id],
             tool = tools[name];
         const reach = ease(ms, 220, 900) - ease(ms, name === 'tape' ? 1870 : 1670, 2380);
-        const stroke = ease(ms, 900, 1610);
+        const stroke = id === '12' ? ease(ms, 1020, 1300) : ease(ms, 900, 1610);
         const tilt = mix(from[2], to[2], stroke);
         const angle = mix(tool.rest, tilt, reach) + 7 * arc(ms, 55, 520);
         let x = mix(from[0], to[0], stroke),
             y = mix(from[1], to[1], stroke);
-        if (id === '12') {
-            // Follow both segments of the checkmark on the calendar.
-            const first = stroke < 0.38,
-                k = first ? stroke / 0.38 : (stroke - 0.38) / 0.62;
-            x = first ? mix(179, 185, k) : mix(185, 195, k);
-            y = first ? mix(252, 256, k) : mix(256, 241, k);
-        } else if (id === '11') y += 6 * arc(stroke, 0, 0.92);
+        if (id === '11') y += 6 * arc(stroke, 0, 0.92);
         const rad = (tilt * Math.PI) / 180;
-        const px = mix(292, x + tool.length * Math.cos(rad), reach);
+        const px = mix(tool.restX ?? 292, x + tool.length * Math.cos(rad), reach);
         const py = mix(260, y + tool.length * Math.sin(rad), reach) - 13 * Math.sin(reach * Math.PI);
-        const size = mix(name === 'glass' ? 0.67 : 0.79, 1, reach);
-        arm(px, py);
+        const size = mix(tool.scale ?? (name === 'glass' ? 0.67 : 0.79), 1, reach);
+        arm(px, py, forearm.parentNode === rig ? 0 : reach);
         move(implement, `rotate(${angle}) scale(${size})`);
         const focus = Math.max(-0.075, Math.min(0.075, (215 - y) * 0.00085));
         pitch =
@@ -347,16 +302,33 @@ export function makeHeroGestures(subject, setGaze) {
         show(lens, name === 'glass' && reach > 0.25);
         show(beam, name === 'scanner' && ms > 850 && ms < 1700);
         show(tape, name === 'tape' && ms > 900 && ms < 1870);
-        show(touch, ['02', '05', '10', '15', '06', '07'].includes(id));
+        show(touch, ['12', '15', '06'].includes(id));
+        show(laser, id === '05' && ms > 790 && ms < 1700);
+        if (id === '05') {
+            // Point at the final dot on the chart in the laptop's screen plane.
+            const { x: tx, y: ty } = reportTarget;
+            const a = (angle * Math.PI) / 180;
+            laser.firstElementChild.setAttribute(
+                'd',
+                `M${px - tool.length * size * Math.cos(a)} ${py - tool.length * size * Math.sin(a)}L${tx} ${ty}`,
+            );
+            translate(laser.lastElementChild, tx, ty);
+            opacity(laser, ease(ms, 790, 940) - ease(ms, 1510, 1700));
+        }
+        show(signal, id === '02' || id === '07');
+        if (id === '02' || id === '07') {
+            translate(signal, id === '02' ? 232 : 194, id === '02' ? 158 : 180);
+            opacity(signal, arc(ms, 620, 1130) + arc(ms, 1110, 1650));
+        }
         if (name === 'glass' && reach > 0.25) {
             const a = (angle * Math.PI) / 180;
             magnify(px - tool.length * size * Math.cos(a), py - tool.length * size * Math.sin(a), 1 + 0.32 * reach);
         } else if (name === 'scanner' && ms > 850 && ms < 1700) {
-            scan(id, x, y, stroke, ease(ms, 850, 985) - ease(ms, 1550, 1700));
+            scan(x, y, stroke, ease(ms, 850, 985) - ease(ms, 1550, 1700));
         } else if (name === 'tape' && ms > 900 && ms < 1870) {
             measure(153 * (ease(ms, 900, 1460) - ease(ms, 1630, 1870)));
         }
-        tap(x, y, ms);
+        tap(id === '06' ? 165 : x, id === '06' ? 243 : y, ms);
         respond(id, ms, stroke);
     }
     return draw;

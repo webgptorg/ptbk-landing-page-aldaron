@@ -1,3 +1,4 @@
+import { createStoryOrder, openingHeadline } from './storyOrder';
 import { makeHeroGestures } from './heroGestures';
 import { makeHeroObjects } from './heroObjects';
 
@@ -17,7 +18,8 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
     const toggle = find('cycle');
     const dial = find('cycleTime');
     const readTime = 5600;
-    let index = 0;
+    const order = createStoryOrder(stories.length);
+    let current = drawings.get(stories[order.index].film);
     const exiting = [];
     // Timers drive the selection, even on a low-frame-rate screen. The ring
     // is a visual indicator only and pauses on the same deadline.
@@ -84,14 +86,13 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
         for (const effect of exiting) effect.cancel();
         exiting.length = 0;
     }
-    function changeTo(next, transition = true, interact = transition) {
+    function renderStory(transition = true, interact = transition) {
         for (const element of [subject, label, topic, preposition, tool]) {
             for (const animation of element.getAnimations?.() ?? []) animation.cancel();
         }
-        drawings.get(stories[index].film).setAttribute('display', 'none');
-        index = (next + stories.length) % stories.length;
-        const story = stories[index];
-        const current = drawings.get(story.film);
+        current.setAttribute('display', 'none');
+        const story = stories[order.index];
+        current = drawings.get(story.film);
         current.removeAttribute('display');
         title.textContent = story.title;
         duration.textContent = story.duration;
@@ -101,7 +102,7 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
         remaining = readTime;
         clock.currentTime = 0;
         const animate = transition && !reduced();
-        updateHeadline(story, animate);
+        updateHeadline(order.opening ? openingHeadline(locale) : story, animate);
         gesture(story, current, interact && !reduced() && !teaser.hidden);
         if (!animate) return;
         // Keep the play target fixed while the next illustration settles onto the floor.
@@ -188,7 +189,8 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
         }, remaining);
     }
     function step(direction) {
-        changeTo(index + direction);
+        order.step(direction);
+        renderStory();
         refresh();
     }
 
@@ -244,7 +246,7 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
             suppressTap = false;
             return;
         }
-        play(stories[index]);
+        play(stories[order.index]);
     });
     on(toggle, 'click', () => {
         paused = !paused;
@@ -270,12 +272,12 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
     on(reduce, 'change', () => {
         stopTimer();
         paused = reduce.matches;
-        changeTo(index, false);
+        renderStory(false);
         updateToggle();
         refresh();
     });
     updateToggle();
-    changeTo(0, false, true);
+    renderStory(false, true);
     refresh();
 
     return {
@@ -294,13 +296,15 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
             teaser.hidden = true;
             keyboard = pointerOver = false;
             dragStart = null;
-            changeTo(stories.indexOf(story), false);
+            order.select(stories.indexOf(story));
+            renderStory(false);
             refresh();
         },
         restore(advance, focus) {
             teaser.hidden = false;
             const next = advance && !paused;
-            changeTo(index + (next ? 1 : 0), next);
+            if (next) order.step(1);
+            renderStory(next);
             if (focus) poster.focus({ preventScroll: true });
             refresh();
         },

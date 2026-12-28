@@ -122,6 +122,7 @@
     color: var(--navy);
 }
 .message p {
+    text-wrap: balance;
     color: var(--body);
     font-size: clamp(19px, 1.62vw, 26px);
     margin-top: clamp(23px, 2.2vw, 37px);
