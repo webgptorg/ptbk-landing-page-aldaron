@@ -12,7 +12,6 @@ import s from './inline-contact.module.css';
 type ContactFormCopy = {
     title: string;
     description: string;
-    points?: readonly string[];
     messageLabel: string;
     submitLabel: string;
     successDetails: string;
@@ -78,9 +77,6 @@ export function InlineContactForm({ partnership = false, sectionId, className, c
         <div className={s.intro}>
             <h2 id={`${id}-title`}>{copy?.title ?? (en ? 'Write to us' : 'Napište nám')}</h2>
             <p>{copy?.description ?? (en ? 'Tell us what you need help with.' : 'S čím Vám můžeme pomoci?')}</p>
-            {copy?.points && <ul className={s.points}>
-                {copy.points.map(point => <li key={point}><Check size={18} aria-hidden="true"/>{point}</li>)}
-            </ul>}
         </div>
         <form className={s.form} onSubmit={submit} aria-labelledby={`${id}-title`} aria-busy={busy} data-testid="inline-contact-form">
             {done ? <div className={s.success} role="status">

@@ -16,11 +16,6 @@ export function ExampleSequence({ children }: { children: ReactNode }) {
     return <Sequence.Provider value={sequence}>{children}</Sequence.Provider>;
 }
 
-/** The illustration can stand alone, showing the first example. */
-export function useActiveExample() {
-    return useContext(Sequence)?.active ?? 0;
-}
-
 export function useExampleSequence() {
     const sequence = useContext(Sequence);
     if (!sequence) throw new Error('Missing ExampleSequence');

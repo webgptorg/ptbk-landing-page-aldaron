@@ -818,11 +818,6 @@
     to { stroke-dashoffset: -105; }
 }
 
-@keyframes deliver {
-    from { stroke-dashoffset: -105; }
-    to { stroke-dashoffset: 6; }
-}
-
 @keyframes tick {
     from { stroke-dashoffset: 1; }
     to { stroke-dashoffset: 0; }
@@ -910,8 +905,7 @@
     border-top: 1px solid var(--automation-rule);
     padding-block: clamp(32px, 4vw, 44px);
 }
-.control h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); max-width: 35rem; line-height: 1.2; }
-.control > [data-control-demo] { margin-top: 24px; }
+.control h2 { font-size: clamp(1.55rem, 3vw, 2rem); max-width: 35rem; line-height: 1.22; }
 .control summary { margin: 12px 0 0; }
 .control .detailContent { text-align: left; }
 .control .detailContent dl { margin-top: 20px; }
@@ -943,16 +937,9 @@
 /* Four equidistant ground anchors, projected at 30°. The smaller mascot's feet sit at (224,188). */
 .connectedIllustration > [data-promptbook-robot] { top: 27.12%; left: 37.275%; width: 25.45%; }
 .hubGround { mask-image: radial-gradient(ellipse at 50% 61%, #000 27%, transparent 74%); }
-/* The pair of systems used by the current example stands out from the other two. */
-.hubBase { fill: #dfe9f7; }
-.hubBase[data-flow] { fill: #9dbce8; }
-.hubRoute > path:first-child { stroke: #b3c8e6; }
-.hubRoute[data-flow] > path:first-child { stroke: #365d94; }
 .hubSignal { stroke-dasharray: 6 104; stroke-dashoffset: -105; }
 @media (prefers-reduced-motion: no-preference) {
-    .hubSignal { animation: travel 1.1s ease-in-out .15s both; }
-    [data-flow="out"] > .hubSignal { animation: deliver 1.1s ease-in-out 1.1s both; }
-    .hubBase, .hubRoute > path:first-child { transition: fill .3s ease-out, stroke .3s ease-out; }
+    .hubSignal { animation: travel 2.2s ease-in-out 1 both; }
 }
 @media (max-width: 800px) {
     .connectedIllustration { width: min(64%, 234px); }
@@ -1025,26 +1012,6 @@
     .hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
     .heroPrimary, .heroSecondary { padding-inline: 12px; }
     .heroPrimary { font-size: 1.05rem; }
-}
-/* The approval demo takes the wider half. Opening the details never moves it. */
-@media (min-width: 1000px) {
-    .control {
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        grid-template-rows: auto 1fr;
-        column-gap: clamp(40px, 6vw, 88px);
-        padding-block: clamp(48px, 5vw, 72px);
-    }
-    .control > [data-control-demo] { grid-area: 1 / 2 / 3; align-self: start; margin-top: 0; }
-    .control .detailContent dl { grid-template-columns: minmax(0, 1fr); }
-}
-/* Navigation stays at hand on the long page. Phones keep their full reading height. */
-@media (min-width: 800px) and (min-height: 600px) {
-    /* The shared body rule makes it a scroll container, which would stop the header from sticking. */
-    body:has(.page) { overflow-x: clip; }
-    .header { position: sticky; top: 0; z-index: 20; background: var(--ptbk-white); }
-    .skip { z-index: 21; }
-    .page section[id] { scroll-margin-top: 88px; }
 }
 @media (min-width: 1200px) {
     .page { font-size: 1.075rem; }

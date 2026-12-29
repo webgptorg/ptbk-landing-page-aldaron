@@ -111,8 +111,6 @@ describe('bilingual launch site', () => {
             expect(Math.abs(Number(match?.[2]) - 188)).toBeCloseTo(140 / Math.sqrt(3));
         }
         expect(page.querySelectorAll('[data-hub-tool]')).toHaveLength(4);
-        expect(page.querySelectorAll('[data-hub-route][data-flow="in"], [data-hub-route][data-flow="out"]')).toHaveLength(2);
-        expect(page.querySelectorAll('#control [data-control-demo] li')).toHaveLength(3);
         expect(page.querySelector('[data-hub-tool="warehouse"]')).not.toBeNull();
         expect(page.querySelector('[data-hub-tool="mail"] [data-mail-volume="inbox"]')).not.toBeNull();
         expect(page.querySelectorAll('#faq details[open]')).toHaveLength(0);

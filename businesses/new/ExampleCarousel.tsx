@@ -3,7 +3,6 @@
 import { ArrowLeft, ArrowRight, ChevronDown, ListVideo } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { scenes } from './automationHeadlines';
-import { ExampleRail } from './ExampleRail';
 import { ExampleFilm } from './ExampleFilm';
 import { useExampleSequence } from './ExampleSequence';
 import type { SiteLocale } from './localization';
@@ -129,8 +128,6 @@ export function ExampleCarousel({ locale, slides, detailLabel }: {
                     {detail}
                 </details>
             ))}
-            <ExampleRail titles={slides.map(({ title }) => title)} active={active} choose={choose}
-                label={cs ? 'Přehled ukázek' : 'Example overview'} />
         </section>
     );
 }

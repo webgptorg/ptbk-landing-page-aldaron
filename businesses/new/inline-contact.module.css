@@ -1,9 +1,6 @@
 .section{display:grid;grid-template-columns:.72fr 1.28fr;gap:72px;padding:42px 0 100px;border-top:1px solid #e3e8ef}
 .intro h2{font-size:clamp(32px,4vw,48px);color:#111318}
 .intro p{margin-top:16px!important;font-size:15px}
-.points{display:grid;gap:12px;max-width:26rem;margin:24px 0 0;padding:0;list-style:none;text-align:left}
-.points li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;line-height:1.45;text-wrap:pretty}
-.points svg{margin-top:.2em;color:var(--ptbk-blue)}
 .form{display:grid;gap:22px;min-width:0}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .form label{display:grid;gap:9px;font-size:13px;font-weight:500;color:#202330}

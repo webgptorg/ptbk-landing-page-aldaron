@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import { scenes } from './automationHeadlines';
-import { useActiveExample } from './ExampleSequence';
 import { PromptbookRobot } from './PromptbookRobot';
 import s from './automation.module.css';
 
@@ -104,19 +102,9 @@ function IsometricDataWarehouse() {
     </g>;
 }
 
-/** Where each example reads from and where it leaves the result: 0 mail, 1 checklist, 2 app, 3 data. */
-const FLOWS: Record<(typeof scenes)[number]['kind'], readonly [from: number, to: number]> = {
-    internal: [0, 3], accounting: [2, 0], meeting: [0, 1], triage: [0, 1], order: [0, 2], risk: [0, 1],
-    website: [3, 2], supplier: [0, 2], proposal: [2, 0], shipment: [2, 0], onboarding: [2, 1], production: [3, 1],
-    grant: [2, 1], prospect: [2, 3], report: [3, 0], maintenance: [2, 1], podcast: [2, 1],
-};
-
 /** All four systems are the same distance from the robot on the isometric ground plane. */
 function ConnectedIllustration() {
     const grid = useId();
-    const { kind } = scenes[useActiveExample()];
-    const [from, to] = FLOWS[kind];
-    const flow = (index: number) => index === from ? 'in' : index === to ? 'out' : undefined;
     const cx = 224;
     const cy = 188;
     const dx = 140;
@@ -133,12 +121,11 @@ function ConnectedIllustration() {
                 </pattern>
             </defs>
             <ellipse cx={cx} cy={cy} rx="224" ry="138" fill={'url(#' + grid + ')'} className={s.hubGround}/>
-            {routes.map((route, index) => <g key={route} data-hub-route={index} data-flow={flow(index)} className={s.hubRoute}>
+            {routes.map((route, index) => <g key={route} data-hub-route={index}>
                 <path d={route} stroke="#7296c9" strokeWidth="2" strokeDasharray="3 6"/>
-                {/* Remounted per example, so its single pass starts with the new headline. */}
-                {flow(index) && <path key={kind} d={route} stroke="#2464bd" strokeWidth="3" pathLength="100" className={s.hubSignal}/>}
+                <path d={route} stroke="#2464bd" strokeWidth="3" pathLength="100" className={s.hubSignal} style={{animationDelay: (index * .48) + 's'}}/>
             </g>)}
-            {anchors.map(([x, y], i) => <ellipse key={i} cx={x} cy={y + 3} rx="49" ry="9" className={s.hubBase} data-flow={flow(i)}/>)}
+            {anchors.map(([x, y], i) => <ellipse key={i} cx={x} cy={y + 3} rx="49" ry="9" fill="#d0e0f5" opacity=".72"/>)}
             <g stroke="#365d94" strokeWidth="1.5">
                 {/* A volumetric mail tray with a flat envelope in the same isometric ground projection. */}
                 <g transform={`translate(${anchors[0][0]} ${anchors[0][1]})`} data-hub-tool="mail">

@@ -7,8 +7,7 @@ The public Czech and English homepages share the same 17 Czech product films. Ea
 1. Edit the entry in `businesses/new/automationHeadlines.ts`. The two-digit film ID is independent of the display order. Move a whole entry to change the first example. The first entry also supplies the accessible homepage promise.
 2. Keep the matching `kind` in both locales of `automationCopy.ts`. Match quantities, approvals and dates against the actual film. Configure the icons and any special workflow output in `AutomationExamples.tsx`.
 3. Supply the MP4, a readable opening WebP still and timed English WebVTT cues. Use a new versioned path for changed media because previously published URLs are cached for a year. Update the path and matching cache rule in `next.config.js`. Master exports and project files stay outside the website.
-4. Add the 336 × 189 still for the example strip as `public/showcase/v1/thumbs/<film>.webp` (WebP, quality 78), prepared from the poster. Add the example to `FLOWS` in `AutomationIllustration.tsx`.
-5. Update the sequence and localization tests if the number of examples changes.
+4. Update the sequence and localization tests if the number of examples changes.
 
 ## Preparing the public media
 

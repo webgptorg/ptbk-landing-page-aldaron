@@ -7,7 +7,6 @@ import { AutomationExamples } from './AutomationExamples';
 import { ExampleSequence } from './ExampleSequence';
 import { AutomationIllustration } from './AutomationIllustration';
 import { AutomationFeatureIcon } from './AutomationFeatureIcon';
-import { ControlDemo } from './ControlDemo';
 import { CollaborationTimeline } from './CollaborationTimeline';
 import { DiscoveryButton, DiscoveryCall } from './DiscoveryCall';
 import { Founders } from './Founders';
@@ -91,7 +90,6 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
 
                     <section className={`${s.wrap} ${s.control}`} id="control" aria-labelledby="control-title">
                         <h2 id="control-title">{copy.control.title}</h2>
-                        <ControlDemo locale={locale} />
                         <details className={s.disclosure}>
                             <summary>{copy.control.more}<ChevronDown size={18} aria-hidden="true" /></summary>
                             <div className={s.detailContent}>
