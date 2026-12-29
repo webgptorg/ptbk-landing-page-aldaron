@@ -3,14 +3,10 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationFooter } from './AutomationFooter';
-import { AutomationExamples } from './AutomationExamples';
-import { ExampleSequence } from './ExampleSequence';
-import { AutomationIllustration } from './AutomationIllustration';
 import { AutomationFeatureIcon } from './AutomationFeatureIcon';
 import { CollaborationTimeline } from './CollaborationTimeline';
-import { DiscoveryButton, DiscoveryCall } from './DiscoveryCall';
 import { Founders } from './Founders';
-import { RotatingHeadline } from './RotatingHeadline';
+import { StoryHero } from './story-hero/StoryHero';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { InlineContactForm } from './InlineContactForm';
 import { automationCopy } from './automationCopy';
@@ -52,27 +48,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                 </header>
 
                 <main id="automation-content" tabIndex={-1}>
-                    <ExampleSequence>
-                        <section className={`${s.wrap} ${s.hero}`} aria-labelledby="automation-title">
-                            <AutomationIllustration />
-                            <div>
-                                <RotatingHeadline locale={locale} />
-                                <p className={s.definition}>{copy.heroBody}</p>
-                                <div className={s.heroActions}>
-                                    <div className={s.heroConsultation}>
-                                        <DiscoveryCall copy={copy.form}>
-                                            <DiscoveryButton className={s.primary + ' ' + s.heroPrimary} label={copy.heroAction} subtitle={copy.heroActionNote} />
-                                        </DiscoveryCall>
-                                    </div>
-                                    <Link className={s.heroSecondary} href={`/${locale}/licence`} prefetch={false}>
-                                        {copy.licenceAction}
-                                    </Link>
-                                </div>
-                            </div>
-                        </section>
-
-                        <AutomationExamples locale={locale} />
-                    </ExampleSequence>
+                    <StoryHero locale={locale} />
 
                     <section className={`${s.wrap} ${s.features}`} id="it" aria-labelledby="features-title">
                         <h2 id="features-title">{copy.it.title}</h2>
@@ -196,4 +172,3 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
         </SiteLocaleProvider>
     );
 }
-

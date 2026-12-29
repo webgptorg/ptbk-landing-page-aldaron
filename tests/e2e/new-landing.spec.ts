@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
+import { heroStories } from '../../businesses/new/story-hero/stories';
 
 const visit = async (page: Page, path: string) => {
     const response = await page.goto(path, {waitUntil:'load'});
@@ -20,12 +21,15 @@ test.beforeEach(async ({page,baseURL}) => {
     });
 });
 
-test.describe('discovery dialog with classic scrollbars', () => {
-    // Chromium headless normally hides scrollbars, masking the Windows layout shift.
-    test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
-
+// Launch options are worker-scoped. Only this pair needs a visible scrollbar.
+const scrollbarTest = test.extend({
+    launchOptions: [async ({ launchOptions }, use) => {
+        await use({ ...launchOptions, ignoreDefaultArgs: ['--hide-scrollbars'] });
+    }, { scope: 'worker' }],
+});
+scrollbarTest.describe('discovery dialog with classic scrollbars', () => {
     for (const locale of ['cs', 'en']) {
-        test(`opening and closing keeps the homepage in place in ${locale}`, async ({ page }) => {
+        scrollbarTest(`opening and closing keeps the homepage in place in ${locale}`, async ({ page }) => {
             await page.emulateMedia({ reducedMotion: 'reduce' });
             await visit(page, `/${locale}`);
             await page.addStyleTag({ content: 'html::-webkit-scrollbar { width: 16px; }' });
@@ -34,7 +38,7 @@ test.describe('discovery dialog with classic scrollbars', () => {
             await page.evaluate(() => window.scrollTo({ top: 100, behavior: 'instant' }));
             await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(100);
 
-            const trigger = page.locator('main button[aria-haspopup="dialog"]');
+            const trigger = page.locator('main button[aria-describedby="consultation-note"]');
             const dialog = page.getByRole('dialog');
             const measure = () => page.locator('#automation-title').evaluate(heading => {
                 const { x, y, width } = heading.getBoundingClientRect();
@@ -63,16 +67,16 @@ test.describe('discovery dialog with five workflows on mobile', () => {
     test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
 
     for (const [locale, title, socialContent, other, advice, frequency] of [
-        ['cs', 'Co ve firmě pořád děláte ručně?', 'Tvoříme a publikujeme obsah na sociálních sítích', 'Máme jiný proces, který chceme automatizovat', 'Chceme poradit, kde začít', 'Jak často se to opakuje?'],
-        ['en', 'What do you still do manually at your company?', 'We create and publish social media content', 'We have another process we want to automate', 'Help us decide where to start', 'How often does this task come up?'],
+        ['cs', 'Co dnes musí někdo ve Vaší firmě pořád hlídat?', 'Tvoříme a publikujeme obsah na sociálních sítích', 'Máme jiný proces, který chceme automatizovat', 'Chceme poradit, kde začít', 'Jak často se to opakuje?'],
+        ['en', 'What does someone on your team always have to remember?', 'We create and publish social media content', 'We have another process we want to automate', 'Help us decide where to start', 'How often does this task come up?'],
     ]) {
         test(`all options are reachable in ${locale}`, async ({ page }) => {
             await page.emulateMedia({ reducedMotion: 'reduce' });
             await visit(page, `/${locale}`);
-            await page.locator('main button[aria-haspopup="dialog"]').click();
+            await page.locator('main button[aria-describedby="consultation-note"]').click();
             const dialog = page.getByRole('dialog');
             await expect(dialog.getByRole('heading', { name: title, exact: true })).toBeVisible();
-            await expect(dialog.getByRole('button', { pressed: false })).toHaveCount(5);
+            await expect(dialog.locator('button[aria-pressed="false"]')).toHaveCount(5);
             const last = dialog.getByRole('button', { name: advice, exact: true });
             await expect(last).toBeInViewport();
             await expect(page.locator('main h1#automation-title')).toHaveCSS('text-align', 'center');
@@ -85,6 +89,7 @@ test.describe('discovery dialog with five workflows on mobile', () => {
 
 // Contact/PDF writes are intercepted: this suite never submits test leads to production.
 test('localized pages retain public metadata and legacy calculation queries', async ({page,request}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
     const legacy = await request.get('/new/kalkulacka?volume=47&mode=partner', {maxRedirects:0});
     expect(legacy.status()).toBe(308);
     const destination = new URL(legacy.headers().location, legacy.url());
@@ -102,48 +107,61 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://ptbk.io/${language}`);
         expect(await page.locator('meta[name="robots"]').getAttribute('content')).not.toContain('noindex');
         await expect(page.locator('main h1#automation-title')).toBeVisible();
-        await expect(page.locator('main button[aria-haspopup="dialog"]')).toContainText(language === 'cs' ? '30 minut zdarma' : 'Free 30-minute call');
+        await expect(page.locator('main button[aria-describedby="consultation-note"]')).toHaveAccessibleDescription(language === 'cs' ? '30 minut zdarma' : 'Free 30-minute call');
         await expect(page.locator('#faq details[open]')).toHaveCount(0);
         await expect(page.locator('#it dt')).toHaveCount(3);
         await expect(page.locator('section#collaboration ol:first-child')).toBeVisible();
         await expect(page.locator('main details[open]')).toHaveCount(0);
-        const featured = page.locator('#examples > details[name="automation-examples"]:not([hidden])');
-        await expect(page.locator('#examples strong').first()).toBeVisible();
-        await expect(featured.locator('dl')).toBeHidden();
-        await featured.locator('summary').click();
-        await expect(featured.locator('dl')).toBeVisible();
-        await featured.locator('summary').click();
-        const current = page.locator('#examples [data-example][aria-hidden="false"]');
-        const next = page.locator('#examples [data-move="next"]');
-        const checkPair = async (kind: string) => {
-            await expect(current).toHaveAttribute('data-example', kind);
-            await expect(page.locator('#automation-title')).toHaveAttribute('data-topic', kind);
-            await expect(featured).toHaveAttribute('data-detail', kind);
+        const poster = page.locator('#examples button[data-film]');
+        const video = page.locator('#examples video');
+        const heading = page.locator('#automation-title');
+        const checkPair = async (film: string, topic: string) => {
+            await expect(poster).toHaveAttribute('data-film', film);
+            await expect(heading).toContainText(topic);
+            await expect(poster.locator('#subject > [data-object]:not([display="none"])')).toHaveAttribute('data-object', film);
         };
-        await checkPair('internal');
-        await next.click();
-        await checkPair('accounting');
-        await next.press('ArrowLeft');
-        await checkPair('internal');
-        await page.locator('#examples [data-move="previous"]').click();
-        await checkPair('podcast');
-        await next.click();
-        await checkPair('internal');
+        await expect(video).not.toHaveAttribute('src');
+        await expect(page.locator('#mascot')).toBeVisible();
+        await checkPair('13', language === 'cs' ? 'Vašich systémech' : 'your systems');
+        const stories = heroStories(language === 'cs' ? 'cs' : 'en');
+        const films = new Set(['13']);
+        const activeTool = poster.locator('#implement [data-tool][display="inline"]');
+        await expect(activeTool).toHaveAttribute('data-tool', 'scanner');
+        const implementsSeen = new Set(['scanner']);
+        for (let i = 1; i < stories.length; i++) {
+            await poster.press('ArrowRight');
+            const id = await poster.getAttribute('data-film');
+            const story = stories.find(item => item.film === id)!;
+            await checkPair(story.film, story.topic);
+            await expect(poster).toHaveAccessibleName(story.label);
+            films.add(story.film);
+            await expect(activeTool).toHaveCount(1);
+            implementsSeen.add((await activeTool.getAttribute('data-tool'))!);
+        }
+        expect(films.size).toBe(17);
+        expect(implementsSeen.size).toBe(17);
+        for (let i = 1; i < stories.length; i++) await poster.press('ArrowLeft');
+        await checkPair('13', language === 'cs' ? 'Vaší logistice' : 'your logistics');
+        await page.locator('header a[href="#examples"]').click();
+        const choices = page.locator('#story-list button[data-film]');
+        await expect(choices).toHaveCount(17);
+        await expect(choices.first()).toBeVisible();
+        await page.locator('#story-list [data-film="09"]').click();
+        await expect(video).toBeVisible();
+        await expect(video).toHaveAttribute('src','/showcase/v1/09.mp4');
+        await expect(heading).toContainText(language === 'cs' ? 'Vašich fakturách' : 'your invoices');
+        if (language === 'en') await expect(video.locator('track')).toHaveAttribute('src','/showcase/v1/09.en.vtt');
+        await page.keyboard.press('Escape');
+        await expect(video).toBeHidden();
+        await checkPair('09', language === 'cs' ? 'Vašich fakturách' : 'your invoices');
         await expect(page.locator('#collaboration')).not.toContainText(/jednorázově|roční (služba|platba)|one-time setup|annual service/i);
         await expect(page.locator('#collaboration')).not.toContainText(/CZK|Kč|€|\$|\d[\s,.]*000/i);
         await expect(page.locator('#collaboration ol:first-child > li')).toHaveCount(3);
         await expect(page.locator('#control')).toContainText('Claude');
         await expect(page.locator('#it')).toContainText('CRM');
         await expect(page.locator('#it')).toContainText(language === 'cs' ? 'Pod Vaší kontrolou' : 'Under your control');
-        await expect(page.locator('#examples details[data-detail="accounting"]')).toContainText('Meta Business Manager');
-        await expect(page.locator('#examples details[data-detail="accounting"]')).toContainText(language === 'cs' ? '46 dokladů' : '46 receipts');
-        await expect(page.locator('#examples details[data-detail="accounting"]').locator('dl > div')).toHaveCount(4);
-        await expect(page.locator('[data-illustration="hub"]')).toBeVisible();
-        await expect(page.locator('[data-hub-route]')).toHaveCount(4);
-        await expect(page.locator('[data-hub-tool="warehouse"]')).toBeVisible();
-        await expect(page.locator('[data-mail-volume="inbox"]')).toBeVisible();
         await expect(page.locator(`main section:first-child a[href="/${language}/licence"]`)).toBeVisible();
-        await expect(page.locator('main button[aria-haspopup="dialog"]')).toHaveCount(1);
+        await expect(page.locator('main button[aria-describedby="consultation-note"]')).toHaveCount(1);
         await expect(page.locator('#discovery form')).toHaveCount(1);
         await expect(page.locator('[data-plan], #cenik')).toHaveCount(0);
         const other = language === 'cs' ? 'en' : 'cs';
@@ -165,7 +183,7 @@ test('original hero artwork remains accessible as a separate variant', async ({p
     await expect(page.locator('[data-illustration="original"]')).toBeVisible();
     await expect(page.locator('main h1#automation-title')).toHaveText('AI přímo ve Vašich systémech');
     await visit(page, '/cs');
-    await expect(page.locator('[data-illustration="hub"]')).toBeVisible();
+    await expect(page.locator('#examples [data-film="13"] #mascot')).toBeVisible();
 });
 
 test('licence offer and partnership share a compact keyboard carousel and ungrouped testimonials',async({page})=>{

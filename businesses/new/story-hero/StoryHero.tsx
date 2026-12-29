@@ -1,0 +1,193 @@
+import Link from 'next/link';
+import { X } from 'lucide-react';
+import { DiscoveryButton, DiscoveryCall } from '../DiscoveryCall';
+import { automationCopy } from '../automationCopy';
+import type { SiteLocale } from '../localization';
+import { artwork } from './artwork';
+import { HeroStage } from './HeroStage';
+import { openingHeadline } from './storyOrder';
+import { heroStories } from './stories';
+import s from './storyHero.module.css';
+
+export function StoryHero({ locale }: { locale: SiteLocale }) {
+    const copy = automationCopy[locale];
+    const cs = locale === 'cs';
+    const stories = heroStories(locale);
+    const first = stories[0];
+    const pause = cs ? 'Pozastavit střídání ukázek' : 'Pause example rotation';
+    const opening = openingHeadline(locale);
+    return (
+        <HeroStage stories={stories} locale={locale}>
+            <div className={s.message}>
+                <h1 id="automation-title">
+                    {cs ? 'AI přímo' : 'AI'} <span className={s.preposition}>{opening.preposition}</span> <br />
+                    <span className={s.topic}>{opening.topic}</span>
+                </h1>
+                <p>
+                    {cs
+                        ? 'Promptbook propojí e-mail, CRM i další systémy. Rutinu vyřídí na pozadí a ozve se Vám, když je potřeba rozhodnout.'
+                        : 'Promptbook connects your email, CRM and other systems. It handles routine work in the background and lets you know when a decision is needed.'}
+                </p>
+                <div className={s.actions}>
+                    <DiscoveryCall copy={copy.form}>
+                        <DiscoveryButton
+                            className={s.primary}
+                            label={copy.heroAction}
+                            describedBy="consultation-note"
+                        />
+                    </DiscoveryCall>
+                    <span className={s.srOnly} id="consultation-note">
+                        {copy.heroActionNote}
+                    </span>
+                    <Link className={s.secondary} href={`/${locale}/licence`} prefetch={false}>
+                        {copy.licenceAction}
+                    </Link>
+                </div>
+            </div>
+            <div className={s.scene} id="examples">
+                <div
+                    className={s.teaser}
+                    role="group"
+                    aria-label={cs ? 'Videoukázky' : 'Video examples'}
+                    aria-roledescription={cs ? 'karusel' : 'carousel'}
+                >
+                    <button
+                        type="button"
+                        className={s.poster}
+                        aria-label={first.label}
+                        aria-keyshortcuts="ArrowLeft ArrowRight"
+                        data-film={first.film}
+                    >
+                        <svg
+                            className={s.art}
+                            viewBox="0 0 560 390"
+                            fill="none"
+                            aria-hidden="true"
+                            focusable="false"
+                            xmlns="http://www.w3.org/2000/svg"
+                            dangerouslySetInnerHTML={{ __html: artwork }}
+                        />
+                        <span className={s.playline}>
+                            <span className={s.playSymbol} aria-hidden="true">
+                                <svg viewBox="0 0 76 52" width="76" height="52" focusable="false">
+                                    <rect width="76" height="52" rx="13" fill="currentColor" />
+                                    <path
+                                        fill="#fff"
+                                        d="M30 15.2Q30 12 32.8 13.6L51.2 24.4Q54 26 51.2 27.6L32.8 38.4Q30 40 30 36.8Z"
+                                    />
+                                </svg>
+                            </span>
+                            <span className={s.videoCopy}>
+                                <span className={s.clipName}>{first.title}</span>
+                                <span className={s.playHint}>
+                                    {cs ? 'Přehrát video' : 'Play video'}{' '}
+                                    <span className={s.clipTime}>{first.duration}</span>
+                                </span>
+                            </span>
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        className={s.cycle}
+                        aria-label={pause}
+                        title={pause}
+                        data-pause={pause}
+                        data-resume={cs ? 'Spustit střídání ukázek' : 'Resume example rotation'}
+                    >
+                        <svg viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true">
+                            <circle cx="18" cy="18" r="15" stroke="#D4DFEF" strokeWidth="2" />
+                            <circle
+                                className={s.cycleTime}
+                                cx="18"
+                                cy="18"
+                                r="15"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeDasharray="100"
+                                strokeDashoffset="100"
+                                pathLength="100"
+                                transform="rotate(-90 18 18)"
+                            />
+                            <path
+                                className={s.hold}
+                                d="M15.5 13.8v8.4m5-8.4v8.4"
+                                stroke="currentColor"
+                                strokeWidth="2.6"
+                                strokeLinecap="round"
+                            />
+                            <path
+                                className={s.resume}
+                                d="M24.2 17.5a6.1 6.1 0 1 0-1.4 4.5M24.2 13.1v4.4h-4.4"
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                        </svg>
+                    </button>
+                </div>
+                <div className={s.player} hidden>
+                    <button
+                        type="button"
+                        className={`${s.close} ${s.stop}`}
+                        aria-label={cs ? 'Zavřít video' : 'Close video'}
+                    >
+                        <X size={22} strokeWidth={1.8} aria-hidden="true" />
+                    </button>
+                    <video
+                        playsInline
+                        controls
+                        preload="none"
+                        aria-describedby="film-summary"
+                        width="1280"
+                        height="720"
+                    >
+                        {!cs && <track kind="subtitles" srcLang="en" label="English" default />}
+                    </video>
+                    <p className={s.srOnly} id="film-summary" />
+                    <div className={s.playbackActions}>
+                        <span className={s.current} aria-live="polite" />
+                        <button type="button" aria-controls="story-list" aria-haspopup="dialog">
+                            {cs ? 'Další ukázky' : 'More examples'}
+                        </button>
+                    </div>
+                    <p className={s.error} role="status" hidden>
+                        {cs ? 'Video se nepodařilo načíst.' : 'Could not load the video.'}{' '}
+                        <a download>{cs ? 'Stáhnout MP4' : 'Download MP4'}</a>
+                    </p>
+                </div>
+            </div>
+            <dialog className={s.library} id="story-list" aria-labelledby="story-list-title">
+                <div className={s.dialogBody}>
+                    <header>
+                        <h2 id="story-list-title">{cs ? 'Ukázky automatizace' : 'Automation examples'}</h2>
+                        <button type="button" className={s.close} aria-label={cs ? 'Zavřít ukázky' : 'Close examples'}>
+                            <X size={22} strokeWidth={1.8} aria-hidden="true" />
+                        </button>
+                    </header>
+                    <div className={s.list}>
+                        {stories.map((story) => (
+                            <button
+                                type="button"
+                                key={story.film}
+                                className={s.story}
+                                data-film={story.film}
+                                aria-label={story.label}
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+                                    <path
+                                        d="M6.5 4.93c0-1.42 1.18-2.06 2.4-1.36l12 7.05c1.05.61 1.05 2.15 0 2.76l-12 7.05c-1.22.7-2.4.06-2.4-1.36Z"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+                                <span>{story.title}</span>
+                                <span className={s.duration}>{story.duration}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </dialog>
+        </HeroStage>
+    );
+}

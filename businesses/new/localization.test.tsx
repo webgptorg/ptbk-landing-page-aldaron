@@ -6,6 +6,7 @@ import { SiteLocaleProvider } from './LocaleProvider';
 import { LeadCaptureProvider } from './LeadCapture';
 import { NewLandingPage } from './NewLandingPage';
 import { AutomationLandingPage } from './AutomationLandingPage';
+import OriginalHero from './story-hero/OriginalHero';
 import { getLegalDocumentLinks } from '@/lib/legal/legalLinks';
 import { getOperatorIdentification } from '@/lib/legal/legalOperator';
 import { OpenSourcePage } from './OpenSourcePage';
@@ -34,9 +35,9 @@ function text(node: ReactNode) { const element = document.createElement('div'); 
 // People keep their names in either language; only untranslated surrounding prose is a defect.
 const remainingCzech = (value: string) => ['Jiří Jahn', 'Pavol Hejný', 'Jiří', 'Tomáš Studeník', 'Jan Šedo', 'Tereza Texlová', 'VŠEM', 'Šimon Podhajský', 'Šimon', 'Lucie Benešová', 'ŠP'].reduce((text, name) => text.replaceAll(name, ''), value).match(/[^.!?\n]*[čďěňřšťůž][^.!?\n]*/gi) ?? [];
 describe('bilingual launch site', () => {
-    it.each(['cs', 'en'] as const)('shows workflow examples and links to the other homepage in %s', locale => {
+    it.each(['cs', 'en'] as const)('retains the original illustration preview in %s', locale => {
         const page = document.createElement('div');
-        page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
+        page.innerHTML = renderToStaticMarkup(<SiteLocaleProvider locale={locale}><main><OriginalHero locale={locale} /></main></SiteLocaleProvider>);
         const examples = page.querySelectorAll('details[name="automation-examples"]');
         expect(examples).toHaveLength(17);
         expect(page.querySelectorAll('main details[open]')).toHaveLength(0);
@@ -47,7 +48,6 @@ describe('bilingual launch site', () => {
         }
         expect(initial.textContent).toContain(locale === 'cs' ? 'Příjem zboží do skladu' : 'Receiving stock');
         expect(initial.textContent).not.toMatch(/Meta Business Manager|Claude|DNS|Barcamp/);
-        expect(initial.querySelector('#collaboration h3')).not.toBeNull();
         expect(initial.querySelectorAll('#examples dl')).toHaveLength(0);
         expect(initial.querySelectorAll('#examples > details')).toHaveLength(1);
         expect(initial.querySelector('[data-example]')?.getAttribute('data-example')).toBe('internal');
@@ -79,6 +79,46 @@ describe('bilingual launch site', () => {
         expect(detail('triage').querySelectorAll('[data-state]')).toHaveLength(3);
         expect(page.querySelector('[data-example="podcast"] h2')?.textContent).toBe(locale === 'cs' ? 'Titulky a kapitoly k videu' : 'Video subtitles and chapters');
         expect(detail('podcast').textContent).toContain(locale === 'cs' ? 'Přehrávač' : 'Video player');
+        expect(page.querySelectorAll('#examples [data-example]')).toHaveLength(17);
+        expect(page.querySelectorAll('#examples > details[hidden]')).toHaveLength(16);
+        expect(page.querySelector('[data-illustration="hub"] [data-promptbook-robot]')).not.toBeNull();
+        const hubRoutes = Array.from(page.querySelectorAll('[data-hub-route] path:first-child'), path => path.getAttribute('d') ?? '');
+        expect(hubRoutes).toHaveLength(4);
+        for (const route of hubRoutes) {
+            const match = route.match(/^M([\d.]+) ([\d.]+) L224 188$/);
+            expect(match).not.toBeNull();
+            expect(Math.abs(Number(match?.[1]) - 224)).toBeCloseTo(140);
+            expect(Math.abs(Number(match?.[2]) - 188)).toBeCloseTo(140 / Math.sqrt(3));
+        }
+        expect(page.querySelectorAll('[data-hub-tool]')).toHaveLength(4);
+        expect(page.querySelector('[data-hub-tool="warehouse"]')).not.toBeNull();
+        expect(page.querySelector('[data-hub-tool="mail"] [data-mail-volume="inbox"]')).not.toBeNull();
+        expect(page.querySelector('[data-illustration="hub"] > [data-promptbook-robot]')).not.toBeNull();
+        expect(page.querySelector('[data-hub-worker]')).toBeNull();
+    });
+    it.each(['cs', 'en'] as const)('shows workflow examples and links to the other homepage in %s', locale => {
+        const page = document.createElement('div');
+        page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
+        const poster = page.querySelector('#examples button[data-film]')!;
+        const films = Array.from(page.querySelectorAll('#story-list button[data-film]'));
+        expect(films.map(item => item.getAttribute('data-film'))).toEqual([
+            '13', '01', '02', '05', '10', '09', '08', '11', '17', '15', '03', '12', '04', '14', '16', '06', '07',
+        ]);
+        expect(poster.getAttribute('data-film')).toBe('13');
+        expect(poster.getAttribute('aria-label')).toBe(films[0].getAttribute('aria-label'));
+        expect(poster.textContent).toContain(locale === 'cs' ? 'Zásilka se zastavila v depu' : 'A shipment stuck at the depot');
+        expect(poster.textContent).toContain('0:38');
+        expect(poster.querySelectorAll('#mascot')).toHaveLength(1);
+        expect(poster.querySelector('#subject [data-object="13"]')).not.toBeNull();
+        expect(page.querySelector('main dialog[open], main video[src], main video[autoplay], #examples [data-move]')).toBeNull();
+        expect(page.querySelectorAll('#examples video track[srclang="en"]')).toHaveLength(locale === 'en' ? 1 : 0);
+        expect(page.querySelector('header a[href="#examples"]')).not.toBeNull();
+        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'AI přímo ve Vašich systémech' : 'AI in your systems');
+        const intro = page.querySelector('main section p')?.textContent;
+        expect(intro).toContain(locale === 'cs' ? 'propojí e-mail, CRM' : 'connects your email, CRM');
+        expect(intro).toContain(locale === 'cs' ? 'na pozadí' : 'in the background');
+        expect(intro).toContain(locale === 'cs' ? 'rozhodnout' : 'a decision');
+        expect(page.querySelector('#collaboration h3')).not.toBeNull();
         expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();
         expect(page.querySelectorAll('#it dt')).toHaveLength(3);
         expect(page.querySelectorAll('#it dt svg')).toHaveLength(3);
@@ -93,35 +133,19 @@ describe('bilingual launch site', () => {
         // Managed-service pricing belongs in private offers, never in the homepage or shared FAQ.
         expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/CZK|Kč|€|\$|\d[\s,.]*000/i);
         expect(page.querySelector('#faq')?.textContent).toContain(locale === 'cs' ? 'na dálku spravovat' : 'remotely');
-        expect(page.querySelectorAll('#examples [data-example]')).toHaveLength(17);
-        expect(page.querySelectorAll('#examples > details[hidden]')).toHaveLength(16);
         expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/jednorázově|roční (služba|platba)|one-time setup|annual service/i);
         expect(page.querySelectorAll('#collaboration ol:first-child li p')).toHaveLength(1);
         expect(page.querySelector('#projects-heading')?.textContent).toBe(locale === 'cs' ? 'Reference' : 'Who we’ve worked with');
         expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(1);
         expect(page.querySelector(`main section:first-child a[href="/${locale}/licence"]`)?.textContent).toBe(locale === 'cs' ? 'Chci jen licenci' : 'I just want a licence');
         expect(page.querySelector(`#control a[href="/${locale}/bezpecnost"]`)).not.toBeNull();
-        expect(page.querySelector('[data-illustration="hub"] [data-promptbook-robot]')).not.toBeNull();
-        const hubRoutes = Array.from(page.querySelectorAll('[data-hub-route] path:first-child'), path => path.getAttribute('d') ?? '');
-        expect(hubRoutes).toHaveLength(4);
-        for (const route of hubRoutes) {
-            const match = route.match(/^M([\d.]+) ([\d.]+) L224 188$/);
-            expect(match).not.toBeNull();
-            expect(Math.abs(Number(match?.[1]) - 224)).toBeCloseTo(140);
-            expect(Math.abs(Number(match?.[2]) - 188)).toBeCloseTo(140 / Math.sqrt(3));
-        }
-        expect(page.querySelectorAll('[data-hub-tool]')).toHaveLength(4);
-        expect(page.querySelector('[data-hub-tool="warehouse"]')).not.toBeNull();
-        expect(page.querySelector('[data-hub-tool="mail"] [data-mail-volume="inbox"]')).not.toBeNull();
         expect(page.querySelectorAll('#faq details[open]')).toHaveLength(0);
-        expect(page.querySelector('[data-illustration="hub"] > [data-promptbook-robot]')).not.toBeNull();
-        expect(page.querySelector('[data-hub-worker]')).toBeNull();
-        const calls = page.querySelectorAll('main button[aria-haspopup="dialog"]');
+        const calls = page.querySelectorAll('main button[aria-haspopup="dialog"][aria-describedby="consultation-note"]');
         const label = locale === 'cs' ? 'Probrat automatizaci' : 'Discuss automation';
         const note = locale === 'cs' ? '30 minut zdarma' : 'Free 30-minute call';
         expect(calls).toHaveLength(1);
         expect(calls[0].textContent).toContain(label);
-        expect(calls[0].textContent).toContain(note);
+        expect(page.querySelector('#consultation-note')?.textContent).toBe(note);
         expect(page.querySelector('main a[href="#discovery"]')).toBeNull();
         expect(page.querySelectorAll('main form')).toHaveLength(1);
         expect(page.querySelector('#discovery form input[type=email][required]')).not.toBeNull();
@@ -374,4 +398,3 @@ describe('bilingual launch site', () => {
         expect(calculateEconomics(state.input)).toEqual(before);
     });
 });
-
