@@ -262,6 +262,23 @@ export const automationCopy = {
         control: {
             title: 'Čím více AI svěříte, tím důležitější je mít ji pod kontrolou',
             more: 'Přístupy, data a výběr modelů',
+            demo: {
+                title: 'Doklady za listopad',
+                label: 'Ukázka pravidel',
+                steps: [
+                    ['Dohledat chybějící doklady', 'Nalezeny 3 doklady'],
+                    ['Přiřadit je k platbám', '46 ze 46 dokladů'],
+                    ['Poslat je účetní', 'E-mail odeslán'],
+                ],
+                auto: 'Samostatně',
+                ask: 'Zeptat se',
+                waiting: 'Čeká na Vaše schválení',
+                queued: 'Naváže po schválení',
+                paused: 'Promptbook čeká na Vaše rozhodnutí',
+                complete: 'Listopad je kompletní',
+                approve: 'Schválit',
+                approved: 'Hotovo',
+            },
             lead: 'S přístupem k e-mailu najde AI fakturu. S přehledem plateb pozná, která chybí. Vy určíte, komu smí napsat. V záznamech dohledáte, co udělala.',
             points: [
                 ['Pravidla zůstávají u Vás', 'Postupy a know-how Vaší firmy jsou v čitelných souborech projektu. Vaše IT může dohledat změny a převzít správu.'],
@@ -379,6 +396,10 @@ export const automationCopy = {
         contact: {
             title: 'Co chcete pustit z hlavy?',
             description: 'Napište nám. Domluvíme si půlhodinu zdarma.',
+            points: [
+                'Projdeme jednu práci, kterou dnes musí někdo hlídat.',
+                'Pošleme Vám písemné doporučení, i když pro Vás bude výhodnější jiný nástroj.',
+            ],
             messageLabel: 'Vaše zpráva (nepovinné)',
             submitLabel: 'Odeslat',
             successDetails: 'Vaši zprávu jsme uložili. Odpovíme Vám e-mailem.',
@@ -648,6 +669,23 @@ export const automationCopy = {
         control: {
             title: 'The more you entrust to AI, the more control matters',
             more: 'Access, data and model choice',
+            demo: {
+                title: 'November receipts',
+                label: 'Example rules',
+                steps: [
+                    ['Find the missing receipts', '3 receipts found'],
+                    ['Match them to payments', '46 of 46 receipts'],
+                    ['Send them to accounting', 'Email sent'],
+                ],
+                auto: 'On its own',
+                ask: 'Ask me',
+                waiting: 'Waiting for your approval',
+                queued: 'Continues after approval',
+                paused: 'Promptbook is waiting for your decision',
+                complete: 'November is complete',
+                approve: 'Approve',
+                approved: 'Done',
+            },
             lead: 'Email access lets AI find an invoice. Payment records show which one is missing. You decide who it can contact and can review its activity log.',
             points: [
                 ['Your processes stay with you', 'Your procedures and expertise live in readable project files. Your IT team can review changes and take over the project.'],
@@ -765,6 +803,10 @@ export const automationCopy = {
         contact: {
             title: 'What’s always on your to-do list?',
             description: 'Get in touch for a free 30-minute call.',
+            points: [
+                'We look at one task someone always has to keep track of.',
+                'You get a written recommendation, even if another tool is a better fit.',
+            ],
             messageLabel: 'Your message (optional)',
             submitLabel: 'Send',
             successDetails: 'We’ve saved your message. We’ll reply by email.',

@@ -1,0 +1,50 @@
+.rail {
+    position: relative;
+    grid-area: 4 / 1 / 5 / -1;
+    display: flex;
+    gap: 12px;
+    min-width: 0;
+    /* Bleeds to the card edge, so a cut-off still shows there is more. */
+    margin: 16px calc(-1 * var(--pad)) calc(-1 * var(--pad));
+    padding: 16px var(--pad) var(--pad);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--automation-line) transparent;
+    border-top: 1px solid var(--automation-rule-strong);
+    touch-action: pan-x pan-y pinch-zoom;
+}
+.rail button {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 168px;
+    color: var(--automation-secondary);
+    font-size: .94rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+}
+.rail img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    outline: 1px solid rgb(12 35 69 / .1);
+    outline-offset: -1px;
+}
+.rail button:hover { color: var(--ptbk-blue); }
+.rail button:hover img { outline: 2px solid var(--automation-line); outline-offset: 0; }
+.rail button[aria-current] { color: var(--ptbk-blue); }
+.rail button[aria-current] img { outline: 3px solid var(--ptbk-blue); outline-offset: 0; }
+.rail button:focus-visible { outline-offset: 5px; border-radius: 4px; }
+
+@media (max-width: 900px) {
+    .rail {
+        margin: 12px calc(-1 * clamp(10px, 2.5vw, 20px)) -12px;
+        padding: 16px clamp(10px, 2.5vw, 20px);
+    }
+    .rail button { width: 136px; font-size: .9rem; }
+}

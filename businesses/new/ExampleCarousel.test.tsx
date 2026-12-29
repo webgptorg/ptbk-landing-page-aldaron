@@ -107,6 +107,21 @@ describe('synchronised homepage examples', () => {
         check(5);
     });
 
+    it('selects the matching example from the strip and moves focus with the arrow keys', () => {
+        show();
+        const stills = document.querySelectorAll<HTMLButtonElement>('[data-rail]');
+        expect(stills).toHaveLength(scenes.length);
+        fireEvent.click(stills[6]);
+        check(6);
+        expect(Array.from(document.querySelectorAll('[data-rail][aria-current]'))).toEqual([stills[6]]);
+        stills[6].focus();
+        fireEvent.keyDown(stills[6], { key: 'ArrowRight' });
+        check(7);
+        expect(document.activeElement).toBe(stills[7]);
+        fireEvent.ended(document.querySelector('video')!);
+        check(7);
+    });
+
     it('does not autoplay with reduced motion and allows explicit playback', () => {
         vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
         show();
