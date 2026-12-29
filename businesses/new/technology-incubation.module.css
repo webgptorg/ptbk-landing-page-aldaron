@@ -18,7 +18,7 @@
     max-width: 450px;
     font-size: 11px;
     line-height: 1.55;
-    color: #687383;
+    color: var(--funding-text);
 }
 
 @media (max-width: 400px) {

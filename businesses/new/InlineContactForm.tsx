@@ -7,6 +7,7 @@ import { subscribeToWaitlist } from '@/lib/subscription/subscribeToWaitlist';
 import { isEmailAddressValid } from '@/lib/isEmailAddressValid';
 import { getPersonalDataConsentNote } from '@/lib/legal/personalDataConsentNotes';
 import { useSiteLocale } from './LocaleProvider';
+import './homepage-tokens.css';
 import s from './inline-contact.module.css';
 
 type ContactFormCopy = {
@@ -74,7 +75,7 @@ export function InlineContactForm({ partnership = false, sectionId, className, c
         }
     }
 
-    return <section id={sectionId} tabIndex={sectionId ? -1 : undefined} className={className ? `${s.section} ${className}` : s.section} aria-labelledby={`${id}-title`}>
+    return <section id={sectionId} tabIndex={sectionId ? -1 : undefined} className={className ? `${s.section} ${className}` : s.section} aria-labelledby={`${id}-title`} data-theme="promptbook">
         <div className={s.intro}>
             <h2 id={`${id}-title`}>{copy?.title ?? (en ? 'Write to us' : 'Napište nám')}</h2>
             <p>{copy?.description ?? (en ? 'Tell us what you need help with.' : 'S čím Vám můžeme pomoci?')}</p>

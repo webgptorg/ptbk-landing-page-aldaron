@@ -1,0 +1,38 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "shape": "Workbench",
+  "theme": "brand",
+  "axes": "light/technical-sans/blue",
+  "hero": "Stage",
+  "nav": "edge-aligned",
+  "footer": "five-column index",
+  "imagery": "own artwork and founder photographs",
+  "photos": [],
+  "entry": "businesses/new/AutomationLandingPage.tsx",
+  "sections": [
+   "Hero (film stage)",
+   "Rows (headline as table)",
+   "Workbench (work desk)",
+   "Ledger (references)",
+   "Portraits (founders)",
+   "Rows (FAQ)",
+   "Steps and form (blue band)",
+   "Footer"
+  ],
+  "signature": "the robot at work on a full-height stage",
+  "waived": [
+   "38iii",
+   "28b",
+   "24b",
+   "39b",
+   "49b",
+   "77",
+   "80"
+  ],
+  "prompt": "redesign and enhance the home of ptbk.io",
+  "date": "2026-12-29"
+ }
+]

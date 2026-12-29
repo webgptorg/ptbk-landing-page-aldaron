@@ -1,13 +1,14 @@
 import { ChevronDown } from 'lucide-react';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
+import './homepage-tokens.css';
 import s from './automation.module.css';
 
 /** Shared by the visible homepage timeline and the expanded answer on the FAQ page. */
 export function CollaborationTimeline({ locale, compact = false }: { locale: SiteLocale; compact?: boolean }) {
     const copy = automationCopy[locale];
     return (
-        <div className={s.collaborationAnswer}>
+        <div className={s.collaborationAnswer} data-theme="promptbook">
             <ol className={s.collaborationSteps}>
                 {copy.collaboration.steps.map((step, index) => (
                     <li key={step.title}>

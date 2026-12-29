@@ -4,6 +4,7 @@ import Image from 'next/image';
 import czechLogo from '@/public/sponsors/technology-incubation-cs.png';
 import englishLogo from '@/public/sponsors/technology-incubation-en.png';
 import { useSiteLocale } from './LocaleProvider';
+import './homepage-tokens.css';
 import s from './technology-incubation.module.css';
 
 /** Uses CzechInvest’s project logos for light backgrounds. */
@@ -11,7 +12,7 @@ export function TechnologyIncubation() {
     const { locale } = useSiteLocale();
 
     return (
-        <div className={s.sponsorship}>
+        <div className={s.sponsorship} data-theme="promptbook">
             <Image
                 src={locale === 'cs' ? czechLogo : englishLogo}
                 alt={locale === 'cs' ? 'CzechInvest — Technologická inkubace' : 'CzechInvest — Technology Incubation'}

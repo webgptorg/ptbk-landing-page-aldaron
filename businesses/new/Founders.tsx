@@ -2,9 +2,12 @@
 
 import { Mail, Phone } from 'lucide-react';
 import Image from 'next/image';
+import { Fragment } from 'react';
 import { useSiteLocale } from './LocaleProvider';
 import { LeadButton } from './LeadCapture';
+import './homepage-tokens.css';
 import s from './founders.module.css';
+import p from './founder-profiles.module.css';
 import { PavolPortrait } from '@/components/people/PavolPortrait';
 
 import jiriPortrait from '@/public/people/jiri-jahn-studio.webp';
@@ -47,12 +50,12 @@ export function Founders({ compact = false, showPavolHat = true, directContactOn
     const { t } = useSiteLocale();
 
     return (
-        <div className={directContactOnly ? s.profiles : s.founders}>
+        <div className={directContactOnly ? p.profiles : s.founders} data-theme="promptbook">
             {founders.map((person, index) => (
-                <article className={directContactOnly ? s.profile : `${s.founder} ${index === 1 ? s.reverse : ''}`} key={person.name} data-testid="founder-card">
-                    <div className={directContactOnly ? s.photo : s.portrait}>
+                <article className={directContactOnly ? p.profile : `${s.founder} ${index === 1 ? s.reverse : ''}`} key={person.name} data-testid="founder-card">
+                    <div className={directContactOnly ? p.photo : s.portrait}>
                         {directContactOnly ? (
-                            <Image src={person.photo} alt={person.name} sizes="(max-width: 500px) 40vw, 180px" />
+                            <Image src={person.photo} alt={person.name} sizes="(max-width: 1024px) 45vw, 340px" />
                         ) : index === 1 ? (
                             <PavolPortrait
                                 showHat={showPavolHat}
@@ -68,12 +71,19 @@ export function Founders({ compact = false, showPavolHat = true, directContactOn
                             </div>
                         )}
                     </div>
-                    <div className={directContactOnly ? s.bio : s.content}>
+                    <div className={directContactOnly ? p.bio : s.content}>
                         <h3>{person.name}</h3>
-                        <p className={s.role}>{t(person.role)}</p>
+                        <p className={directContactOnly ? p.role : s.role}>
+                            {/* On narrow cards each half takes its own line, without the dot between them. */}
+                            {directContactOnly
+                                ? t(person.role).split(' · ').map((part, half) => (
+                                      <Fragment key={part}>{half > 0 && <span className={p.dot}> · </span>}<span>{part}</span></Fragment>
+                                  ))
+                                : t(person.role)}
+                        </p>
                         {!compact && <p className={s.description}>{t(person.description)}</p>}
-                        <div className={s.contactBlock}>
-                            <address className={s.contacts}>
+                        <div className={directContactOnly ? undefined : s.contactBlock}>
+                            <address className={directContactOnly ? p.contacts : s.contacts}>
                                 <a href={`mailto:${person.email}`}><Mail size={15} aria-hidden="true" />{person.email}</a>
                                 <a href={`tel:${person.phoneHref}`}><Phone size={15} aria-hidden="true" />{person.phone}</a>
                             </address>

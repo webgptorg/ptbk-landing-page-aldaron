@@ -1,16 +1,15 @@
 /* The list and the open item share one surface, so the selected row reads as the tab of its detail. */
 .desk {
-    --desk-tint: #eef4fb;
+    --desk-tint: var(--ptbk-surface);
     --desk-ease: cubic-bezier(.22, 1, .36, 1);
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-rows: repeat(8, auto) 1fr;
     gap: 4px 8px;
     padding: 8px;
-    border: 1px solid var(--automation-rule);
-    border-radius: 16px;
+    border-radius: 20px;
     background: var(--ptbk-white);
-    box-shadow: 0 1px 2px rgb(16 24 40 / .05), 0 16px 32px -20px rgb(16 24 40 / .16);
+    box-shadow: var(--automation-shadow-paper);
     text-align: left;
 }
 
@@ -37,18 +36,18 @@
 }
 
 .rays {
-    color: #f39131;
+    color: var(--automation-person);
 }
 
 .row {
     grid-column: 1;
     display: grid;
-    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr);
     align-content: center;
     column-gap: 16px;
-    min-height: 68px;
+    min-height: 76px;
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: 12px;
     line-height: 1.35;
     text-align: left;
     cursor: pointer;
@@ -66,8 +65,8 @@
 .thumb {
     grid-row: span 2;
     align-self: center;
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
 }
 
 .rowTitle {
@@ -102,11 +101,11 @@
     grid-column: 2;
     grid-row: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
     grid-template-rows: 1fr auto;
     gap: 24px 32px;
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 14px;
     background: var(--desk-tint);
     visibility: hidden;
 }
@@ -123,8 +122,8 @@
 .story h4 {
     margin: 0;
     color: var(--ptbk-text);
-    font: 600 clamp(1.4rem, 2.1vw, 1.8rem)/1.18 var(--font-promptbook-heading), sans-serif;
-    letter-spacing: -.025em;
+    font: 600 clamp(1.5rem, .9rem + 1.7vw, 2.375rem)/1.12 var(--font-promptbook-heading), sans-serif;
+    letter-spacing: -.03em;
     text-wrap: balance;
 }
 
@@ -159,15 +158,14 @@
     align-self: center;
     justify-self: center;
     width: 100%;
-    height: 304px;
+    height: 348px;
 }
 
 /* What stays with a person lies on the desk as a slip of paper. */
 .step {
     grid-column: 1 / -1;
-    padding: 16px;
-    border: 1px solid var(--automation-rule);
-    border-radius: 6px;
+    padding: 16px 20px;
+    border-radius: 10px;
     background: var(--ptbk-white);
     line-height: 1.45;
 }
@@ -182,7 +180,7 @@
 }
 
 .step[data-waiting] strong {
-    color: #934412;
+    color: var(--automation-person-text);
 }
 
 .step strong svg {
@@ -261,6 +259,22 @@
 
 @keyframes settle {
     from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Without scripts no row can open its detail, so every detail stays open under its own row. */
+@media (scripting: none) {
+    .desk {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+    }
+
+    .detail {
+        grid-column: 1;
+        grid-row: auto;
+        display: grid;
+        margin-bottom: 8px;
+        visibility: visible;
+    }
 }
 
 @media (forced-colors: active) {

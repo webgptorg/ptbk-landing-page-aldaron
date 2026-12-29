@@ -1,0 +1,70 @@
+/* Colours of the Promptbook homepage. The brand values (--ptbk-*) come from PROMPTBOOK_BRAND_STYLE.
+   Every component that uses these names carries data-theme itself, so it also works on other pages,
+   and nothing reaches the document root shared with the other sites. */
+[data-theme='promptbook'] {
+    /* Paper and lines, one blue-grey ramp. */
+    --automation-surface: #f5f8fc;
+    --automation-surface-strong: #e8eff9;
+    --automation-rule: #dce5ef;
+    --automation-rule-strong: #c8d7eb;
+    --automation-line: #7f9ec6;
+    --automation-field: #6b84a8;
+    --automation-secondary: #394e6d;
+    --automation-muted: #526279;
+    --automation-blue-hover: #204e90;
+    --automation-shadow: 0 1px 2px rgb(16 24 40 / .06);
+    --automation-shadow-paper: 0 1px 2px rgb(16 24 40 / .06), 0 8px 20px -12px rgb(16 24 40 / .12);
+    --automation-shadow-menu: 0 16px 24px -16px rgb(16 24 40 / .2);
+    --automation-glow: #f0f6ff;
+
+    /* Orange only ever means that a person is needed. */
+    --automation-person: #f39131;
+    --automation-person-text: #934412;
+    --automation-person-strong: #8c4315;
+    --automation-person-line: #b86b36;
+    --automation-person-surface: #fff2df;
+    --automation-done: #146448;
+    --automation-error: #a12935;
+
+    /* The ink-blue band that closes the page. */
+    --automation-on-blue-muted: #c9d8ee;
+    --automation-on-blue-line: #5f7fae;
+
+    /* Hero. */
+    --hero-ink: #162439;
+    --hero-body: #394b62;
+    --hero-quiet: #55677f;
+    --hero-accent: #2158a5;
+    --hero-focus: #558cd4;
+    --hero-wash: #f1f6fc;
+    --hero-control: #587194;
+    --hero-control-hover: #dfe9f6;
+    --hero-film: #071e39;
+    --hero-shadow-button: 0 6px 16px #17386c20;
+    --hero-shadow-dialog: 0 16px 70px #09193229;
+    --hero-backdrop: #10213e4f;
+
+    /* Shared contact form and funding note, unchanged on the other pages. */
+    --contact-rule: #e3e8ef;
+    --contact-heading: #111318;
+    --contact-label: #202330;
+    --contact-border: #d7dce6;
+    --contact-field: #fafbfe;
+    --contact-note: #6c7280;
+    --contact-disabled: #dde4ee;
+    --contact-button-hover: #141497;
+    --contact-success-rule: #dbe0f3;
+    --contact-success: #f6f8fe;
+    --funding-text: #687383;
+
+    /* Founder cards on the other product pages. */
+    --founder-rule: #dce5ef;
+    --founder-surface: #f5f8fc;
+    --founder-role: #43527b;
+    --founder-text: #526079;
+    --founder-contact: #152c65;
+    --founder-icon: #687eab;
+    --founder-action: #122578;
+    --founder-name: #172c58;
+    --founder-role-strong: #4a6bb0;
+}

@@ -13,6 +13,7 @@ import { WorkDesk } from './WorkDesk';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
 import { promptbookBody, promptbookHeading } from './typography';
+import './homepage-tokens.css';
 import s from './automation.module.css';
 
 const projectSites = {
@@ -27,7 +28,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
 
     return (
         <SiteLocaleProvider locale={locale}>
-            <div className={`${s.page} ${promptbookHeading.variable} ${promptbookBody.variable}`} style={PROMPTBOOK_BRAND_STYLE}>
+            <div className={`${s.page} ${promptbookHeading.variable} ${promptbookBody.variable}`} style={PROMPTBOOK_BRAND_STYLE} data-theme="promptbook">
                 <a className={s.skip} href="#automation-content">{copy.skip}</a>
                 <AutomationHeader locale={locale} />
 
@@ -35,44 +36,47 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     <StoryHero locale={locale} />
 
                     <section className={`${s.wrap} ${s.features}`} id="it" aria-labelledby="features-title">
-                        <h2 id="features-title">{copy.it.title}</h2>
-                        <div className={s.detailContent}>
-                            <dl className={s.featureGrid}>
-                                {copy.it.points.map(([label, body], index) => (
-                                    <div key={label}>
-                                        <dt><AutomationFeatureIcon feature={(['tools', 'hosting', 'control'] as const)[index] ?? 'control'} /><span>{label}</span></dt>
-                                        <dd>{body}</dd>
-                                    </div>
-                                ))}
-                            </dl>
-                        </div>
+                        {/* Each phrase of the headline opens the row that explains it. */}
+                        <h2 id="features-title">
+                            {copy.it.title.split(/(?<=,) /).map((phrase, index) => <span key={phrase}>{index > 0 && ' '}{phrase}</span>)}
+                        </h2>
+                        <dl className={s.featureList}>
+                            {copy.it.points.map(([label, body], index) => (
+                                <div key={label}>
+                                    <dt><AutomationFeatureIcon feature={(['tools', 'hosting', 'control'] as const)[index] ?? 'control'} /><span>{label}</span></dt>
+                                    <dd>{body}</dd>
+                                </div>
+                            ))}
+                        </dl>
                     </section>
 
-                    <section className={`${s.wrap} ${s.control}`} id="control" aria-labelledby="control-title">
-                        <div className={s.controlHead}>
-                            <h2 id="control-title">{copy.control.title}</h2>
-                            <p id="desk-label">{copy.control.desk.label}</p>
-                        </div>
-                        <WorkDesk locale={locale} />
-                        <details className={s.disclosure}>
-                            <summary>{copy.control.more}<ChevronDown size={18} aria-hidden="true" /></summary>
-                            <div className={s.detailContent}>
-                                <p>{copy.control.lead}</p>
-                                <dl>
-                                    {copy.control.points.map(([title, detail]) => (
-                                        <div key={title}>
-                                            <dt>{title}</dt>
-                                            <dd>{detail}</dd>
-                                        </div>
-                                    ))}
-                                </dl>
-                                <div className={s.comparisonLinks}>
-                                    <Link href={`/${locale}/it`} prefetch={false}>{locale === 'cs' ? 'Technický přehled' : 'Technical overview'}<ArrowRight size={16} aria-hidden="true" /></Link>
-                                    <Link href={`/${locale}/bezpecnost`} prefetch={false}>{copy.it.more}<ArrowRight size={16} aria-hidden="true" /></Link>
-                                </div>
+                    <div className={s.controlBand}>
+                        <section className={`${s.wrap} ${s.control}`} id="control" aria-labelledby="control-title">
+                            <div className={s.controlHead}>
+                                <h2 id="control-title">{copy.control.title}</h2>
+                                <p id="desk-label">{copy.control.desk.label}</p>
                             </div>
-                        </details>
-                    </section>
+                            <WorkDesk locale={locale} />
+                            <details className={s.disclosure}>
+                                <summary>{copy.control.more}<ChevronDown size={18} aria-hidden="true" /></summary>
+                                <div className={s.detailContent}>
+                                    <p>{copy.control.lead}</p>
+                                    <dl>
+                                        {copy.control.points.map(([title, detail]) => (
+                                            <div key={title}>
+                                                <dt>{title}</dt>
+                                                <dd>{detail}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                    <div className={s.comparisonLinks}>
+                                        <Link href={`/${locale}/it`} prefetch={false}>{locale === 'cs' ? 'Technický přehled' : 'Technical overview'}<ArrowRight size={16} aria-hidden="true" /></Link>
+                                        <Link href={`/${locale}/bezpecnost`} prefetch={false}>{copy.it.more}<ArrowRight size={16} aria-hidden="true" /></Link>
+                                    </div>
+                                </div>
+                            </details>
+                        </section>
+                    </div>
 
                     <section className={s.references} id={locale === 'cs' ? 'reference' : 'projects'} aria-labelledby="projects-heading">
                         <div className={s.wrap}>
@@ -127,11 +131,6 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         </details>
                     </section>
 
-                    <section className={`${s.wrap} ${s.collaboration}`} id="collaboration" aria-labelledby="collaboration-title">
-                        <h2 id="collaboration-title">{copy.collaboration.title}</h2>
-                        <CollaborationTimeline locale={locale} compact />
-                    </section>
-
                     <section className={`${s.wrap} ${s.faq}`} id="faq" aria-labelledby="faq-title">
                         <h2 id="faq-title">{copy.faq.title}</h2>
                         {copy.faq.questions.map(([question, answer]) => (
@@ -150,7 +149,11 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         <Link className={s.technicalAction} href={`/${locale}/faq`} prefetch={false}>{copy.faq.more}<ArrowRight size={16} aria-hidden="true" /></Link>
                     </section>
 
-                    <div className={s.contactBand}>
+                    <div className={s.closing}>
+                        <section className={`${s.wrap} ${s.collaboration}`} id="collaboration" aria-labelledby="collaboration-title">
+                            <h2 id="collaboration-title">{copy.collaboration.title}</h2>
+                            <CollaborationTimeline locale={locale} compact />
+                        </section>
                         <InlineContactForm sectionId="discovery" className={`${s.wrap} ${s.contact}`} copy={copy.contact} showName={false} />
                     </div>
                 </main>

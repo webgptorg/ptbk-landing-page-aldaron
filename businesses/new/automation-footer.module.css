@@ -1,6 +1,6 @@
 .footer {
-    padding-block: clamp(36px, 5vw, 56px) 32px;
-    color: #394e6d;
+    padding-block: clamp(48px, 6vw, 88px) 32px;
+    color: var(--automation-secondary);
     font-size: .96rem;
     line-height: 1.4;
 }
@@ -51,6 +51,8 @@
 
 /* The badge keeps 10px of its transparent margin. */
 .funding { margin-left: -10px; }
+.funding p { font-size: 12px; }
+@media (max-width: 480px) { .funding { margin-left: 0; } }
 
 .operator {
     margin-block: 32px 20px;

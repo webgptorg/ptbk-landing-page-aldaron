@@ -1,0 +1,146 @@
+/* The founders on the homepage: original photographs, both cards equal and mirrored. */
+.profiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--columns, 32px);
+}
+
+.profile {
+    --inset: clamp(16px, 2vw, 32px);
+    --rise: clamp(32px, 4.4vw, 72px);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    /* Both photographs get the same height, so both faces get the same size. */
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(12px, 1.6vw, 24px);
+    min-width: 0;
+    padding-inline: var(--inset);
+}
+
+/* The card starts below the heads, so both people stand in front of it. */
+.profile::before {
+    content: '';
+    position: absolute;
+    inset: var(--rise) 0 0;
+    z-index: -1;
+    border-radius: 20px;
+    background: var(--ptbk-surface);
+}
+
+.profile:last-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+    overflow: clip;
+    border-bottom-right-radius: 20px;
+}
+
+.profile:last-child .photo {
+    grid-column: 2;
+    grid-row: 1;
+    transform: translateX(var(--inset));
+}
+
+.profile:last-child .photo img {
+    /* The original photo has a narrow transparent margin along the sleeve. */
+    transform: translateX(1.8%);
+}
+
+.photo {
+    height: clamp(340px, 36vw, 560px);
+}
+
+.photo img {
+    display: block;
+    width: auto;
+    max-width: none;
+    height: 100%;
+}
+
+.bio {
+    align-self: center;
+    min-width: 0;
+    padding-top: var(--rise);
+}
+
+.bio h3 {
+    color: var(--ptbk-text);
+    font: 600 clamp(1.625rem, .9rem + 1.6vw, 2.5rem)/1.1 var(--font-promptbook-heading), sans-serif;
+    letter-spacing: -.03em;
+}
+
+.role {
+    margin-top: 8px;
+    color: var(--automation-secondary);
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+.contacts {
+    display: grid;
+    justify-items: start;
+    margin-top: clamp(12px, 1.6vw, 24px);
+    color: var(--ptbk-blue);
+    font-size: 1.0625rem;
+    font-style: normal;
+}
+
+.contacts a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.contacts a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.contacts svg {
+    flex: none;
+    color: var(--automation-muted);
+}
+
+@media (min-width: 801px) and (max-width: 1360px) {
+    .photo { height: 32vw; }
+    .profile { --inset: 16px; gap: 12px; }
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+    .bio h3 { font-size: 1.625rem; }
+    .role, .contacts { font-size: .9375rem; }
+}
+
+@media (max-width: 800px) {
+    .profiles {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 620px;
+        margin-inline: auto;
+    }
+
+    .profile { text-align: left; }
+    .photo { height: clamp(250px, 68vw, 440px); }
+}
+
+@media (max-width: 420px) {
+    .role > span { display: block; }
+    .role > .dot { display: none; }
+    .profile { --inset: 12px; gap: 8px; }
+    .bio h3 { font-size: 1.5rem; }
+    .role { font-size: .9375rem; }
+    .contacts { font-size: .9375rem; }
+    .contacts svg { width: 13px; }
+}
+
+@media (max-width: 350px) {
+    .photo { height: 220px; }
+    .contacts { font-size: .8125rem; }
+    .contacts a { gap: 4px; }
+}
+
+@media (forced-colors: active) {
+    .profile::before { border: 1px solid CanvasText; }
+    .contacts svg { color: LinkText; }
+}

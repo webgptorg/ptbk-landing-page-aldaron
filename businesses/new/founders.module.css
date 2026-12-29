@@ -19,9 +19,9 @@
     position: absolute;
     inset: 42px 0 0;
     z-index: -1;
-    border: 1px solid #dce5ef;
+    border: 1px solid var(--founder-rule);
     border-radius: inherit;
-    background: #f5f8fc;
+    background: var(--founder-surface);
 }
 
 .portrait {
@@ -68,7 +68,7 @@
 }
 
 .founder .role {
-    color: #43527b;
+    color: var(--founder-role);
     font-size: 12px;
     line-height: 1.55;
 }
@@ -77,7 +77,7 @@
     font-size: 14px;
     line-height: 1.7;
     margin: 15px 0 0;
-    color: #526079;
+    color: var(--founder-text);
 }
 
 .contacts {
@@ -87,7 +87,7 @@
     font-style: normal;
     font-size: 13px;
     line-height: 1.4;
-    color: #152c65;
+    color: var(--founder-contact);
 }
 
 .contacts a {
@@ -101,7 +101,7 @@
 
 .contacts svg {
     flex-shrink: 0;
-    color: #687eab;
+    color: var(--founder-icon);
 }
 
 .contacts a:hover {
@@ -115,7 +115,7 @@
     border: none;
     border-radius: 0;
     background: none;
-    color: #122578;
+    color: var(--founder-action);
     font-size: 12px;
     gap: 8px;
     text-align: left;
@@ -191,133 +191,10 @@
 }
 @media(max-width:500px){.founder:not(.reverse) .content{padding-left:12px}}
 
-.founder h3 { color: #172c58; }
+.founder h3 { color: var(--founder-name); }
 
 .founder .role {
-    color: #4a6bb0;
+    color: var(--founder-role-strong);
     font-weight: 500;
     letter-spacing: 0;
-}
-
-/* Original photographs on the automation page, framed to the same height. */
-.profiles {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 22px;
-}
-
-.profile {
-    --photo-width: min(44%, 180px);
-    --inset: 22px;
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: var(--photo-width) minmax(0, 1fr);
-    align-items: center;
-    gap: 5%;
-    min-width: 0;
-    padding-inline: var(--inset);
-}
-
-.profile::before {
-    content: '';
-    position: absolute;
-    inset: 9% 0 0;
-    z-index: -1;
-    border: 1px solid #dce5ef;
-    border-radius: 16px;
-    background: #f5f8fc;
-}
-
-.profile:last-child {
-    grid-template-columns: minmax(0, 1fr) var(--photo-width);
-    overflow: clip;
-    border-bottom-right-radius: 16px;
-}
-
-.profile:last-child .photo {
-    grid-column: 2;
-    grid-row: 1;
-    transform: translateX(var(--inset));
-}
-
-.profile:last-child .photo img {
-    object-position: right bottom;
-    /* The original photo has a narrow transparent margin along the sleeve. */
-    transform: translateX(1.8%);
-}
-
-.photo {
-    align-self: end;
-    width: 100%;
-    aspect-ratio: 5 / 8;
-}
-
-.photo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: bottom;
-}
-
-.bio {
-    min-width: 0;
-    padding-block: 34px 8px;
-}
-
-.bio h3 {
-    font: 600 clamp(1.38rem, 3vw, 1.8rem)/1.15 var(--font-promptbook-heading), sans-serif;
-    letter-spacing: -.03em;
-}
-
-.bio .role {
-    margin-top: 5px;
-    font-size: clamp(.75rem, 3.55vw, .94rem);
-    letter-spacing: 0;
-    color: #445e78;
-    line-height: 1.35;
-    text-wrap: balance;
-}
-
-.bio .contacts {
-    font-size: 1rem;
-    margin: 8px 0 0;
-    gap: 0;
-}
-
-.bio .contacts a {
-    min-height: 44px;
-}
-
-@media (max-width: 1024px), (orientation: portrait) {
-    .profiles {
-        grid-template-columns: minmax(0, 1fr);
-        max-width: 510px;
-        margin-inline: auto;
-    }
-
-    .profile {
-        --photo-width: min(41%, 180px);
-        --inset: 14px;
-        gap: 3%;
-    }
-}
-
-@media (max-width: 365px) {
-    .profile {
-        --inset: 9px;
-    }
-
-    .bio {
-        padding-block: 26px 4px;
-    }
-
-    .bio .contacts {
-        font-size: .88rem;
-    }
-
-    .bio .contacts svg {
-        width: 13px;
-    }
 }

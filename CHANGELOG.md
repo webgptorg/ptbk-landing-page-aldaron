@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Redesigned the Czech and English homepages below and including the first screen, with the same content, links and
+  form. The hero fills the window, each phrase of the ownership headline opens the row that explains it, references
+  read as a ledger, the founders appear at full size, and the three steps lead into the contact form on one blue band.
+  Field borders and focus outlines are easier to see, and the work desk shows all of its examples without JavaScript.
 - Added a work desk to the Czech and English homepages. It shows six of the existing film examples, separates work that
   waits for a person from work handled in the background, and opens the matching film. The header now has a menu on
   phones, the page shares one left edge with the hero, and the play button is no longer cut off at the bottom.

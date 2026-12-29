@@ -1,15 +1,18 @@
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · signature: a headline topic that rotates with the films · page stamp in ../automation.module.css */
+/* Hallmark · waive 38iii · one coloured line, once on the page, in the hero · the blue headline topic is the part that rotates with the films */
+/* Hallmark · waive 28b · preload is none and the player stays hidden until the visitor plays a film · the hero drawing is the still that the film replaces */
+/* Hallmark · dismissed F3 · the two headline lines are broken by hand, so a changing topic never re-wraps them */
 .viewport {
     overflow: clip;
     isolation: isolate;
 }
 .hero {
-    --ink: #162439;
-    --navy: #17386c;
-    --accent: #2158a5;
-    --body: #394b62;
-    --quiet: #60728a;
-    --rule: #e1e9f1;
-    --wash: #f1f6fc;
+    --ink: var(--hero-ink);
+    --navy: var(--ptbk-blue);
+    --accent: var(--hero-accent);
+    --body: var(--hero-body);
+    --quiet: var(--hero-quiet);
+    --wash: var(--hero-wash);
     --wrap: var(--page-wrap, 88%);
     font:
         400 18px/1.53 var(--font-promptbook-body),
@@ -17,7 +20,6 @@
         sans-serif;
     color: var(--ink);
     color-scheme: light;
-    background: #fff;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     width: var(--wrap);
@@ -50,7 +52,7 @@
     background: transparent;
 }
 .hero :is(button, a, video):focus-visible {
-    outline: 3px solid #558cd4;
+    outline: 3px solid var(--hero-focus);
     outline-offset: 5px;
     border-radius: 4px;
 }
@@ -89,17 +91,18 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 6px;
 }
+/* Header and hero together fill the first screen. */
 .hero {
-    min-height: clamp(520px, 68svh, 840px);
+    min-height: clamp(520px, 100svh - var(--page-header), 1100px);
     display: grid;
-    grid-template-columns: 53fr 47fr;
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
     align-items: center;
-    padding: clamp(36px, 4.2vw, 72px) 0 clamp(56px, 6.1vw, 98px);
 }
 .message {
     position: relative;
     z-index: 1;
     min-width: 0;
+    padding-block: 48px;
 }
 .hero .message h1,
 .hero .library h2 {
@@ -125,23 +128,24 @@
     text-wrap: balance;
     color: var(--body);
     font-size: clamp(19px, 1.62vw, 26px);
-    margin-top: clamp(23px, 2.2vw, 37px);
+    margin-top: clamp(24px, 2.2vw, 36px);
     letter-spacing: -0.009em;
     line-height: 1.5;
 }
 .actions {
-    gap: clamp(23px, 2vw, 38px);
-    margin-top: clamp(27px, 2.65vw, 44px);
+    gap: clamp(24px, 2vw, 36px);
+    margin-top: clamp(28px, 2.65vw, 44px);
     font-size: clamp(17px, 1.31vw, 21px);
 }
 .primary {
-    color: white;
+    color: var(--ptbk-white);
     background: var(--navy);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 54px;
-    padding: 0.85em 1.48em 0.91em;
+    min-height: 52px;
+    padding: 0 1.48em;
+    white-space: nowrap;
     border-radius: 10px;
     font-weight: 600;
     line-height: 1.24;
@@ -150,12 +154,17 @@
     display: none;
 }
 .primary:hover {
-    box-shadow: 0 6px 16px #17386c20;
-    background: #204880;
+    box-shadow: var(--hero-shadow-button);
+    background: var(--automation-blue-hover);
     transform: translateY(-1px);
 }
 .primary:active {
     transform: translateY(0);
+}
+.hero button:disabled {
+    background: var(--contact-disabled);
+    color: var(--hero-quiet);
+    cursor: not-allowed;
 }
 .secondary {
     font-size: 0.95em;
@@ -164,30 +173,17 @@
     color: var(--navy);
     padding-block: 12px;
 }
+/* The stage runs from the text to the right edge of the window. */
 .scene {
-    width: 100%;
     min-width: 0;
     position: relative;
     display: grid;
     align-items: center;
-    aspect-ratio: 1.205;
-    scroll-margin-block: 28px;
+    justify-items: center;
+    align-self: stretch;
+    margin-right: calc(-1 * var(--page-gutter));
+    background: var(--ptbk-surface);
     isolation: isolate;
-}
-.scene:before {
-    content: '';
-    position: absolute;
-    inset: -22% -38% -18%;
-    pointer-events: none;
-    z-index: -1;
-    background: radial-gradient(
-        ellipse 44% 46% at 52% 54%,
-        #e0efff 0%,
-        #edf5ff 38%,
-        #f6faff 65%,
-        #fbfdff 81%,
-        #ffffff00 100%
-    );
 }
 .poster {
     display: flex;
@@ -226,7 +222,7 @@
     min-height: var(--rail-h);
     margin-top: var(--rail-space);
     text-align: left;
-    padding-right: 46px;
+    padding-right: 48px;
     font-weight: 600;
     line-height: 1.24;
 }
@@ -264,7 +260,7 @@
 }
 .clipTime {
     font-variant-numeric: tabular-nums;
-    color: #586c85;
+    color: var(--hero-quiet);
     font-weight: 400;
     display: inline-flex;
     align-items: center;
@@ -283,7 +279,7 @@
     position: absolute;
     bottom: calc((var(--rail-h) - 44px) / 2);
     right: calc((100% - var(--rail)) / 2 - 3px);
-    color: #6881a3;
+    color: var(--hero-control);
     height: 44px;
     width: 44px;
     border-radius: 50%;
@@ -348,6 +344,7 @@
 }
 .player {
     position: relative;
+    width: 100%;
     min-width: 0;
     animation: appear 0.24s ease-out;
 }
@@ -356,12 +353,12 @@
     width: 100%;
     height: auto;
     aspect-ratio: 16/9;
-    background: #071e39;
+    background: var(--hero-film);
     border-radius: 12px;
 }
 .playbackActions {
     gap: 16px;
-    margin-top: 7px;
+    margin-top: 8px;
     line-height: 1.25;
     font-size: clamp(16px, 1.25vw, 20px);
 }
@@ -385,7 +382,7 @@
     color: var(--body);
 }
 .close:hover {
-    background: #e8f0fa;
+    background: var(--hero-control-hover);
     color: var(--navy);
 }
 .stop {
@@ -408,8 +405,8 @@
     overscroll-behavior: contain;
     color: var(--ink);
     border: 0;
-    background: white;
-    box-shadow: 0 16px 70px #09193229;
+    background: var(--ptbk-white);
+    box-shadow: var(--hero-shadow-dialog);
     padding: 0;
     border-radius: 20px;
     --pad: clamp(22px, 3vw, 42px);
@@ -421,7 +418,7 @@
     animation: appear 0.19s ease-out;
 }
 .library::backdrop {
-    background: #10213e4f;
+    background: var(--hero-backdrop);
     backdrop-filter: blur(7px);
 }
 .dialogBody {
@@ -431,13 +428,13 @@
     position: sticky;
     z-index: 1;
     top: 0;
-    padding-top: calc(var(--pad) - 5px);
-    padding-bottom: 18px;
-    background: #fff;
+    padding-top: calc(var(--pad) - 4px);
+    padding-bottom: 16px;
+    background: var(--ptbk-white);
     gap: 12px;
 }
 .library header button {
-    margin-right: -10px;
+    margin-right: -8px;
 }
 .hero .library h2 {
     font-size: clamp(26px, 2.45vw, 38px);
@@ -460,10 +457,10 @@
     line-height: 1.3;
     font-size: clamp(16px, 1.35vw, 18px);
     font-weight: 500;
-    padding: 13px 10px;
+    padding: 12px;
     min-height: 51px;
     border-radius: 6px;
-    margin: 0 -10px;
+    margin: 0 -12px;
 }
 .story svg {
     flex: none;
@@ -479,17 +476,45 @@
     background: var(--wash);
     color: var(--navy);
 }
+/* The robot has the whole stage and the film controls lie along its lower edge.
+   The text is centred beside the robot, not beside the robot and the controls together. */
+@media (min-width: 801px) {
+    .hero {
+        --bar: 88px;
+        --bar-inset: clamp(20px, 2.2vw, 40px);
+    }
+    .message {
+        padding-bottom: calc(48px + var(--bar));
+    }
+    .teaser {
+        align-self: stretch;
+        --rail-h: var(--bar);
+    }
+    .poster {
+        height: 100%;
+    }
+    .art {
+        margin-block: auto;
+    }
+    .hero .playline {
+        width: 100%;
+        margin-top: 0;
+        padding: 0 calc(var(--bar-inset) + 60px) 0 var(--bar-inset);
+        border-top: 1px solid var(--automation-rule-strong);
+    }
+    .hero .cycle {
+        right: calc(var(--bar-inset) - 6px);
+    }
+    .player {
+        width: calc(100% - 2 * var(--bar-inset));
+    }
+}
 @media (min-width: 1101px) {
     .hero {
         container-type: inline-size;
-        /* Keep the approved hero height independent of the rest of the homepage. */
-        min-height: min(1000px, 58vw, 100svh - clamp(86px, 7.6vw, 120px) - min(9.6vw, 182px) - 46px);
-        padding-block: 16px clamp(46px, 22svh - 150px, 170px);
-        align-content: center;
-        align-items: end;
     }
     .hero .message h1 {
-        font-size: 6.42cqi;
+        font-size: 6.9cqi;
     }
     .hero .message p {
         font-size: max(19px, 1.92cqi);
@@ -500,29 +525,15 @@
         margin-top: 3.22cqi;
         gap: 2.6cqi;
     }
-    /* Align the centre of the primary action with the play icon. */
-    .hero .message {
-        padding-bottom: 0.68cqi;
-    }
     .scene {
-        --drawing: clamp(38.5cqi, 64svh, 44.5cqi);
-        --controls: 3.9em;
+        --drawing: min(55cqi, 84svh);
         font-size: max(17px, 1.51cqi);
-        aspect-ratio: auto;
-        /* Reserve the same stage when the illustration gives way to the film. */
-        min-height: calc(var(--drawing) * 390 / 560 + var(--controls));
-    }
-    .scene:before {
-        inset: -19% -30% -12%;
     }
     .art {
         width: var(--drawing);
     }
     .teaser {
         font-size: inherit;
-        --rail: min(100%, 21.6em);
-        --rail-space: 0px;
-        --rail-h: var(--controls);
     }
     .playbackActions {
         font-size: inherit;
@@ -530,7 +541,7 @@
 }
 @media (max-width: 1100px) {
     .hero {
-        min-height: clamp(456px, 66svh, 645px);
+        min-height: clamp(480px, 72svh, 680px);
     }
 }
 @media (min-width: 801px) and (max-width: 970px) {
@@ -538,7 +549,7 @@
         font-size: 17px;
     }
     .actions {
-        gap: 18px;
+        gap: 16px;
         font-size: 16px;
     }
     .primary {
@@ -547,7 +558,6 @@
     }
     .teaser {
         font-size: 16px;
-        --rail-h: 3.88em;
     }
 }
 @media (max-width: 800px) {
@@ -557,10 +567,11 @@
         gap: 24px;
         min-height: 0;
         text-align: center;
-        padding: clamp(30px, 5.9vw, 50px) 0 clamp(40px, 7.8vw, 60px);
+        padding: clamp(32px, 5.9vw, 48px) 0 0;
     }
     .message {
         width: 100%;
+        padding-block: 0;
     }
     .hero .message h1 {
         font-size: clamp(34px, 9vw, 64px);
@@ -570,7 +581,7 @@
     .message p {
         font-size: clamp(16px, 3.55vw, 20px);
         line-height: 1.45;
-        margin-top: 19px;
+        margin-top: 20px;
     }
     .actions {
         justify-content: center;
@@ -582,16 +593,19 @@
         min-height: 51px;
         padding-inline: 1.25em;
     }
+    /* On phones the stage is a band across the whole screen. */
     .scene {
-        width: min(92%, 435px);
-        aspect-ratio: auto;
+        margin-inline: calc(-1 * var(--page-gutter));
+        padding: 28px var(--page-gutter) 32px;
     }
     .scene:has(.player:not([hidden])) {
-        width: min(100%, 600px);
-        padding-top: 27px;
+        padding-top: 52px;
     }
-    .scene:before {
-        inset: -15% -34% -13%;
+    .teaser {
+        max-width: 435px;
+    }
+    .player {
+        max-width: 600px;
     }
     .art {
         width: min(89%, 55svh);
@@ -612,10 +626,7 @@
 }
 @media (max-width: 600px) {
     .hero {
-        gap: 26px;
-    }
-    .scene {
-        width: min(99%, 420px);
+        gap: 28px;
     }
     .art {
         width: min(93%, 60vw, 44svh);
@@ -647,9 +658,7 @@
 }
 @media (max-width: 480px) {
     .hero {
-        gap: 26px;
-        padding-top: 29px;
-        padding-bottom: 35px;
+        padding-top: 32px;
     }
     .hero .message h1 {
         font-size: 10.15vw;
@@ -658,11 +667,11 @@
     }
     .message p {
         font-size: clamp(16px, 4.33vw, 18px);
-        margin-top: 17px;
+        margin-top: 16px;
     }
     .actions {
         gap: 5.5vw;
-        margin-top: 22px;
+        margin-top: 24px;
     }
     .primary {
         padding-inline: 1.07em;
@@ -677,8 +686,8 @@
         --rail-space: 7px;
     }
     .playline {
-        gap: 10px;
-        padding-right: 42px;
+        gap: 12px;
+        padding-right: 44px;
     }
     .playSymbol {
         width: 3.25em;
@@ -693,8 +702,12 @@
         padding-top: 20px;
     }
     .actions {
-        gap: 13px;
+        flex-wrap: wrap;
+        gap: 4px 12px;
         font-size: 15px;
+    }
+    .secondary {
+        white-space: nowrap;
     }
     .primary {
         padding-inline: 0.85em;
@@ -704,8 +717,8 @@
         --rail-h: 4.15em;
     }
     .playline {
-        gap: 9px;
-        padding-right: 38px;
+        gap: 8px;
+        padding-right: 40px;
     }
     .playSymbol {
         width: 3em;
