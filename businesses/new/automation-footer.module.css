@@ -46,7 +46,11 @@
 .brand img {
     width: 144px;
     height: auto;
+    margin-left: -5px;
 }
+
+/* The badge keeps 10px of its transparent margin. */
+.funding { margin-left: -10px; }
 
 .operator {
     margin-block: 32px 20px;

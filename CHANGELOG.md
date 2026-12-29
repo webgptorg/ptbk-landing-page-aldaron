@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a work desk to the Czech and English homepages. It shows six of the existing film examples, separates work that
+  waits for a person from work handled in the background, and opens the matching film. The header now has a menu on
+  phones, the page shares one left edge with the hero, and the play button is no longer cut off at the bottom.
 - Added Secrets: `pavolhejny.cz/secrets` and `pavolhejny.com/secrets` accept passwords and API keys end-to-end
   encrypted in the browser, either sent directly or through one-time request links, and `/admin/secrets` lists, reveals,
   revokes and deletes them with key setup, recovery, rotation and re-encryption. It is superadmin-only, untracked and

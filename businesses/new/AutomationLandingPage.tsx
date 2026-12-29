@@ -1,14 +1,15 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
-import { PROMPTBOOK_BRAND, PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
+import { PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationFooter } from './AutomationFooter';
 import { AutomationFeatureIcon } from './AutomationFeatureIcon';
+import { AutomationHeader } from './AutomationHeader';
 import { CollaborationTimeline } from './CollaborationTimeline';
 import { Founders } from './Founders';
 import { StoryHero } from './story-hero/StoryHero';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { InlineContactForm } from './InlineContactForm';
+import { WorkDesk } from './WorkDesk';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
 import { promptbookBody, promptbookHeading } from './typography';
@@ -23,29 +24,12 @@ const projectSites = {
 
 export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
     const copy = automationCopy[locale];
-    const alternate = locale === 'cs' ? 'en' : 'cs';
-    const [logoWidth, logoHeight] = PROMPTBOOK_BRAND.logo.lockupSize;
 
     return (
         <SiteLocaleProvider locale={locale}>
             <div className={`${s.page} ${promptbookHeading.variable} ${promptbookBody.variable}`} style={PROMPTBOOK_BRAND_STYLE}>
                 <a className={s.skip} href="#automation-content">{copy.skip}</a>
-                <header className={s.header}>
-                    <div className={`${s.wrap} ${s.headerRow}`}>
-                        <a className={s.logo} href="#automation-content">
-                            <Image src={PROMPTBOOK_BRAND.assets.lockupLight} width={logoWidth} height={logoHeight} alt="Promptbook" priority />
-                        </a>
-                        <nav className={s.navigation} aria-label={locale === 'cs' ? 'Hlavní navigace' : 'Main navigation'}>
-                            <a href="#examples">{locale === 'cs' ? 'Ukázky' : 'Examples'}</a>
-                            <a href={locale === 'cs' ? '#reference' : '#projects'}>{locale === 'cs' ? 'Reference' : 'Projects'}</a>
-                            <a href="#discovery">{locale === 'cs' ? 'Kontakt' : 'Contact'}</a>
-                        </nav>
-                        <Link className={s.itLink} href={`/${locale}/open-source`} prefetch={false}>Open source</Link>
-                        <a className={s.language} href={`/${alternate}`} hrefLang={alternate} lang={alternate}>
-                            {alternate === 'en' ? 'English' : 'Česky'}
-                        </a>
-                    </div>
-                </header>
+                <AutomationHeader locale={locale} />
 
                 <main id="automation-content" tabIndex={-1}>
                     <StoryHero locale={locale} />
@@ -65,7 +49,11 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     </section>
 
                     <section className={`${s.wrap} ${s.control}`} id="control" aria-labelledby="control-title">
-                        <h2 id="control-title">{copy.control.title}</h2>
+                        <div className={s.controlHead}>
+                            <h2 id="control-title">{copy.control.title}</h2>
+                            <p id="desk-label">{copy.control.desk.label}</p>
+                        </div>
+                        <WorkDesk locale={locale} />
                         <details className={s.disclosure}>
                             <summary>{copy.control.more}<ChevronDown size={18} aria-hidden="true" /></summary>
                             <div className={s.detailContent}>

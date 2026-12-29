@@ -8,6 +8,7 @@ The public Czech and English homepages share the same 17 Czech product films. Ea
 2. Keep the matching `kind` in both locales of `automationCopy.ts`. Match quantities, approvals and dates against the actual film. Configure the icons and any special workflow output in `AutomationExamples.tsx`.
 3. Supply the MP4, a readable opening WebP still and timed English WebVTT cues. Use a new versioned path for changed media because previously published URLs are cached for a year. Update the path and matching cache rule in `next.config.js`. Master exports and project files stay outside the website.
 4. Update the sequence and localization tests if the number of examples changes.
+5. Six examples also appear in the control section through `DESK` in `businesses/new/WorkDesk.tsx`. If the film changes what a person decides, move the entry to the other group. A new drawing needs its own view box there.
 
 ## Preparing the public media
 

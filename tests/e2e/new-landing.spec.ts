@@ -177,6 +177,90 @@ test('localized pages retain public metadata and legacy calculation queries', as
     }
 });
 
+test('the work desk separates decisions from finished work and opens the matching film', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
+    for (const [locale, waiting, topic] of [['cs','Čeká na člověka','Vašem e-shopu'],['en','Waiting for a person','your online store']]) {
+        await visit(page, `/${locale}`);
+        const desk = page.locator('[data-work-desk]');
+        await expect(desk.getByRole('heading', {name: waiting, exact: true})).toBeVisible();
+        const rows = desk.getByRole('button');
+        await expect(rows).toHaveCount(6);
+        const details = desk.locator('[data-active]');
+        await expect(details).toHaveCount(1);
+        await expect(details.getByRole('link')).toHaveAttribute('data-film','09');
+        const height = (await desk.boundingBox())!.height;
+        await rows.nth(1).click();
+        await expect(rows.nth(1)).toHaveAttribute('aria-pressed','true');
+        await expect(details).toHaveCount(1);
+        await expect(details.getByRole('link')).toHaveAttribute('data-film','15');
+        // Every detail shares one cell on a wide screen, so choosing a row never moves the page.
+        expect((await desk.boundingBox())!.height).toBe(height);
+        await details.getByRole('link').click();
+        await expect(page.locator('#story-list')).toBeHidden();
+        await expect(page.locator('#examples video')).toHaveAttribute('src','/showcase/v1/15.mp4');
+        await expect(page.locator('#examples video')).toBeInViewport();
+        await expect(page.locator('#automation-title')).toContainText(topic);
+    }
+});
+
+test('the logo, hero and every section share one left edge', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await visit(page, '/cs');
+    for (const width of [1024, 1440, 1920, 2560]) {
+        await page.setViewportSize({width, height: 1000});
+        const edges = await page.evaluate(() => ['#examples', '#it', '#control', '#tym', '#collaboration', '#faq', '#discovery', 'footer']
+            .map(selector => {
+                const element = document.querySelector(selector)!;
+                // The hero scene sits in the second column, so its container carries the edge.
+                return Math.round((selector === '#examples' ? element.parentElement! : element).getBoundingClientRect().left);
+            }));
+        expect(new Set(edges).size, `${width}px: ${edges}`).toBe(1);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+});
+
+test.describe('homepage on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+    test('the header menu reaches every section and closes again', async ({page}) => {
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await visit(page, '/cs');
+        const toggle = page.locator('header button[aria-controls="site-menu"]');
+        const contact = page.locator('header a[href="#discovery"]');
+        await expect(contact).toBeHidden();
+        await toggle.tap();
+        await expect(toggle).toHaveAttribute('aria-expanded','true');
+        await expect(page.locator('#site-menu a')).toHaveCount(4);
+        await expect(page.locator('header a[href="/cs/open-source"]')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(contact).toBeHidden();
+        await expect(toggle).toBeFocused();
+        await toggle.tap();
+        await contact.tap();
+        await expect(contact).toBeHidden();
+        await expect(page.locator('#discovery h2')).toBeInViewport();
+        await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+        await toggle.tap();
+        await page.locator('header a[href="#examples"]').tap();
+        await expect(page.locator('#story-list')).toBeVisible();
+    });
+
+    test('a chosen row of the work desk stays under the finger', async ({page}) => {
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await visit(page, '/cs');
+        const row = page.locator('[data-work-desk]').getByRole('button').last();
+        await row.evaluate(element => element.scrollIntoView({block: 'center', behavior: 'instant'}));
+        const before = (await row.boundingBox())!.y;
+        await row.tap();
+        await expect(row).toHaveAttribute('aria-pressed','true');
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        expect(Math.abs((await row.boundingBox())!.y - before)).toBeLessThan(2);
+        await expect(page.locator('[data-work-desk] [data-active]')).toHaveCount(1);
+        await expect(page.locator('[data-work-desk] [data-active] a')).toHaveAttribute('data-film','06');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    });
+});
+
 test('original hero artwork remains accessible as a separate variant', async ({page}) => {
     await page.emulateMedia({reducedMotion:'reduce'});
     await visit(page, '/cs?illustration=original');

@@ -28,7 +28,7 @@ export function AutomationFeatureIcon({ feature }: { feature: 'tools' | 'hosting
             <path d="M40 4 61 12V25Q61 41 40 51Q19 41 19 25V12Z" fill="white"/>
             <path d="M40 9 56 15V25Q56 38 40 46Q24 38 24 25V15Z" fill="#eaf1fc" stroke="#9ebbe3"/>
             <path d="m31 26 6 6 12-13" stroke="#17386c" strokeWidth="3.3"/>
-            <path d="M70 5v10M65 10h10" stroke="#ed9548" strokeWidth="2"/>
+            <path d="m68 13 4-3M71 19l5-1M64 8l2-5" stroke="#f39131" strokeWidth="2"/>
         </>}
     </svg>;
 }

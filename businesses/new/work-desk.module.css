@@ -1,0 +1,268 @@
+/* The list and the open item share one surface, so the selected row reads as the tab of its detail. */
+.desk {
+    --desk-tint: #eef4fb;
+    --desk-ease: cubic-bezier(.22, 1, .36, 1);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: repeat(8, auto) 1fr;
+    gap: 4px 8px;
+    padding: 8px;
+    border: 1px solid var(--automation-rule);
+    border-radius: 16px;
+    background: var(--ptbk-white);
+    box-shadow: 0 1px 2px rgb(16 24 40 / .05), 0 16px 32px -20px rgb(16 24 40 / .16);
+    text-align: left;
+}
+
+.group {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 12px 8px;
+    color: var(--automation-muted);
+    font: 500 .94rem/1.35 var(--font-promptbook-body), sans-serif;
+    letter-spacing: 0;
+}
+
+.row + .group,
+.detail + .group {
+    margin-top: 12px;
+}
+
+.group svg {
+    flex: none;
+    width: 20px;
+}
+
+.rays {
+    color: #f39131;
+}
+
+.row {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-content: center;
+    column-gap: 16px;
+    min-height: 68px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .16s var(--desk-ease);
+}
+
+.row:hover {
+    background: var(--automation-surface);
+}
+
+.row[aria-pressed='true'] {
+    background: var(--desk-tint);
+}
+
+.thumb {
+    grid-row: span 2;
+    align-self: center;
+    width: 48px;
+    height: 48px;
+}
+
+.rowTitle {
+    align-self: end;
+    color: var(--ptbk-text);
+    font-weight: 500;
+}
+
+.rowResult {
+    color: var(--automation-muted);
+    font-size: .92rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A narrow row breaks between the two facts, never inside an amount or a time.
+   The dot hangs before the second fact, so it is cut off when that fact starts a line. */
+.rowResult { overflow: hidden; }
+.rowResult > span {
+    position: relative;
+    display: inline-block;
+    margin-right: .5em;
+}
+.rowResult > span + span { margin-right: 0; }
+.rowResult > span + span::before {
+    content: '·';
+    position: absolute;
+    left: -.5em;
+}
+
+/* Every detail occupies the same cell. The tallest one sets the height and nothing jumps. */
+.detail {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    grid-template-rows: 1fr auto;
+    gap: 24px 32px;
+    padding: 24px;
+    border-radius: 8px;
+    background: var(--desk-tint);
+    visibility: hidden;
+}
+
+.detail[data-active] {
+    visibility: visible;
+}
+
+.story {
+    align-self: center;
+    padding-left: 16px;
+}
+
+.story h4 {
+    margin: 0;
+    color: var(--ptbk-text);
+    font: 600 clamp(1.4rem, 2.1vw, 1.8rem)/1.18 var(--font-promptbook-heading), sans-serif;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+
+.story p {
+    margin: 16px 0 0;
+    color: var(--automation-secondary);
+    text-wrap: pretty;
+}
+
+.story a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 12px;
+    color: var(--ptbk-blue);
+    font-weight: 500;
+}
+
+.story a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.story a span {
+    color: var(--automation-muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.object {
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    height: 304px;
+}
+
+/* What stays with a person lies on the desk as a slip of paper. */
+.step {
+    grid-column: 1 / -1;
+    padding: 16px;
+    border: 1px solid var(--automation-rule);
+    border-radius: 6px;
+    background: var(--ptbk-white);
+    line-height: 1.45;
+}
+
+.step strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--automation-muted);
+    font-size: .94rem;
+    font-weight: 500;
+}
+
+.step[data-waiting] strong {
+    color: #934412;
+}
+
+.step strong svg {
+    flex: none;
+    width: 20px;
+}
+
+.step p {
+    margin: 4px 0 0;
+    color: var(--ptbk-text);
+    text-wrap: pretty;
+}
+
+@media (max-width: 1100px) {
+    .detail {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 200px);
+        gap: 16px;
+        padding: 16px;
+    }
+
+    .story { padding-left: 8px; }
+    .object { height: 224px; }
+}
+
+/* On phones and tablets the detail opens under its own row. */
+@media (max-width: 900px) {
+    .desk {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+    }
+
+    .detail {
+        grid-column: 1;
+        grid-row: auto;
+        display: none;
+        margin-bottom: 8px;
+    }
+
+    .detail[data-active] { display: grid; }
+}
+
+@media (max-width: 560px) {
+    .row {
+        column-gap: 12px;
+        padding-inline: 8px;
+    }
+
+    .group { padding-inline: 8px; }
+
+    .detail {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+    }
+
+    .object {
+        grid-row: 1;
+        height: 176px;
+    }
+
+    .story { padding-inline: 4px; }
+    .story h4 { display: none; }
+    .story p { margin-top: 0; }
+    .story a { margin-top: 4px; }
+    .step { padding: 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .desk[data-touched] .detail[data-active] > * {
+        animation: settle .32s var(--desk-ease) backwards;
+    }
+
+    .desk[data-touched] .detail[data-active] > .step {
+        animation-delay: .06s;
+    }
+}
+
+@keyframes settle {
+    from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (forced-colors: active) {
+    .row[aria-pressed='true'] { outline: 2px solid Highlight; }
+}

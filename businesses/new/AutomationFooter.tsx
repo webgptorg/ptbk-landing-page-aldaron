@@ -73,7 +73,7 @@ export function AutomationFooter({ className }: { className: string }) {
                     <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`}>{PRIVACY_CONTACT_EMAIL}</a>
                 </div>
             </div>
-            <TechnologyIncubation />
+            <div className={s.funding}><TechnologyIncubation /></div>
         </footer>
     );
 }

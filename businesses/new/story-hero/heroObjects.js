@@ -11,7 +11,8 @@ export const reportTarget = {
     y: hinge[1] - chartEnd[0] * slope + chartEnd[1] - screenHeight,
 };
 
-export function makeHeroObjects(stage, locale) {
+/** SVG markup only, without the DOM. The hero mounts it and the work desk renders it on the server. */
+export function heroObjectMarkup(locale) {
     const en = locale === 'en';
     const ink = '#243E62',
         blue = '#254E83',
@@ -82,6 +83,7 @@ export function makeHeroObjects(stage, locale) {
     <linearGradient id="ruby" x2=".4" y2="1"><stop stop-color="#FF9363"/><stop offset="1" stop-color="#EE5341"/></linearGradient>
     <linearGradient id="glow" x2=".13" y2="1"><stop stop-color="#FFCB55" stop-opacity=".49"/><stop offset="1" stop-color="#FFCB55" stop-opacity="0"/></linearGradient>
   </defs>`;
+    /** @type {Record<string, string>} */
     const objects = {};
 
     // Receipt folder. The three sheets share the same vanishing plane.
@@ -528,6 +530,11 @@ export function makeHeroObjects(stage, locale) {
                 '</g>',
         );
 
+    return { defs, objects };
+}
+
+export function makeHeroObjects(stage, locale) {
+    const { defs, objects } = heroObjectMarkup(locale);
     stage.insertAdjacentHTML('beforebegin', defs);
     for (const [id, body] of Object.entries(objects)) {
         stage.insertAdjacentHTML(
