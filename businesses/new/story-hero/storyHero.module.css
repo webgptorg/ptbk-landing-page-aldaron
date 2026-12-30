@@ -153,65 +153,57 @@
 .benefits > span { grid-area: 1 / 1; }
 .benefits > [aria-hidden="true"] { visibility: hidden; }
 .actions {
-    composes: group from '../homepage-actions.module.css';
     flex-wrap: wrap;
     gap: 4px var(--columns);
     margin-top: var(--heading-gap);
 }
 .primary {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-    color: var(--ptbk-white);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: .6em;
     min-height: 52px;
     padding: 0 1.24em;
+    border-radius: 12px;
+    color: var(--ptbk-white);
+    background: var(--call-surface) var(--ptbk-blue);
+    box-shadow: var(--call-bevel), var(--call-contact), var(--call-glow);
     white-space: nowrap;
-    border-radius: 10px;
     font-weight: 600;
     line-height: 1.24;
+    transition: none;
 }
 .primary > svg {
     width: 1.05em;
     height: 1.05em;
 }
-/* Both light layers stay below the label. The reflection travels once on
-   entry, then only the soft pool following the pointer remains. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .primary::before,
-    .primary::after {
-        content: '';
-        position: absolute;
-        z-index: -1;
-        pointer-events: none;
+@media (hover: hover) {
+    .primary:enabled:hover {
+        background-color: var(--automation-blue-hover);
+        box-shadow: var(--call-bevel), var(--call-contact), var(--call-glow-raised);
     }
-    .primary::before {
-        inset: 0;
-        height: 300%;
-        background: var(--action-spot);
-        transform: translate(calc(var(--light-x, 50%) - 50%), calc(var(--light-y, 0px) - 50%));
-        opacity: 0;
-        transition: opacity .24s, transform .2s ease-out;
-    }
-    .primary::after {
-        inset: 0;
-        background: var(--action-sheen);
-        transform: translateX(-100%);
-    }
-    .primary > svg { transition: transform .32s cubic-bezier(.22, 1, .36, 1); }
-    .primary:enabled:hover:not(:active) {
-        background-color: var(--ptbk-blue);
-        transform: translateY(-2px);
-    }
-    .primary:enabled:hover::before { opacity: 1; }
-    .primary:enabled:hover::after { animation: reflection .72s cubic-bezier(.2, .65, .35, 1) forwards; }
-    .primary:enabled:hover > svg { transform: translateX(4px); }
 }
-@keyframes reflection {
-    to { transform: translateX(100%); }
+/* A press reverses the lighting, including on touch and keyboard. */
+.primary:enabled:active {
+    background: var(--ptbk-blue);
+    box-shadow: var(--call-inset);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .primary {
+        transition: box-shadow .22s ease-out, background-color .22s, transform .2s ease-out;
+    }
+    .primary > svg { transition: transform .24s cubic-bezier(.22, 1, .36, 1); }
+    @media (hover: hover) {
+        .primary:enabled:hover:not(:active) { transform: translateY(-2px); }
+        .primary:enabled:hover:not(:active) > svg { transform: translateX(3px); }
+    }
+    .primary:enabled:active {
+        transform: translateY(1px);
+        transition-duration: 65ms;
+    }
+}
+@media (forced-colors: active) {
+    .primary { border: 1px solid ButtonText; }
 }
 .hero button:disabled {
     background: var(--contact-disabled);
@@ -766,7 +758,7 @@
     .primary {
         padding-inline: 1.07em;
         min-height: 49px;
-        border-radius: 8px;
+        border-radius: 11px;
     }
     .art {
         width: min(97%, 43svh);

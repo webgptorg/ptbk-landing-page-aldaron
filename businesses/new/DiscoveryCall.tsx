@@ -22,22 +22,14 @@ type DiscoveryButtonProps = {
     className: string;
     describedBy?: string;
     subtitle?: string;
-    spotlight?: boolean;
 };
 
-export function DiscoveryButton({ label, className, describedBy, subtitle, spotlight }: DiscoveryButtonProps) {
+export function DiscoveryButton({ label, className, describedBy, subtitle }: DiscoveryButtonProps) {
     return (
         <Dialog.Trigger
             className={className}
             aria-describedby={describedBy}
             onClick={event => event.currentTarget.focus({ preventScroll: true })}
-            onPointerMove={spotlight ? event => {
-                if (event.pointerType === 'touch') return;
-                const button = event.currentTarget;
-                const bounds = button.getBoundingClientRect();
-                button.style.setProperty('--light-x', `${event.clientX - bounds.left}px`);
-                button.style.setProperty('--light-y', `${event.clientY - bounds.top}px`);
-            } : undefined}
         >
             {subtitle ? <span className={s.triggerCopy}><span>{label}</span><span className={s.triggerSubtitle}>{subtitle}</span></span> : label}<ArrowRight size={17} aria-hidden="true" />
         </Dialog.Trigger>
