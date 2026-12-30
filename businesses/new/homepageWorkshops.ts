@@ -32,7 +32,6 @@ export async function loadHomepageWorkshops(): Promise<HomepageWorkshop[]> {
         // An event may have started since the last calendar read.
         const now = Date.now();
         return dates.filter(date => isWorkshopPhaseUpcoming(getWorkshopPhase(date, now)))
-            .slice(0, 3)
             .map(({ title, startsAt, href }) => ({ title, startsAt, href }));
     } catch (error) {
         console.error('Could not load upcoming homepage workshops', error);

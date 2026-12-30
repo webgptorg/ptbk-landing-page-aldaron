@@ -602,37 +602,48 @@
     background: var(--ptbk-surface);
     color: var(--ptbk-blue);
 }
-.workshopHeading, .workshopLinks, .workshopLinks a {
+.workshopHeading {
+    gap: var(--item-gap);
     display: flex;
     align-items: center;
 }
-.workshopHeading { gap: var(--item-gap); }
 .workshopHeading > svg { flex: none; }
 .workshopHeading h3 {
     color: var(--ptbk-text);
     font: 600 var(--type-title)/1.2 var(--font-promptbook-heading), sans-serif;
     letter-spacing: -.025em;
 }
-.workshopHeading p, .workshopLinks {
+.workshopHeading p {
+    margin-top: 4px;
     color: var(--automation-muted);
     font-size: var(--type-note);
 }
-.workshopHeading p { margin-top: 4px; }
-.workshopLinks { flex-wrap: wrap; column-gap: var(--item-gap); }
-.workshopLinks a {
-    gap: 5px;
+.workshopAction {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: fit-content;
+    min-width: 7.5rem;
     min-height: 44px;
+    margin: 8px auto 0;
+    padding: 8px 18px;
+    list-style: none;
+    cursor: pointer;
     font-weight: 600;
     color: var(--ptbk-blue);
+    background: var(--ptbk-white);
+    border-radius: 12px;
+    box-shadow: var(--automation-shadow-paper);
 }
-.workshops:not(:has(ul)) .workshopLinks { justify-self: end; }
+.workshopAction::-webkit-details-marker { display: none; }
+.workshopMore[open] > summary { display: none; }
 .workshopDates {
-    grid-area: 1 / 2 / span 2;
     list-style: none;
     padding: 0;
     margin: 0;
 }
-.workshopDates li + li { border-top: 1px solid var(--automation-rule-strong); }
+.workshopDates li + li, .workshopMore .workshopDates { border-top: 1px solid var(--automation-rule-strong); }
 .workshopDates a {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -652,25 +663,23 @@
 }
 .workshopDates time span { color: var(--automation-muted); font-size: var(--type-note); }
 .workshopDates a > span { color: var(--ptbk-text); overflow-wrap: anywhere; text-wrap: pretty; }
-.workshops a:is(:hover, :focus-visible), .workshopDates a:is(:hover, :focus-visible) > span { color: var(--hero-accent); }
+.workshops :is(a, summary):is(:hover, :focus-visible), .workshopDates a:is(:hover, :focus-visible) > span { color: var(--hero-accent); }
 @media (prefers-reduced-motion: no-preference) {
     .workshops a, .workshops a > span, .workshops a svg { transition: color .2s, transform .2s ease-out; }
     .workshops a:is(:hover, :focus-visible) svg { transform: translateX(3px); }
+    .workshopMore summary:is(:hover, :focus-visible) svg { transform: translateY(2px); }
+}
+@media (min-width: 1001px) {
+    .workshops:not(:has(ul)) .workshopSchedule { justify-self: end; }
+    .workshopSchedule > .workshopAction:only-child { margin-top: 0; }
 }
 @media (max-width: 1000px) {
-    .workshops { grid-template-columns: minmax(0, 1fr); padding: 20px 20px 8px; }
-    .workshopDates { grid-area: auto; }
-    .workshopLinks, .workshops:not(:has(ul)) .workshopLinks { justify-self: start; }
+    .workshops { grid-template-columns: minmax(0, 1fr); padding: 20px; }
 }
 @media (max-width: 540px) {
     .workshops { padding-inline: 16px; }
     .workshopDates a, .workshopHeading { gap: 12px; }
     .workshopDates time { grid-template-columns: 3.25em; }
-    .workshopLinks { column-gap: 12px; }
-    .workshopLinks a { gap: 2px; }
-}
-@media (max-width: 365px) {
-    .workshopLinks > span { width: 100%; }
 }
 
 /* Allow for the empty space on either side of the raised portraits. */

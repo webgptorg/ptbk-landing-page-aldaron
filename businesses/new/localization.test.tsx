@@ -277,7 +277,7 @@ describe('bilingual launch site', () => {
         expect(community.textContent).toContain('LinkedIn');
         const invitation = community.querySelector('[aria-labelledby="workshops-heading"]')!;
         expect(invitation.closest('details')).toBeNull();
-        expect(invitation.textContent).toContain(locale === 'cs' ? 'Více termínů' : 'More dates');
+        expect(invitation.textContent).toContain(locale === 'cs' ? 'Komunita' : 'Community');
         expect(invitation.querySelector('time')).toBeNull();
         expect(Array.from(community.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
             'https://www.ai-ta-krajta.cz/',
@@ -286,8 +286,7 @@ describe('bilingual launch site', () => {
             locale === 'cs' ? 'https://weightforthefuture.com/cs/' : 'https://weightforthefuture.com/',
             'https://www.rakathon.cz/lide',
             'https://aihorizonsprague.cz/',
-            '/cs/komunity/promptbook',
-            '/cs/komunity/vyvojari',
+            '/cs/komunity',
         ]);
     });
 
