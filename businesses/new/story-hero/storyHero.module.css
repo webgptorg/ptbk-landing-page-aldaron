@@ -280,9 +280,9 @@
 .art > svg { width: 100%; height: auto; }
 .world { position: absolute; inset: 0; }
 .teaser[data-ready] .art > svg { visibility: hidden; }
-/* Avoid flashing the fallback before the entrance. A slow or failed
-   download still reveals the parcel, and the play bar works independently. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+/* Defer the poster only where the robot will jump in (see heroCycle.js).
+   Phones show the robot and parcel even while the 3D module downloads. */
+@media (min-width: 801px) and (hover: hover) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .teaser:not([data-ready]) .art > svg { animation: appear .18s 1.25s backwards; }
 }
 .teaser[data-arriving] :is(.benefits, .playline, .cycle) { visibility: hidden; }

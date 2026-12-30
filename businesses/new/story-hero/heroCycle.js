@@ -366,7 +366,10 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     on(window,'resize',layout);
     updateToggle();
     teaser.dataset.ready='';
-    if(initialIndex<0&&!reduced()){
+    // Keep phones (including landscape) on the first story from frame zero.
+    // Only the opening jump depends on the layout, never the trip to chat.
+    const desktop = window.matchMedia('(min-width: 801px) and (hover: hover)').matches;
+    if(desktop && initialIndex<0 && !reduced()){
         teaser.inert=true;
         teaser.dataset.arriving='';
         // Start on the same parcel as the server once the robot lands.
@@ -376,7 +379,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     }else{
         finishEntrance();
         if(initialIndex>=0)order.select(initialIndex);
-        renderStory(false,initialIndex>=0&&fixedFrame===null);
+        renderStory(false,initialIndex<0 || fixedFrame===null);
         if(initialIndex>=0&&fixedFrame!==null){lastFrame=fixedFrame;stage.seek(lastFrame);}
     }
     guest.check();

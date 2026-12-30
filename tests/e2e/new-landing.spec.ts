@@ -328,6 +328,31 @@ test('project cards open from their marks and keep links inside the disclosure',
     }
 });
 
+for (const phone of [true, false]) {
+    test(`the robot starts ${phone ? 'with the parcel on phones' : 'with a jump on desktop'} and still jumps to chat`, async ({page}) => {
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        await page.setViewportSize(phone ? {width:390,height:844} : {width:1440,height:900});
+        // Record the entrance before navigation finishes, even on a slow runner.
+        await page.addInitScript(() => {
+            const observer = new MutationObserver(() => {
+                const stage = document.querySelector('#examples [data-ready]');
+                if (!stage) return;
+                document.documentElement.dataset.firstPose = stage.hasAttribute('data-arriving') ? 'jump' : 'parcel';
+                observer.disconnect();
+            });
+            observer.observe(document, {subtree:true, attributes:true, attributeFilter:['data-ready']});
+        });
+        await visit(page, '/cs');
+        await expect(page.locator('html')).toHaveAttribute('data-first-pose', phone ? 'parcel' : 'jump');
+        await expect(page.locator('#examples canvas[data-renderer]')).toHaveAttribute('data-film', '13');
+        const companion = page.locator('[data-hero-companion]');
+        await page.evaluate(() => window.scrollTo({top:innerHeight,behavior:'instant'}));
+        await expect(companion).toHaveAttribute('data-state', 'chat');
+        await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+        await expect(companion).toHaveAttribute('data-state', 'home');
+    });
+}
+
 test.describe('homepage on a phone', () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
