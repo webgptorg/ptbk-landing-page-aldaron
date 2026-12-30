@@ -140,7 +140,7 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('#control')?.textContent).toContain('Claude');
         expect(page.querySelectorAll('section#collaboration ol:first-child > li')).toHaveLength(3);
         expect(page.querySelector('#faq #collaboration')).toBeNull();
-        expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? 'Zprovoznění první agendy' : 'Set up the first workflow');
+        expect(page.querySelector('#collaboration')?.textContent).toContain('Pilot');
         expect(page.querySelector('#collaboration')?.textContent).toContain(locale === 'cs' ? 'přímo poskytovatelům' : 'providers directly');
         // Managed-service pricing belongs in private offers, never in the homepage or shared FAQ.
         expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/CZK|Kč|€|\$|\d[\s,.]*000/i);

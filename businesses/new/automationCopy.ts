@@ -279,7 +279,7 @@ export const automationCopy = {
             more: 'Co je součástí služby?',
             steps: [
                 { title: 'Úvodní hovor', term: '30 minut zdarma', body: 'Projdeme jednu práci, kterou dnes musí někdo hlídat. Pošleme Vám písemné doporučení, i když pro Vás bude výhodnější jiný nástroj.' },
-                { title: 'Zprovoznění první agendy', body: 'Ověříme přístupy, nastavíme pravidla i výjimky a spustíme projekt u Vás. Společně na konkrétních případech ověříme, že funguje.' },
+                { title: 'Pilot', body: 'Ověříme přístupy, nastavíme pravidla i výjimky a spustíme projekt u Vás. Společně na konkrétních případech ověříme, že funguje.' },
                 { title: 'Provoz a podpora', body: 'Pokud se po předání rozhodnete pokračovat, získáte licenci, technickou podporu, dohled nad chodem projektu, aktualizace a údržbu.' },
             ],
             note: 'Server a účty u poskytovatelů AI máte pod vlastní kontrolou. Případný pronájem serveru a spotřebu AI hradíte přímo poskytovatelům. S nastavením Vám pomůžeme.',
@@ -673,7 +673,7 @@ export const automationCopy = {
             more: 'What’s included?',
             steps: [
                 { title: 'Introductory call', term: 'Free 30-minute call', body: 'We look at one task someone always has to keep track of. You get a written recommendation, even if another tool is a better fit.' },
-                { title: 'Set up the first workflow', body: 'We check access, agree on rules and exceptions, and deploy the project on your infrastructure. We test it with you on real cases.' },
+                { title: 'Pilot', body: 'We check access, agree on rules and exceptions, and deploy the project on your infrastructure. We test it with you on real cases.' },
                 { title: 'Operations and support', body: 'If you decide to continue after handover, you get a licence, technical support, project monitoring, updates and maintenance.' },
             ],
             note: 'You control the server and your AI provider accounts. You pay the providers directly for any server rental and AI usage. We can help with setup.',
