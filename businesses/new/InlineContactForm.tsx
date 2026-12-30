@@ -13,7 +13,8 @@ import s from './inline-contact.module.css';
 type ContactFormCopy = {
     title: string;
     description: string;
-    details?: string;
+    privacy: string;
+    privacyLink: string;
     messageLabel: string;
     submitLabel: string;
     successDetails: string;
@@ -79,7 +80,6 @@ export function InlineContactForm({ partnership = false, sectionId, className, c
         <div className={s.intro}>
             <h2 id={`${id}-title`}>{copy?.title ?? (en ? 'Write to us' : 'Napište nám')}</h2>
             <p>{copy?.description ?? (en ? 'Tell us what you need help with.' : 'S čím Vám můžeme pomoci?')}</p>
-            {copy?.details && <p>{copy.details}</p>}
         </div>
         <form className={s.form} onSubmit={submit} aria-labelledby={`${id}-title`} aria-busy={busy} data-testid="inline-contact-form">
             {done ? <div className={s.success} role="status">
@@ -98,7 +98,14 @@ export function InlineContactForm({ partnership = false, sectionId, className, c
                 <label htmlFor={`${id}-message`}>{copy?.messageLabel ?? (en ? 'Message (optional)' : 'Zpráva (nepovinné)')}
                     <textarea id={`${id}-message`} name="message" rows={4} maxLength={2000} value={message} disabled={busy} onChange={event => setMessage(event.target.value)}/>
                 </label>
-                <p className={s.consent}>{consent.prefix}<Link href={path('soukromi')}>{consent.privacyPolicyLinkText}</Link>{en ? '. We use your details to respond to this request.' : '. Údaje použijeme k vyřízení této žádosti.'}</p>
+                <p className={s.consent}>
+                    {copy ? <>
+                        {copy.privacy}{' '}<Link href={path('soukromi')}>{copy.privacyLink}</Link>
+                    </> : <>
+                        {consent.prefix}<Link href={path('soukromi')}>{consent.privacyPolicyLinkText}</Link>
+                        {en ? '. We use your details to respond to this request.' : '. Údaje použijeme k vyřízení této žádosti.'}
+                    </>}
+                </p>
                 {error && <p className={s.error} role="alert">{error}</p>}
                 <button type="submit" disabled={busy}>
                     {busy && <Loader2 size={18} className={s.spinner} aria-hidden="true"/>}

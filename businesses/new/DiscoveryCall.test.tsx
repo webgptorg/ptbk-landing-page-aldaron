@@ -128,6 +128,7 @@ describe('automation discovery call', () => {
             <InlineContactForm sectionId="discovery" copy={contact} showName={false} />
         </SiteLocaleProvider>);
         const element = screen.getByRole('form');
+        expect(screen.getByRole('link', { name: contact.privacyLink }).getAttribute('href')).toBe(`/${locale}/soukromi`);
         const email = element.querySelector('input')!;
         fireEvent.submit(element);
         expect(subscribeToWaitlist).not.toHaveBeenCalled();
