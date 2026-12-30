@@ -1,12 +1,10 @@
-/* The button stays in place. Its arrow travels through a fixed circular window.
-   Keep the surface above the shared form's solid hover background. */
 .group button[type]:enabled {
     background: var(--action-surface) var(--ptbk-blue);
     box-shadow: var(--action-edge), var(--action-shadow);
     touch-action: manipulation;
 }
 
-.group button:enabled > svg {
+.group button[type='submit']:enabled > svg {
     border-radius: 50%;
     overflow: hidden;
 }
@@ -20,7 +18,7 @@
         background-color: var(--automation-blue-hover);
         box-shadow: var(--action-edge), var(--action-shadow-lifted);
     }
-    .group button:enabled:hover > svg {
+    .group button[type='submit']:enabled:hover > svg {
         background-color: var(--action-highlight);
         box-shadow: 0 0 0 .32em var(--action-highlight);
     }
@@ -35,16 +33,14 @@
     .group button:enabled {
         transition: background-color .28s, box-shadow .3s, transform .2s ease-out;
     }
-    .group button:enabled > svg {
+    .group button[type='submit']:enabled > svg {
         transition: background-color .24s, box-shadow .36s cubic-bezier(.22, 1, .36, 1);
     }
     @media (hover: hover) {
-        .group button:enabled:hover > svg > * {
+        .group button[type='submit']:enabled:hover > svg > * {
             transform-box: view-box;
             animation: passArrow .46s;
         }
-        /* The form uses the diagonal arrow. */
-        .group button[type='submit'] { --arrow-rise: -100%; }
     }
     .group button:enabled:active {
         transform: scale(.985);
@@ -56,11 +52,11 @@
 @keyframes passArrow {
     0% { transform: none; animation-timing-function: ease-in; }
     38% {
-        transform: translate(100%, var(--arrow-rise, 0%));
+        transform: translate(100%, -100%);
         animation-timing-function: step-end;
     }
     39% {
-        transform: translate(-100%, calc(-1 * var(--arrow-rise, 0%)));
+        transform: translate(-100%, 100%);
         animation-timing-function: cubic-bezier(.22, 1, .36, 1);
     }
     100% { transform: none; }

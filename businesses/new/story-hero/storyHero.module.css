@@ -137,6 +137,9 @@
     margin-top: var(--heading-gap);
 }
 .primary {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
     color: var(--ptbk-white);
     display: inline-flex;
     align-items: center;
@@ -152,6 +155,41 @@
 .primary > svg {
     width: 1.05em;
     height: 1.05em;
+}
+/* Both light layers stay below the label. The reflection travels once on
+   entry, then only the soft pool following the pointer remains. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .primary::before,
+    .primary::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+    }
+    .primary::before {
+        inset: 0;
+        height: 300%;
+        background: var(--action-spot);
+        transform: translate(calc(var(--light-x, 50%) - 50%), calc(var(--light-y, 0px) - 50%));
+        opacity: 0;
+        transition: opacity .24s, transform .2s ease-out;
+    }
+    .primary::after {
+        inset: 0;
+        background: var(--action-sheen);
+        transform: translateX(-100%);
+    }
+    .primary > svg { transition: transform .32s cubic-bezier(.22, 1, .36, 1); }
+    .primary:enabled:hover:not(:active) {
+        background-color: var(--ptbk-blue);
+        transform: translateY(-2px);
+    }
+    .primary:enabled:hover::before { opacity: 1; }
+    .primary:enabled:hover::after { animation: reflection .72s cubic-bezier(.2, .65, .35, 1) forwards; }
+    .primary:enabled:hover > svg { transform: translateX(4px); }
+}
+@keyframes reflection {
+    to { transform: translateX(100%); }
 }
 .hero button:disabled {
     background: var(--contact-disabled);

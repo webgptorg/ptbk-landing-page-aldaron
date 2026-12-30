@@ -33,6 +33,7 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                         className={s.primary}
                         label={copy.heroAction}
                         describedBy="consultation-note"
+                        spotlight
                     />
                     <span className={s.srOnly} id="consultation-note">
                         {copy.heroActionNote}

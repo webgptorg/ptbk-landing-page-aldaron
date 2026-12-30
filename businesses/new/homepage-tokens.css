@@ -40,6 +40,8 @@
     --hero-control: #587194;
     --hero-control-hover: #dfe9f6;
     --hero-film: #071e39;
+    --action-spot: radial-gradient(ellipse, rgb(114 185 255 / .22), transparent 70%);
+    --action-sheen: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .12) 48%, transparent 64%);
     --action-highlight: rgb(255 255 255 / .15);
     --action-surface: linear-gradient(165deg, rgb(255 255 255 / .09), transparent 62%);
     --action-edge: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 #071e3933;
