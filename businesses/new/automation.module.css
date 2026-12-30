@@ -633,20 +633,24 @@
     letter-spacing: -.025em;
     text-wrap: balance;
 }
+/* Let the external link arrow follow the last line of a long project name. */
 .projects h3 a {
     position: relative;
     z-index: 1;
-    display: inline-flex;
-    align-items: center;
+    align-content: center;
     min-height: 44px;
-    gap: 4px;
 }
 .projects h3 a:is(:hover, :focus-visible) {
     color: var(--ptbk-blue);
     text-decoration: underline 1px;
     text-underline-offset: 4px;
 }
-.projects h3 svg { flex: none; color: var(--automation-muted); }
+.projects h3 svg {
+    display: inline-block;
+    margin-inline-start: 4px;
+    vertical-align: middle;
+    color: var(--automation-muted);
+}
 .join { color: var(--automation-muted); font-size: .8em; font-weight: 400; }
 .projects .disclosure { grid-column: 2; }
 .projects .disclosure > summary {
