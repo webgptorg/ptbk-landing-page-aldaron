@@ -5,7 +5,6 @@ import { automationCopy } from '../automationCopy';
 import type { SiteLocale } from '../localization';
 import { artwork } from './artwork';
 import { HeroStage } from './HeroStage';
-import { openingHeadline } from './storyOrder';
 import { heroStories } from './stories';
 import s from './storyHero.module.css';
 
@@ -15,18 +14,17 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
     const stories = heroStories(locale);
     const first = stories[0];
     const pause = cs ? 'Pozastavit střídání ukázek' : 'Pause example rotation';
-    const opening = openingHeadline(locale);
     return (
         <HeroStage stories={stories} locale={locale}>
             <div className={s.message}>
                 <h1 id="automation-title">
-                    {cs ? 'AI přímo' : 'AI'} <span className={s.preposition}>{opening.preposition}</span> <br />
-                    <span className={s.topic}>{opening.topic}</span>
+                    {cs ? 'AI přímo ve' : 'AI in'} <br />
+                    {cs ? 'Vašich systémech' : 'your systems'}
                 </h1>
-                <p>
-                    {cs
-                        ? 'Promptbook propojí e-mail, CRM i další systémy. Rutinu vyřídí na pozadí a ozve se Vám, když je potřeba rozhodnout.'
-                        : 'Promptbook connects your email, CRM and other systems. It handles routine work in the background and lets you know when a decision is needed.'}
+                <p className={s.benefits}>
+                    {stories.map(story => (
+                        <span key={story.film} aria-hidden={story !== first}>{story.benefit}</span>
+                    ))}
                 </p>
                 <div className={s.actions}>
                     <DiscoveryButton

@@ -124,10 +124,11 @@ describe('bilingual launch site', () => {
         expect(page.querySelectorAll('#examples video track[srclang="en"]')).toHaveLength(locale === 'en' ? 1 : 0);
         expect(page.querySelector('header a[href="#examples"]')).not.toBeNull();
         expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'AI přímo ve Vašich systémech' : 'AI in your systems');
-        const intro = page.querySelector('main section p')?.textContent;
-        expect(intro).toContain(locale === 'cs' ? 'propojí e-mail, CRM' : 'connects your email, CRM');
-        expect(intro).toContain(locale === 'cs' ? 'na pozadí' : 'in the background');
-        expect(intro).toContain(locale === 'cs' ? 'rozhodnout' : 'a decision');
+        const benefits = page.querySelectorAll('#automation-title + p span');
+        expect(benefits).toHaveLength(films.length);
+        expect(benefits[0].getAttribute('aria-hidden')).toBe('false');
+        expect(benefits[0].textContent).toContain(locale === 'cs' ? 'Zásilka' : 'Shipment');
+        expect(Array.from(benefits).slice(1).every(item => item.getAttribute('aria-hidden') === 'true')).toBe(true);
         expect(page.querySelector('#collaboration h3')).not.toBeNull();
         expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();
         expect(Array.from(page.querySelectorAll('#it dt'), term => term.textContent)).toEqual(locale === 'cs'

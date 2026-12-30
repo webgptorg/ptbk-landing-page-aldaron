@@ -1,7 +1,5 @@
-/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · signature: a headline topic that rotates with the films · page stamp in ../automation.module.css */
-/* Hallmark · waive 38iii · one coloured line, once on the page, in the hero · the blue headline topic is the part that rotates with the films */
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · signature: a fixed headline and a concrete benefit for each film · page stamp in ../automation.module.css */
 /* Hallmark · waive 28b · preload is none and the player stays hidden until the visitor plays a film · the hero drawing is the still that the film replaces */
-/* Hallmark · dismissed F3 · the two headline lines are broken by hand, so a changing topic never re-wraps them */
 .viewport {
     overflow: clip;
     isolation: isolate;
@@ -113,16 +111,15 @@
     line-height: 1.074;
     letter-spacing: -0.043em;
     margin-left: -0.04em;
-}
-.hero .message h1 .preposition,
-.hero .message h1 .topic {
-    display: inline-block;
     white-space: nowrap;
 }
-.hero .message h1 .topic {
-    color: var(--navy);
-}
-.message p {
+/* Stack all the captions in one cell. The longest at the current width
+   reserves the space, so switching examples never moves the buttons. */
+.benefits > span { grid-area: 1 / 1; }
+.benefits > [aria-hidden="true"] { visibility: hidden; }
+.benefits {
+    display: grid;
+    align-items: center;
     text-wrap: balance;
     color: var(--body);
     font-size: var(--type-lead);

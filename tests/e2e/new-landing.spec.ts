@@ -135,15 +135,19 @@ test('localized pages retain public metadata and legacy calculation queries', as
         const poster = page.locator('#examples button[data-film]');
         const video = page.locator('#examples video');
         const heading = page.locator('#automation-title');
-        const checkPair = async (film: string, topic: string) => {
+        const stories = heroStories(language === 'cs' ? 'cs' : 'en');
+        const benefit = page.locator('#automation-title + p span[aria-hidden="false"]');
+        const action = page.locator('main button[aria-describedby="consultation-note"]');
+        const actionTop = (await action.boundingBox())!.y;
+        const checkPair = async (film: string) => {
             await expect(poster).toHaveAttribute('data-film', film);
-            await expect(heading).toContainText(topic);
+            await expect(heading).toHaveText(language === 'cs' ? 'AI přímo ve Vašich systémech' : 'AI in your systems');
+            await expect(benefit).toHaveText(stories.find(item => item.film === film)!.benefit);
             await expect(poster.locator('#subject > [data-object]:not([display="none"])')).toHaveAttribute('data-object', film);
         };
         await expect(video).not.toHaveAttribute('src');
         await expect(page.locator('#mascot')).toBeVisible();
-        await checkPair('13', language === 'cs' ? 'Vašich systémech' : 'your systems');
-        const stories = heroStories(language === 'cs' ? 'cs' : 'en');
+        await checkPair('13');
         const films = new Set(['13']);
         const activeTool = poster.locator('#implement [data-tool][display="inline"]');
         await expect(activeTool).toHaveAttribute('data-tool', 'scanner');
@@ -152,7 +156,8 @@ test('localized pages retain public metadata and legacy calculation queries', as
             await poster.press('ArrowRight');
             const id = await poster.getAttribute('data-film');
             const story = stories.find(item => item.film === id)!;
-            await checkPair(story.film, story.topic);
+            await checkPair(story.film);
+            expect(Math.abs((await action.boundingBox())!.y - actionTop)).toBeLessThan(1);
             await expect(poster).toHaveAccessibleName(story.label);
             films.add(story.film);
             await expect(activeTool).toHaveCount(1);
@@ -161,7 +166,7 @@ test('localized pages retain public metadata and legacy calculation queries', as
         expect(films.size).toBe(17);
         expect(implementsSeen.size).toBe(17);
         for (let i = 1; i < stories.length; i++) await poster.press('ArrowLeft');
-        await checkPair('13', language === 'cs' ? 'Vaší logistice' : 'your logistics');
+        await checkPair('13');
         await page.locator('header a[href="#examples"]').click();
         const choices = page.locator('#story-list button[data-film]');
         await expect(choices).toHaveCount(17);
@@ -169,11 +174,11 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await page.locator('#story-list [data-film="09"]').click();
         await expect(video).toBeVisible();
         await expect(video).toHaveAttribute('src','/showcase/v1/09.mp4');
-        await expect(heading).toContainText(language === 'cs' ? 'Vašich fakturách' : 'your invoices');
+        await expect(benefit).toHaveText(stories.find(item => item.film === '09')!.benefit);
         if (language === 'en') await expect(video.locator('track')).toHaveAttribute('src','/showcase/v1/09.en.vtt');
         await page.keyboard.press('Escape');
         await expect(video).toBeHidden();
-        await checkPair('09', language === 'cs' ? 'Vašich fakturách' : 'your invoices');
+        await checkPair('09');
         await expect(page.locator('#collaboration')).not.toContainText(/jednorázově|roční (služba|platba)|one-time setup|annual service/i);
         await expect(page.locator('#collaboration')).not.toContainText(/CZK|Kč|€|\$|\d[\s,.]*000/i);
         await expect(page.locator('#collaboration ol:first-child > li')).toHaveCount(3);
@@ -199,7 +204,7 @@ test('localized pages retain public metadata and legacy calculation queries', as
 
 test('the work desk separates decisions from finished work and opens the matching film', async ({page}) => {
     await page.emulateMedia({reducedMotion:'reduce'});
-    for (const [locale, waiting, topic] of [['cs','Čeká na člověka','Vašem e-shopu'],['en','Waiting for a person','your online store']]) {
+    for (const [locale, waiting] of [['cs','Čeká na člověka'],['en','Waiting for a person']] as const) {
         await visit(page, `/${locale}`);
         const desk = page.locator('[data-work-desk]');
         await expect(desk.getByRole('heading', {name: waiting, exact: true})).toBeVisible();
@@ -219,7 +224,7 @@ test('the work desk separates decisions from finished work and opens the matchin
         await expect(page.locator('#story-list')).toBeHidden();
         await expect(page.locator('#examples video')).toHaveAttribute('src','/showcase/v1/15.mp4');
         await expect(page.locator('#examples video')).toBeInViewport();
-        await expect(page.locator('#automation-title')).toContainText(topic);
+        await expect(page.locator('#automation-title + p span[aria-hidden="false"]')).toHaveText(heroStories(locale).find(s => s.film === '15')!.benefit);
     }
 });
 

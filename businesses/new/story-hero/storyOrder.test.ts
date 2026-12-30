@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createStoryOrder, openingHeadline } from './storyOrder';
+import { createStoryOrder } from './storyOrder';
 import { heroStories } from './stories';
 import { heroActions } from './heroGestures';
 
@@ -7,18 +7,19 @@ const stories = heroStories('cs');
 const count = stories.length;
 
 describe('homepage stories', () => {
-    it('never includes the opening headline in the rotation', () => {
-        for (const locale of ['cs', 'en'] as const) {
-            expect(heroStories(locale).map((story) => story.topic)).not.toContain(openingHeadline(locale).topic);
-        }
+    it.each(['cs', 'en'] as const)('gives each film a distinct benefit in %s', locale => {
+        const benefits = heroStories(locale).map(story => story.benefit);
+        expect(new Set(benefits).size).toBe(count);
+        expect(benefits.every(benefit => benefit.trim().length > 0)).toBe(true);
+    });
+
+    it('starts on the parcel and retraces a manual step', () => {
         const order = createStoryOrder(count);
-        expect(order.opening).toBe(true);
         expect(order.index).toBe(0);
         order.step(1);
         const first = order.index;
         order.step(-1);
         expect(order.index).toBe(0);
-        expect(order.opening).toBe(false);
         order.step(1);
         expect(order.index).toBe(first);
     });
@@ -32,7 +33,6 @@ describe('homepage stories', () => {
                 const picked = new Set<number>();
                 for (let i = 0; i < count; i++) {
                     expect(order.index).not.toBe(last);
-                    expect(order.opening).toBe(round === 0 && i === 0);
                     picked.add(order.index);
                     last = order.index;
                     order.step(1);
@@ -52,17 +52,14 @@ describe('homepage stories', () => {
         expect(first.index).not.toBe(0);
         first.step(1);
         expect(first.index).toBe(0);
-        expect(first.opening).toBe(false);
     });
     it('keeps the previous story after choosing a film from the list', () => {
         const order = createStoryOrder(count);
         order.select(0);
-        expect(order.opening).toBe(false);
         order.select(8);
         expect(order.index).toBe(8);
         order.step(-1);
         expect(order.index).toBe(0);
-        expect(order.opening).toBe(false);
         order.step(1);
         expect(order.index).toBe(8);
         order.step(1);

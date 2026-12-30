@@ -1,4 +1,4 @@
-import { createStoryOrder, openingHeadline } from './storyOrder';
+import { createStoryOrder } from './storyOrder';
 import { makeHeroGestures } from './heroGestures';
 import { makeHeroObjects } from './heroObjects';
 
@@ -10,8 +10,7 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
     const drawings = makeHeroObjects(subject, locale);
     const draw = makeHeroGestures(subject, setGaze);
     const tool = teaser.querySelector('#implement');
-    const preposition = find('preposition');
-    const topic = find('topic');
+    const benefits = find('benefits').children;
     const title = find('clipName');
     const label = find('videoCopy');
     const duration = find('clipTime');
@@ -19,6 +18,7 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
     const dial = find('cycleTime');
     const readTime = 5600;
     const order = createStoryOrder(stories.length);
+    let benefit = find('benefits').querySelector('[aria-hidden="false"]') ?? benefits[order.index];
     let current = drawings.get(stories[order.index].film);
     const exiting = [];
     // Timers drive the selection, even on a low-frame-rate screen. The ring
@@ -58,25 +58,6 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
         draw(story.film, drawing, animate ? 0 : settled);
     }
 
-    function updateHeadline(story, animate) {
-        const { preposition: prep, topic: secondLine } = story;
-        const samePrep = preposition.textContent === prep;
-        const sameTopic = topic.textContent === secondLine;
-        preposition.textContent = prep;
-        topic.textContent = secondLine;
-        if (!animate || sameTopic) return;
-        // Keep the first line still except when Czech calls for a new preposition.
-        for (const word of samePrep ? [topic] : [preposition, topic]) {
-            word.animate(
-                [
-                    { opacity: 0, transform: 'translateY(.10em)' },
-                    { opacity: 1, transform: 'none' },
-                ],
-                { duration: 310, easing: 'cubic-bezier(.15,.55,.3,1)' },
-            );
-        }
-    }
-
     function updateToggle() {
         toggle.dataset.paused = String(paused);
         toggle.title = paused ? toggle.dataset.resume : toggle.dataset.pause;
@@ -87,7 +68,7 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
         exiting.length = 0;
     }
     function renderStory(transition = true, interact = transition) {
-        for (const element of [subject, label, topic, preposition, tool]) {
+        for (const element of [subject, label, benefit, tool]) {
             for (const animation of element.getAnimations?.() ?? []) animation.cancel();
         }
         current.setAttribute('display', 'none');
@@ -102,7 +83,9 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
         remaining = readTime;
         clock.currentTime = 0;
         const animate = transition && !reduced();
-        updateHeadline(order.opening ? openingHeadline(locale) : story, animate);
+        benefit.setAttribute('aria-hidden', 'true');
+        benefit = benefits[order.index];
+        benefit.setAttribute('aria-hidden', 'false');
         gesture(story, current, interact && !reduced() && !teaser.hidden);
         if (!animate) return;
         // Keep the play target fixed while the next illustration settles onto the floor.
@@ -115,6 +98,7 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
             ],
             { duration: 420, easing: 'cubic-bezier(.15,.55,.3,1)' },
         );
+        benefit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
         label.animate(
             [
                 { opacity: 0, transform: 'translateY(4px)' },
@@ -167,13 +151,7 @@ export function makeHeroCycle({ find, poster, stories, play, reduce, setGaze, on
                 exiting.push(
                     label.animate([{ opacity: 1 }, { opacity: 0 }], timing),
                     tool.animate([{ opacity: 1 }, { opacity: 0 }], timing),
-                    topic.animate(
-                        [
-                            { opacity: 1, transform: 'none' },
-                            { opacity: 0, transform: 'translateY(-.06em)' },
-                        ],
-                        timing,
-                    ),
+                    benefit.animate([{ opacity: 1 }, { opacity: 0 }], timing),
                     subject.animate(
                         [
                             { opacity: 1, transform: 'none' },

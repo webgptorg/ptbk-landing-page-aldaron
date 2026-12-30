@@ -1,9 +1,3 @@
-import type { SiteLocale } from '../localization';
-
-// The generic headline belongs to the first impression, not to any film.
-export const openingHeadline = (locale: SiteLocale) =>
-    locale === 'cs' ? { preposition: 've', topic: 'Vašich systémech' } : { preposition: 'in', topic: 'your systems' };
-
 /** Shuffle only positions. The picker, translations and film IDs keep their stable order. */
 export function createStoryOrder(count: number, random = Math.random) {
     const indices = Array.from({ length: count }, (_, i) => i);
@@ -27,16 +21,11 @@ export function createStoryOrder(count: number, random = Math.random) {
     // The initial parcel is server-rendered. A new round uses each film once.
     let order = [0, ...shuffle(indices.slice(1))];
     let cursor = 0;
-    let opening = true;
     return {
-        get opening() {
-            return opening;
-        },
         get index() {
             return order[cursor];
         },
         step(direction: 1 | -1) {
-            opening = false;
             if (direction === 1 && cursor === order.length - 1) {
                 order.push(...roundAfter(order[cursor]));
                 if (order.length > 3 * count) {
@@ -51,7 +40,6 @@ export function createStoryOrder(count: number, random = Math.random) {
             cursor += direction;
         },
         select(index: number) {
-            opening = false;
             if (order[cursor] === index) return;
             // Direct selection starts a fresh set, with the selected film already seen.
             order = [

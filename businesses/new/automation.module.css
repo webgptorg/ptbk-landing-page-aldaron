@@ -2,9 +2,8 @@
  * paper: oklch(100% 0 0) · accent: oklch(34.7% .099 259) · display: Exo 2 · body: Barlow · hero: Stage · nav: edge-aligned · footer: five-column index · signature: the robot at work on a full-height stage
  * axes: light/technical-sans/blue · posture: Stage · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, the references are names without pictures */
-/* Hallmark · hero-review: in-thread · ship after 3 fixes (robot scaled up, film controls to a bar, column fits every rotating topic) */
+/* Hallmark · hero-review: in-thread · ship after 3 fixes (robot scaled up, film controls to a bar, column fits the fixed headline) */
 /* Hallmark · finish-review: in-thread · fix, 3 resolved (founder role line, open details on the blue band, desk without scripts) */
-/* Hallmark · waive 38iii · the topic is one of eight that rotate, set in the brand blue · the coloured line marks which words of the headline change */
 /* Hallmark · waive 24b · every remaining offset sits in founders, inline-contact or the logo margins · those rules are shared with other pages, which this redesign keeps identical */
 /* Hallmark · waive 39b · two button types are taller: the film stage and the six desk rows · a desk row holds a drawing, a title and a result, so it is a list item */
 /* Hallmark · waive 49b · footer products and legal names at 320px, two lines at most · Microsoft Copilot Studio and its neighbours are full names that cannot shorten */
@@ -22,7 +21,7 @@
     /* Header with its rule. The hero takes the rest of the first screen. */
     --page-header: 65px;
     /* One size per reading level, from section headings to supporting notes.
-       The rotating headline is fitted separately to the width of the hero. */
+       The two-line headline is fitted separately to the width of the hero. */
     --type-section: clamp(1.75rem, 1.15rem + 2.2vw, 3rem);
     --type-title: clamp(1.25rem, .875rem + 1.1vw, 1.875rem);
     --type-lead: clamp(1.125rem, 1rem + .4vw, 1.375rem);
