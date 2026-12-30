@@ -1,5 +1,19 @@
 import { COMMERCIAL_TERMS } from './commercialTerms';
+
+/** Shared by the homepage and the full FAQ. */
+export const SOFTWARE_QUESTIONS = [
+    [
+        'Potřebujeme nový účetní program nebo jiný software navíc?',
+        'Ne. Promptbook napojíme na systémy, které už používáte. I bez účetního programu může třeba dohledat faktury v e-mailu a uložit je do sdílené složky. O zaúčtování rozhodujete Vy nebo Vaše účetní.',
+    ],
+    [
+        'Umíte propojit i starší programy?',
+        'S řadou webových aplikací umí Promptbook pracovat přímo v prohlížeči, i když nemají rozhraní pro propojení s jinými systémy. U programů, které běží jen na počítači, nejdřív společně ověříme možnosti přístupu.',
+    ],
+] as const;
+
 export const FAQ = [
+    ...SOFTWARE_QUESTIONS,
     [
         'Jak funguje Business zdarma?',
         'Zkouška je na 14 dní bez platební karty a pouze pro Česko a Slovensko. Začne až vaším výslovným potvrzením po přípravě enginu. Zahrnuje 10 míst v komunitě Promptbook. Po skončení se nic automaticky nestrhne; placené pokračování objednáte zvlášť. Překročení nebo skončení licence upozorní na stav, ale nezablokuje práci enginu. AI a případný server hradíte zvlášť.',
@@ -74,9 +88,5 @@ export const FAQ = [
     [
         'Kdo nám řešení nasadí?',
         'S naším týmem vyberete jednu agendu, ověříte přístupy a domluvíte pravidla. Projekt zprovozníme u Vás a na přání se dál staráme o jeho chod. Se samostatnou licencí si nasazení zajistíte sami nebo s partnerem.',
-    ],
-    [
-        'Musím odejít od svých současných nástrojů?',
-        'Obvykle můžete pracovat dál ve svých aplikacích. Agent například uloží zápis z hovoru do Vašeho CRM nebo pošle podklady účetní e-mailem. U webových systémů bez hotového propojení i u desktopových aplikací nejdřív ověříme možnosti přístupu.',
     ],
 ] as const;

@@ -178,6 +178,19 @@ describe('bilingual launch site', () => {
         const alternate = locale === 'cs' ? 'en' : 'cs';
         expect(page.querySelector(`header a[hreflang="${alternate}"]`)?.getAttribute('href')).toBe(`/${alternate}`);
     });
+    it.each(['cs', 'en'] as const)('explains existing software and accounting on both FAQ surfaces in %s', locale => {
+        const page = document.createElement('div');
+        const question = locale === 'cs' ? 'Potřebujeme nový účetní program nebo jiný software navíc?' : 'Do we need new accounting software or any other tools?';
+        for (const content of [<AutomationLandingPage key="landing" locale={locale} />, <FaqPage key="faq" />]) {
+            page.innerHTML = html(content, locale);
+            const matches = Array.from(page.querySelectorAll('details')).filter(item => item.querySelector('summary')?.textContent === question);
+            expect(matches).toHaveLength(1);
+            expect(matches[0].open).toBe(false);
+            const answer = matches[0].querySelector('p')?.textContent;
+            expect(answer).toContain(locale === 'cs' ? 'systémy, které už používáte' : 'systems you already use');
+            expect(answer).toContain(locale === 'cs' ? 'Vy nebo Vaše účetní' : 'You or your accountant');
+        }
+    });
     it.each(['cs', 'en'] as const)('shows the founders and optional comparisons before the contact form in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);

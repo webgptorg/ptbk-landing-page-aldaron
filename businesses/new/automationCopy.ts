@@ -1,3 +1,6 @@
+import { SOFTWARE_QUESTIONS } from './faqData';
+import { translate } from './localization';
+
 export const automationCopy = {
     cs: {
         title: 'AI agenti ve Vašich firemních systémech | Promptbook',
@@ -285,7 +288,7 @@ export const automationCopy = {
         faq: {
             title: 'Časté dotazy',
             questions: [
-                ['Musíme měnit software?', 'Většinou můžete dál používat své aplikace. Promptbook zvládne i řadu webových systémů, které s automatizací nepočítaly. U čistě desktopových programů jsou možnosti omezenější. Vaše systémy nejdřív prověříme.'],
+                ...SOFTWARE_QUESTIONS,
                 ['Kde budou naše data?', 'Projekt běží u Vás. Pokud používáte externí model, zpracovává poskytovatel vstupy potřebné pro jeho úkol. U vhodných úloh lze použít i lokální model.'],
                 ['K čemu slouží aplikace Promptbook?', 'V aplikaci můžete na dálku spravovat projekt a kontrolovat práci AI agentů. Je součástí všech našich licencí. Pokud provozujete jen samostatný engine bez licence k aplikaci, máte k dispozici místní konzoli.'],
                 ['Co když automatizace nepůjde?', 'Předem domluvíme, co má projekt zvládnout a jak výsledek ověříme. Pokud narazíme na překážku, dostanete popis zjištění a doporučení dalšího postupu. Podmínky vypořádání si dohodneme před zahájením práce.'],
@@ -683,7 +686,7 @@ export const automationCopy = {
         faq: {
             title: 'Frequently asked questions',
             questions: [
-                ['Do we need new software?', 'Usually you can keep your tools. Promptbook works with many web apps that were never designed for automation. Desktop-only apps have more limitations. We check your systems first.'],
+                ...SOFTWARE_QUESTIONS.map(([question, answer]) => [translate(question, 'en'), translate(answer, 'en')] as const),
                 ['Where does our data go?', 'The project runs on your infrastructure. External models receive the inputs they need for their tasks. Local models are also an option for suitable tasks.'],
                 ['What is the Promptbook app for?', 'The app lets you manage your project remotely and review what AI agents have done. It comes with all our licences. If you run the standalone engine without a licence for the app, you can use the local console.'],
                 ['What if it can’t be automated?', 'We agree on the outcome and how to verify it before we begin. If we find a blocker, you receive our findings and recommended next steps. We agree up front on how charges will be settled in that case.'],
