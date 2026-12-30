@@ -158,7 +158,7 @@ describe('bilingual launch site', () => {
         expect(calls).toHaveLength(1);
         expect(calls[0].textContent).toContain(label);
         const firstStep = page.querySelector('#collaboration li:first-child h3 button[aria-haspopup="dialog"]');
-        expect(firstStep?.textContent).toBe(locale === 'cs' ? 'Úvodní hovor' : 'Introductory call');
+        expect(firstStep?.textContent).toBe(locale === 'cs' ? 'Úvodní hovor' : 'Intro call');
         expect(firstStep?.getAttribute('aria-controls')).toBe(calls[0].getAttribute('aria-controls'));
         expect(page.querySelector('#collaboration #call-duration')?.textContent).toBe(note);
         expect(page.querySelector('#consultation-note')?.textContent).toBe(note);

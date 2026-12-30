@@ -74,7 +74,7 @@ test.describe('discovery dialog with five workflows on mobile', () => {
             await page.emulateMedia({ reducedMotion: 'reduce' });
             await visit(page, `/${locale}`);
             const firstStep = page.locator('#collaboration').getByRole('button', {
-                name: locale === 'cs' ? 'Úvodní hovor' : 'Introductory call', exact: true,
+                name: locale === 'cs' ? 'Úvodní hovor' : 'Intro call', exact: true,
             });
             const hero = page.locator('main button[aria-describedby="consultation-note"]');
             const dialog = page.getByRole('dialog');

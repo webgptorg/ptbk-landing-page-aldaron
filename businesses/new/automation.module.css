@@ -1277,6 +1277,26 @@
     .page .collaboration .collaborationSteps h3 { padding-top: 8px; }
     .page .collaboration .collaborationSteps .stageTerm { margin-top: 4px; }
 }
+/* Phone: centre the rail on the page and alternate the labels around it.
+   The first button still covers its marker and the call duration. */
+@media (max-width: 600px) {
+    .collaboration .collaborationSteps {
+        --label-offset: calc(50% + var(--milestone) / 2 + clamp(10px, 3vw, 16px));
+        --step-gap: 16px;
+    }
+    .collaboration .collaborationSteps li {
+        padding-left: var(--label-offset);
+    }
+    .collaboration .collaborationSteps li:nth-child(2) {
+        padding-inline: 0 var(--label-offset);
+        text-align: right;
+    }
+    .collaboration .stageMarker { left: calc(50% - var(--milestone) / 2); }
+    .collaboration .collaborationSteps li:not(:last-child)::after { left: calc(50% - 1px); }
+    .page .collaboration .collaborationSteps h3 { padding-top: 10px; }
+    .startCall { max-width: 100%; }
+    .startCall::before { left: calc(50% - var(--milestone) / 2); }
+}
 @media (forced-colors: active) {
     .stageMarker { color: Canvas; background: CanvasText; }
     .collaborationSteps li:not(:last-child)::after,

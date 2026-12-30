@@ -672,7 +672,7 @@ export const automationCopy = {
             title: 'How do we work together?',
             more: 'What’s included?',
             steps: [
-                { title: 'Introductory call', term: 'Free 30-minute call', body: 'We look at one task someone always has to keep track of. You get a written recommendation, even if another tool is a better fit.' },
+                { title: 'Intro call', term: 'Free 30-minute call', body: 'We look at one task someone always has to keep track of. You get a written recommendation, even if another tool is a better fit.' },
                 { title: 'Pilot', body: 'We check access, agree on rules and exceptions, and deploy the project on your infrastructure. We test it with you on real cases.' },
                 { title: 'Operations and support', body: 'If you decide to continue after handover, you get a licence, technical support, project monitoring, updates and maintenance.' },
             ],
