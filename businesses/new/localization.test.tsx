@@ -265,7 +265,10 @@ describe('bilingual launch site', () => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const community = page.querySelector('[aria-labelledby="community-heading"]')!;
-        expect(community.querySelectorAll('details:not([open]) > summary')).toHaveLength(2);
+        const cards = community.querySelectorAll('details:not([open]) > summary');
+        expect(cards).toHaveLength(3);
+        expect(cards[1].textContent).toContain('GreenHack, WTF, Rakathon');
+        expect(cards[2].textContent).toContain('AI Horizons Prague');
         expect(community.querySelector('summary')?.textContent).toContain(locale === 'cs' ? 'Pravidelní hosté' : 'Regular podcast guests');
         expect(community.textContent).not.toMatch(/Náš podcast|Our Czech podcast/);
         expect(community.textContent).toContain('AI ta Krajta');
@@ -276,7 +279,10 @@ describe('bilingual launch site', () => {
         expect(Array.from(community.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
             'https://www.ai-ta-krajta.cz/',
             '/cs/komunity/promptbook/clanky/cs/sprava-podcastu',
-            locale === 'cs' ? 'https://greenhack.eu/cs/editions/2026/' : 'https://greenhack.eu/editions/2026/',
+            locale === 'cs' ? 'https://greenhack.eu/cs/' : 'https://greenhack.eu/',
+            locale === 'cs' ? 'https://weightforthefuture.com/cs/' : 'https://weightforthefuture.com/',
+            'https://www.rakathon.cz/lide',
+            'https://aihorizonsprague.cz/',
             '/cs/komunity/promptbook',
         ]);
     });

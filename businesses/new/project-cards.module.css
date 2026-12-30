@@ -14,7 +14,7 @@
     container-type: inline-size;
     grid-column: span 3;
 }
-.projects .card:nth-child(n + 3) { grid-column: span 2; }
+.projects .card:nth-child(n + 3), .community .card { grid-column: span 2; }
 .card details {
     border: 1px solid var(--automation-rule);
     border-radius: 18px;
@@ -128,12 +128,13 @@
     box-shadow: none;
 }
 .mark[data-brand='podcast'] img { width: 100%; height: auto; }
-.mark[data-brand='hackathon'] {
+.mark[data-brand='hackathon'], .mark[data-brand='conference'] {
     color: var(--ptbk-white);
     background: var(--automation-done);
     box-shadow: none;
 }
-.mark[data-brand='hackathon'] svg { width: 56%; height: 56%; }
+.mark[data-brand='conference'] { background: var(--ptbk-blue); }
+.mark svg { width: 56%; height: 56%; }
 @media (hover: hover) {
     .card details:has(summary:hover) {
         border-color: var(--automation-line);
@@ -148,7 +149,7 @@
 @media (max-width: 1000px) {
     .projects, .community { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .projects .card:nth-child(n), .community .card { grid-column: auto; }
-    .projects .card:first-child { grid-column: 1 / -1; }
+    .projects .card:first-child, .community .card:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
     .projects, .community { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -162,4 +163,8 @@
     }
     .plus { width: 18px; height: 18px; }
     .focus { font-size: var(--type-note); }
+}
+/* Fit two lines of event names without making the adjacent cards shorter. */
+@container (max-width: 316px) {
+    .community .card h3 { min-height: 6.5rem; }
 }
