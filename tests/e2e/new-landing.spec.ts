@@ -247,6 +247,26 @@ test('the logo, hero and every section share one left edge', async ({page}) => {
     }
 });
 
+test('reference cards toggle outside the project links on desktop and phone', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await visit(page, '/cs');
+    const cards = page.locator('#reference article');
+    await expect(cards).toHaveCount(4);
+    const first = cards.first();
+    await expect(first.getByRole('link')).toHaveAttribute('href', /^https:\/\/pasu\.ptbk\.io/);
+    for (const width of [1440, 390]) {
+        await page.setViewportSize({width, height: 900});
+        const columns = await cards.evaluateAll(items => new Set(items.map(item => item.getBoundingClientRect().left)).size);
+        expect(columns).toBe(width === 1440 ? 2 : 1);
+        await first.scrollIntoViewIfNeeded();
+        const mark = (await first.locator('[data-brand="grants"]').boundingBox())!;
+        await page.mouse.click(mark.x + mark.width / 2, mark.y + mark.height / 2);
+        await expect(first.locator('details p').first()).toBeVisible();
+        await first.locator('summary').press('Enter');
+        await expect(first.locator('details p').first()).toBeHidden();
+    }
+});
+
 test.describe('homepage on a phone', () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
