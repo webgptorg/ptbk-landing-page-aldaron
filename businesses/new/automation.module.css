@@ -643,8 +643,10 @@
     gap: 8px;
     height: var(--row-height);
     color: var(--ptbk-blue);
-    font: 600 1.6rem/1 var(--font-promptbook-heading), sans-serif;
 }
+/* Official partner lockups from the SU graphic manual, pages 6 and 40.
+   https://www.slu.cz/slu/cz/grafickymanual */
+.mark img { width: min(100%, 154px); height: auto; }
 .mark::before, .mark::after {
     width: var(--row-height);
     aspect-ratio: 1;
