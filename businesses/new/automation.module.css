@@ -1032,24 +1032,46 @@
 .control dt { font-size: 1.14rem; }
 .collaborationAnswer > details { margin-top: 16px; }
 .collaboration > .collaborationAnswer { padding: 0; }
-/* Large numbers hang from one line. The white part of it is where the visitor starts. */
-.collaboration .collaborationSteps { gap: 0; margin-top: clamp(32px, 4vw, 64px); }
-.collaboration .collaborationSteps li { padding: 24px var(--columns) 0 0; border-top: 2px solid var(--automation-on-blue-line); }
-.collaboration .collaborationSteps li:first-child { border-color: var(--ptbk-white); }
-.collaboration .collaborationSteps li::after { display: none; }
+/* The compact timeline connects the centres of consecutive milestones.
+   The FAQ keeps its own smaller markers and longer descriptions. */
+.collaboration .collaborationSteps {
+    --milestone: clamp(52px, 4.5vw, 68px);
+    gap: 0;
+    margin-top: clamp(32px, 3.5vw, 56px);
+}
+.collaboration .collaborationSteps li { padding-right: var(--columns); }
+.collaboration .collaborationSteps li:not(:last-child)::after {
+    top: calc(var(--milestone) / 2 - 1px);
+    left: calc(var(--milestone) + 12px);
+    right: 12px;
+    height: 2px;
+    background: var(--automation-on-blue-line);
+}
 .collaboration .stageMarker {
-    display: block;
-    width: auto;
-    height: auto;
-    margin: 0 0 clamp(16px, 2.6vw, 40px);
-    border-radius: 0;
-    background: none;
-    font: 600 clamp(4rem, 7vw, 6.5rem)/.9 var(--font-promptbook-heading), sans-serif;
+    width: var(--milestone);
+    height: var(--milestone);
+    margin-bottom: clamp(16px, 1.5vw, 24px);
+    border: 2px solid var(--automation-on-blue-muted);
+    font: 600 clamp(1.5rem, 2.2vw, 2rem)/1 var(--font-promptbook-heading), sans-serif;
     font-variant-numeric: tabular-nums;
 }
-.page .collaboration .collaborationSteps h3 { color: var(--ptbk-white); font-size: clamp(1.375rem, 1rem + 1.1vw, 1.875rem); line-height: 1.2; }
-.page .collaboration .collaborationSteps .stageTerm { color: var(--ptbk-white); font-size: 1.125rem; font-weight: 500; }
-.collaboration .disclosure { margin-top: 32px; }
+.collaboration li:first-child .stageMarker {
+    color: var(--ptbk-blue);
+    background: var(--ptbk-white);
+    border-color: var(--ptbk-white);
+}
+.page .collaboration .collaborationSteps h3 {
+    color: var(--ptbk-white);
+    font-size: clamp(1.375rem, 1rem + 1vw, 1.875rem);
+    line-height: 1.2;
+    text-wrap: balance;
+}
+.page .collaboration .collaborationSteps .stageTerm {
+    color: var(--automation-on-blue-muted);
+    font-size: 1.125rem;
+    font-weight: 500;
+}
+.collaboration .disclosure { margin-top: 28px; }
 .stageDetails { padding-left: 1.35rem; color: var(--automation-muted); list-style: decimal; }
 .stageDetails li { margin-top: 8px; padding-left: 8px; }
 .stageDetails li::marker { font-weight: 600; color: var(--ptbk-blue); }
@@ -1087,15 +1109,31 @@
     .collaborationSteps li:not(:last-child)::after { top: 46px; left: 17px; right: auto; height: auto; bottom: -14px; width: 1px; }
     .heroPrimary { min-width: min(100%, 220px); }
 
-    /* Number beside its step, under one short line each. */
-    .collaboration .collaborationSteps { gap: 0; }
-    .collaboration .collaborationSteps li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: baseline; padding: 20px 0 28px; text-align: left; }
-    .collaboration .collaborationSteps li > :not(.stageMarker) { grid-column: 2; }
-    .collaboration .stageMarker { position: static; grid-row: span 2; margin: 0; font-size: 3.5rem; }
+    .collaboration .collaborationSteps {
+        --milestone: 44px;
+        --step-gap: 28px;
+        gap: var(--step-gap);
+    }
+    .collaboration .collaborationSteps li {
+        min-height: var(--milestone);
+        padding: 0 0 0 calc(var(--milestone) + 16px);
+    }
+    .collaboration .collaborationSteps li:not(:last-child) { min-height: 60px; }
+    .collaboration .collaborationSteps li:not(:last-child)::after {
+        top: calc(var(--milestone) + 8px);
+        bottom: calc(8px - var(--step-gap));
+        left: calc(var(--milestone) / 2 - 1px);
+        width: 2px;
+        height: auto;
+    }
+    .collaboration .stageMarker { margin: 0; font-size: 1.25rem; }
+    .page .collaboration .collaborationSteps h3 { padding-top: 8px; font-size: 1.25rem; }
+    .page .collaboration .collaborationSteps .stageTerm { margin-top: 4px; font-size: 1rem; }
 }
 @media (forced-colors: active) {
     .stageMarker { color: Canvas; background: CanvasText; }
-    .collaborationSteps li:not(:last-child)::after { background: CanvasText; }
+    .collaborationSteps li:not(:last-child)::after,
+    .collaboration .collaborationSteps li:not(:last-child)::after { background: CanvasText; }
 }
 
 /* The first use case has three connected documents instead of two. */
