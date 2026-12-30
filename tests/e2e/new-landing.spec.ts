@@ -209,6 +209,46 @@ test('localized pages retain public metadata and legacy calculation queries', as
 });
 
 for (const locale of ['cs', 'en'] as const) {
+    test(`the hero film fills its stage edge to edge in ${locale}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.setViewportSize({ width: 359, height: 800 });
+        await visit(page, `/${locale}`);
+        const stage = page.locator('#examples');
+        const video = stage.locator('video');
+        const close = stage.getByRole('button', { name: locale === 'cs' ? 'Zavřít video' : 'Close video' });
+        const more = stage.getByRole('button', { name: locale === 'cs' ? 'Další ukázky' : 'More examples' });
+        await page.locator('header a[href="#examples"]').click();
+        await page.locator('#story-list [data-film="09"]').click();
+        await expect(video).toBeVisible();
+
+        for (const width of [359, 647, 1147, 1905]) {
+            await page.setViewportSize({ width, height: 900 });
+            const stageBox = (await stage.boundingBox())!;
+            const filmBox = (await video.boundingBox())!;
+            const closeBox = (await close.boundingBox())!;
+            const moreBox = (await more.boundingBox())!;
+            expect(Math.abs(filmBox.x - stageBox.x)).toBeLessThan(1);
+            expect(Math.abs(filmBox.y - stageBox.y)).toBeLessThan(1);
+            expect(Math.abs(filmBox.width - stageBox.width)).toBeLessThan(1);
+            expect(Math.abs(filmBox.width / filmBox.height - 16 / 9)).toBeLessThan(0.01);
+            expect(closeBox.x).toBeGreaterThan(filmBox.x);
+            expect(closeBox.y).toBeGreaterThan(filmBox.y);
+            expect(closeBox.x + closeBox.width).toBeLessThan(filmBox.x + filmBox.width);
+            expect(closeBox.y + closeBox.height).toBeLessThan(filmBox.y + filmBox.height);
+            expect(closeBox.width).toBeGreaterThanOrEqual(44);
+            expect(closeBox.height).toBeGreaterThanOrEqual(44);
+            expect(moreBox.y).toBeGreaterThanOrEqual(filmBox.y + filmBox.height);
+            expect(moreBox.x + moreBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width);
+            await expect(video).toHaveCSS('border-radius', '0px');
+        }
+
+        await close.click();
+        await expect(video).toBeHidden();
+        await expect(stage.locator('button[data-film]')).toBeVisible();
+    });
+}
+
+for (const locale of ['cs', 'en'] as const) {
     test(`the 3D assistant keeps the conversation independent of its position in ${locale}`, async ({page}) => {
         await page.emulateMedia({reducedMotion:'reduce'});
         await page.setViewportSize({width: 1440, height: 900});

@@ -515,6 +515,10 @@
 .poster:hover :global(.rays) path:nth-child(3) {
     animation-delay: 0.12s;
 }
+/* The playing film owns the stage's full width, without the teaser's gutters. */
+.scene:has(.player:not([hidden])) {
+    align-items: start;
+}
 .player {
     position: relative;
     width: 100%;
@@ -527,15 +531,25 @@
     height: auto;
     aspect-ratio: 16/9;
     background: var(--hero-film);
-    border-radius: 12px;
+    border-radius: 0;
+    object-fit: contain;
+}
+.player video:focus-visible {
+    outline-offset: -3px;
+}
+.playbackActions,
+.error {
+    padding-inline: var(--bar-inset, var(--page-gutter));
 }
 .playbackActions {
-    gap: 16px;
+    gap: 12px;
     margin-top: 8px;
     line-height: 1.25;
     font-size: clamp(16px, 1.25vw, 20px);
 }
 .current {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-weight: 600;
 }
 .playbackActions button {
@@ -560,8 +574,16 @@
 }
 .stop {
     position: absolute;
-    bottom: calc(100% + 3px);
-    right: -10px;
+    z-index: 2;
+    top: 8px;
+    right: 8px;
+    color: var(--ptbk-white);
+    background: color-mix(in srgb, var(--hero-film) 88%, transparent);
+    box-shadow: var(--call-contact);
+}
+.stop:is(:hover, :focus-visible) {
+    background: var(--hero-film);
+    color: var(--ptbk-white);
 }
 .error {
     font-size: 16px;
@@ -680,9 +702,6 @@
     .hero .cycle {
         right: calc(var(--bar-inset) - 6px);
     }
-    .player {
-        width: calc(100% - 2 * var(--bar-inset));
-    }
 }
 @media (min-width: 1101px) {
     .hero {
@@ -754,13 +773,10 @@
         padding: 28px var(--page-gutter) 32px;
     }
     .scene:has(.player:not([hidden])) {
-        padding-top: 52px;
+        padding: 0 0 16px;
     }
     .teaser {
         max-width: 435px;
-    }
-    .player {
-        max-width: 600px;
     }
     .art {
         width: min(89%, 55svh);

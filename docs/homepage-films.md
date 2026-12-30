@@ -34,6 +34,10 @@ ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration
 
 Time the English descriptions of the visual actions to scene changes. The soundtrack has no spoken dialogue. The in-page player shows cues below the frame to leave the progress strip visible. Native iOS fullscreen uses the subtitle track.
 
+## Player layout
+
+When a film opens, the 16:9 player meets the top and both horizontal edges of the hero stage on mobile and desktop. Keep the whole frame visible, with no surrounding padding or rounded frame. The 44px close button floats over the top-right corner on a contrasting background. The title, example picker and error message retain their text gutters beneath the frame. The illustrated teaser and headline are unchanged.
+
 ## Verification
 
 Run `npx vitest run businesses/new --testTimeout=25000`. Load both homepages with a cold cache. No film should load before a visitor selects it. Verify MP4 range responses, captions on /en, a complete preview transition, mute, pause, seek, fullscreen, arrow keys, direct selection and returning to the illustration after playback. Check background tabs, the consultation modal, reduced motion and offscreen playback. A short viewport must still permit scrolling. At 359, 647, 1147 and 1905 px, check headline fit, the full frame, control reach and the film picker. Do not send live forms.
