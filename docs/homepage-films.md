@@ -4,11 +4,11 @@ The public Czech and English homepages share the same 17 Czech product films. Ea
 
 ## How to change the order or add an example
 
-1. Edit the entry in `businesses/new/automationHeadlines.ts`. The two-digit film ID is independent of the display order. Move a whole entry to change the first example. The first entry also supplies the accessible homepage promise.
-2. Keep the matching `kind` in both locales of `automationCopy.ts`. Match quantities, approvals and dates against the actual film. Configure the icons and any special workflow output in `AutomationExamples.tsx`.
+1. Set the opening film and both languages of the short benefit for each film in `businesses/new/story-hero/stories.ts`. Use the two-digit film ID from `automationHeadlines.ts`. The first item opens the page. The remaining previews rotate in shuffled order. The main heading stays fixed.
+2. Keep the matching `kind` in both locales of `automationCopy.ts`. Match quantities, approvals and dates against the actual film. Include the drawing and gesture for each film in `story-hero/heroObjects.js` and `story-hero/heroGestures.js`.
 3. Supply the MP4, a readable opening WebP still and timed English WebVTT cues. Use a new versioned path for changed media because previously published URLs are cached for a year. Update the path and matching cache rule in `next.config.js`. Master exports and project files stay outside the website.
-4. Update the sequence and localization tests if the number of examples changes.
-5. Six examples also appear in the control section through `DESK` in `businesses/new/WorkDesk.tsx`. If the film changes what a person decides, move the entry to the other group. A new drawing needs its own view box there.
+4. Update the sequence and localization tests if the number of examples changes. Check that the active illustration, caption, benefit and video stay paired without moving the consultation button.
+5. The separate `#control` diagram in `businesses/new/ControlFlow.tsx` uses one example to illustrate the approval boundary. Its copy lives in `automationCopy.ts`.
 
 ## Preparing the public media
 
@@ -30,4 +30,4 @@ Time the English descriptions of the visual actions to scene changes. The soundt
 
 ## Verification
 
-Run `npx vitest run businesses/new --testTimeout=25000`. Load both homepages with a cold cache. Only the active film should load. Verify MP4 range responses, captions on /en, a complete automatic transition, mute, pause, seek, fullscreen, previous/next, direct selection and closing the old disclosure. Check background tabs, the consultation modal, reduced motion and offscreen playback. A short viewport must still permit scrolling. At 359, 647, 1147 and 1905 px, check headline fit, the full frame, control reach and the expanded workflow. Do not send live forms.
+Run `npx vitest run businesses/new --testTimeout=25000`. Load both homepages with a cold cache. No film should load before a visitor selects it. Verify MP4 range responses, captions on /en, a complete preview transition, mute, pause, seek, fullscreen, arrow keys, direct selection and returning to the illustration after playback. Check background tabs, the consultation modal, reduced motion and offscreen playback. A short viewport must still permit scrolling. At 359, 647, 1147 and 1905 px, check headline fit, the full frame, control reach and the film picker. Do not send live forms.
