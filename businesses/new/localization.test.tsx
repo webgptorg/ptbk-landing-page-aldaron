@@ -137,8 +137,14 @@ describe('bilingual launch site', () => {
         expect(page.querySelectorAll('#it dt svg')).toHaveLength(3);
         expect(page.querySelector('#it')?.textContent).toContain('CRM');
         expect(page.querySelector('#it')?.textContent).toContain(locale === 'cs' ? 'Pod Vaší kontrolou' : 'Under your control');
-        expect(page.querySelector('#control')?.textContent).toContain('GPT');
-        expect(page.querySelector('#control')?.textContent).toContain('Claude');
+        const flow = page.querySelector('#control')!;
+        const control = automationCopy[locale].control;
+        expect(Array.from(flow.querySelectorAll('li span, li strong'), item => item.textContent))
+            .toEqual([control.inbox, control.statement, control.match, control.approval]);
+        expect(flow.querySelector(':scope > p')?.textContent).toBe(control.history);
+        expect(flow.querySelector('details[open]')).toBeNull();
+        expect(flow.querySelector('details')?.textContent).toContain('GPT');
+        expect(flow.querySelector('details')?.textContent).toContain('Claude');
         expect(page.querySelectorAll('section#collaboration ol:first-child > li')).toHaveLength(3);
         expect(page.querySelector('#faq #collaboration')).toBeNull();
         expect(page.querySelector('#collaboration')?.textContent).toContain('Pilot');

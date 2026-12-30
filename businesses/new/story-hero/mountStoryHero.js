@@ -46,9 +46,7 @@ export function mountStoryHero(root, stories, locale) {
         )
             return;
         event.preventDefault();
-        const story = stories.find((item) => item.film === event.currentTarget.dataset.film);
-        if (story) startStory(story);
-        else showLibrary();
+        showLibrary();
     }
     page.querySelectorAll('a[href="#examples"]').forEach((link) => on(link, 'click', openExamples));
     on(window, 'hashchange', () => {

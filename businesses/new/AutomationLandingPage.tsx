@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Leaf } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, History, Leaf } from 'lucide-react';
 import { COMMUNITIES } from '@/businesses/community/config';
 import { PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationFooter } from './AutomationFooter';
@@ -12,7 +12,7 @@ import { Founders } from './Founders';
 import { StoryHero } from './story-hero/StoryHero';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { InlineContactForm } from './InlineContactForm';
-import { WorkDesk } from './WorkDesk';
+import { ControlFlow } from './ControlFlow';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
 import { promptbookBody, promptbookHeading } from './typography';
@@ -54,11 +54,11 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     <div className={s.controlBand}>
                         <section className={`${s.wrap} ${s.control}`} id="control" aria-labelledby="control-title">
                             <h2 id="control-title">{copy.control.title}</h2>
-                            <WorkDesk locale={locale} />
+                            <ControlFlow locale={locale} />
+                            <p className={s.history}><History size={20} aria-hidden="true" />{copy.control.history}</p>
                             <details className={s.disclosure}>
                                 <summary>{copy.control.more}<ChevronDown size={18} aria-hidden="true" /></summary>
                                 <div className={s.detailContent}>
-                                    <p>{copy.control.lead}</p>
                                     <dl>
                                         {copy.control.points.map(([title, detail]) => (
                                             <div key={title}>

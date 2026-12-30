@@ -3,13 +3,9 @@
  * axes: light/technical-sans/blue · posture: Stage · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, the references are names without pictures */
 /* Hallmark · hero-review: in-thread · ship after 3 fixes (robot scaled up, film controls to a bar, column fits the fixed headline) */
-/* Hallmark · finish-review: in-thread · fix, 3 resolved (founder role line, open details on the blue band, desk without scripts) */
 /* Hallmark · waive 24b · every remaining offset sits in founders, inline-contact or the logo margins · those rules are shared with other pages, which this redesign keeps identical */
-/* Hallmark · waive 39b · two button types are taller: the film stage and the six desk rows · a desk row holds a drawing, a title and a result, so it is a list item */
 /* Hallmark · waive 49b · footer products and legal names at 320px, two lines at most · Microsoft Copilot Studio and its neighbours are full names that cannot shorten */
 /* Hallmark · waive 77 · five full-width question rows beside the head · the owner keeps every answer closed, so the rows themselves are the section */
-/* Hallmark · waive 80 · three objects from the same drawn set as the hero film and the desk · Promptbook owns this artwork, and it is what the product looks like in every film */
-/* Hallmark · dismissed F15 · page sections share --columns; the other gaps sit inside the desk, the disclosures and the examples page */
 /* Hallmark · dismissed 3 · .triageOutcomes belongs to the examples page, not to this one */
 /* Hallmark · dismissed 70 · the form posts to /api/waitlist and thanks only after the server accepts */
 /* One blue-grey ramp for the chrome; the ink blue accent and semantic green/amber stay apart. */
@@ -1185,15 +1181,28 @@
 .controlBand { background: var(--ptbk-surface); }
 .control { padding-block: var(--section); }
 .control h2 {
-    max-width: 29ch;
-    margin-bottom: var(--heading-gap);
+    margin: 0 auto var(--heading-gap);
+    text-align: center;
 }
-.control .disclosure,
+.control .history {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: var(--heading-gap);
+    padding-top: var(--item-gap);
+    border-top: 1px solid var(--automation-rule-strong);
+    color: var(--automation-secondary);
+    text-wrap: balance;
+    text-align: center;
+}
+.history svg { flex: none; }
+.control .disclosure > summary { margin-inline: auto; }
 .team .disclosure,
 .faq > .technicalAction,
 .collaboration .disclosure { margin-top: var(--action-gap); }
 .control .detailContent { text-align: left; }
-.control .detailContent dl { margin-top: 20px; }
+.control .detailContent dl { margin-top: var(--item-gap); }
 .control dt { font-size: var(--type-lead); }
 .collaborationAnswer > details { margin-top: 16px; }
 .collaboration > .collaborationAnswer { padding: 0; }
@@ -1383,7 +1392,6 @@
 /* Center mobile marketing content without centering form labels or long FAQ answers. */
 @media (max-width: 800px) {
     .hero, .control, .references, .team, .page .contact > div { text-align: center; }
-    .control h2 { margin-inline: auto; }
     .hero .definition, .page .contact > div > p { margin-inline: auto; }
     .heroActions { justify-content: center; gap: 12px; margin-top: 20px; }
 

@@ -202,29 +202,20 @@ test('localized pages retain public metadata and legacy calculation queries', as
     }
 });
 
-test('the work desk separates decisions from finished work and opens the matching film', async ({page}) => {
+test('the control example keeps the decision visible and technical details optional', async ({page}) => {
     await page.emulateMedia({reducedMotion:'reduce'});
-    for (const [locale, waiting] of [['cs','Čeká na člověka'],['en','Waiting for a person']] as const) {
+    for (const locale of ['cs', 'en']) {
         await visit(page, `/${locale}`);
-        const desk = page.locator('[data-work-desk]');
-        await expect(desk.getByRole('heading', {name: waiting, exact: true})).toBeVisible();
-        const rows = desk.getByRole('button');
-        await expect(rows).toHaveCount(6);
-        const details = desk.locator('[data-active]');
-        await expect(details).toHaveCount(1);
-        await expect(details.getByRole('link')).toHaveAttribute('data-film','09');
-        const height = (await desk.boundingBox())!.height;
-        await rows.nth(1).click();
-        await expect(rows.nth(1)).toHaveAttribute('aria-pressed','true');
-        await expect(details).toHaveCount(1);
-        await expect(details.getByRole('link')).toHaveAttribute('data-film','15');
-        // Every detail shares one cell on a wide screen, so choosing a row never moves the page.
-        expect((await desk.boundingBox())!.height).toBe(height);
-        await details.getByRole('link').click();
-        await expect(page.locator('#story-list')).toBeHidden();
-        await expect(page.locator('#examples video')).toHaveAttribute('src','/showcase/v1/15.mp4');
-        await expect(page.locator('#examples video')).toBeInViewport();
-        await expect(page.locator('#automation-title + p span[aria-hidden="false"]')).toHaveText(heroStories(locale).find(s => s.film === '15')!.benefit);
+        const control = page.locator('#control');
+        const steps = control.getByRole('listitem');
+        await expect(steps).toHaveCount(3);
+        await expect(steps.first()).toContainText(locale === 'cs' ? 'Výpis z účtu' : 'Bank statement');
+        await expect(steps.last()).toContainText(locale === 'cs' ? 'Vy schválíte' : 'You approve');
+        await expect(control.locator('details')).not.toHaveAttribute('open', '');
+        await control.locator('summary').press('Enter');
+        await expect(control.locator('dl')).toBeVisible();
+        await expect(control.locator('dl')).toContainText('Claude');
+        await expect(control.locator(`a[href="/${locale}/bezpecnost"]`)).toBeVisible();
     }
 });
 
@@ -298,18 +289,22 @@ test.describe('homepage on a phone', () => {
         await expect(page.locator('#story-list')).toBeVisible();
     });
 
-    test('a chosen row of the work desk stays under the finger', async ({page}) => {
+    test('the server and pilot appear on the opposite side on phones', async ({page}) => {
         await page.emulateMedia({reducedMotion:'reduce'});
         await visit(page, '/cs');
-        const row = page.locator('[data-work-desk]').getByRole('button').last();
-        await row.evaluate(element => element.scrollIntoView({block: 'center', behavior: 'instant'}));
-        const before = (await row.boundingBox())!.y;
-        await row.tap();
-        await expect(row).toHaveAttribute('aria-pressed','true');
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-        expect(Math.abs((await row.boundingBox())!.y - before)).toBeLessThan(2);
-        await expect(page.locator('[data-work-desk] [data-active]')).toHaveCount(1);
-        await expect(page.locator('[data-work-desk] [data-active] a')).toHaveAttribute('data-film','06');
+        const icons = await page.locator('#it dt svg').evaluateAll(nodes =>
+            nodes.map(icon => icon.getBoundingClientRect().left));
+        expect(icons[1]).toBeGreaterThan(icons[0]);
+        expect(icons[2]).toBe(icons[0]);
+        const steps = page.locator('#collaboration ol:first-child > li');
+        await expect(steps.nth(1).locator('h3')).toHaveText('Pilot');
+        const offsets = await steps.evaluateAll(nodes => nodes.map(step => {
+            const marker = step.querySelector('div')!.getBoundingClientRect();
+            const heading = step.querySelector('h3')!.getBoundingClientRect();
+            return [marker.left + marker.width / 2 - innerWidth / 2, heading.left + heading.width / 2 - innerWidth / 2];
+        }));
+        expect(offsets.every(([marker]) => Math.abs(marker) < 1)).toBe(true);
+        expect(offsets.map(([,label]) => Math.sign(label))).toEqual([1, -1, 1]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     });
 });

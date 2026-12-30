@@ -11,7 +11,7 @@ export const reportTarget = {
     y: hinge[1] - chartEnd[0] * slope + chartEnd[1] - screenHeight,
 };
 
-/** SVG markup only, without the DOM. The hero mounts it and the work desk renders it on the server. */
+/** Build SVG markup for the hero illustrations without accessing the DOM. */
 export function heroObjectMarkup(locale) {
     const en = locale === 'en';
     const ink = '#243E62',
