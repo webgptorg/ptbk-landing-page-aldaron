@@ -18,8 +18,8 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
         <HeroStage stories={stories} locale={locale}>
             <div className={s.message}>
                 <h1 id="automation-title">
-                    {cs ? 'AI přímo ve' : 'AI in'} <br />
-                    {cs ? 'Vašich systémech' : 'your systems'}
+                    <span>{cs ? 'AI přímo ve' : 'AI in your'}</span> <br />
+                    {cs ? 'Vašich systémech' : 'systems'}
                 </h1>
                 <p className={s.benefits}>
                     {stories.map(story => (
