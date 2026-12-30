@@ -36,15 +36,12 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     <StoryHero locale={locale} />
 
                     <section className={`${s.wrap} ${s.features}`} id="it" aria-labelledby="features-title">
-                        {/* Each phrase of the headline opens the row that explains it. */}
-                        <h2 id="features-title">
-                            {copy.it.title.split(/(?<=,) /).map((phrase, index) => <span key={phrase}>{index > 0 && ' '}{phrase}</span>)}
-                        </h2>
+                        <h2 className="sr-only" id="features-title">{copy.it.title}</h2>
                         <dl className={s.featureList}>
-                            {copy.it.points.map(([label, body], index) => (
-                                <div key={label}>
-                                    <dt><AutomationFeatureIcon feature={(['tools', 'hosting', 'control'] as const)[index] ?? 'control'} /><span>{label}</span></dt>
-                                    <dd>{body}</dd>
+                            {copy.it.points.map(point => (
+                                <div key={point.icon}>
+                                    <dt><AutomationFeatureIcon feature={point.icon} />{point.title}</dt>
+                                    <dd><strong>{point.label}</strong>{point.body}</dd>
                                 </div>
                             ))}
                         </dl>

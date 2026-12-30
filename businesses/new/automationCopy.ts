@@ -251,11 +251,11 @@ export const automationCopy = {
             },
         ],
         it: {
-            title: 'Vaše systémy, Váš server, Vaše pravidla',
+            title: 'Jak Promptbook funguje ve firmě',
             points: [
-                ['V systémech, které používáte', 'Výsledky najdete rovnou v e-mailu nebo CRM.'],
-                ['Na Vaší infrastruktuře', 'Promptbook běží na Vašem počítači nebo serveru.'],
-                ['Pod Vaší kontrolou', 'Vy určíte, co vyžaduje schválení.'],
+                { icon: 'tools', title: 'Vaše systémy', label: 'V systémech, které používáte', body: 'Výsledky najdete rovnou v e-mailu nebo CRM.' },
+                { icon: 'hosting', title: 'Váš server', label: 'Na Vaší infrastruktuře', body: 'Promptbook běží na Vašem počítači nebo serveru.' },
+                { icon: 'control', title: 'Vaše pravidla', label: 'Pod Vaší kontrolou', body: 'Vy určíte, co vyžaduje schválení.' },
             ],
             more: 'Data a bezpečnost',
         },
@@ -645,11 +645,11 @@ export const automationCopy = {
             },
         ],
         it: {
-            title: 'Your tools, your server, your rules',
+            title: 'How Promptbook works at your company',
             points: [
-                ['In the tools you use', 'Results go straight to your inbox or CRM.'],
-                ['On your infrastructure', 'Promptbook runs on your computer or server.'],
-                ['Under your control', 'You decide what needs approval.'],
+                { icon: 'tools', title: 'Your tools', label: 'In the tools you use', body: 'Results go straight to your inbox or CRM.' },
+                { icon: 'hosting', title: 'Your server', label: 'On your infrastructure', body: 'Promptbook runs on your computer or server.' },
+                { icon: 'control', title: 'Your rules', label: 'Under your control', body: 'You decide what needs approval.' },
             ],
             more: 'Data and security',
         },

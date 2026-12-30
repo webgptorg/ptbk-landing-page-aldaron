@@ -10,7 +10,6 @@
 /* Hallmark · waive 49b · footer products and legal names at 320px, two lines at most · Microsoft Copilot Studio and its neighbours are full names that cannot shorten */
 /* Hallmark · waive 77 · five full-width question rows beside the head · the owner keeps every answer closed, so the rows themselves are the section */
 /* Hallmark · waive 80 · three objects from the same drawn set as the hero film and the desk · Promptbook owns this artwork, and it is what the product looks like in every film */
-/* Hallmark · dismissed F17 · the headline is a column of three phrases, one per row, by design */
 /* Hallmark · dismissed F15 · page sections share --columns; the other gaps sit inside the desk, the disclosures and the examples page */
 /* Hallmark · dismissed 3 · .triageOutcomes belongs to the examples page, not to this one */
 /* Hallmark · dismissed 70 · the form posts to /api/waitlist and thanks only after the server accepts */
@@ -903,36 +902,54 @@
 .triageOutcomes li[data-state="urgent"] strong{color:var(--automation-person-strong)}
 .triageOutcomes li span{font-size:.94rem}
 
-/* The headline is the table. Its three phrases and the three answers share the same rows. */
-.features {
+/* Keep each benefit, illustration and explanation together at every width. */
+.features { padding-block: clamp(44px, 5.5vw, 88px); }
+.featureList {
     display: grid;
-    padding-block: var(--section);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
 }
-.features h2 > span { display: block; }
-.featureList dt { font: 600 clamp(1.375rem, 1rem + .7vw, 1.625rem)/1.25 var(--font-promptbook-heading), sans-serif; color: var(--ptbk-text); }
-.featureList dt svg { width: 148px; height: 121px; }
-.featureList dd { margin: 8px 0 0; color: var(--automation-secondary); font-size: 1.125rem; text-wrap: balance; }
-@media (min-width: 801px) {
-    .features {
-        grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
-        grid-template-rows: repeat(3, auto);
-    }
-    .features h2,
-    .featureList {
-        display: grid;
-        grid-row: 1 / -1;
-        grid-template-rows: subgrid;
-    }
-    .features h2 { font-size: clamp(2.625rem, 5.1vw, 5rem); line-height: 1; }
-    .features h2 > span,
-    .featureList > div { padding-block: clamp(20px, 2.4vw, 36px); align-content: center; }
-    .features h2 > span:not(:first-child),
-    .featureList > div:not(:first-child) { border-top: 1px solid var(--automation-rule-strong); }
-    .featureList > div { display: grid; grid-template-columns: 148px minmax(0, 1fr); column-gap: var(--columns); }
-    .featureList dt { display: contents; }
-    .featureList dt svg { grid-row: span 2; align-self: center; }
-    .featureList dt span { align-self: end; }
+.featureList > div { padding-inline: clamp(12px, 2vw, 40px); }
+.featureList > div + div { border-inline-start: 1px solid var(--automation-rule); }
+.featureList dt {
+    font: 600 clamp(1.625rem, 3vw, 2.75rem)/1.12 var(--font-promptbook-heading), sans-serif;
+    letter-spacing: -.035em;
+    text-wrap: balance;
 }
+.featureList dt svg {
+    display: block;
+    width: clamp(80px, 8vw, 116px);
+    height: auto;
+    margin: 0 auto 16px;
+}
+.featureList dd {
+    max-width: 34ch;
+    margin: 12px auto 0;
+    color: var(--automation-secondary);
+    line-height: 1.48;
+    text-wrap: balance;
+}
+.featureList dd strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--ptbk-blue);
+    font-weight: 600;
+}
+@media (max-width: 800px) {
+    .features { padding-block: 20px; }
+    .featureList { grid-template-columns: minmax(0, 1fr); text-align: left; }
+    .featureList > div {
+        --icon-size: clamp(60px, 18vw, 96px);
+        position: relative;
+        padding: 22px 0 22px calc(var(--icon-size) + clamp(12px, 4vw, 28px));
+    }
+    .featureList > div + div { border-inline-start: 0; border-top: 1px solid var(--automation-rule); }
+    .featureList dt { font-size: clamp(1.5rem, 6vw, 2rem); }
+    .featureList dt svg { position: absolute; left: 0; top: 22px; width: var(--icon-size); margin: 0; }
+    .featureList dd { margin: 8px 0 0; max-width: none; text-wrap: pretty; }
+    .featureList dd strong { margin-bottom: 2px; }
+}
+
 .faq { scroll-margin-top: 48px; padding-bottom: var(--section); }
 
 .faq h2 { margin-bottom: 16px; }
@@ -1078,30 +1095,13 @@
 
 /* Center mobile marketing content without centering form labels or long FAQ answers. */
 @media (max-width: 800px) {
-    .hero, .features, .control, .references, .team, .page .contact > div { text-align: center; }
+    .hero, .control, .references, .team, .page .contact > div { text-align: center; }
     .control h2 { margin-inline: auto; }
     .controlHead { flex-direction: column; align-items: center; margin-bottom: 24px; }
     .hero .definition, .page .contact > div > p { margin-inline: auto; }
     .heroActions { justify-content: center; gap: 12px; margin-top: 20px; }
 
     .faq h2 { text-align: center; }
-    /* Phrase and answer alternate: both lists span the same six rows and take every other one. */
-    .features { grid-template-rows: repeat(6, auto); }
-    .features h2,
-    .featureList { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template-rows: subgrid; }
-    .features h2 { font-size: clamp(2.5rem, 11.5vw, 4.5rem); }
-    .features h2 > span:nth-child(1) { grid-row: 1; }
-    .features h2 > span:nth-child(2) { grid-row: 3; }
-    .features h2 > span:nth-child(3) { grid-row: 5; }
-    .featureList > div:nth-child(1) { grid-row: 2; }
-    .featureList > div:nth-child(2) { grid-row: 4; }
-    .featureList > div:nth-child(3) { grid-row: 6; }
-    .features h2 > span:not(:first-child) { padding-top: 32px; border-top: 1px solid var(--automation-rule-strong); }
-    .featureList > div { padding-block: 16px 32px; }
-    .featureList > div:last-child { padding-bottom: 0; }
-    .featureList dt { display: grid; justify-items: center; gap: 12px; }
-    .featureList dt svg { width: 122px; height: 100px; }
-    .featureList dd { max-width: 32rem; margin-inline: auto; }
     .comparisonLinks { justify-content: center; }
     .faq > .technicalAction { display: flex; justify-content: center; }
 }

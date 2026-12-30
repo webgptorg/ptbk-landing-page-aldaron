@@ -120,7 +120,9 @@ describe('bilingual launch site', () => {
         expect(intro).toContain(locale === 'cs' ? 'rozhodnout' : 'a decision');
         expect(page.querySelector('#collaboration h3')).not.toBeNull();
         expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();
-        expect(page.querySelectorAll('#it dt')).toHaveLength(3);
+        expect(Array.from(page.querySelectorAll('#it dt'), term => term.textContent)).toEqual(locale === 'cs'
+            ? ['Vaše systémy', 'Váš server', 'Vaše pravidla']
+            : ['Your tools', 'Your server', 'Your rules']);
         expect(page.querySelectorAll('#it dt svg')).toHaveLength(3);
         expect(page.querySelector('#it')?.textContent).toContain('CRM');
         expect(page.querySelector('#it')?.textContent).toContain(locale === 'cs' ? 'Pod Vaší kontrolou' : 'Under your control');
