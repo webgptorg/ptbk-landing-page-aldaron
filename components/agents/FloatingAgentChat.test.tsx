@@ -45,8 +45,8 @@ describe('shared chat interaction', () => {
             else Reflect.deleteProperty(navigator, 'clipboard');
         }
     });
-    it('offers a question without sending it, expands long drafts, and protects them from accidental reset', () => {
-        render(<FloatingAgentChat {...props} />);
+    it('allows an explicit draft-only suggestion mode, expands long drafts, and protects them from accidental reset', () => {
+        render(<FloatingAgentChat {...props} sendSuggestionsImmediately={false} />);
         fireEvent.click(screen.getByRole('button', { name: 'Explain anchoring' }));
         expect(screen.getByRole('textbox')).toHaveValue('Explain anchoring');
         expect(fetchMock).not.toHaveBeenCalled();
@@ -58,6 +58,35 @@ describe('shared chat interaction', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Pokračovat tady' }));
         expect(screen.getByRole('textbox')).toHaveFocus();
         expect(screen.queryByRole('group', { name: 'Začít nový chat?' })).not.toBeInTheDocument();
+    });
+
+    it('submits shared quick questions through the same endpoint and persists the whole cached answer before its reveal', async () => {
+        const reply = 'A cached response that will be progressively revealed.';
+        fetchMock.mockResolvedValueOnce(Response.json({ reply, cached: true }));
+        const view = render(<FloatingAgentChat {...props} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Explain anchoring' }));
+        await waitFor(() => {
+            const saved = JSON.parse(localStorage.getItem(messageChatStorageKey(props.sourceKey))!) as { turns: { content: string }[] };
+            expect(saved.turns.at(-1)?.content).toBe(reply);
+        });
+        expect(JSON.parse(fetchMock.mock.calls[0][1].body).messages.at(-1)).toEqual({ role: 'user', content: 'Explain anchoring' });
+        view.unmount();
+        render(<FloatingAgentChat {...props} />);
+        expect(await screen.findByText(reply)).toBeVisible();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('button', { name: 'Kopírovat odpověď' })).toBeVisible();
+    });
+
+    it('recovers the exact submitted request after an interrupted refresh', async () => {
+        fetchMock.mockReturnValueOnce(new Promise<Response>(() => {}));
+        fetchMock.mockResolvedValueOnce(Response.json({ reply: 'Recovered after refresh' }));
+        const view = render(<FloatingAgentChat {...props} />);
+        type('Question submitted before refresh'); send();
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+        view.unmount();
+        render(<FloatingAgentChat {...props} />);
+        expect(await screen.findByText('Recovered after refresh')).toBeVisible();
+        expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual(JSON.parse(fetchMock.mock.calls[0][1].body));
     });
 
     it('preserves the retry identity through a non-JSON proxy error and offers an explicit retry', async () => {

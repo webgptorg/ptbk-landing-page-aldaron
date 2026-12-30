@@ -14,7 +14,7 @@ export function useMessageChatSession(source: string, introduction: string, prev
         try { restored = readMessageChatSession(window.localStorage, source); }
         catch { setStorageFailed(true); }
         // An embed can retire its own exact old greeting without clearing the visitor's real conversation.
-        if (restored?.turns[0]?.role === 'assistant' && previousIntroductions?.includes(restored.turns[0].content)) {
+        if (!restored?.retry && restored?.turns[0]?.role === 'assistant' && previousIntroductions?.includes(restored.turns[0].content)) {
             restored = { ...restored, turns: [{ ...restored.turns[0], content: introduction }, ...restored.turns.slice(1)] };
             try { window.localStorage.setItem(messageChatStorageKey(source), JSON.stringify(restored)); }
             catch { setStorageFailed(true); }

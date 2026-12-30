@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { loadManagedAgent } from '@/lib/agents/agentDatabase';
 import { runManagedAgent } from '@/lib/agents/agentRuntime';
+import { canCacheChatTurns, chatReplyCacheKey, readChatReplyCache, writeChatReplyCache } from '@/lib/messages/chatReplyCache';
 import { createChatAttachmentInputs, resolveChatAttachments } from '@/lib/messages/messageAttachmentDatabase';
 import { selectMessageChatContext } from '@/lib/messages/messageChatContext';
 import { messageAttachmentSchema, type MessageChatAttachment } from '@/lib/messages/messageAttachments';
@@ -69,7 +70,7 @@ export async function loadAvatarConversation(principal: AvatarPrincipal, id: str
     return [...(result.data??[])].reverse() as AvatarTurnRow[];
 }
 /** One account/allowance across web and connections; provider calls never run inside a database transaction. */
-export async function askAvatar(principal: AvatarPrincipal, question: AvatarQuestion): Promise<{reply:string;conversationId:string;firstGuestTurn?:boolean}> {
+export async function askAvatar(principal: AvatarPrincipal, question: AvatarQuestion): Promise<{reply:string;conversationId:string;firstGuestTurn?:boolean;cached?:true}> {
     const parsed = inputSchema.safeParse(question);
     if (!parsed.success) throw new AvatarServiceError('Zkontroluj otázku a přílohy. Otázka může mít nejvýše 4 000 znaků.',400);
     const input = parsed.data, db = getAvatarDatabase();
@@ -142,13 +143,19 @@ export async function askAvatar(principal: AvatarPrincipal, question: AvatarQues
         const media = question.telegramImage
             ? [{ kind: 'image' as const, label: 'Telegram image (untrusted)', url: await question.telegramImage() }]
             : files.length ? await createChatAttachmentInputs(files) : [];
-        const reply = await runManagedAgent(agent,pavolAvatarInstructions(input.language),JSON.stringify({
-            fullContext:createPavolAvatarContext(input.language, input.channel),managedSourceBook:agent.bookSource,conversation,
-        }),question.signal,media,undefined,undefined,usage=>{metrics=usage;});
+        const instructions = pavolAvatarInstructions(input.language);
+        const modelInput = JSON.stringify({ fullContext:createPavolAvatarContext(input.language, input.channel),managedSourceBook:agent.bookSource,conversation });
+        // Account chats may reuse an exact answer only within the authenticated principal's scope.
+        // Quota reservation and durable turn recording still happen on every request.
+        const key = input.channel === 'web' && !media.length && canCacheChatTurns(conversation)
+            ? chatReplyCacheKey(JSON.stringify(['avatar-account', principal.id, input.language]), agent, instructions, modelInput) : null;
+        const cachedReply = key ? await readChatReplyCache(key) : null;
+        const reply = cachedReply ?? await runManagedAgent(agent,instructions,modelInput,question.signal,media,undefined,undefined,usage=>{metrics=usage;});
         if(!reply.trim() || reply.length>48000) throw new AvatarServiceError('Odpověď se nepodařilo připravit.',502);
         const complete = await finish(reply.trim(),null);
         if(complete.error || complete.data!==true) throw new AvatarServiceError('Výsledek se nepodařilo uložit. Obnov prosím historii před dalším odesláním.',503);
-        return {reply:reply.trim(),conversationId, ...(guest ? { firstGuestTurn: history.length === 0 } : {})};
+        if (key && !cachedReply) await writeChatReplyCache(key, reply.trim());
+        return {reply:reply.trim(),conversationId, ...(cachedReply ? { cached: true as const } : {}), ...(guest ? { firstGuestTurn: history.length === 0 } : {})};
     } catch (failure) {
         const safe = failure instanceof AvatarServiceError?failure:new AvatarServiceError('Odpověď se nepodařilo připravit. Zkus to prosím později.',502);
         await finish(null,safe.message);

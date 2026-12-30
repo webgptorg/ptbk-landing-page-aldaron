@@ -8,16 +8,16 @@ export const SITE_AGENT_EMBEDS = {
         launcher: { cs: 'Otevřít chat s Promptbookem', en: 'Open chat with Promptbook' },
         unavailable: { cs: 'Chat teď není dostupný. Zkuste to prosím později nebo se nám ozvěte na jiri@ptbk.io.', en: 'Chat is currently unavailable. Please try again later or contact jiri@ptbk.io.' },
         introduction: {
-            cs: 'Dobrý den! Co Vás zajímá o Promptbooku a jeho využití ve Vaší firmě?',
-            en: 'Hello! What would you like to know about Promptbook and how it can help your business?',
+            cs: 'Dobrý den! S jakou agendou by Vám mohl Promptbook ve firmě pomoct? Jsem AI poradce; konverzaci si může přečíst náš tým.',
+            en: 'Hello! What recurring work could Promptbook help your company with? I am an AI adviser; our team can read this conversation.'
         },
         previousIntroductions: {
-            cs: ['Dobrý den, co Vás zajímá? Jsem AI asistent Promptbooku. Odeslanou konverzaci mohou číst oprávnění správci.'],
-            en: ['Hello, what would you like to know? I am Promptbook’s AI assistant. Authorized admins can read submitted conversations.'],
+            cs: ['Dobrý den! Co Vás zajímá o Promptbooku a jeho využití ve Vaší firmě?', 'Dobrý den, co Vás zajímá? Jsem AI asistent Promptbooku. Odeslanou konverzaci mohou číst oprávnění správci.'],
+            en: ['Hello! What would you like to know about Promptbook and how it can help your business?', 'Hello, what would you like to know? I am Promptbook’s AI assistant. Authorized admins can read submitted conversations.'],
         },
         suggestions: {
-            cs: ['V čem se Promptbook liší od Claude Code?', 'Co může Promptbook dělat v naší firmě?', 'Kolik Promptbook stojí?'],
-            en: ['How does Promptbook differ from Claude Code?', 'What can Promptbook do in our company?', 'How much does Promptbook cost?'],
+            cs: ['V čem se Promptbook liší od ChatGPT?', 'Jakou agendu může Promptbook automatizovat?', 'Kolik stojí nasazení Promptbooku?'],
+            en: ['How does Promptbook differ from ChatGPT?', 'What recurring work can Promptbook automate?', 'How much does deploying Promptbook cost?'],
         },
     },
     comparison: {

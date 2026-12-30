@@ -6,7 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { beginMessageChatTurn, finishMessageChatTurn } from '@/lib/messages/messageConversationDatabase';
 
-import type { ChatConversationSource } from '@/lib/messages/messageConversationDatabase';
+import { publicChatModelInput, publicChatCacheKey, warmPublicChatSuggestions, type PublicChatSubject } from './publicChatCache';
+import { readChatReplyCache, writeChatReplyCache } from './chatReplyCache';
 import { allowPublicChatRequest } from './publicChatRateLimit';
 import type { ChatAttachmentRow } from './messageAttachmentDatabase';
 import { CHAT_REPLY_MAX_CHARACTERS } from './messageChatLimits';
@@ -32,18 +33,19 @@ async function boundedJson(request: Request): Promise<unknown> {
     } catch { return null; }
 }
 
-export async function respondToPublicChat(request: Request, subject: {
-    source: ChatConversationSource; rateKey: string; agentId: string; introduction: string;
-    markdown: string; context: string; instructions: string; unavailableMessage?: string;
-    captureBrowserTelemetry?: boolean;
-    /** Opt in only for reviewed public Books: this compiler does not inline prose KNOWLEDGE. */
-    includeSourceBook?: boolean;
-}) {
+export async function respondToPublicChat(request: Request, subject: PublicChatSubject) {
     const instructions = subject.instructions;
     const json = (value: unknown, status = 200) => Response.json(value, { status, headers: MESSAGE_RESPONSE_HEADERS });
     const origin = request.headers.get('origin');
     if (origin && origin !== new URL(request.url).origin) return json({ error: 'Neplatný požadavek.' }, 403);
     const body = await boundedJson(request) as Record<string, unknown> | null;
+    if (body?.action === 'warm-suggestions') {
+        if (!subject.warmSuggestions?.length) return json({ error: 'Not found.' }, 404);
+        const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+        if (!allowPublicChatRequest('warm:' + subject.rateKey + ':' + ip, 3)) return json({ error: 'Too many requests.' }, 429);
+        try { return json(await warmPublicChatSuggestions(subject, request.signal)); }
+        catch { return json({ error: 'Cache unavailable.' }, 503); }
+    }
     if (body?.action === 'voice-start' || body?.action === 'voice-playback') return handleVoiceAction(request, subject, body);
     let turns = parseMessageChatTurns(body?.messages);
     if (!turns) return json({ error: 'Otázka je příliš dlouhá nebo nemá správný formát.' }, 400);
@@ -84,22 +86,27 @@ export async function respondToPublicChat(request: Request, subject: {
         catch { console.warn('Message chat failure could not be recorded.'); }
         return json({ error, retryAsNew: true }, status);
     };
-    if (!process.env.OPENAI_API_KEY?.trim()) return fail(subject.unavailableMessage ?? 'Chat teď není dostupný. Celý kontext si můžeš stáhnout nahoře.', 503);
     let reply: string;
+    let cacheKey: string | null = null;
+    let cached = false;
     try {
         const agent = await loadManagedAgent(subject.agentId);
         if (!agent || !agent.isEnabled) return fail(subject.unavailableMessage ?? 'Chat teď není dostupný. Celý kontext si můžeš stáhnout nahoře.', 503);
-        const inputs = files.length ? await (await import('./messageAttachmentDatabase')).createChatAttachmentInputs(files) : [];
-        if (voice) return streamVoiceReply(request, { turnId: saved.turn.id, agent, instruction: instructions,
-            context: JSON.stringify({ message: subject.markdown, fullContext: subject.context, conversation: turns,
-                ...(subject.includeSourceBook ? { managedSourceBook: agent.bookSource } : {}) }), inputs, voiceId: voice.voiceId });
-        reply = await runManagedAgent(agent, instructions, JSON.stringify({
-            message: subject.markdown, fullContext: subject.context, conversation: turns,
-            ...(subject.includeSourceBook ? { managedSourceBook: agent.bookSource } : {}),
-        }), request.signal, inputs);
+        const modelInput = publicChatModelInput(subject, agent, turns);
+        cacheKey = voice || files.length ? null : publicChatCacheKey(subject, agent, turns, conversationId);
+        const cachedReply = cacheKey ? await readChatReplyCache(cacheKey) : null;
+        if (cachedReply) { reply = cachedReply; cached = true; }
+        else {
+            if (!process.env.OPENAI_API_KEY?.trim()) return fail(subject.unavailableMessage ?? 'Chat teď není dostupný. Celý kontext si můžeš stáhnout nahoře.', 503);
+            const inputs = files.length ? await (await import('./messageAttachmentDatabase')).createChatAttachmentInputs(files) : [];
+            if (voice) return streamVoiceReply(request, { turnId: saved.turn.id, agent, instruction: instructions,
+                context: modelInput, inputs, voiceId: voice.voiceId });
+            reply = await runManagedAgent(agent, instructions, modelInput, request.signal, inputs);
+        }
     } catch { return fail('Odpověď se nepodařilo načíst. Zkus to prosím znovu.', 502); }
     if (!reply.trim() || reply.length > CHAT_REPLY_MAX_CHARACTERS) return fail('Odpověď se nepodařilo připravit.', 502);
     try { await finishMessageChatTurn(saved.turn.id, { reply: reply.trim() }); }
     catch { return json({ error: 'Výsledek konverzace se nepodařilo uložit. Zkus to prosím znovu.' }, 503); }
-    return json({ reply: reply.trim() });
+    if (cacheKey && !cached) await writeChatReplyCache(cacheKey, reply.trim());
+    return json({ reply: reply.trim(), ...(cached ? { cached: true } : {}) });
 }

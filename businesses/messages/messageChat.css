@@ -190,3 +190,6 @@
 .message-chat-form .message-chat-voice-start { width: auto; padding-inline: .65rem; border-radius: 999px; background: var(--article-soft); color: var(--article-ink); font-size: .75rem; font-weight: 600; white-space: nowrap; }
 .message-chat-voice-start svg { flex: none; }
 .message-chat-form .message-chat-voice-start:hover:not(:disabled) { background: color-mix(in srgb, var(--article-ink) 12%, var(--article-soft)); }
+
+/* A short visual reveal for cached answers; full Markdown follows immediately. */
+.message-chat-cache-reveal { white-space: pre-wrap; }

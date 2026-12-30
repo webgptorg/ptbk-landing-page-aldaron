@@ -26,11 +26,12 @@ afterEach(() => { cleanup(); header.remove(); vi.unstubAllGlobals(); });
 
 describe('homepage robot conversation', () => {
     it('sends suggestions immediately and free text as a follow-up; keeps the same session on rerender and reload', async () => {
-        fetchMock.mockResolvedValueOnce(Response.json({ reply: 'Generated first answer.' })).mockResolvedValueOnce(Response.json({ reply: 'Generated follow-up.' }));
+        fetchMock.mockResolvedValueOnce(Response.json({ reply: 'Generated first answer.', cached: true })).mockResolvedValueOnce(Response.json({ reply: 'Generated follow-up.' }));
         const view = render(widget('cs'));
         expect(fetchMock).not.toHaveBeenCalled();
         fireEvent.click(await screen.findByRole('button', { name: questions.cs[0] }));
         await screen.findByText('Generated first answer.');
+        expect(screen.queryByRole('button', { name: 'Kopírovat odpověď' })).toBeNull();
         expect(fetchMock.mock.calls[0][0]).toBe('/api/site-agents/homepage/cs');
         view.rerender(widget('cs'));
         expect(screen.getByText('Generated first answer.')).toBeVisible();

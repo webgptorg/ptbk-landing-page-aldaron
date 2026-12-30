@@ -26,7 +26,9 @@ describe('allowlisted public Book embed', () => {
             expect(context.comparison.alternatives.map(item => item.name)).toEqual(expect.arrayContaining(['Claude Code', 'OpenAI Codex', 'ChatGPT']));
             expect(context.links.consultation).toBe(`https://www.ptbk.io/${language}#discovery`);
             expect(subject.instructions).toContain('voluntarily share an email address or phone number');
-            expect(subject.instructions).toContain('Do not quote managed-service fees');
+            expect(subject.instructions).toContain('CZK 50,000 pilot and CZK 50,000 annual licence');
+            expect(subject.warmSuggestions).toEqual(SITE_AGENT_EMBEDS.homepage.suggestions[language as 'cs' | 'en']);
+            expect(context).toMatchObject({ managedBusinessOffer: { pilotCzk: 50000, annualLicenceCzk: 50000, firstYearCzk: 100000 } });
         }
         mocks.respond.mockClear();
         for (const host of ['pavolhejny.cz', 'pavolhejny.com', 'ai-ta-krajta.cz']) {

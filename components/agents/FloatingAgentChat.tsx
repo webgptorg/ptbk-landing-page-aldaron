@@ -35,6 +35,8 @@ export type FloatingAgentChatProps = {
     readonly renderPageTools?: (tools: ReactNode) => ReactNode;
     readonly showComposerHelp?: boolean;
     readonly showExportActions?: boolean;
+    readonly showMessageCopy?: boolean;
+    readonly suggestionAction?: ReactNode;
     readonly previousIntroductions?: readonly string[];
     readonly plainIntroduction?: boolean;
     readonly composerPlaceholder?: string;
@@ -48,9 +50,9 @@ export function FloatingAgentChat(props: FloatingAgentChatProps) {
     return <AgentChatSession key={props.sourceKey} {...props} />;
 }
 
-function ChatTurn({ turn, title, cs, introduction = false, plainIntroduction = false }: {
+function ChatTurn({ turn, title, cs, introduction = false, plainIntroduction = false, showMessageCopy = true, revealText }: {
     readonly turn: MessageChatSession['turns'][number]; readonly title: string;
-    readonly cs: boolean; readonly introduction?: boolean; readonly plainIntroduction?: boolean;
+    readonly cs: boolean; readonly introduction?: boolean; readonly plainIntroduction?: boolean; readonly showMessageCopy?: boolean; readonly revealText?: string;
 }) {
     const { copyText, copyStatus } = useCopyTextToClipboard();
     const user = turn.role === 'user';
@@ -62,10 +64,10 @@ function ChatTurn({ turn, title, cs, introduction = false, plainIntroduction = f
                 {new Date(turn.createdAt).toLocaleTimeString(cs ? 'cs-CZ' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}
             </time>}
         </div>
-        {introduction && plainIntroduction ? <p className="message-chat-markdown">{turn.content}</p> : <MarkdownContent className="message-chat-markdown" content={turn.content} />}
+        {revealText !== undefined ? <p className="message-chat-markdown message-chat-cache-reveal">{revealText}</p> : introduction && plainIntroduction ? <p className="message-chat-markdown">{turn.content}</p> : <MarkdownContent className="message-chat-markdown" content={turn.content} />}
         {turn.voice && <p className="message-chat-voice-note">{voicePlaybackDescription(turn.voice, cs ? 'cs' : 'en')}</p>}
         <MessageAttachments files={turn.attachments} language={cs ? 'cs' : 'en'} />
-        {!introduction && <div className="message-chat-turn-actions">
+        {!introduction && showMessageCopy && revealText === undefined && <div className="message-chat-turn-actions">
             <button type="button" onClick={() => void copyText(turn.content)} aria-label={copyLabel} title={copyLabel}>
                 {copyStatus === 'copied' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                 <span>{copyStatus === 'copied' ? cs ? 'Zkopírováno' : 'Copied' : cs ? 'Kopírovat' : 'Copy'}</span>
@@ -79,7 +81,7 @@ function ChatTurn({ turn, title, cs, introduction = false, plainIntroduction = f
 
 function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introduction = '', language = 'cs',
     title, icon, launcherLabel, conversationTitle, id = sourceKey, brandLabel, variant = 'floating', subtitle, suggestions = [], onResponse, onNewChat, enableVoice = true,
-    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry, sendSuggestionsImmediately = false, showExportActions = true, previousIntroductions, composerPlaceholder, plainIntroduction = false }: FloatingAgentChatProps) {
+    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry, sendSuggestionsImmediately = true, showExportActions = true, previousIntroductions, composerPlaceholder, plainIntroduction = false, showMessageCopy = true, suggestionAction }: FloatingAgentChatProps) {
     const cs = language === 'cs';
     const [open, setOpen] = useState(false);
     const visible = variant === 'page' || open;
@@ -97,6 +99,8 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
     const [voiceMuted, setVoiceMuted] = useState(false);
     const [voicePartial, setVoicePartial] = useState('');
     const [streamingReply, setStreamingReply] = useState('');
+    const [cacheReveal, setCacheReveal] = useState<{ index: number; full: string; length: number } | null>(null);
+    const recoveryAttempt = useRef<string | null>(null);
     const voice = useRef<BrowserVoiceChat | null>(null);
     const submitPromise = useRef<Promise<void>>(Promise.resolve());
     const latestSession = useRef(session);
@@ -120,6 +124,24 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
 
     useEffect(() => () => { voice.current?.stop(); inFlight.current?.abort(); }, []);
     useEffect(() => { if (!visible) voice.current?.stop(); }, [visible]);
+    const revealIndex = cacheReveal?.index, revealFull = cacheReveal?.full;
+    useEffect(() => {
+        if (revealIndex === undefined || !revealFull) return;
+        const start = performance.now(), duration = Math.min(850, Math.max(300, revealFull.length * 2));
+        const timer = setInterval(() => {
+            const progress = (performance.now() - start) / duration;
+            if (progress >= 1) { clearInterval(timer); setCacheReveal(null); }
+            else setCacheReveal(previous => previous?.index === revealIndex
+                ? { ...previous, length: Math.max(previous.length, Math.ceil(revealFull.length * progress)) } : previous);
+        }, 32);
+        return () => clearInterval(timer);
+    }, [revealIndex, revealFull]);
+    // Resume exactly the same request after refresh, not a second visitor turn.
+    useEffect(() => {
+        if (!ready || !visible || !session.retry?.autoResume || recoveryAttempt.current === session.retry.id || pending) return;
+        recoveryAttempt.current = session.retry.id;
+        submitPromise.current = sendCurrent.current();
+    }, [ready, visible, session.retry, pending]);
     useEffect(() => { if (open) input.current?.focus(); }, [open]);
     useEffect(() => {
         setSlowReply(false);
@@ -160,7 +182,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
         if (!visible || !element) return;
         if (followLatest.current) element.scrollTo({ top: element.scrollHeight });
         else if (hasConversation) setAwayFromLatest(true);
-    }, [turns, pendingQuestion, streamingReply, voicePartial, visible, hasConversation]);
+    }, [turns, pendingQuestion, streamingReply, cacheReveal, voicePartial, visible, hasConversation]);
     useEffect(() => {
         if (!visible || !historyContent.current || typeof ResizeObserver === 'undefined') return;
         const observer = new ResizeObserver(() => {
@@ -178,10 +200,12 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
     }
     function newChat() {
         voice.current?.stop();
-        reset(); setError(''); setRequestFailed(false); setConfirmReset(false); setExpanded(false);
+        reset(); setCacheReveal(null); setError(''); setRequestFailed(false); setConfirmReset(false); setExpanded(false);
         jumpToLatest(); input.current?.focus();
     }
     function stopWaiting() {
+        const current = latestSession.current;
+        if (current.retry) { const next = { ...current, retry: { ...current.retry, autoResume: false } }; latestSession.current = next; updateSession(next); }
         inFlight.current?.abort();
         setError(cs ? 'Čekání bylo přerušeno. Otázka i přílohy zůstaly zachované.' : 'Waiting was stopped. Your question and attachments are still here.');
         setRequestFailed(true);
@@ -205,10 +229,12 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
         const createdAt = new Date().toISOString(), controller = new AbortController();
         inFlight.current = controller; if (voiceSession) voice.current?.beginTurn();
         followLatest.current = true; setAwayFromLatest(false);
-        setPendingQuestion(question); setStreamingReply(''); setError(''); setRequestFailed(false); setConfirmReset(false);
+        setPendingQuestion(question); setStreamingReply(''); setCacheReveal(null); setError(''); setRequestFailed(false); setConfirmReset(false);
         const questionTurn = { role: 'user' as const, content: question, ...(attachments.length ? { attachments } : {}) };
         const history = selectMessageChatContext(turns, questionTurn), serializedHistory = JSON.stringify(history);
-        const retry = current.retry?.history === serializedHistory ? current.retry : { history: serializedHistory, id: crypto.randomUUID() };
+        const retry = { ...(current.retry?.history === serializedHistory ? current.retry : { history: serializedHistory, id: crypto.randomUUID() }), autoResume: !spokenQuestion };
+        // Do not immediately resume our own just-submitted request in the recovery effect.
+        recoveryAttempt.current = retry.id;
         const submitted = { ...current, retry };
         latestSession.current = submitted; updateSession(submitted);
         let voiceResult: Awaited<ReturnType<BrowserVoiceChat['readReply']>> | undefined;
@@ -222,15 +248,20 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
             if (response.ok && response.headers.get('Content-Type')?.includes('application/x-ndjson') && voice.current) {
                 voiceResult = await voice.current.readReply(response, controller.signal, text => setStreamingReply(text));
             }
-            const result = (voiceResult ?? await response.json().catch(() => null)) as { reply?: unknown; error?: unknown; retryAsNew?: unknown } | null;
+            const result = (voiceResult ?? await response.json().catch(() => null)) as { reply?: unknown; error?: unknown; retryAsNew?: unknown; cached?: unknown } | null;
             if (!response.ok || typeof result?.reply !== 'string' || !result.reply.trim()) {
-                if (result && (result.retryAsNew === true || (response.status !== 409 && response.status !== 503))) updateSession({ ...submitted, retry: null });
+                const next = { ...submitted, retry: result && (result.retryAsNew === true || (response.status !== 409 && response.status !== 503))
+                    ? null : { ...retry, autoResume: false } };
+                latestSession.current = next; updateSession(next);
                 throw new Error(typeof result?.error === 'string' ? result.error : cs ? 'Spojení se přerušilo nebo server neodpověděl. Zkus otázku znovu.' : 'The connection was interrupted or the server did not reply. Please try again.');
             }
             if (controller.signal.aborted && !voiceResult?.reply) return;
             const next: MessageChatSession = { ...submitted, retry: null, draft: spokenQuestion ? current.draft : '', attachments: [], turns: [...turns,
                 { ...questionTurn, createdAt }, { role: 'assistant', content: result.reply, createdAt: new Date().toISOString(),
                     ...(voiceResult ? { turnId: voiceResult.turnId, voice: voiceResult.voice } : {}) }] };
+            if (result.cached === true && !voiceResult && !(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                setCacheReveal({ index: next.turns.length - 1, full: result.reply, length: Math.min(18, result.reply.length) });
+            }
             latestSession.current = next; updateSession(next); setExpanded(false);
             onResponse?.();
         } catch (failure) {
@@ -240,6 +271,11 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                 latestSession.current = next; updateSession(next);
             }
             if (!controller.signal.aborted) {
+                const preserved = latestSession.current;
+                if (preserved.retry?.autoResume) {
+                    const next = { ...preserved, retry: { ...preserved.retry, autoResume: false } };
+                    latestSession.current = next; updateSession(next);
+                }
                 setError(failure instanceof TypeError ? cs ? 'Spojení se přerušilo. Otázka i přílohy zůstaly zachované.' : 'The connection was interrupted. Your question and attachments are still here.'
                     : failure instanceof Error ? failure.message : cs ? 'Odpověď se nepodařilo načíst.' : 'The reply could not be loaded.');
                 setRequestFailed(!spokenQuestion);
@@ -296,7 +332,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                 onScroll={event => { const el = event.currentTarget; const nearBottom = el.scrollHeight - el.clientHeight - el.scrollTop < 64; followLatest.current = nearBottom; setAwayFromLatest(hasConversation && !nearBottom); }}>
                 <div ref={historyContent} className="message-chat-history-content">
                     {turns.map((turn, index) => !showIntroduction && index === 0 && turn.role === 'assistant' ? null
-                        : <ChatTurn key={index} turn={turn} cs={cs} title={title} plainIntroduction={plainIntroduction} introduction={index === 0 && turn.role === 'assistant' && turn.content === introduction} />)}
+                        : <ChatTurn key={index} turn={turn} cs={cs} title={title} showMessageCopy={showMessageCopy} revealText={cacheReveal?.index === index ? cacheReveal.full.slice(0, cacheReveal.length) : undefined} plainIntroduction={plainIntroduction} introduction={index === 0 && turn.role === 'assistant' && turn.content === introduction} />)}
                     {!hasConversation && !pending && !draft.trim() && suggestions.length > 0 && <div className="message-chat-suggestions" aria-label={cs ? 'Zkus se zeptat' : 'Try a question'}>
                         {suggestionsLabel !== '' && <p>{suggestionsLabel ?? (cs ? 'Třeba…' : 'For example…')}</p>}
                         {suggestions.map(suggestion => <button type="button" key={suggestion} disabled={!ready} onClick={() => {
@@ -310,10 +346,11 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                         }}>
                             {suggestion}<ChevronRight size={16} aria-hidden="true" />
                         </button>)}
+                        {suggestionAction}
                     </div>}
                     {pendingQuestion && <>
-                        <ChatTurn turn={{ role: 'user', content: pendingQuestion, attachments }} title={title} cs={cs} />
-                        {streamingReply && <ChatTurn turn={{ role: 'assistant', content: streamingReply }} title={title} cs={cs} />}
+                        <ChatTurn turn={{ role: 'user', content: pendingQuestion, attachments }} title={title} cs={cs} showMessageCopy={showMessageCopy} />
+                        {streamingReply && <ChatTurn turn={{ role: 'assistant', content: streamingReply }} title={title} cs={cs} showMessageCopy={showMessageCopy} />}
                         {!streamingReply && <div className="message-chat-pending" role="status"><LoaderCircle size={17} className="message-chat-loading" aria-hidden="true" />
                             <span>{slowReply ? cs ? 'Delší odpověď může chvíli trvat…' : 'A longer answer may take a moment…' : cs ? 'Připravuji odpověď…' : 'Preparing a reply…'}</span>
                         </div>}

@@ -1,8 +1,8 @@
 import { isAvatarEnabled } from '@/lib/pavol-avatar/config';
 import { MESSAGE_RESPONSE_HEADERS } from '@/lib/messages/messageDatabase';
 import { respondToPublicChat } from '@/lib/messages/respondToPublicChat';
-import { getSiteAgentEmbed, siteAgentSourceKey, type SiteAgentEmbedId } from '@/lib/site-agents/registry';
-import { SITE_AGENT_BEHAVIOR } from '@/lib/site-agents/serverRegistry';
+import { getSiteAgentEmbed, type SiteAgentEmbedId } from '@/lib/site-agents/registry';
+import { siteAgentSubject } from '@/lib/site-agents/siteAgentSubject';
 import { canAccessSiteAgent } from '@/lib/site-agents/requestAccess';
 
 export const runtime = 'nodejs';
@@ -19,14 +19,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ emb
     }
     const origin = request.headers.get('origin');
     if (origin && origin !== new URL(request.url).origin) return Response.json({ error: 'Invalid request.' }, { status: 403, headers: MESSAGE_RESPONSE_HEADERS });
-    const behavior = SITE_AGENT_BEHAVIOR[embedId as SiteAgentEmbedId];
-    return respondToPublicChat(request, {
-        source: { sourceKey: siteAgentSourceKey(embedId as SiteAgentEmbedId, language) },
-        rateKey: siteAgentSourceKey(embedId as SiteAgentEmbedId, language), agentId: embed.agentId,
-        unavailableMessage: embed.unavailable[language],
-        introduction: embed.introduction[language], markdown: embedId === 'comparison' ? 'Promptbook versus' : embed.title[language], context: behavior.context(language),
-        instructions: behavior.instructions(language),
-        includeSourceBook: embedId === 'pavol-avatar',
-        captureBrowserTelemetry: embedId === 'pavol-avatar',
-    });
+    return respondToPublicChat(request, siteAgentSubject(embedId as SiteAgentEmbedId, language));
 }

@@ -135,6 +135,17 @@ it('seeds the editable homepage Book and adds independent private website histor
         await db.exec(productMigration);
         expect((await db.query('SELECT book_source,is_enabled FROM workshop_agents WHERE id=$1', [id])).rows).toEqual([updated]);
         expect((await db.query('SELECT id,book_source,is_enabled FROM workshop_agents WHERE id<>$1 ORDER BY id', [id])).rows).toEqual(otherAgents);
+        const businessMigration = sql('2026-12-3003-homepage-business-offer');
+        await db.exec(businessMigration);
+        const business = (await db.query<{ book_source: string; is_enabled: boolean }>('SELECT book_source,is_enabled FROM workshop_agents WHERE id=$1', [id])).rows[0];
+        expect(business.book_source).toMatch(/^Edited Book/);
+        expect(business.book_source).toContain('CZK 50,000 pilot');
+        expect(business.book_source).toContain('CZK 50,000 annual licence');
+        expect(business.is_enabled).toBe(false);
+        await db.exec(businessMigration);
+        expect((await db.query('SELECT book_source,is_enabled FROM workshop_agents WHERE id=$1', [id])).rows).toEqual([business]);
+        expect((await db.query('SELECT id,book_source,is_enabled FROM workshop_agents WHERE id<>$1 ORDER BY id', [id])).rows).toEqual(otherAgents);
+
         await insert('site-homepage-cs', id); await insert('site-homepage-en', id);
         await expect(insert('site-homepage-cs', id)).rejects.toThrow();
         await expect(insert('site-arbitrary-cs', id)).rejects.toThrow();

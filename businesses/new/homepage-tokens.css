@@ -89,3 +89,6 @@
     --founder-name: #172c58;
     --founder-role-strong: #4a6bb0;
 }
+
+/* Set only by the homepage robot while its mobile conversation is fullscreen. */
+html[data-homepage-chat-fullscreen] { overflow: hidden; overscroll-behavior: none; }

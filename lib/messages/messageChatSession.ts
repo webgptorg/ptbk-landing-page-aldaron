@@ -10,7 +10,7 @@ export const storedChatTurnSchema = z.object({
 });
 const sessionSchema = z.object({
     version: z.literal(1), conversationId: z.string().uuid(), turns: z.array(storedChatTurnSchema),
-    draft: z.string().max(CHAT_QUESTION_MAX_CHARACTERS), retry: z.object({ history: z.string(), id: z.string().uuid() }).nullable(),
+    draft: z.string().max(CHAT_QUESTION_MAX_CHARACTERS), retry: z.object({ history: z.string(), id: z.string().uuid(), autoResume: z.boolean().optional() }).nullable(),
     attachments: messageAttachmentSchema.array().max(CHAT_ATTACHMENT_MAX_COUNT).default([]),
 });
 export type MessageChatSession = z.infer<typeof sessionSchema>;
