@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import { DiscoveryButton } from './DiscoveryCall';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
 import './homepage-tokens.css';
@@ -13,8 +14,12 @@ export function CollaborationTimeline({ locale, compact = false }: { locale: Sit
                 {copy.collaboration.steps.map((step, index) => (
                     <li key={step.title}>
                         <div className={s.stageMarker} aria-hidden="true">{index + 1}</div>
-                        <h3>{step.title}</h3>
-                        {'term' in step && <p className={s.stageTerm}>{step.term}</p>}
+                        <h3>
+                            {compact && index === 0
+                                ? <DiscoveryButton className={s.startCall} label={step.title} describedBy="call-duration" />
+                                : step.title}
+                        </h3>
+                        {'term' in step && <p className={s.stageTerm} id={compact ? 'call-duration' : undefined}>{step.term}</p>}
                         {!compact && <p>{step.body}</p>}
                     </li>
                 ))}

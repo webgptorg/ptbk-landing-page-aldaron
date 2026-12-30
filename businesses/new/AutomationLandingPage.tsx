@@ -5,6 +5,7 @@ import { AutomationFooter } from './AutomationFooter';
 import { AutomationFeatureIcon } from './AutomationFeatureIcon';
 import { AutomationHeader } from './AutomationHeader';
 import { CollaborationTimeline } from './CollaborationTimeline';
+import { DiscoveryCall } from './DiscoveryCall';
 import { Founders } from './Founders';
 import { StoryHero } from './story-hero/StoryHero';
 import { SiteLocaleProvider } from './LocaleProvider';
@@ -32,6 +33,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                 <a className={s.skip} href="#automation-content">{copy.skip}</a>
                 <AutomationHeader locale={locale} />
 
+                <DiscoveryCall copy={copy.form}>
                 <main id="automation-content" tabIndex={-1}>
                     <StoryHero locale={locale} />
 
@@ -160,6 +162,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         <InlineContactForm sectionId="discovery" className={`${s.wrap} ${s.contact}`} copy={copy.contact} showName={false} />
                     </div>
                 </main>
+                </DiscoveryCall>
 
                 <AutomationFooter className={s.wrap} />
             </div>

@@ -70,6 +70,26 @@ test.describe('discovery dialog with five workflows on mobile', () => {
         ['cs', 'Co dnes musí někdo ve Vaší firmě pořád hlídat?', 'Tvoříme a publikujeme obsah na sociálních sítích', 'Máme jiný proces, který chceme automatizovat', 'Chceme poradit, kde začít', 'Jak často se to opakuje?'],
         ['en', 'What does someone on your team always have to remember?', 'We create and publish social media content', 'We have another process we want to automate', 'Help us decide where to start', 'How often does this task come up?'],
     ]) {
+        test(`the timeline and hero share one call draft and restore focus in ${locale}`, async ({ page }) => {
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await visit(page, `/${locale}`);
+            const firstStep = page.locator('#collaboration').getByRole('button', {
+                name: locale === 'cs' ? 'Úvodní hovor' : 'Introductory call', exact: true,
+            });
+            const hero = page.locator('main button[aria-describedby="consultation-note"]');
+            const dialog = page.getByRole('dialog');
+            await firstStep.tap();
+            await expect(dialog.getByRole('heading', { name: title, exact: true })).toBeVisible();
+            await dialog.getByRole('button', { name: advice, exact: true }).click();
+            await dialog.locator('textarea').fill('CRM');
+            await page.keyboard.press('Escape');
+            await expect(firstStep).toBeFocused();
+            await hero.tap();
+            await expect(dialog.locator('textarea')).toHaveValue('CRM');
+            await page.keyboard.press('Escape');
+            await expect(hero).toBeFocused();
+        });
+
         test(`all options are reachable in ${locale}`, async ({ page }) => {
             await page.emulateMedia({ reducedMotion: 'reduce' });
             await visit(page, `/${locale}`);

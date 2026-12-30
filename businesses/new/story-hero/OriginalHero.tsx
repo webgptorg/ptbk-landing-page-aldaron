@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { AutomationExamples } from '../AutomationExamples';
 import { ExampleSequence } from '../ExampleSequence';
 import { AutomationIllustration } from '../AutomationIllustration';
-import { DiscoveryButton, DiscoveryCall } from '../DiscoveryCall';
+import { DiscoveryButton } from '../DiscoveryCall';
 import { RotatingHeadline } from '../RotatingHeadline';
 import { automationCopy } from '../automationCopy';
 import type { SiteLocale } from '../localization';
@@ -20,13 +20,11 @@ export default function OriginalHero({ locale }: { locale: SiteLocale }) {
                     <p className={s.definition}>{copy.heroBody}</p>
                     <div className={s.heroActions}>
                         <div className={s.heroConsultation}>
-                            <DiscoveryCall copy={copy.form}>
-                                <DiscoveryButton
-                                    className={s.primary + ' ' + s.heroPrimary}
-                                    label={copy.heroAction}
-                                    subtitle={copy.heroActionNote}
-                                />
-                            </DiscoveryCall>
+                            <DiscoveryButton
+                                className={s.primary + ' ' + s.heroPrimary}
+                                label={copy.heroAction}
+                                subtitle={copy.heroActionNote}
+                            />
                         </div>
                         <Link className={s.heroSecondary} href={`/${locale}/licence`} prefetch={false}>
                             {copy.licenceAction}

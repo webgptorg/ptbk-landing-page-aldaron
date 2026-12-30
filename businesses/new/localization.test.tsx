@@ -6,6 +6,8 @@ import { SiteLocaleProvider } from './LocaleProvider';
 import { LeadCaptureProvider } from './LeadCapture';
 import { NewLandingPage } from './NewLandingPage';
 import { AutomationLandingPage } from './AutomationLandingPage';
+import { DiscoveryCall } from './DiscoveryCall';
+import { automationCopy } from './automationCopy';
 import OriginalHero from './story-hero/OriginalHero';
 import { getLegalDocumentLinks } from '@/lib/legal/legalLinks';
 import { getOperatorIdentification } from '@/lib/legal/legalOperator';
@@ -37,7 +39,15 @@ const remainingCzech = (value: string) => ['Jiří Jahn', 'Pavol Hejný', 'Jiř�
 describe('bilingual launch site', () => {
     it.each(['cs', 'en'] as const)('retains the original illustration preview in %s', locale => {
         const page = document.createElement('div');
-        page.innerHTML = renderToStaticMarkup(<SiteLocaleProvider locale={locale}><main><OriginalHero locale={locale} /></main></SiteLocaleProvider>);
+        page.innerHTML = renderToStaticMarkup(
+            <SiteLocaleProvider locale={locale}>
+                <main>
+                    <DiscoveryCall copy={automationCopy[locale].form}>
+                        <OriginalHero locale={locale} />
+                    </DiscoveryCall>
+                </main>
+            </SiteLocaleProvider>,
+        );
         const examples = page.querySelectorAll('details[name="automation-examples"]');
         expect(examples).toHaveLength(17);
         expect(page.querySelectorAll('main details[open]')).toHaveLength(0);
@@ -147,6 +157,10 @@ describe('bilingual launch site', () => {
         const note = locale === 'cs' ? '30 minut zdarma' : 'Free 30-minute call';
         expect(calls).toHaveLength(1);
         expect(calls[0].textContent).toContain(label);
+        const firstStep = page.querySelector('#collaboration li:first-child h3 button[aria-haspopup="dialog"]');
+        expect(firstStep?.textContent).toBe(locale === 'cs' ? 'Úvodní hovor' : 'Introductory call');
+        expect(firstStep?.getAttribute('aria-controls')).toBe(calls[0].getAttribute('aria-controls'));
+        expect(page.querySelector('#collaboration #call-duration')?.textContent).toBe(note);
         expect(page.querySelector('#consultation-note')?.textContent).toBe(note);
         expect(page.querySelector('main a[href="#discovery"]')).toBeNull();
         expect(page.querySelectorAll('main form')).toHaveLength(1);

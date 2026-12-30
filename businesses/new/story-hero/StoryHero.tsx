@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { X } from 'lucide-react';
-import { DiscoveryButton, DiscoveryCall } from '../DiscoveryCall';
+import { DiscoveryButton } from '../DiscoveryCall';
 import { automationCopy } from '../automationCopy';
 import type { SiteLocale } from '../localization';
 import { artwork } from './artwork';
@@ -29,13 +29,11 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                         : 'Promptbook connects your email, CRM and other systems. It handles routine work in the background and lets you know when a decision is needed.'}
                 </p>
                 <div className={s.actions}>
-                    <DiscoveryCall copy={copy.form}>
-                        <DiscoveryButton
-                            className={s.primary}
-                            label={copy.heroAction}
-                            describedBy="consultation-note"
-                        />
-                    </DiscoveryCall>
+                    <DiscoveryButton
+                        className={s.primary}
+                        label={copy.heroAction}
+                        describedBy="consultation-note"
+                    />
                     <span className={s.srOnly} id="consultation-note">
                         {copy.heroActionNote}
                     </span>

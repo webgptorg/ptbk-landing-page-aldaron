@@ -1063,6 +1063,24 @@
     line-height: 1.2;
     text-wrap: balance;
 }
+.startCall {
+    display: inline-flex;
+    align-items: center;
+    gap: .35em;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-underline-offset: .18em;
+    cursor: pointer;
+}
+/* Include the first milestone and the call duration in the same touch target. */
+.startCall::before { content: ''; position: absolute; inset: 0; }
+.startCall svg { flex: none; width: .85em; height: .85em; }
+.startCall:is(:hover, :focus-visible) { text-decoration: underline 1px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .startCall svg { transition: transform .24s cubic-bezier(.22, 1, .36, 1); }
+    .startCall:hover svg { transform: translateX(.2em); }
+}
 .page .collaboration .collaborationSteps .stageTerm {
     color: var(--automation-on-blue-muted);
     font-size: 1.125rem;
