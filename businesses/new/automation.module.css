@@ -170,10 +170,6 @@
 }
 .navigation .itLink { color: var(--automation-muted); font-weight: 400; }
 
-.language {
-    position: relative;
-}
-
 .language::before {
     content: '';
     position: absolute;
@@ -188,12 +184,31 @@
     .headerRow { gap: 12px; }
 }
 
-.navigation a:hover,
-.navigation .itLink:hover,
-.language:hover {
-    color: var(--ptbk-blue);
-    text-decoration: underline;
-    text-underline-offset: 4px;
+/* Underlines reveal direction without changing the links' hit areas. */
+.navigation a,
+.language { position: relative; }
+.navigation a::after,
+.language::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 6px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+@media (hover: hover) {
+    .navigation a:hover, .language:hover { color: var(--ptbk-blue); }
+    .navigation a:hover::after, .language:hover::after { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .navigation a::after, .language::after {
+        transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+    }
+}
+@media (max-width: 799px) {
+    .navigation a::after { display: none; }
 }
 
 .hero {
@@ -685,7 +700,6 @@
 @media (prefers-reduced-motion: no-preference) {
     .projects h3 svg { transition: transform .2s ease-out; }
     .projects h3 a:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
-    .projects .disclosure svg { transition: transform .24s ease-out, background-color .18s, color .18s; }
 }
 @media (max-width: 900px) {
     .projects {
@@ -768,6 +782,15 @@
 
 .contact form textarea {
     min-height: 104px;
+}
+
+.contact form :is(input, textarea):is(:hover, :focus-visible) { border-color: var(--ptbk-blue); }
+.contact form :is(input, textarea):focus-visible {
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--automation-surface-strong);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .contact form :is(input, textarea) { transition: border-color .2s, box-shadow .2s; }
 }
 
 .page .contact form > p:not([role]) a { display: block; width: fit-content; }
@@ -994,6 +1017,23 @@
     min-height: clamp(60px, 5.6vw, 80px);
     padding-inline: 0;
     font-size: var(--type-lead);
+}
+/* FAQ and reference disclosures share the same open/closed cue. */
+.faq .example summary svg {
+    width: 36px;
+    height: 36px;
+    padding: 9px;
+    border-radius: 50%;
+}
+.faq .example summary:is(:hover, :focus-visible) svg { background: var(--automation-surface-strong); }
+.faq .example[open] summary svg { color: var(--ptbk-white); background: var(--ptbk-blue); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .page summary, .page .technicalAction { transition: color .18s; }
+    .page summary svg, .page .technicalAction svg {
+        transition: transform .24s cubic-bezier(.22, 1, .36, 1), background-color .18s, color .18s;
+    }
+    .page .technicalAction:is(:hover, :focus-visible) svg { transform: translateX(4px); }
 }
 .faqAnswer {
     max-width: 68ch;

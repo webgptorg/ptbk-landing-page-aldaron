@@ -93,9 +93,14 @@
     white-space: nowrap;
 }
 
-.contacts a:hover {
+.contacts a:is(:hover, :focus-visible) {
+    color: var(--automation-blue-hover);
     text-decoration: underline;
     text-underline-offset: 4px;
+}
+.contacts a:is(:hover, :focus-visible) svg { color: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+    .contacts a, .contacts svg { transition: color .2s; }
 }
 
 .contacts svg {

@@ -49,8 +49,9 @@
     cursor: pointer;
 }
 
-.row:hover {
-    background: var(--automation-surface);
+@media (hover: hover) {
+    .row:hover { background: var(--automation-surface); }
+    .row:hover .rowTitle { color: var(--ptbk-blue); }
 }
 
 .row[aria-pressed='true'] {
@@ -238,7 +239,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .row { transition: background-color .16s var(--desk-ease); }
+    .row { transition: background-color .2s var(--desk-ease); }
+    .rowTitle { transition: color .2s; }
+    .story a svg { transition: transform .24s var(--desk-ease); }
+    .story a:is(:hover, :focus-visible) svg { transform: scale(1.14); }
 
     .desk[data-touched] .detail[data-active] > * {
         animation: settle .32s var(--desk-ease) backwards;
