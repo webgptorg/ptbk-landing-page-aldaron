@@ -8,6 +8,7 @@ import { NewLandingPage } from './NewLandingPage';
 import { AutomationLandingPage } from './AutomationLandingPage';
 import { DiscoveryCall } from './DiscoveryCall';
 import { automationCopy } from './automationCopy';
+import { conferences, hackathons } from './communityEvents';
 import OriginalHero from './story-hero/OriginalHero';
 import { getLegalDocumentLinks } from '@/lib/legal/legalLinks';
 import { getOperatorIdentification } from '@/lib/legal/legalOperator';
@@ -34,8 +35,14 @@ function html(node: ReactNode, locale: SiteLocale = 'en') {
     return renderToStaticMarkup(<SiteLocaleProvider locale={locale}><LeadCaptureProvider>{node}</LeadCaptureProvider></SiteLocaleProvider>);
 }
 function text(node: ReactNode) { const element = document.createElement('div'); element.innerHTML = html(node); return element.textContent ?? ''; }
-// People keep their names in either language; only untranslated surrounding prose is a defect.
-const remainingCzech = (value: string) => ['Jiří Jahn', 'Pavol Hejný', 'Jiří', 'Tomáš Studeník', 'Jan Šedo', 'Tereza Texlová', 'VŠEM', 'Šimon Podhajský', 'Šimon', 'Lucie Benešová', 'ŠP'].reduce((text, name) => text.replaceAll(name, ''), value).match(/[^.!?\n]*[čďěňřšťůž][^.!?\n]*/gi) ?? [];
+// Keep proper names and talk titles intact while checking the surrounding copy.
+const properNames = [
+    'Jiří Jahn', 'Pavol Hejný', 'Jiří', 'Tomáš Studeník', 'Jan Šedo', 'VŠEM', 'Šimon Podhajský', 'Šimon',
+    'Lucie Benešová', 'ŠP', 'Alina Matějová', 'Košice', 'Plzeň', 'Životní masochismus',
+    ...[...hackathons, ...conferences].map(event => event.name),
+];
+const remainingCzech = (value: string) => properNames.reduce((text, name) => text.replaceAll(name, ''), value)
+    .match(/[^.!?\n]*[čďěňřšťůž][^.!?\n]*/gi) ?? [];
 describe('bilingual launch site', () => {
     it.each(['cs', 'en'] as const)('retains the original illustration preview in %s', locale => {
         const page = document.createElement('div');
@@ -269,8 +276,24 @@ describe('bilingual launch site', () => {
         const community = page.querySelector('[aria-labelledby="community-heading"]')!;
         const cards = community.querySelectorAll('details:not([open]) > summary');
         expect(cards).toHaveLength(3);
-        expect(cards[1].textContent).toContain('GreenHack, WTF, Rakathon');
-        expect(cards[2].textContent).toContain('AI Horizons Prague');
+        expect(cards[1].textContent).toContain(locale === 'cs' ? 'Hackathony' : 'Hackathons');
+        expect(cards[2].textContent).toContain(locale === 'cs' ? 'Konference a meetupy' : 'Conferences and meetups');
+        expect(community.textContent).not.toMatch(/Weight for the Future|WTF|Potkáte nás|You can also meet us/);
+        expect(community.textContent).toContain('Click');
+        expect(community.textContent).toContain('AI Tinkerers Prague');
+        expect(community.textContent).toContain('AI Horizons Prague');
+        [hackathons, conferences].forEach((events, index) => {
+            const rows = cards[index + 1].parentElement!.querySelectorAll('li');
+            expect(rows).toHaveLength(events.length);
+            expect(new Set(events.map(event => event.name)).size).toBe(events.length);
+            rows.forEach((row, i) => {
+                const event = events[i];
+                expect(row.textContent).toContain(event.name);
+                expect(row.textContent).toContain(event.years);
+                expect(row.textContent).toContain(event[locale]);
+                expect(row.querySelector('a')?.getAttribute('href')).toBe(event.href);
+            });
+        });
         expect(community.querySelector('summary')?.textContent).toContain(locale === 'cs' ? 'Pravidelní hosté' : 'Regular podcast guests');
         expect(community.textContent).not.toMatch(/Náš podcast|Our Czech podcast/);
         expect(community.textContent).toContain('AI ta Krajta');
@@ -282,10 +305,7 @@ describe('bilingual launch site', () => {
         expect(Array.from(community.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
             'https://www.ai-ta-krajta.cz/',
             '/cs/komunity/promptbook/clanky/cs/sprava-podcastu',
-            locale === 'cs' ? 'https://greenhack.eu/cs/' : 'https://greenhack.eu/',
-            locale === 'cs' ? 'https://weightforthefuture.com/cs/' : 'https://weightforthefuture.com/',
-            'https://www.rakathon.cz/lide',
-            'https://aihorizonsprague.cz/',
+            ...[...hackathons, ...conferences].map(event => event.href).filter(Boolean),
             '/cs/komunity',
         ]);
     });

@@ -14,7 +14,8 @@
     container-type: inline-size;
     grid-column: span 3;
 }
-.projects .card:nth-child(n + 3), .community .card { grid-column: span 2; }
+.projects .card:nth-child(n + 3) { grid-column: span 2; }
+.community .card { grid-column: 1 / -1; }
 .card details {
     border: 1px solid var(--automation-rule);
     border-radius: 18px;
@@ -148,8 +149,8 @@
 }
 @media (max-width: 1000px) {
     .projects, .community { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .projects .card:nth-child(n), .community .card { grid-column: auto; }
-    .projects .card:first-child, .community .card:first-child { grid-column: 1 / -1; }
+    .projects .card:nth-child(n) { grid-column: auto; }
+    .projects .card:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
     .projects, .community { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -164,7 +165,32 @@
     .plus { width: 18px; height: 18px; }
     .focus { font-size: var(--type-note); }
 }
-/* Fit two lines of event names without making the adjacent cards shorter. */
-@container (max-width: 316px) {
-    .community .card h3 { min-height: 6.5rem; }
+
+.history {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 0 var(--columns);
+    list-style: none;
+    margin-top: var(--item-gap);
+    padding: 0;
+    font-size: var(--type-note);
+    line-height: 1.4;
+    color: var(--automation-muted);
 }
+.history li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-block: var(--item-gap);
+    border-top: 1px solid var(--automation-rule);
+}
+.history strong {
+    color: var(--ptbk-text);
+    font-size: var(--type-body);
+    font-weight: 600;
+}
+.history a { color: var(--ptbk-blue); }
+.history a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+.history svg { display: inline; vertical-align: middle; margin-left: 4px; }
+.years { font-variant-numeric: tabular-nums; }

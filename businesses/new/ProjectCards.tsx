@@ -4,6 +4,7 @@ import { COMMUNITIES } from '@/businesses/community/config';
 import { ArrowRight, ArrowUpRight, CodeXml, MicVocal, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { automationCopy } from './automationCopy';
+import { conferences, hackathons, type CommunityEvent } from './communityEvents';
 import type { SiteLocale } from './localization';
 import s from './project-cards.module.css';
 
@@ -16,15 +17,17 @@ const projectSites = {
 };
 
 type CardProps = {
-    brand: keyof typeof projectSites | 'podcast' | 'hackathon' | 'conference';
     title: string;
     focus: string;
     body: string;
-    children: ReactNode;
-};
+} & (
+    | { brand: keyof typeof projectSites | 'podcast'; children: ReactNode }
+    | { brand: 'hackathon' | 'conference'; events: readonly CommunityEvent[]; locale: SiteLocale }
+);
 
 /** The entire summary opens the card. Links are separate targets in the expanded content. */
-function DetailCard({ brand, title, focus, body, children }: CardProps) {
+function DetailCard(props: CardProps) {
+    const { brand, title, focus, body } = props;
     return (
         <article className={s.card}>
             <details>
@@ -43,7 +46,11 @@ function DetailCard({ brand, title, focus, body, children }: CardProps) {
                 </summary>
                 <div className={s.detail}>
                     <p>{body}</p>
-                    <div className={s.links}>{children}</div>
+                    {'events' in props ? (
+                        <EventHistory events={props.events} locale={props.locale} />
+                    ) : (
+                        <div className={s.links}>{props.children}</div>
+                    )}
                 </div>
             </details>
         </article>
@@ -68,9 +75,28 @@ export function ProjectCards({ locale }: { locale: SiteLocale }) {
     );
 }
 
+function EventHistory({ events, locale }: { events: readonly CommunityEvent[]; locale: SiteLocale }) {
+    return (
+        <ul className={s.history}>
+            {events.map(event => (
+                <li key={event.name}>
+                    <span className={s.years}>{event.years}</span>
+                    <strong>
+                        {event.href ? (
+                            <a href={event.href}>
+                                {event.name}<ArrowUpRight size={15} aria-hidden="true" />
+                            </a>
+                        ) : event.name}
+                    </strong>
+                    <span>{event[locale]}</span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 export function CommunityCards({ locale }: { locale: SiteLocale }) {
     const copy = automationCopy[locale].community;
-    const languagePath = locale === 'cs' ? 'cs/' : '';
     return (
         <div className={s.community}>
             <DetailCard brand="podcast" title="AI ta Krajta" focus={copy.podcast} body={copy.example}>
@@ -81,14 +107,22 @@ export function CommunityCards({ locale }: { locale: SiteLocale }) {
                     {copy.read}<ArrowRight size={16} aria-hidden="true" />
                 </Link>
             </DetailCard>
-            <DetailCard brand="hackathon" title={copy.hackathons} focus="GreenHack, WTF, Rakathon" body={copy.mentoring}>
-                <a href={`https://greenhack.eu/${languagePath}`}>GreenHack<ArrowUpRight size={16} aria-hidden="true" /></a>
-                <a href={`https://weightforthefuture.com/${languagePath}`}>WTF<ArrowUpRight size={16} aria-hidden="true" /></a>
-                <a href="https://www.rakathon.cz/lide" hrefLang="cs">Rakathon<ArrowUpRight size={16} aria-hidden="true" /></a>
-            </DetailCard>
-            <DetailCard brand="conference" title={copy.conferences} focus="AI Horizons Prague" body={copy.talk}>
-                <a href="https://aihorizonsprague.cz/" hrefLang="cs">AI Horizons Prague<ArrowUpRight size={16} aria-hidden="true" /></a>
-            </DetailCard>
+            <DetailCard
+                brand="hackathon"
+                title={copy.hackathons}
+                focus={copy.mentoring}
+                body={copy.hackathonStory}
+                events={hackathons}
+                locale={locale}
+            />
+            <DetailCard
+                brand="conference"
+                title={copy.conferences}
+                focus={copy.talk}
+                body={copy.talkStory}
+                events={conferences}
+                locale={locale}
+            />
         </div>
     );
 }
