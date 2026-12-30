@@ -3,7 +3,6 @@ import { X } from 'lucide-react';
 import { DiscoveryButton } from '../DiscoveryCall';
 import { automationCopy } from '../automationCopy';
 import type { SiteLocale } from '../localization';
-import { artwork } from './artwork';
 import { HeroStage } from './HeroStage';
 import { heroStories } from './stories';
 import s from './storyHero.module.css';
@@ -56,14 +55,6 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                         data-film={first.film}
                     >
                         <span className={s.art} aria-hidden="true">
-                            <svg
-                                viewBox="0 0 560 390"
-                                fill="none"
-                                aria-hidden="true"
-                                focusable="false"
-                                xmlns="http://www.w3.org/2000/svg"
-                                dangerouslySetInnerHTML={{ __html: artwork }}
-                            />
                             <span className={s.world} />
                         </span>
                         <span className={s.benefits} id="story-example">

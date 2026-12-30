@@ -118,8 +118,10 @@ describe('bilingual launch site', () => {
         expect(poster.getAttribute('aria-label')).toBe(films[0].getAttribute('aria-label'));
         expect(poster.textContent).toContain(locale === 'cs' ? 'Zásilka se zastavila v depu' : 'A shipment stuck at the depot');
         expect(poster.textContent).toContain('0:38');
-        expect(poster.querySelectorAll('#mascot')).toHaveLength(1);
-        expect(poster.querySelector('#subject [data-object="13"]')).not.toBeNull();
+        // Reserve the stage on the server. Only the renderer paints the robot and parcel.
+        const art = poster.querySelector(':scope > span[aria-hidden="true"]');
+        expect(art).not.toBeNull();
+        expect(art?.querySelector('svg, img, picture, canvas')).toBeNull();
         expect(page.querySelector('main dialog[open], main video[src], main video[autoplay], #examples [data-move]')).toBeNull();
         expect(page.querySelectorAll('#examples video track[srclang="en"]')).toHaveLength(locale === 'en' ? 1 : 0);
         expect(page.querySelector('header a[href="#examples"]')).not.toBeNull();

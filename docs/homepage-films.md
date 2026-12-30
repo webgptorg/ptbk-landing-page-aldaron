@@ -12,7 +12,7 @@ The public Czech and English homepages share the same 17 Czech product films. Ea
 
 ## Interactive illustration
 
-The server supplies a static parcel and the native film controls. After hydration, `mountStoryHero.js` loads the 3D scene separately from the picker and video player. The renderer uses the local Three.js r180 modules (MIT, licence in `scene/vendor`) and a CPU triangle renderer where WebGL2 is unavailable. Use `?scene=13&frame=2400` to inspect a settled example. The public entry point starts on the parcel and shuffles the remaining 16 examples.
+The server reserves space for the canvas and supplies the film controls. The first visible illustration comes directly from the 3D renderer. After hydration, `mountStoryHero.js` loads the 3D scene separately from the picker and video player. The renderer uses the local Three.js r180 modules (MIT, licence in `scene/vendor`) and a CPU triangle renderer where WebGL2 is unavailable. Use `?scene=13&frame=2400` to inspect a settled example. Phones start with the robot beside the parcel. The desktop robot jumps in first. The remaining 16 examples shuffle.
 
 Drag to orbit. Click a visible part of the robot to open the guided questions, or activate the chat button with the keyboard. Click a prop or the play bar for the matching film. The same rig moves to the corner when the hero leaves view or a movie starts. Scrolling preserves the conversation. The answers come from the localized example synopses and do not call a chat service.
 

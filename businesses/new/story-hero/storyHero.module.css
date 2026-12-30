@@ -1,5 +1,5 @@
 /* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · signature: a fixed headline and a concrete benefit for each film · page stamp in ../automation.module.css */
-/* Hallmark · waive 28b · preload is none and the player stays hidden until the visitor plays a film · the hero drawing is the still that the film replaces */
+/* Hallmark · waive 28b · preload is none and the player stays hidden until the visitor plays a film over the 3D stage */
 .viewport {
     overflow: clip;
     isolation: isolate;
@@ -55,9 +55,6 @@
 }
 .hero svg {
     display: block;
-}
-.art text {
-    font-family: var(--font-promptbook-body), sans-serif;
 }
 :where(.hero) :is(h1, h2, p) {
     margin: 0;
@@ -256,11 +253,6 @@
     color: var(--navy);
     position: relative;
 }
-.art {
-    width: 97%;
-    height: auto;
-    overflow: visible;
-}
 .teaser {
     --rail: min(100%, 22.5em);
     --rail-h: 3.9em;
@@ -269,22 +261,17 @@
     min-width: 0;
     width: 100%;
 }
-/* The server-rendered parcel stays available without JavaScript.
-   The absolute canvases share its footprint and extend past the seam. */
+/* Reserve the full stage before the first 3D frame, including on slow connections. */
 .art {
     display: block;
     position: relative;
+    width: 97%;
+    height: auto;
+    overflow: visible;
     aspect-ratio: 560 / 390;
     flex: none;
 }
-.art > svg { width: 100%; height: auto; }
 .world { position: absolute; inset: 0; }
-.teaser[data-ready] .art > svg { visibility: hidden; }
-/* Defer the poster only where the robot will jump in (see heroCycle.js).
-   Phones show the robot and parcel even while the 3D module downloads. */
-@media (min-width: 801px) and (hover: hover) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .teaser:not([data-ready]) .art > svg { animation: appear .18s 1.25s backwards; }
-}
 .teaser[data-arriving] :is(.benefits, .playline, .cycle) { visibility: hidden; }
 @property --hero-scene-ink {
     syntax: "<number>";
@@ -487,19 +474,6 @@
     }
     .playSymbol path { fill: ButtonFace; }
 }
-.art :global(.rays) path {
-    transform-box: fill-box;
-    transform-origin: bottom right;
-}
-@keyframes alert {
-    0%,
-    100% {
-        transform: scale(1);
-    }
-    45% {
-        transform: scale(1.22) translate(-2px, -3px);
-    }
-}
 @keyframes appear {
     from {
         opacity: 0;
@@ -509,15 +483,6 @@
         opacity: 1;
         transform: translateY(0);
     }
-}
-.poster:hover :global(.rays) path {
-    animation: alert 0.48s ease both;
-}
-.poster:hover :global(.rays) path:nth-child(2) {
-    animation-delay: 0.06s;
-}
-.poster:hover :global(.rays) path:nth-child(3) {
-    animation-delay: 0.12s;
 }
 /* The teaser continues to size the responsive stage even while inactive.
    Its hidden/inert subtree is not painted or interactive. The film is an

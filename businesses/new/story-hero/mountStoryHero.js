@@ -166,7 +166,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
         createCycle = makeHeroCycle;
         activate();
     }).catch((error) => {
-        // The server-rendered poster and the film controls remain available.
+        // The film controls still work independently of the 3D module.
         if (controller.signal.aborted) return;
         console.error('Unable to load the 3D story hero', error);
         teaser.inert = teaser.hidden;

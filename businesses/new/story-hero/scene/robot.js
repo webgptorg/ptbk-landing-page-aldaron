@@ -18,14 +18,13 @@ function casing(parent,x,y,z,w,h,d,palette){
   }
   return mesh;
 }
-// One closed solid. The top and the left wall each lose a triangle.
-// Their two cut faces meet along a sloping valley from the centre of
-// the lid to the mouth on the -X side. The display is on the +Z side.
+// The logo is one of four triangles in the flat lid of a closed cube.
+// Sharing the lid's plane avoids a floating decal or depth flicker.
 function headShell(parent,w){
   const h=w/2;
   const a=[-h,0,h],b=[-h,0,-h],c=[h,0,-h],d=[h,0,h];
   const A=[-h,w,h],B=[-h,w,-h],C=[h,w,-h],D=[h,w,h];
-  const centre=[0,w,0],mouth=[-h,h,0];
+  const centre=[0,w,0];
   const xyz=[],rgb=[];
   function panel(tone,p,q,r,s){
     const color=new T.Color(tone);
@@ -39,15 +38,12 @@ function headShell(parent,w){
   panel(blue,d,c,C,D);
   panel('#31558A',c,b,B,C);
   panel(new T.Color(blue).multiplyScalar(.78),a,b,c,d);
-  panel(blue,b,a,mouth);
-  panel(blue,b,mouth,B);
-  panel(blue,a,A,mouth);
+  panel(blue,b,a,A,B);
   const frost='#DEEAFC';
   panel(frost,A,D,centre);
   panel(frost,D,C,centre);
   panel(frost,C,B,centre);
-  panel('#102B55',A,centre,mouth);
-  panel('#1D437A',centre,B,mouth);
+  panel(blue,A,centre,B);
   const shell=new T.BufferGeometry();
   shell.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
   shell.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
