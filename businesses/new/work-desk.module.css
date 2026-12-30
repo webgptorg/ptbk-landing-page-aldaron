@@ -4,7 +4,7 @@
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     grid-template-rows: repeat(8, auto);
-    gap: 4px clamp(20px, 3vw, 48px);
+    gap: 4px var(--columns);
     text-align: left;
 }
 
@@ -14,15 +14,15 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    padding: 10px 12px 6px;
+    padding: 12px 12px 8px;
     color: var(--automation-muted);
-    font: 600 .94rem/1.35 var(--font-promptbook-body), sans-serif;
+    font: 600 var(--type-note)/1.35 var(--font-promptbook-body), sans-serif;
     letter-spacing: 0;
 }
 
 .row + .group,
 .detail + .group {
-    margin-top: 6px;
+    margin-top: 8px;
     border-top: 1px solid var(--automation-rule);
 }
 
@@ -73,7 +73,7 @@
 
 .rowResult {
     color: var(--automation-muted);
-    font-size: .92rem;
+    font-size: var(--type-note);
     font-variant-numeric: tabular-nums;
     overflow: hidden;
 }
@@ -99,8 +99,8 @@
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-template-rows: 1fr auto;
-    gap: clamp(16px, 1.8vw, 28px);
-    padding: 16px 0 16px clamp(20px, 3vw, 48px);
+    gap: var(--item-gap);
+    padding: 16px 0 16px var(--columns);
     border-left: 1px solid var(--automation-rule-strong);
     visibility: hidden;
 }
@@ -118,7 +118,7 @@
 .story h4 {
     margin: 0;
     color: var(--ptbk-text);
-    font: 600 clamp(1.5rem, .9rem + 1.55vw, 2.25rem)/1.15 var(--font-promptbook-heading), sans-serif;
+    font: 600 var(--type-title)/1.2 var(--font-promptbook-heading), sans-serif;
     letter-spacing: -.03em;
     text-wrap: balance;
 }
@@ -171,7 +171,7 @@
     align-items: center;
     gap: 8px;
     color: var(--automation-muted);
-    font-size: .94rem;
+    font-size: var(--type-note);
     font-weight: 500;
 }
 
@@ -215,7 +215,7 @@
 
 @media (max-width: 560px) {
     .row {
-        column-gap: 10px;
+        column-gap: 12px;
         padding-inline: 8px;
     }
 
@@ -223,12 +223,12 @@
 
     .detail {
         grid-template-columns: minmax(0, 1fr) 26%;
-        gap: 10px;
+        gap: 12px;
         padding: 12px;
     }
 
     .object { height: 132px; }
-    .story a { gap: 5px; margin-top: 4px; font-size: .94rem; }
+    .story a { gap: 4px; margin-top: 4px; font-size: var(--type-note); }
     .step { padding-top: 12px; }
 }
 

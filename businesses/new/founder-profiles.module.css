@@ -14,7 +14,7 @@
     /* Both photographs get the same height, so both faces get the same size. */
     grid-template-columns: auto minmax(0, 1fr);
     align-items: end;
-    gap: clamp(12px, 1.6vw, 24px);
+    gap: var(--item-gap);
     min-width: 0;
     padding-inline: var(--inset);
 }
@@ -65,7 +65,7 @@
 
 .bio h3 {
     color: var(--ptbk-text);
-    font: 600 clamp(1.625rem, .9rem + 1.6vw, 2.5rem)/1.1 var(--font-promptbook-heading), sans-serif;
+    font: 600 var(--type-title)/1.2 var(--font-promptbook-heading), sans-serif;
     letter-spacing: -.03em;
 }
 
@@ -79,9 +79,9 @@
 .contacts {
     display: grid;
     justify-items: start;
-    margin-top: clamp(12px, 1.6vw, 24px);
+    margin-top: var(--item-gap);
     color: var(--ptbk-blue);
-    font-size: 1.0625rem;
+    font-size: var(--type-body);
     font-style: normal;
 }
 
@@ -109,8 +109,7 @@
 }
 
 @media (min-width: 801px) and (max-width: 1100px) {
-    .bio h3 { font-size: 1.625rem; }
-    .role, .contacts { font-size: .9375rem; }
+    .role, .contacts { font-size: var(--type-note); }
 }
 
 @media (max-width: 800px) {
@@ -128,9 +127,7 @@
     .role > span { display: block; }
     .role > .dot { display: none; }
     .profile { --inset: 12px; gap: 8px; }
-    .bio h3 { font-size: 1.5rem; }
-    .role { font-size: .9375rem; }
-    .contacts { font-size: .9375rem; }
+    .role, .contacts { font-size: var(--type-note); }
     .contacts svg { width: 13px; }
 }
 

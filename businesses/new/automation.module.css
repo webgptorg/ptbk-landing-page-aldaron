@@ -21,11 +21,21 @@
     --page-gutter: max(6vw, 50vw - clamp(700px, 36.5vw, 870px));
     /* Header with its rule. The hero takes the rest of the first screen. */
     --page-header: 65px;
-    --section: clamp(64px, 8.4vw, 132px);
+    /* One size per reading level, from section headings to supporting notes.
+       The rotating headline is fitted separately to the width of the hero. */
+    --type-section: clamp(1.75rem, 1.15rem + 2.2vw, 3rem);
+    --type-title: clamp(1.25rem, .875rem + 1.1vw, 1.875rem);
+    --type-lead: clamp(1.125rem, 1rem + .4vw, 1.375rem);
+    --type-body: clamp(1rem, .875rem + .25vw, 1.125rem);
+    --type-note: .9375rem;
+    /* Sections, their first row and items share three spacing intervals. */
+    --section: clamp(48px, 5.5vw, 88px);
+    --heading-gap: clamp(24px, 2.5vw, 40px);
+    --item-gap: clamp(16px, 1.5vw, 24px);
     --columns: clamp(24px, 2.6vw, 40px);
     background: var(--ptbk-white);
     color: var(--ptbk-text);
-    font: 400 1rem/1.58 var(--font-promptbook-body), sans-serif;
+    font: 400 var(--type-body)/1.5 var(--font-promptbook-body), sans-serif;
 }
 
 .page h1,
@@ -39,8 +49,8 @@
 
 .page h2,
 .page .contact h2 {
-    font-size: clamp(2rem, 1.1rem + 2.7vw, 3.5rem);
-    line-height: 1.06;
+    font-size: var(--type-section);
+    line-height: 1.12;
     color: var(--ptbk-text);
 }
 .page ::selection { background: var(--automation-rule-strong); color: var(--ptbk-text); }
@@ -144,7 +154,7 @@
         box-shadow: var(--automation-shadow-menu);
     }
     .navigation[data-open] { display: flex; }
-    .navigation a { min-height: 48px; font-size: 1.06rem; }
+    .navigation a { min-height: 48px; }
     .navigation a + a { border-top: 1px solid var(--automation-rule); }
 }
 @media (max-width: 420px) {
@@ -565,14 +575,14 @@
     margin-top: 16px;
 }
 
-.references { padding-block: clamp(48px, 6vw, 96px); }
+.references { padding-block: var(--section); }
 .team { scroll-margin-top: 48px; padding-bottom: var(--section); }
 
 /* Reserve the same space for every mark, including the pair of education projects. */
 .projects {
     --mark-width: clamp(128px, 13vw, 192px);
     --row-height: clamp(52px, 4.5vw, 68px);
-    margin-top: clamp(24px, 2.5vw, 40px);
+    margin-top: var(--heading-gap);
     border-bottom: 1px solid var(--automation-rule-strong);
     color: var(--automation-secondary);
 }
@@ -581,7 +591,7 @@
     grid-template-columns: var(--mark-width) minmax(0, 1.15fr) minmax(0, 1fr);
     column-gap: var(--columns);
     align-items: start;
-    padding-block: clamp(16px, 1.6vw, 26px);
+    padding-block: var(--item-gap);
     border-top: 1px solid var(--automation-rule-strong);
     text-align: left;
 }
@@ -591,7 +601,7 @@
     flex-wrap: wrap;
     gap: 0 10px;
     min-height: var(--row-height);
-    font: 600 clamp(1.375rem, 1rem + .9vw, 1.875rem)/1.2 var(--font-promptbook-heading), sans-serif;
+    font: 600 var(--type-title)/1.2 var(--font-promptbook-heading), sans-serif;
     color: var(--ptbk-text);
     letter-spacing: -.025em;
     text-wrap: balance;
@@ -615,7 +625,7 @@
     width: 100%;
     min-height: var(--row-height);
     justify-content: space-between;
-    font-size: clamp(1rem, .875rem + .32vw, 1.2rem);
+    font-size: var(--type-body);
     color: var(--automation-secondary);
 }
 .projects .disclosure > summary svg {
@@ -634,7 +644,7 @@
 .projects .disclosure > summary:is(:hover, :focus-visible) svg { background: var(--automation-surface-strong); }
 .projects .disclosure[open] > summary svg { color: var(--ptbk-white); background: var(--ptbk-blue); }
 .projects .disclosure > p { margin: 4px 0 8px; max-width: 54ch; text-wrap: pretty; }
-.projectPerson { font-weight: 500; font-size: .95rem; color: var(--automation-muted); }
+.projectPerson { font-weight: 500; font-size: var(--type-note); color: var(--automation-muted); }
 
 .mark {
     display: flex;
@@ -685,22 +695,22 @@
     .projects article {
         grid-template-columns: var(--mark-width) minmax(0, 1fr);
         column-gap: clamp(16px, 4vw, 28px);
-        padding-block: 14px;
+        padding-block: 16px;
     }
-    .projects h3 { font-size: clamp(1.25rem, 4.5vw, 1.5rem); gap: 0 6px; }
+    .projects h3 { gap: 0 6px; }
     .projects h3 a { gap: 3px; }
     .projects h3 svg { width: 14px; }
     .projects .disclosure { grid-column: 2; }
     .projects .disclosure > summary svg { width: 30px; height: 30px; padding: 6px; }
 }
 @media (max-width: 370px) {
-    .projects h3 { font-size: 1.125rem; gap: 0 4px; }
+    .projects h3 { font-size: var(--type-lead); gap: 0 4px; }
     .projects article { padding-block: 16px 10px; row-gap: 6px; }
     .projects .disclosure { grid-column: 1 / -1; }
 }
 
 /* The portraits rise above their cards, so the heading needs room for them. */
-.team h2 { margin-bottom: clamp(24px, 3vw, 48px); }
+.team h2 { margin-bottom: var(--heading-gap); }
 .team .disclosure { margin-top: 16px; }
 .team .comparisonLinks { margin: 0 0 16px; }
 
@@ -718,7 +728,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: 24px var(--columns);
     align-items: start;
-    padding: clamp(28px, 5vw, 80px);
+    padding: clamp(24px, 4vw, 64px);
     border-top: 0;
     border-radius: 24px;
     background: var(--ptbk-white);
@@ -728,7 +738,7 @@
 .page .contact > div > p {
     max-width: 27rem;
     color: var(--automation-secondary);
-    font-size: 1.125rem;
+    font-size: var(--type-body);
     text-wrap: pretty;
 }
 
@@ -760,9 +770,11 @@
     min-height: 104px;
 }
 
+.page .contact form > p:not([role]) a { display: block; width: fit-content; }
+
 .page .contact form > p:not([role]) {
     color: var(--automation-muted);
-    font-size: .85rem;
+    font-size: var(--type-note);
     line-height: 1.5;
 }
 
@@ -927,7 +939,7 @@
 .triageOutcomes li span{font-size:.94rem}
 
 /* Keep each benefit, illustration and explanation together at every width. */
-.features { padding-block: clamp(44px, 5.5vw, 88px); }
+.features { padding-block: var(--section); }
 .featureList {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -936,7 +948,7 @@
 .featureList > div { padding-inline: clamp(12px, 2vw, 40px); }
 .featureList > div + div { border-inline-start: 1px solid var(--automation-rule); }
 .featureList dt {
-    font: 600 clamp(1.625rem, 3vw, 2.75rem)/1.12 var(--font-promptbook-heading), sans-serif;
+    font: 600 var(--type-title)/1.2 var(--font-promptbook-heading), sans-serif;
     letter-spacing: -.035em;
     text-wrap: balance;
 }
@@ -960,29 +972,28 @@
     font-weight: 600;
 }
 @media (max-width: 800px) {
-    .features { padding-block: 20px; }
+    .features { padding-block: 24px; }
     .featureList { grid-template-columns: minmax(0, 1fr); text-align: left; }
     .featureList > div {
         --icon-size: clamp(60px, 18vw, 96px);
         position: relative;
-        padding: 22px 0 22px calc(var(--icon-size) + clamp(12px, 4vw, 28px));
+        padding: 24px 0 24px calc(var(--icon-size) + clamp(12px, 4vw, 28px));
     }
     .featureList > div + div { border-inline-start: 0; border-top: 1px solid var(--automation-rule); }
-    .featureList dt { font-size: clamp(1.5rem, 6vw, 2rem); }
-    .featureList dt svg { position: absolute; left: 0; top: 22px; width: var(--icon-size); margin: 0; }
+    .featureList dt svg { position: absolute; left: 0; top: 24px; width: var(--icon-size); margin: 0; }
     .featureList dd { margin: 8px 0 0; max-width: none; text-wrap: pretty; }
     .featureList dd strong { margin-bottom: 2px; }
 }
 
 .faq { scroll-margin-top: 48px; padding-bottom: var(--section); }
 
-.faq h2 { margin-bottom: 16px; }
+.faq h2 { margin-bottom: var(--heading-gap); }
 .faq .example { border-color: var(--automation-rule-strong); }
 .faq .example summary {
     justify-content: space-between;
     min-height: clamp(60px, 5.6vw, 80px);
     padding-inline: 0;
-    font-size: clamp(1.125rem, .95rem + .6vw, 1.375rem);
+    font-size: var(--type-lead);
 }
 .faqAnswer {
     max-width: 68ch;
@@ -1008,7 +1019,7 @@
 .page .collaboration .stageDetails li::marker { color: var(--ptbk-white); }
 .collaboration {
     scroll-margin-top: 48px;
-    padding-bottom: clamp(48px, 5.6vw, 88px);
+    padding-bottom: var(--section);
     color: var(--ptbk-white);
 }
 .page .collaboration h2 { color: var(--ptbk-white); }
@@ -1016,17 +1027,15 @@
 .page .collaboration :focus-visible { outline-color: var(--ptbk-white); }
 
 .controlBand { background: var(--ptbk-surface); }
-.control { padding-block: clamp(40px, 5vw, 80px); }
+.control { padding-block: var(--section); }
 .control h2 {
     max-width: 29ch;
-    margin-bottom: clamp(20px, 2vw, 32px);
-    font-size: clamp(1.75rem, 1.15rem + 2.2vw, 3rem);
-    line-height: 1.12;
+    margin-bottom: var(--heading-gap);
 }
 .control .disclosure { margin-top: 12px; }
 .control .detailContent { text-align: left; }
 .control .detailContent dl { margin-top: 20px; }
-.control dt { font-size: 1.14rem; }
+.control dt { font-size: var(--type-lead); }
 .collaborationAnswer > details { margin-top: 16px; }
 .collaboration > .collaborationAnswer { padding: 0; }
 /* The compact timeline connects the centres of consecutive milestones.
@@ -1034,7 +1043,7 @@
 .collaboration .collaborationSteps {
     --milestone: clamp(52px, 4.5vw, 68px);
     gap: 0;
-    margin-top: clamp(32px, 3.5vw, 56px);
+    margin-top: var(--heading-gap);
 }
 .collaboration .collaborationSteps li { padding-right: var(--columns); }
 .collaboration .collaborationSteps li:not(:last-child)::after {
@@ -1047,9 +1056,9 @@
 .collaboration .stageMarker {
     width: var(--milestone);
     height: var(--milestone);
-    margin-bottom: clamp(16px, 1.5vw, 24px);
+    margin-bottom: var(--item-gap);
     border: 2px solid var(--automation-on-blue-muted);
-    font: 600 clamp(1.5rem, 2.2vw, 2rem)/1 var(--font-promptbook-heading), sans-serif;
+    font: 600 var(--type-title)/1 var(--font-promptbook-heading), sans-serif;
     font-variant-numeric: tabular-nums;
 }
 .collaboration li:first-child .stageMarker {
@@ -1059,7 +1068,7 @@
 }
 .page .collaboration .collaborationSteps h3 {
     color: var(--ptbk-white);
-    font-size: clamp(1.375rem, 1rem + 1vw, 1.875rem);
+    font-size: var(--type-title);
     line-height: 1.2;
     text-wrap: balance;
 }
@@ -1083,16 +1092,16 @@
 }
 .page .collaboration .collaborationSteps .stageTerm {
     color: var(--automation-on-blue-muted);
-    font-size: 1.125rem;
+    font-size: var(--type-body);
     font-weight: 500;
 }
-.collaboration .disclosure { margin-top: 28px; }
+.collaboration .disclosure { margin-top: var(--item-gap); }
 .stageDetails { padding-left: 1.35rem; color: var(--automation-muted); list-style: decimal; }
 .stageDetails li { margin-top: 8px; padding-left: 8px; }
 .stageDetails li::marker { font-weight: 600; color: var(--ptbk-blue); }
 
 .ownUse { background: var(--ptbk-surface); border-radius: 12px; padding: 20px 24px; }
-.ownUse h3 { font: 600 1.1rem/1.35 var(--font-promptbook-heading), sans-serif; color: var(--ptbk-blue); }
+.ownUse h3 { font: 600 var(--type-lead)/1.35 var(--font-promptbook-heading), sans-serif; color: var(--ptbk-blue); }
 .ownUse p { margin-top: 4px; text-wrap: pretty; }
 @media (max-width: 800px) {
     .disclosure > summary { margin-inline: auto; }
@@ -1126,7 +1135,7 @@
 
     .collaboration .collaborationSteps {
         --milestone: 44px;
-        --step-gap: 28px;
+        --step-gap: 24px;
         gap: var(--step-gap);
     }
     .collaboration .collaborationSteps li {
@@ -1141,9 +1150,9 @@
         width: 2px;
         height: auto;
     }
-    .collaboration .stageMarker { margin: 0; font-size: 1.25rem; }
-    .page .collaboration .collaborationSteps h3 { padding-top: 8px; font-size: 1.25rem; }
-    .page .collaboration .collaborationSteps .stageTerm { margin-top: 4px; font-size: 1rem; }
+    .collaboration .stageMarker { margin: 0; }
+    .page .collaboration .collaborationSteps h3 { padding-top: 8px; }
+    .page .collaboration .collaborationSteps .stageTerm { margin-top: 4px; }
 }
 @media (forced-colors: active) {
     .stageMarker { color: Canvas; background: CanvasText; }
@@ -1201,7 +1210,6 @@
     .heroPrimary { font-size: 1.05rem; }
 }
 @media (min-width: 1200px) {
-    .page { font-size: 1.075rem; }
     .logo img { width: 184px; }
     .heroSecondary { padding-inline: 28px; font-size: 1.05rem; }
     .faq { display: grid; grid-template-columns: 1fr 2fr; column-gap: var(--columns); align-items: start; }

@@ -15,7 +15,7 @@
     --wash: var(--hero-wash);
     --wrap: var(--page-wrap, 88%);
     font:
-        400 18px/1.53 var(--font-promptbook-body),
+        400 var(--type-body)/1.5 var(--font-promptbook-body),
         Arial,
         sans-serif;
     color: var(--ink);
@@ -125,17 +125,16 @@
 .message p {
     text-wrap: balance;
     color: var(--body);
-    font-size: clamp(19px, 1.62vw, 26px);
-    margin-top: clamp(24px, 2.2vw, 36px);
+    font-size: var(--type-lead);
+    margin-top: var(--item-gap);
     letter-spacing: -0.009em;
     line-height: 1.5;
 }
 .actions {
     composes: group from '../homepage-actions.module.css';
     flex-wrap: wrap;
-    gap: 4px clamp(24px, 2vw, 36px);
-    margin-top: clamp(28px, 2.65vw, 44px);
-    font-size: clamp(17px, 1.31vw, 21px);
+    gap: 4px var(--columns);
+    margin-top: var(--heading-gap);
 }
 .primary {
     color: var(--ptbk-white);
@@ -163,7 +162,6 @@
     position: relative;
     white-space: nowrap;
     min-height: 44px;
-    font-size: 0.95em;
     line-height: 1.4;
     font-weight: 500;
     color: var(--navy);
@@ -216,7 +214,6 @@
     position: relative;
     min-width: 0;
     width: 100%;
-    font-size: clamp(17px, 1.32vw, 21px);
 }
 .art :global(#subject) {
     transform-origin: 153px 310px;
@@ -282,7 +279,7 @@
 .playHint {
     display: flex;
     align-items: center;
-    font-size: max(14px, 0.84em);
+    font-size: var(--type-note);
     font-weight: 500;
     line-height: 1.32;
     color: var(--body);
@@ -583,23 +580,17 @@
         font-size: 6.9cqi;
     }
     .hero .message p {
-        font-size: max(19px, 1.92cqi);
-        margin-top: 2.72cqi;
+        font-size: var(--type-title);
     }
-    .hero .actions {
-        font-size: max(17px, 1.51cqi);
-        margin-top: 3.22cqi;
-        gap: 2.6cqi;
+    .actions,
+    .scene {
+        font-size: var(--type-lead);
     }
     .scene {
         --drawing: min(55cqi, 84svh);
-        font-size: max(17px, 1.51cqi);
     }
     .art {
         width: var(--drawing);
-    }
-    .teaser {
-        font-size: inherit;
     }
     .playbackActions {
         font-size: inherit;
@@ -611,19 +602,12 @@
     }
 }
 @media (min-width: 801px) and (max-width: 970px) {
-    .message p {
-        font-size: 17px;
-    }
     .actions {
         gap: 16px;
-        font-size: 16px;
     }
     .primary {
         padding-inline: 1.24em;
         min-height: 50px;
-    }
-    .teaser {
-        font-size: 16px;
     }
 }
 @media (max-width: 800px) {
@@ -644,16 +628,9 @@
         line-height: 1.08;
         letter-spacing: -0.04em;
     }
-    .message p {
-        font-size: clamp(16px, 3.55vw, 20px);
-        line-height: 1.45;
-        margin-top: 20px;
-    }
     .actions {
         justify-content: center;
         gap: 24px;
-        margin-top: 24px;
-        font-size: 17px;
     }
     .primary {
         min-height: 51px;
@@ -677,8 +654,7 @@
         width: min(89%, 55svh);
     }
     .teaser {
-        font-size: 17px;
-        --rail-space: 13px;
+        --rail-space: 12px;
     }
     .playbackActions {
         text-align: left;
@@ -691,18 +667,8 @@
     }
 }
 @media (max-width: 600px) {
-    .hero {
-        gap: 28px;
-    }
     .art {
         width: min(93%, 60vw, 44svh);
-    }
-    .actions {
-        font-size: 16px;
-    }
-    .teaser {
-        font-size: 16px;
-        --rail-space: 12px;
     }
     .playline {
         gap: 12px;
@@ -732,12 +698,10 @@
         letter-spacing: -0.046em;
     }
     .message p {
-        font-size: clamp(16px, 4.33vw, 18px);
-        margin-top: 16px;
+        font-size: var(--type-body);
     }
     .actions {
-        gap: 5.5vw;
-        margin-top: 24px;
+        gap: 16px;
     }
     .primary {
         padding-inline: 1.07em;
@@ -769,7 +733,7 @@
 @media (max-width: 370px) {
     .actions {
         gap: 4px 10px;
-        font-size: 15px;
+        font-size: var(--type-note);
     }
     .primary {
         padding-inline: .75em;
@@ -780,7 +744,7 @@
         padding-top: 20px;
     }
     .teaser {
-        font-size: 15px;
+        font-size: var(--type-note);
         --rail-h: 4.15em;
     }
     .playline {
@@ -790,12 +754,8 @@
     .playSymbol {
         width: 3em;
     }
-    .message p {
-        font-size: 16px;
-        text-wrap: balance;
-    }
     .playbackActions {
-        font-size: 15px;
+        font-size: var(--type-note);
     }
 }
 @media (prefers-reduced-motion: reduce) {
