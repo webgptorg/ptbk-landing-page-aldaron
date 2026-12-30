@@ -1054,13 +1054,23 @@
     .featureList { grid-template-columns: minmax(0, 1fr); text-align: left; }
     .featureList > div {
         --icon-size: clamp(60px, 18vw, 96px);
+        --icon-column: calc(var(--icon-size) + clamp(12px, 4vw, 28px));
         position: relative;
-        padding: 24px 0 24px calc(var(--icon-size) + clamp(12px, 4vw, 28px));
+        padding: 24px 0 24px var(--icon-column);
     }
     .featureList > div + div { border-inline-start: 0; border-top: 1px solid var(--automation-rule); }
     .featureList dt svg { position: absolute; left: 0; top: 24px; width: var(--icon-size); margin: 0; }
     .featureList dd { margin: 8px 0 0; max-width: none; text-wrap: pretty; }
     .featureList dd strong { margin-bottom: 2px; }
+}
+
+@media (max-width: 600px) {
+    .featureList dt svg { top: 50%; transform: translateY(-50%); }
+    .featureList > div:nth-child(2) {
+        padding-inline: 0 var(--icon-column);
+        text-align: right;
+    }
+    .featureList > div:nth-child(2) svg { left: auto; right: 0; }
 }
 
 .faq { scroll-margin-top: 48px; padding-bottom: var(--section); }
