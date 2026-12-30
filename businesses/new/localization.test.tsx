@@ -147,7 +147,7 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('#faq')?.textContent).toContain(locale === 'cs' ? 'na dálku spravovat' : 'remotely');
         expect(page.querySelector('#collaboration')?.textContent).not.toMatch(/jednorázově|roční (služba|platba)|one-time setup|annual service/i);
         expect(page.querySelectorAll('#collaboration ol:first-child li p')).toHaveLength(1);
-        expect(page.querySelector('#projects-heading')?.textContent).toBe(locale === 'cs' ? 'Reference' : 'Who we’ve worked with');
+        expect(page.querySelector('#projects-heading')?.textContent).toBe(locale === 'cs' ? 'Komu pomáháme' : 'Who we help');
         expect(page.querySelector('#automation-title')?.parentElement?.querySelectorAll('p')).toHaveLength(1);
         expect(page.querySelector(`main section:first-child a[href="/${locale}/licence"]`)?.textContent).toBe(locale === 'cs' ? 'Chci jen licenci' : 'I just want a licence');
         expect(page.querySelector(`#control a[href="/${locale}/bezpecnost"]`)).not.toBeNull();

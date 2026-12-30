@@ -38,7 +38,7 @@ export function AutomationFooter({ className }: { className: string }) {
                     <strong>{cs ? 'Pro firmy' : 'For businesses'}</strong>
                     <a href="#examples">{cs ? 'Příklady využití' : 'Use cases'}</a>
                     <a href="#collaboration">{cs ? 'Jak probíhá spolupráce' : 'How we work together'}</a>
-                    <a href={cs ? '#reference' : '#projects'}>{cs ? 'Reference' : 'Projects'}</a>
+                    <a href={cs ? '#reference' : '#projects'}>{cs ? 'Komu pomáháme' : 'Who we help'}</a>
                     <Link href={path('licence')} prefetch={false}>{cs ? 'Samostatná licence' : 'Standalone licence'}</Link>
                     <Link href={path('faq')} prefetch={false}>{cs ? 'Časté dotazy' : 'FAQ'}</Link>
                     <Link href={path('partnership')} prefetch={false}>{cs ? 'Partnerství' : 'Partnership'}</Link>

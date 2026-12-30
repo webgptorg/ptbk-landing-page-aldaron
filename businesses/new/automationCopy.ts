@@ -298,7 +298,7 @@ export const automationCopy = {
             more: 'Všechny časté dotazy',
         },
         references: {
-            title: 'Reference',
+            title: 'Komu pomáháme',
             projects: [
                 {
                     kind: 'grants',
@@ -692,7 +692,7 @@ export const automationCopy = {
             more: 'All frequently asked questions',
         },
         references: {
-            title: 'Who we’ve worked with',
+            title: 'Who we help',
             projects: [
                 {
                     kind: 'grants',

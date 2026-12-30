@@ -62,7 +62,7 @@ export function AutomationHeader({ locale }: { locale: SiteLocale }) {
                     }}
                 >
                     <a href="#examples">{cs ? 'Ukázky' : 'Examples'}</a>
-                    <a href={cs ? '#reference' : '#projects'}>{cs ? 'Reference' : 'Projects'}</a>
+                    <a href={cs ? '#reference' : '#projects'}>{cs ? 'Komu pomáháme' : 'Who we help'}</a>
                     <a href="#discovery">{cs ? 'Kontakt' : 'Contact'}</a>
                     <Link className={s.itLink} href={`/${locale}/open-source`} prefetch={false}>Open source</Link>
                 </nav>
