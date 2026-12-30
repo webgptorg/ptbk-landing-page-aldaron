@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
@@ -86,7 +85,14 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                                         <article key={project.kind}>
                                             <span className={s.mark} data-brand={project.kind} aria-hidden="true">
                                                 {project.kind === 'grants' && (
-                                                    <Image src={`/brand/slu-${locale}.svg`} alt="" width={locale === 'cs' ? 308 : 152} height={locale === 'cs' ? 95 : 57} />
+                                                    <>
+                                                        <svg width="32" height="36" viewBox="0 0 32 36" fill="none" aria-hidden="true">
+                                                            <path d="M5 2h13l9 9v20a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z" fill="currentColor" />
+                                                            <path d="M18 2v7a2 2 0 0 0 2 2h7Z" fill="var(--automation-line)" />
+                                                            <path d="m8 21 4 4 9-10" stroke="var(--ptbk-white)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                                                        </svg>
+                                                        PASU
+                                                    </>
                                                 )}
                                             </span>
                                             <h3>

@@ -192,7 +192,9 @@ describe('bilingual launch site', () => {
         const projects = references.querySelectorAll('article');
         expect(projects).toHaveLength(4);
         expect(projects[0].textContent).toContain(locale === 'cs' ? 'Slezská univerzita v Opavě' : 'Silesian University in Opava');
-        expect(projects[0].querySelector('[data-brand="grants"] img')?.getAttribute('src')).toBe(`/brand/slu-${locale}.svg`);
+        const mark = projects[0].querySelector('[data-brand="grants"]')!;
+        expect(mark.textContent).toBe('PASU');
+        expect(mark.querySelector('img')).toBeNull();
         expect(projects[0].querySelector('details p')?.textContent).toContain('PASU');
         const partners = [
             ['CHUTOO', 'Martin Kotek'],
