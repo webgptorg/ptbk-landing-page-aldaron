@@ -79,9 +79,16 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     <section className={`${s.wrap} ${s.community}`} aria-labelledby="community-heading">
                         <h2 id="community-heading">{copy.community.title}</h2>
                         <CommunityCards locale={locale} />
-                        <Link className={s.workshops} href={COMMUNITIES.promptbook.path} hrefLang="cs" prefetch={false}>
-                            <CalendarDays size={20} aria-hidden="true" />{copy.community.workshops}
-                        </Link>
+                        <section className={s.workshops} aria-labelledby="workshops-heading">
+                            <CalendarDays size={36} strokeWidth={1.6} aria-hidden="true" />
+                            <div>
+                                <h3 id="workshops-heading">{copy.community.workshops}</h3>
+                                <p>{copy.community.invitation}</p>
+                            </div>
+                            <Link href={COMMUNITIES.promptbook.path} hrefLang="cs" prefetch={false}>
+                                {copy.community.dates}<ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                        </section>
                     </section>
 
                     <section className={`${s.wrap} ${s.team}`} id={locale === 'cs' ? 'tym' : 'team'} aria-labelledby="team-heading">

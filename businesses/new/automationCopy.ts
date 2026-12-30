@@ -342,7 +342,9 @@ export const automationCopy = {
             greenhack: 'Partneři hackathonu 2026',
             hackathons: 'Pravidelně se účastníme hackathonů, kde s vývojáři zkoušíme nové nápady v praxi. V roce 2026 jsme byli partnery GreenHacku.',
             event: 'GreenHack 2026',
-            workshops: 'Naše otevřené workshopy',
+            workshops: 'Otevřené workshopy',
+            invitation: 'Na bezplatných online workshopech ukazujeme, jak zapojit AI do každodenní práce. Přijďte s vlastní otázkou.',
+            dates: 'Zobrazit termíny',
         },
         team: {
             experience: 'Pavol se 16 let věnuje vývoji softwaru. Poslední čtyři roky zavádí AI do praxe.',
@@ -750,7 +752,9 @@ export const automationCopy = {
             greenhack: '2026 hackathon partner',
             hackathons: 'We regularly join hackathons to try out new ideas with other developers. In 2026, we partnered with GreenHack.',
             event: 'GreenHack 2026',
-            workshops: 'Open workshops (in Czech)',
+            workshops: 'Open workshops',
+            invitation: 'Join a free online workshop in Czech and see how to use AI in your day-to-day work. Bring your questions.',
+            dates: 'View dates',
         },
         team: {
             experience: 'Pavol has spent 16 years building software, including four years putting AI to work in organisations.',

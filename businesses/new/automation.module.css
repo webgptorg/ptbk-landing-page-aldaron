@@ -591,14 +591,50 @@
 
 .community { padding-bottom: var(--section); }
 .workshops {
-    display: inline-flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    gap: 8px;
-    min-height: 44px;
+    gap: var(--columns);
     margin-top: var(--item-gap);
+    padding: var(--columns);
+    text-align: left;
+    border-radius: 18px;
+    background: var(--ptbk-surface);
     color: var(--ptbk-blue);
 }
-.workshops:hover { text-decoration: underline; }
+.workshops > svg { justify-self: center; width: clamp(42px, 3.5vw, 56px); height: auto; }
+.workshops h3 {
+    color: var(--ptbk-text);
+    font: 600 var(--type-title)/1.2 var(--font-promptbook-heading), sans-serif;
+    letter-spacing: -.025em;
+}
+.workshops p { margin-top: 6px; max-width: 62ch; color: var(--automation-secondary); text-wrap: pretty; }
+.workshops a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    background: var(--ptbk-white);
+    box-shadow: var(--automation-shadow-paper);
+}
+.workshops a:is(:hover, :focus-visible) { color: var(--hero-accent); box-shadow: var(--automation-shadow-menu); }
+@media (prefers-reduced-motion: no-preference) {
+    .workshops a, .workshops a svg { transition: color .2s, box-shadow .22s, transform .2s ease-out; }
+    .workshops a:is(:hover, :focus-visible) svg { transform: translateX(3px); }
+}
+@media (max-width: 800px) {
+    .workshops {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 16px;
+        text-align: center;
+    }
+    .workshops p { text-wrap: balance; }
+}
 
 /* Allow for the empty space on either side of the raised portraits. */
 .team h2 { margin-bottom: var(--item-gap); }

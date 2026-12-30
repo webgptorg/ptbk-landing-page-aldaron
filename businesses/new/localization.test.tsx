@@ -270,6 +270,9 @@ describe('bilingual launch site', () => {
         expect(community.textContent).not.toMatch(/Náš podcast|Our Czech podcast/);
         expect(community.textContent).toContain('AI ta Krajta');
         expect(community.textContent).toContain('LinkedIn');
+        const invitation = community.querySelector('[aria-labelledby="workshops-heading"]')!;
+        expect(invitation.closest('details')).toBeNull();
+        expect(invitation.querySelector('a')?.textContent).toBe(locale === 'cs' ? 'Zobrazit termíny' : 'View dates');
         expect(Array.from(community.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
             'https://www.ai-ta-krajta.cz/',
             '/cs/komunity/promptbook/clanky/cs/sprava-podcastu',
