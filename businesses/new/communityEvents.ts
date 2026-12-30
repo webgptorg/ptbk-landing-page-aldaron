@@ -7,11 +7,12 @@ export type CommunityEvent = {
     cs: string;
     en: string;
     href?: string;
+    logo?: string;
 };
 
 export const hackathons: readonly CommunityEvent[] = [
     {
-        name: 'GreenHack', years: '2022, 2024–2026',
+        name: 'GreenHack', years: '2022, 2024–2026', logo: 'greenhack',
         cs: 'Cenu Promptbooku získal tým Click za návrh vzdělávací hry. Pavol zasedl i v porotě.',
         en: 'Team Click won the Promptbook award for an educational game concept. Pavol also served on the jury.',
         href: 'https://blf.cz/evropsky-hackathon-udrzitelnosti-greenhack-2025-vyhral-odpadovy-ai-chatbot/',
@@ -29,7 +30,7 @@ export const hackathons: readonly CommunityEvent[] = [
         href: 'https://www.linkedin.com/posts/esa-bic-czech-republic_thank-you-for-a-successful-hackathon-and-activity-7241425842365505536-KYDa',
     },
     {
-        name: '42 London Hackathon', years: '2024',
+        name: '42 London Hackathon', years: '2024', logo: '42-london',
         cs: 'Mentor týmů pracujících s generativní AI v Londýně.',
         en: 'Mentored teams building with generative AI in London.',
         href: 'https://www.linkedin.com/posts/42london_42london-hackathon-generativeai-activity-7167547167446929409-83-L',
@@ -71,13 +72,13 @@ export const hackathons: readonly CommunityEvent[] = [
         href: 'https://github.com/hejny/model-splitter',
     },
     {
-        name: 'EUvsVirus', years: '2020',
+        name: 'EUvsVirus', years: '2020', logo: 'euvsvirus',
         cs: 'S týmem Collboardu představil online tabuli pro výuku na dálku.',
         en: 'Presented an online whiteboard for distance learning with the Collboard team.',
         href: 'https://devpost.com/hejny/challenges',
     },
     {
-        name: 'Startup Weekend Praha', years: '2018, 2020',
+        name: 'Startup Weekend Praha', years: '2018, 2020', logo: 'startup-weekend',
         cs: 'Pavolův tým v Praze dvakrát zvítězil.',
         en: 'Part of the winning team twice in Prague.',
         href: 'https://cz.linkedin.com/in/hejny/cs',
@@ -203,13 +204,13 @@ export const conferences: readonly CommunityEvent[] = [
         href: 'https://prague.aitinkerers.org/talks/rsvp_0DvBfKOtYqc',
     },
     {
-        name: 'OpenAlt', years: '2016–2020, 2024',
+        name: 'OpenAlt', years: '2016–2020, 2024', logo: 'openalt',
         cs: 'Od 3D grafiky a her v prohlížeči po vývoj aplikací s jazykovými modely.',
         en: 'From 3D graphics and browser games to building apps with language models.',
         href: 'https://talks.openalt.cz/openalt-2024/speaker/TE337C/',
     },
     {
-        name: 'LinuxDays', years: '2018–2019, 2024',
+        name: 'LinuxDays', years: '2018–2019, 2024', logo: 'linuxdays',
         cs: 'Webové hry, tvorba učebnic a vývoj aplikací s AI.',
         en: 'Browser games, creating textbooks and building AI applications.',
         href: 'https://www.linuxdays.cz/2024/program/sobota/',
@@ -233,7 +234,7 @@ export const conferences: readonly CommunityEvent[] = [
         href: 'https://www.linkedin.com/posts/sentacermakova_generativeartificialintelligence-ai-prague-activity-7199683415443427328-Axue',
     },
     {
-        name: 'Anifilm', years: '2024',
+        name: 'Anifilm', years: '2024', logo: 'anifilm',
         cs: 'S Alinou Matějovou otevřel na AI Day téma AI v kreativní tvorbě.',
         en: 'Joined Alina Matějová at AI Day to discuss AI in the creative industries.',
         href: 'https://vp.eventival.com/anifilm/2024/film/1002768',
@@ -275,7 +276,7 @@ export const conferences: readonly CommunityEvent[] = [
         href: 'https://www.youtube.com/watch?v=nHkZMHn0PI4',
     },
     {
-        name: 'Frontendisti Brno', years: '2019',
+        name: 'Frontendisti Brno', years: '2019', logo: 'frontendisti',
         cs: 'Rozhraní prohlížečů pro vývoj webových aplikací.',
         en: 'Browser APIs for web application developers.',
         href: 'https://www.youtube.com/watch?v=0IVyn8LNUzg',

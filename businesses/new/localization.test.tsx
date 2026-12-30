@@ -24,7 +24,7 @@ import { SCENARIOS, calculateEconomics, type ScenarioId } from './economics';
 import { calculationShareUrl, defaultCalculatorState, parseCalculatorState } from './calculatorState';
 import { localizedPath, localeFromPath, licencePrice, type SiteLocale } from './localization';
 import { displayFieldValue, storedFieldValue } from './localizedCalculator';
-vi.mock('next/image', () => ({ default: ({ priority: _priority, ...props }: Record<string, unknown>) => <img {...props}/> }));
+vi.mock('next/image', () => ({ default: ({ priority: _priority, unoptimized: _unoptimized, ...props }: Record<string, unknown>) => <img {...props}/> }));
 vi.mock('./typography', () => ({
     promptbookHeading: { variable: 'font-promptbook-heading' },
     promptbookBody: { variable: 'font-promptbook-body' },
@@ -283,7 +283,13 @@ describe('bilingual launch site', () => {
         expect(community.textContent).toContain('AI Tinkerers Prague');
         expect(community.textContent).toContain('AI Horizons Prague');
         [hackathons, conferences].forEach((events, index) => {
-            const rows = cards[index + 1].parentElement!.querySelectorAll('li');
+            const summary = cards[index + 1];
+            const logos = events.filter(event => event.logo);
+            expect(logos).toHaveLength(4);
+            expect(Array.from(summary.querySelectorAll('img'), img => img.getAttribute('src')))
+                .toEqual(logos.map(event => `/brand/events/${event.logo}.webp`));
+            expect(summary.textContent).toContain(`+${events.length - logos.length}`);
+            const rows = summary.parentElement!.querySelectorAll('li');
             expect(rows).toHaveLength(events.length);
             expect(new Set(events.map(event => event.name)).size).toBe(events.length);
             rows.forEach((row, i) => {

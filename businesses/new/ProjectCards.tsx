@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { COMMUNITIES } from '@/businesses/community/config';
-import { ArrowRight, ArrowUpRight, CodeXml, MicVocal, Plus } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { automationCopy } from './automationCopy';
 import { conferences, hackathons, type CommunityEvent } from './communityEvents';
@@ -33,12 +33,14 @@ function DetailCard(props: CardProps) {
             <details>
                 <summary>
                     <h3>
-                        <span className={s.mark} data-brand={brand} aria-hidden="true">
-                            {brand === 'grants' && 'PASU'}
-                            {brand === 'podcast' && <Image src="/pavol/media/ai-ta-krajta.jpg" alt="" width={72} height={72} />}
-                            {brand === 'hackathon' && <CodeXml size={32} strokeWidth={1.7} />}
-                            {brand === 'conference' && <MicVocal size={32} strokeWidth={1.7} />}
-                        </span>
+                        {'events' in props ? (
+                            <EventStack events={props.events} />
+                        ) : (
+                            <span className={s.mark} data-brand={brand} aria-hidden="true">
+                                {brand === 'grants' && 'PASU'}
+                                {brand === 'podcast' && <Image src="/pavol/media/ai-ta-krajta.jpg" alt="" width={72} height={72} />}
+                            </span>
+                        )}
                         <span className={s.name}>{title}</span>
                         <span className={s.focus}>{focus}</span>
                         <Plus className={s.plus} strokeWidth={1.8} aria-hidden="true" />
@@ -72,6 +74,21 @@ export function ProjectCards({ locale }: { locale: SiteLocale }) {
                 );
             })}
         </div>
+    );
+}
+
+function EventStack({ events }: { events: readonly CommunityEvent[] }) {
+    const featured = events.filter(event => event.logo);
+    const remaining = events.length - featured.length;
+    return (
+        <span className={s.stack} aria-hidden="true">
+            {featured.map(event => (
+                <span key={event.name} className={s.tile}>
+                    <Image src={`/brand/events/${event.logo}.webp`} alt="" width={72} height={72} unoptimized />
+                </span>
+            ))}
+            {remaining > 0 && <span className={s.remaining}>+{remaining}</span>}
+        </span>
     );
 }
 

@@ -129,21 +129,71 @@
     box-shadow: none;
 }
 .mark[data-brand='podcast'] img { width: 100%; height: auto; }
-.mark[data-brand='hackathon'], .mark[data-brand='conference'] {
-    color: var(--ptbk-white);
-    background: var(--automation-done);
-    box-shadow: none;
+
+/* Keep the stack and the cover on a shared axis above the expanded archive. */
+.community .card h3 {
+    --tile: clamp(46px, 5cqi, 62px);
+    grid-template-columns: calc(4.5 * var(--tile)) minmax(0, 1fr) auto;
+    column-gap: var(--columns);
 }
-.mark[data-brand='conference'] { background: var(--ptbk-blue); }
-.mark svg { width: 56%; height: 56%; }
+@container (min-width: 860px) {
+    .community .card h3 {
+        grid-template-areas: 'mark title focus plus';
+        grid-template-columns: calc(4.5 * var(--tile)) minmax(0, 1fr) minmax(0, 1.65fr) auto;
+    }
+    .community .name, .community .focus { align-self: center; }
+    .community .focus { max-width: 48ch; }
+}
+.community .mark { justify-self: center; }
+.stack {
+    grid-area: mark;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+}
+.tile, .remaining {
+    display: grid;
+    place-items: center;
+    width: var(--tile);
+    height: var(--tile);
+    border-radius: 22%;
+    border: 2px solid var(--ptbk-white);
+    background: var(--ptbk-white);
+    box-shadow: 0 0 0 1px var(--automation-rule), var(--automation-shadow-paper);
+}
+.tile { transform: rotate(var(--angle, 0deg)); }
+.tile:nth-child(1) { --angle: -9deg; }
+.tile:nth-child(2) { --angle: -3deg; }
+.tile:nth-child(3) { --angle: 3deg; }
+.tile:nth-child(4) { --angle: 8deg; }
+.tile + .tile, .remaining { margin-left: calc(-.16 * var(--tile)); }
+.tile img { width: 86%; height: 86%; object-fit: contain; border-radius: 15%; transform: translateX(-4%); }
+.remaining {
+    position: relative;
+    background: var(--automation-surface-strong);
+    color: var(--ptbk-blue);
+    font: 600 var(--type-body)/1 var(--font-promptbook-heading), sans-serif;
+    border-radius: 50%;
+    width: calc(.78 * var(--tile));
+    height: calc(.78 * var(--tile));
+}
+
 @media (hover: hover) {
     .card details:has(summary:hover) {
         border-color: var(--automation-line);
         box-shadow: var(--automation-shadow-menu);
     }
     .card summary:hover .name { color: var(--ptbk-blue); }
+    .card summary:is(:hover, :focus-visible) .tile {
+        transform: translateY(-2px);
+    }
+    .card summary:is(:hover, :focus-visible) .tile + .tile {
+        margin-left: calc(-.04 * var(--tile));
+    }
 }
 @media (prefers-reduced-motion: no-preference) {
+    .tile { transition: transform .25s, margin-left .25s; }
     .card details { transition: border-color .2s, box-shadow .22s; }
     .plus { transition: transform .24s cubic-bezier(.22, 1, .36, 1); }
 }
@@ -164,6 +214,19 @@
     }
     .plus { width: 18px; height: 18px; }
     .focus { font-size: var(--type-note); }
+}
+
+@container (max-width: 555px) {
+    .community .card h3:has(.stack) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: 'mark plus' 'title title' 'focus focus';
+    }
+    .community .card h3:has(.mark) {
+        grid-template-columns: var(--logo) minmax(0, 1fr) auto;
+        column-gap: var(--gap);
+    }
+    .stack { justify-self: start; margin-bottom: 10px; }
+    .stack ~ .plus { margin-bottom: 10px; }
 }
 
 .history {
