@@ -6,7 +6,7 @@ import { studio } from './scene/studio.js';
 
 // One position drives the illustration, accessible name, caption and media file.
 // Only previews rotate. A film can start exclusively from an explicit click.
-export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, blocked, watchDialogs, locale, selected }) {
+export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, blocked, watchDialogs, locale, selected, onChatMount }) {
     const teaser = find('teaser');
     const subject=find('world');
     const scene=find('scene');
@@ -78,7 +78,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
         refresh();
     }});
     const guest=companion({
-        hero:root,trigger,on,stage,reduce,play,refresh,stories,locale,blocked,
+        hero:root,trigger,on,stage,reduce,play,refresh,stories,locale,blocked,onChatMount,
         story:()=>order?stories[order.index]:null,
         prepare(){
             orbit.release();

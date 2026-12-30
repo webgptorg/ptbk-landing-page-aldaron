@@ -51,3 +51,14 @@ it('reads no data anonymously and validates the detail scope and filters before 
     expect(await GET(request(`/api/admin/chats?chat=message:${messageId}:${conversationId}&offset=100`))).toBeInstanceOf(NextResponse);
     expect(mocks.detail).toHaveBeenCalledWith({ sourceKey: 'message', messageId, conversationId }, 100);
 });
+
+
+it('accepts the new homepage source only through the existing chats grant', async () => {
+    mocks.identity.mockResolvedValue(identity(['chats']));
+    mocks.list.mockResolvedValue({ chats: [], agents: [], hasMore: false });
+    mocks.detail.mockResolvedValue({ chat: {}, turns: [], agents: [], hasMore: false });
+    expect((await GET(request('/api/admin/chats?source=promptbook-homepage'))).status).toBe(200);
+    expect(mocks.list).toHaveBeenCalledWith({ source: 'promptbook-homepage' }, 0);
+    expect((await GET(request(`/api/admin/chats?chat=site-homepage-cs:${conversationId}`))).status).toBe(200);
+    expect(mocks.detail).toHaveBeenCalledWith({ sourceKey: 'site-homepage-cs', conversationId }, 0);
+});

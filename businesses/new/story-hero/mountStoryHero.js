@@ -2,7 +2,7 @@ import s from './storyHero.module.css';
 
 // The hero owns all running animation, observers and input listeners. The only
 // links outside this section are the existing home / examples anchors.
-export function mountStoryHero(root, stories, locale) {
+export function mountStoryHero(root, stories, locale, onChatMount) {
     const controller = new AbortController();
     const on = (target, type, listener, options = {}) =>
         target?.addEventListener(type, listener, { ...options, signal: controller.signal });
@@ -156,7 +156,7 @@ export function mountStoryHero(root, stories, locale) {
     function activate() {
         if (!createCycle || cycle || controller.signal.aborted || !player.hidden) return;
         cycle = createCycle({
-            root, find, poster, stories, play: startStory, reduce, on, blocked, watchDialogs, locale, selected,
+            root, find, poster, stories, play: startStory, reduce, on, blocked, watchDialogs, locale, selected, onChatMount,
         });
         toggle.hidden = false;
     }

@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, lazy, Suspense, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { SiteLocale } from '../localization';
 import type { HeroStory } from './stories';
 import { mountStoryHero } from './mountStoryHero';
 import s from './storyHero.module.css';
 
+const HomepageAgentChat = lazy(() => import('./HomepageAgentChat'));
 const OriginalHero = lazy(() => import('./OriginalHero'));
 
 export function HeroStage({
@@ -19,12 +21,13 @@ export function HeroStage({
 }) {
     const root = useRef<HTMLElement>(null);
     const [original, setOriginal] = useState(false);
+    const [chatMount, setChatMount] = useState<{ element: HTMLElement; suggestions: string[] } | null>(null);
     useEffect(() => {
         if (new URLSearchParams(location.search).get('illustration') === 'original') {
             setOriginal(true);
             return;
         }
-        if (root.current) return mountStoryHero(root.current, stories, locale);
+        if (root.current) return mountStoryHero(root.current, stories, locale, setChatMount);
     }, [stories, locale]);
     const hero = (
         <section className={s.viewport} ref={root} aria-labelledby="automation-title">
@@ -36,6 +39,14 @@ export function HeroStage({
             <OriginalHero locale={locale} />
         </Suspense>
     ) : (
-        hero
+        <>
+            {hero}
+            {chatMount && createPortal(
+                <Suspense fallback={<p role="status">{locale === 'cs' ? 'Načítám chat…' : 'Loading chat…'}</p>}>
+                    <HomepageAgentChat locale={locale} suggestions={chatMount.suggestions} />
+                </Suspense>,
+                chatMount.element,
+            )}
+        </>
     );
 }

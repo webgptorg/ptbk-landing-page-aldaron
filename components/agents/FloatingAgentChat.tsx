@@ -27,6 +27,7 @@ export type FloatingAgentChatProps = {
     readonly conversationTitle: string; readonly id?: string; readonly brandLabel?: string;
     readonly variant?: 'floating' | 'page'; readonly subtitle?: string;
     readonly suggestions?: readonly string[];
+    readonly sendSuggestionsImmediately?: boolean;
     readonly onResponse?: () => void;
     readonly onNewChat?: () => void;
     readonly enableVoice?: boolean;
@@ -74,7 +75,7 @@ function ChatTurn({ turn, title, cs, introduction = false }: {
 
 function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introduction = '', language = 'cs',
     title, icon, launcherLabel, conversationTitle, id = sourceKey, brandLabel, variant = 'floating', subtitle, suggestions = [], onResponse, onNewChat, enableVoice = true,
-    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry }: FloatingAgentChatProps) {
+    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry, sendSuggestionsImmediately = false }: FloatingAgentChatProps) {
     const cs = language === 'cs';
     const [open, setOpen] = useState(false);
     const visible = variant === 'page' || open;
@@ -294,7 +295,15 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                         : <ChatTurn key={index} turn={turn} cs={cs} title={title} introduction={index === 0 && turn.role === 'assistant' && turn.content === introduction} />)}
                     {!hasConversation && !pending && !draft.trim() && suggestions.length > 0 && <div className="message-chat-suggestions" aria-label={cs ? 'Zkus se zeptat' : 'Try a question'}>
                         <p>{suggestionsLabel ?? (cs ? 'Třeba…' : 'For example…')}</p>
-                        {suggestions.map(suggestion => <button type="button" key={suggestion} disabled={!ready} onClick={() => { updateSession({ ...session, draft: suggestion }); input.current?.focus(); }}>
+                        {suggestions.map(suggestion => <button type="button" key={suggestion} disabled={!ready} onClick={() => {
+                            if (sendSuggestionsImmediately) {
+                                const next = { ...latestSession.current, draft: suggestion };
+                                latestSession.current = next; updateSession(next);
+                                submitPromise.current = sendQuestion();
+                            } else {
+                                updateSession({ ...session, draft: suggestion }); input.current?.focus();
+                            }
+                        }}>
                             {suggestion}<ChevronRight size={16} aria-hidden="true" />
                         </button>)}
                     </div>}

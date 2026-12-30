@@ -21,6 +21,7 @@ export function companion({
     stories,
     locale,
     blocked,
+    onChatMount,
 }) {
     const showLabel = locale === 'en' ? 'Open chat with Promptbook' : 'Otevřít chat s Promptbookem';
     const hideLabel = locale === 'en' ? 'Close chat with Promptbook' : 'Zavřít chat s Promptbookem';
@@ -65,7 +66,7 @@ export function companion({
         lookX = 0,
         lookY = 0,
         pointer;
-    const chat = chatPanel({ host, button, on, story, play, close, stories, locale, blocked });
+    const chat = chatPanel({ host, button, on, story, close, locale, blocked, onChatMount });
     // Opening the conversation and changing where its avatar lives are
     // independent. Neither crossing the hero boundary nor an interrupted
     // flight should replace the question, scroll offset or focused reply.
@@ -310,6 +311,7 @@ export function companion({
             clearDock.destroy();
             trigger.disabled = false;
             trigger.setAttribute('aria-expanded', 'false');
+            chat.destroy();
             host.remove();
             pass.dispose();
             ground.dispose();

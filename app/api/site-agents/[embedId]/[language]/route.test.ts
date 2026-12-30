@@ -16,6 +16,21 @@ describe('allowlisted public Book embed', () => {
             expect(mocks.respond.mock.calls.at(-1)?.[1].instructions).toContain('competitor is a better fit');
         }
     });
+    it('routes each homepage locale to its dedicated managed agent and rejects other brands', async () => {
+        for (const language of ['cs', 'en']) {
+            expect((await POST(request(), params('homepage', language))).status).toBe(200);
+            expect(mocks.respond.mock.calls.at(-1)?.[1]).toMatchObject({ agentId: SITE_AGENT_EMBEDS.homepage.agentId, source: { sourceKey: `site-homepage-${language}` } });
+            const subject = mocks.respond.mock.calls.at(-1)?.[1];
+            expect(JSON.parse(subject.context) as { examples: unknown[] }).toMatchObject({ examples: expect.any(Array) });
+            expect((JSON.parse(subject.context) as { examples: unknown[] }).examples).toHaveLength(17);
+            expect(subject.instructions).toContain('Do not quote managed-service fees');
+        }
+        mocks.respond.mockClear();
+        for (const host of ['pavolhejny.cz', 'pavolhejny.com', 'ai-ta-krajta.cz']) {
+            expect((await POST(request(host), params('homepage', 'cs'))).status).toBe(404);
+        }
+        expect(mocks.respond).not.toHaveBeenCalled();
+    });
     it('does not expose arbitrary private agents, foreign domains or cross-origin requests', async () => {
         expect((await POST(request(), params('__proto__'))).status).toBe(404);
         expect((await POST(request(), params(SITE_AGENT_EMBEDS.comparison.agentId))).status).toBe(404);

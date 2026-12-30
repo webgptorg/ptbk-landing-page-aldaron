@@ -1,5 +1,14 @@
 /** Public placements are explicit; an anonymous request can never choose an arbitrary private Book. */
 export const SITE_AGENT_EMBEDS = {
+    homepage: {
+        agentId: '8c9b3d2c-7c06-4bc3-9c2b-28bdb3d197ea',
+        path: '',
+        hostnames: { cs: ['ptbk.io', 'promptbook.io'], en: ['ptbk.io', 'promptbook.io'] },
+        title: { cs: 'Promptbook', en: 'Promptbook' },
+        launcher: { cs: 'Otevřít chat s Promptbookem', en: 'Open chat with Promptbook' },
+        unavailable: { cs: 'Chat teď není dostupný. Zkuste to prosím později nebo se nám ozvěte na jiri@ptbk.io.', en: 'Chat is currently unavailable. Please try again later or contact jiri@ptbk.io.' },
+        introduction: { cs: 'Dobrý den, co Vás zajímá? Jsem AI asistent Promptbooku. Odeslanou konverzaci mohou číst oprávnění správci.', en: 'Hello, what would you like to know? I am Promptbook’s AI assistant. Authorized admins can read submitted conversations.' },
+    },
     comparison: {
         agentId: 'd1edb5cf-c3ee-42bd-a19c-bebdd25b4235',
         path: 'srovnani',

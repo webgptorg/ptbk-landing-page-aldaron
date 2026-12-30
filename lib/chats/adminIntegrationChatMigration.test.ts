@@ -94,3 +94,49 @@ it('lists Telegram and MCP threads by channel, keeps quotas for everybody withou
         }
     } finally { await db.close(); }
 }, 60_000);
+
+
+it('seeds the editable homepage Book and adds independent private website histories without changing old sources', async () => {
+    const db = new PGlite();
+    try {
+        await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
+            CREATE TABLE messages(id uuid PRIMARY KEY, title text, domain text, agent_id uuid);
+            CREATE TABLE workshop_agents(id uuid PRIMARY KEY, name text, book_source text, is_enabled boolean);
+            CREATE TABLE promptbook_orders(id text PRIMARY KEY);
+            GRANT SELECT ON messages TO service_role;`);
+        for (const migration of ['2026-10-2800-admin-users', '2026-11-2000-licensing-api-admin-permissions',
+            '2026-11-0200-message-chat-history', '2026-11-0201-personal-chat-sources', '2026-11-0302-message-chat-attachments',
+            '2026-11-1102-comparison-adviser', '2026-11-1600-pavol-full-avatar', '2026-11-1700-public-chat-voice',
+            '2026-11-1700-pavol-avatar-commerce', '2026-11-1702-pavol-avatar-conversations', '2026-11-1703-pavol-avatar-integrations',
+            '2026-12-0700-admin-website-chats', '2026-12-1701-avatar-integration-chats']) await db.exec(sql(migration));
+        const migration = sql('2026-12-3000-promptbook-homepage-agent');
+        const id = '8c9b3d2c-7c06-4bc3-9c2b-28bdb3d197ea';
+        const conversation = randomUUID(), request = randomUUID();
+        const insert = (source: string, agent: string | null = null) => db.query("INSERT INTO message_chat_turns(source_key,conversation_id,request_id,request_hash,question,agent_id) VALUES ($1,$2,$3,$4,'Question',$5)", [source, conversation, request, 'a'.repeat(64), agent]);
+        await insert('pavol-cs'); await insert('site-comparison-en');
+        await db.exec(migration);
+        const book = await db.query<{ book_source: string; is_enabled: boolean }>('SELECT book_source,is_enabled FROM workshop_agents WHERE id=$1', [id]);
+        expect(book.rows[0].is_enabled).toBe(true);
+        const { createAgentModelRequirements } = await import('@promptbook/core');
+        const compiled = await createAgentModelRequirements(book.rows[0].book_source as Parameters<typeof createAgentModelRequirements>[0]);
+        expect(compiled.systemMessage).toContain('managed implementation');
+        await db.query("UPDATE workshop_agents SET book_source='Edited Book', is_enabled=false WHERE id=$1", [id]);
+        await db.exec(migration);
+        expect((await db.query('SELECT book_source,is_enabled FROM workshop_agents WHERE id=$1', [id])).rows).toEqual([{ book_source: 'Edited Book', is_enabled: false }]);
+        await insert('site-homepage-cs', id); await insert('site-homepage-en', id);
+        await expect(insert('site-homepage-cs', id)).rejects.toThrow();
+        await expect(insert('site-arbitrary-cs', id)).rejects.toThrow();
+        const rows = (await db.query<{ source_key: string; source: string; agent_id: string }>('SELECT source_key,source,agent_id FROM admin_chat_conversations ORDER BY source_key')).rows;
+        expect(rows.map(({ source_key, source }) => ({ source_key, source }))).toEqual([
+            { source_key: 'pavol-cs', source: 'homepage' }, { source_key: 'site-comparison-en', source: 'comparison' },
+            { source_key: 'site-homepage-cs', source: 'promptbook-homepage' }, { source_key: 'site-homepage-en', source: 'promptbook-homepage' },
+        ]);
+        expect(rows.slice(2).every(row => row.agent_id === id)).toBe(true);
+        for (const role of ['anon', 'authenticated']) {
+            await db.exec(`SET ROLE ${role}`);
+            await expect(db.query('SELECT * FROM admin_chat_conversations')).rejects.toThrow();
+            await expect(db.query('SELECT * FROM message_chat_turns')).rejects.toThrow();
+            await db.exec('RESET ROLE');
+        }
+    } finally { await db.close(); }
+}, 60_000);

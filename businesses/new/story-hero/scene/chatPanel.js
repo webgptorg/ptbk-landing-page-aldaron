@@ -1,7 +1,6 @@
 import s from './companion.module.css';
 
-// Guided questions use the same examples and transcripts as the carousel.
-// Nothing typed or selected by the visitor is sent to a chat service.
+// Suggested questions follow the visible example. Every answer comes from the managed homepage agent.
 const csQuestions = {
     '01': 'Kde najdu chybějící doklady?',
     '02': 'Kdo zapíše dohodu z hovoru?',
@@ -42,7 +41,7 @@ const enQuestions = {
     17: 'Can we make six extra tables on time?',
 };
 
-export function chatPanel({ host, button, on, story, close, play, stories, locale, blocked }) {
+export function chatPanel({ host, button, on, story, close, locale, blocked, onChatMount }) {
     const en = locale === 'en';
     const questions = en ? enQuestions : csQuestions;
     const panel = document.createElement('section');
@@ -62,53 +61,9 @@ export function chatPanel({ host, button, on, story, close, play, stories, local
     button.setAttribute('aria-controls', panel.id);
     button.setAttribute('aria-expanded', 'false');
     const body = panel.querySelector('.' + s.body);
-    const option = (text, action, style) => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = style;
-        el.textContent = text;
-        el.onclick = action;
-        return el;
-    };
-    function message(text, style = s.answer) {
-        const el = document.createElement('p');
-        el.className = style;
-        el.textContent = text;
-        return el;
-    }
-    function choices() {
-        const first = story()?.film;
-        const films = [...new Set([first, '10', '09', '08'])].filter(Boolean).slice(0, 3);
-        const options = films.map((id) => {
-            const item = stories.find((item) => item.film === id);
-            return option(questions[id], () => answer(item), s.choice);
-        });
-        body.replaceChildren(
-            message(en ? 'Hello, what would you like to know?' : 'Dobrý den, co Vás zajímá?'),
-            ...options,
-        );
-        body.scrollTop = 0;
-        options[0].focus({ preventScroll: true });
-    }
-    function answer(item) {
-        const prompt = message(questions[item.film], s.question);
-        const reply = message(item.synopsis);
-        reply.tabIndex = -1;
-        const watch = option(
-            (en ? 'Play example · ' : 'Přehrát ukázku · ') + item.duration,
-            () => {
-                close();
-                play(item);
-            },
-            s.watch,
-        );
-        watch.setAttribute('aria-label', item.label);
-        const actions = document.createElement('div');
-        actions.className = s.actions;
-        actions.append(watch, option(en ? 'Another question' : 'Jiný dotaz', choices, s.back));
-        body.replaceChildren(prompt, reply, actions);
-        body.scrollTop = 0;
-        reply.focus({ preventScroll: true });
+    function mountConversation() {
+        const films = [...new Set([story()?.film, '10', '09', '08'])].filter(Boolean).slice(0, 3);
+        onChatMount({ element: body, suggestions: films.map((id) => questions[id]).filter(Boolean) });
     }
     on(panel.querySelector('button'), 'click', () => close(true));
     on(
@@ -141,8 +96,10 @@ export function chatPanel({ host, button, on, story, close, play, stories, local
             panel.dataset.floatingOpen = panel.id;
             window.dispatchEvent(new CustomEvent('floating-conversation-open', { detail: panel.id }));
             button.setAttribute('aria-expanded', 'true');
-            choices();
+            mountConversation();
+            panel.querySelector('button').focus({ preventScroll: true });
         },
+        destroy() { onChatMount(null); },
         hide() {
             panel.hidden = true;
             delete panel.dataset.floatingOpen;

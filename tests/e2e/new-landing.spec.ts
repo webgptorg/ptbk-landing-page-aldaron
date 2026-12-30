@@ -272,9 +272,25 @@ for (const locale of ['cs', 'en'] as const) {
         await expect(chat).toBeVisible();
         await expect(video).not.toHaveAttribute('src');
         await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-        await chat.getByRole('button').nth(1).click(); // first suggestion after the close button
-        const answer = chat.getByText(heroStories(locale)[0].synopsis, {exact:true});
+        const sent: { messages: { role: string; content: string }[]; conversationId: string; requestId: string }[] = [];
+        await page.route(`**/api/site-agents/homepage/${locale}`, async route => {
+            sent.push(route.request().postDataJSON());
+            await route.fulfill({ json: { reply: sent.length === 1 ? 'A model-generated test answer.' : 'A follow-up test answer.' } });
+        });
+        await chat.getByRole('button', { name: locale === 'cs' ? 'Co když se zásilka zpozdí?' : 'What if a shipment is late?' }).click();
+        const answer = chat.getByText('A model-generated test answer.', {exact:true});
         await expect(answer).toBeVisible();
+        const question = locale === 'cs' ? 'A co když máme dva sklady?' : 'What if we have two warehouses?';
+        await chat.getByRole('textbox').fill(question);
+        await chat.getByRole('button', { name: locale === 'cs' ? 'Odeslat otázku' : 'Send question' }).click();
+        await expect(chat.getByText('A follow-up test answer.', {exact:true})).toBeVisible();
+        expect(sent).toHaveLength(2);
+        expect(sent[1].conversationId).toBe(sent[0].conversationId);
+        expect(sent[1].requestId).not.toBe(sent[0].requestId);
+        expect(sent[1].messages).toEqual(expect.arrayContaining([
+            expect.objectContaining({ role: 'assistant', content: 'A model-generated test answer.' }),
+            expect.objectContaining({ role: 'user', content: question }),
+        ]));
 
         const scroll = async (away: boolean) => {
             await page.evaluate(down => window.scrollTo({top: down ? innerHeight : 0, behavior:'instant'}), away);
@@ -293,6 +309,7 @@ for (const locale of ['cs', 'en'] as const) {
         await expect(launcher).toHaveAccessibleName(open);
         await launcher.click();
         await expect(chat).toBeVisible();
+        await expect(answer).toBeVisible();
         await scroll(false);
         await expect(chat).toBeVisible();
         await page.keyboard.press('Escape');

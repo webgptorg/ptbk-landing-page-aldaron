@@ -2,7 +2,7 @@ import type { ChatBrowserTelemetry } from './chatBrowserTelemetry';
 import type { MessageConversation, RecordedMessageChatTurn } from '@/lib/messages/messageConversationTypes';
 
 export const CHAT_SOURCES = {
-    homepage: 'Osobní web', avatar: 'Avatar', message: 'Messages', comparison: 'Poradce Promptbooku',
+    homepage: 'Osobní web', avatar: 'Avatar', message: 'Messages', comparison: 'Poradce Promptbooku', 'promptbook-homepage': 'Promptbook · hlavní web',
 } as const;
 export type AdminChatSource = keyof typeof CHAT_SOURCES;
 /** Where a thread was held. Telegram and MCP threads belong to the full account avatar. */
