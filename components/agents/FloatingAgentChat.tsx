@@ -36,6 +36,7 @@ export type FloatingAgentChatProps = {
     readonly showComposerHelp?: boolean;
     readonly showExportActions?: boolean;
     readonly previousIntroductions?: readonly string[];
+    readonly plainIntroduction?: boolean;
     readonly composerPlaceholder?: string;
     readonly showIntroduction?: boolean;
     readonly suggestionsLabel?: string;
@@ -47,9 +48,9 @@ export function FloatingAgentChat(props: FloatingAgentChatProps) {
     return <AgentChatSession key={props.sourceKey} {...props} />;
 }
 
-function ChatTurn({ turn, title, cs, introduction = false }: {
+function ChatTurn({ turn, title, cs, introduction = false, plainIntroduction = false }: {
     readonly turn: MessageChatSession['turns'][number]; readonly title: string;
-    readonly cs: boolean; readonly introduction?: boolean;
+    readonly cs: boolean; readonly introduction?: boolean; readonly plainIntroduction?: boolean;
 }) {
     const { copyText, copyStatus } = useCopyTextToClipboard();
     const user = turn.role === 'user';
@@ -61,7 +62,7 @@ function ChatTurn({ turn, title, cs, introduction = false }: {
                 {new Date(turn.createdAt).toLocaleTimeString(cs ? 'cs-CZ' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}
             </time>}
         </div>
-        <MarkdownContent className="message-chat-markdown" content={turn.content} />
+        {introduction && plainIntroduction ? <p className="message-chat-markdown">{turn.content}</p> : <MarkdownContent className="message-chat-markdown" content={turn.content} />}
         {turn.voice && <p className="message-chat-voice-note">{voicePlaybackDescription(turn.voice, cs ? 'cs' : 'en')}</p>}
         <MessageAttachments files={turn.attachments} language={cs ? 'cs' : 'en'} />
         {!introduction && <div className="message-chat-turn-actions">
@@ -78,7 +79,7 @@ function ChatTurn({ turn, title, cs, introduction = false }: {
 
 function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introduction = '', language = 'cs',
     title, icon, launcherLabel, conversationTitle, id = sourceKey, brandLabel, variant = 'floating', subtitle, suggestions = [], onResponse, onNewChat, enableVoice = true,
-    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry, sendSuggestionsImmediately = false, showExportActions = true, previousIntroductions, composerPlaceholder }: FloatingAgentChatProps) {
+    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry, sendSuggestionsImmediately = false, showExportActions = true, previousIntroductions, composerPlaceholder, plainIntroduction = false }: FloatingAgentChatProps) {
     const cs = language === 'cs';
     const [open, setOpen] = useState(false);
     const visible = variant === 'page' || open;
@@ -295,7 +296,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                 onScroll={event => { const el = event.currentTarget; const nearBottom = el.scrollHeight - el.clientHeight - el.scrollTop < 64; followLatest.current = nearBottom; setAwayFromLatest(hasConversation && !nearBottom); }}>
                 <div ref={historyContent} className="message-chat-history-content">
                     {turns.map((turn, index) => !showIntroduction && index === 0 && turn.role === 'assistant' ? null
-                        : <ChatTurn key={index} turn={turn} cs={cs} title={title} introduction={index === 0 && turn.role === 'assistant' && turn.content === introduction} />)}
+                        : <ChatTurn key={index} turn={turn} cs={cs} title={title} plainIntroduction={plainIntroduction} introduction={index === 0 && turn.role === 'assistant' && turn.content === introduction} />)}
                     {!hasConversation && !pending && !draft.trim() && suggestions.length > 0 && <div className="message-chat-suggestions" aria-label={cs ? 'Zkus se zeptat' : 'Try a question'}>
                         {suggestionsLabel !== '' && <p>{suggestionsLabel ?? (cs ? 'Třeba…' : 'For example…')}</p>}
                         {suggestions.map(suggestion => <button type="button" key={suggestion} disabled={!ready} onClick={() => {

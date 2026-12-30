@@ -277,6 +277,7 @@ for (const locale of ['cs', 'en'] as const) {
             sent.push(route.request().postDataJSON());
             await route.fulfill({ json: { reply: sent.length === 1 ? 'A model-generated test answer.' : 'A follow-up test answer.' } });
         });
+        await expect(chat.getByText(locale === 'cs' ? 'Dobrý den! Co Vás zajímá o Promptbooku a jeho využití ve Vaší firmě?' : 'Hello! What would you like to know about Promptbook and how it can help your business?', {exact:true})).toBeVisible();
         await expect(chat.getByRole('button', { name: locale === 'cs' ? 'Nový chat' : 'New chat' })).toBeVisible();
         await expect(chat.getByRole('button', { name: locale === 'cs' ? 'Kopírovat konverzaci' : 'Copy conversation' })).toHaveCount(0);
         await expect(chat.getByRole('button', { name: locale === 'cs' ? 'Stáhnout konverzaci' : 'Download conversation' })).toHaveCount(0);
@@ -430,6 +431,7 @@ test.describe('homepage on a phone', () => {
         await expect(companion).toHaveAttribute('data-state', 'chat');
         await companion.getByRole('button', { name: 'Otevřít chat s Promptbookem' }).tap();
         const chat = page.locator('#promptbook-chat');
+        await expect(chat.getByText('Dobrý den! Co Vás zajímá o Promptbooku a jeho využití ve Vaší firmě?', {exact:true})).toBeVisible();
         await expect(chat.getByRole('button', { name: 'Nový chat' })).toBeVisible();
         await expect(chat.getByRole('textbox')).toBeInViewport();
         await expect(chat.getByRole('button', { name: 'Domluvit úvodní hovor' })).toBeInViewport();

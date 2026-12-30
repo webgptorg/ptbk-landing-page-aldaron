@@ -13,7 +13,7 @@ export default function HomepageAgentChat({ locale, header }: { readonly locale:
     return <>
         <FloatingAgentChat sourceKey={siteAgentSourceKey('homepage', locale)} endpoint={`/api/site-agents/homepage/${locale}`}
             language={locale} title={embed.title[locale]} icon={null} launcherLabel={embed.launcher[locale]}
-            introduction={embed.introduction[locale]} previousIntroductions={embed.previousIntroductions[locale]}
+            introduction={embed.introduction[locale]} previousIntroductions={embed.previousIntroductions[locale]} plainIntroduction
             conversationTitle={embed.title[locale]} brandLabel="Promptbook · ptbk.io"
             variant="page" pageLayout="plain" id="promptbook-homepage-conversation" renderPageTools={tools => createPortal(tools, header)}
             suggestions={embed.suggestions[locale]} suggestionsLabel="" sendSuggestionsImmediately enableVoice={false}

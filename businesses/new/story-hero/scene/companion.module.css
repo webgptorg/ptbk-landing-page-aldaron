@@ -175,6 +175,7 @@
     align-self: flex-start;
 }
 .body :global(.message-chat-introduction .message-chat-turn-heading) { display: none; }
+.body :global(.message-chat-introduction p.message-chat-markdown) { margin: 0; }
 .body :global(.message-chat-user) { background: var(--ptbk-blue); color: var(--ptbk-white); }
 .body :global(.message-chat-user .message-chat-turn-heading),
 .body :global(.message-chat-user button) { color: inherit; }
