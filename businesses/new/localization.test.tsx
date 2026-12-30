@@ -235,6 +235,20 @@ describe('bilingual launch site', () => {
         expect(Array.from(references.querySelectorAll('[data-brand]'), mark => mark.getAttribute('data-brand')))
             .toEqual(['grants', 'lessons', 'maintenance', 'operations']);
     });
+    it.each(['cs', 'en'] as const)('shows the podcast workflow and community links below the projects in %s', locale => {
+        const page = document.createElement('div');
+        page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
+        const community = page.querySelector('aside[aria-labelledby="podcast-heading"]')!;
+        expect(community.textContent).toContain('AI ta Krajta');
+        expect(community.textContent).toContain('LinkedIn');
+        expect(Array.from(community.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
+            'https://www.ai-ta-krajta.cz/',
+            '/cs/komunity/promptbook/clanky/cs/sprava-podcastu',
+            'https://greenhack.eu/editions/2026/',
+            '/cs/komunity/promptbook',
+        ]);
+    });
+
     it.each(['cs', 'en'] as const)('shows the focused homepage links, cookie controls and localized legal catalogue in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);

@@ -326,9 +326,15 @@ export const automationCopy = {
                 },
             ],
         },
+        community: {
+            podcast: 'Náš podcast',
+            example: 'Z nahrávky nám Promptbook připraví kapitoly pro YouTube a návrh příspěvku na LinkedIn. Co zveřejníme, vybíráme sami.',
+            read: 'Jak to děláme',
+            greenhack: 'Partneři GreenHacku 2026',
+            workshops: 'Naše otevřené workshopy',
+        },
         team: {
             experience: 'Pavol se 16 let věnuje vývoji softwaru. Poslední čtyři roky zavádí AI do praxe.',
-            podcast: 'Podcast AI ta Krajta',
             talk: 'AI ve firmách na Barcampu',
             ownUseTitle: 'Jak Promptbook používáme sami',
             ownUse: 'Po hovoru nám připraví shrnutí a další kroky. Poznámky doplní do CRM a kalendáře. Po našem úvodním hovoru dostanete shrnutí i Vy.',
@@ -720,9 +726,15 @@ export const automationCopy = {
                 },
             ],
         },
+        community: {
+            podcast: 'Our Czech podcast',
+            example: 'Promptbook turns our recording into YouTube chapters and a draft LinkedIn post. We decide what to publish.',
+            read: 'See how (in Czech)',
+            greenhack: 'GreenHack 2026 partner',
+            workshops: 'Open workshops (in Czech)',
+        },
         team: {
             experience: 'Pavol has spent 16 years building software, including four years putting AI to work in organisations.',
-            podcast: 'AI ta Krajta podcast (Czech)',
             talk: 'AI in business at Barcamp (Czech)',
             ownUseTitle: 'How we use Promptbook ourselves',
             ownUse: 'After a call, Promptbook prepares a summary and next steps, then adds notes to our CRM and calendar. You’ll get a summary after our call, too.',

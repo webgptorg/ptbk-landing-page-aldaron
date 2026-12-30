@@ -1,5 +1,7 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Leaf } from 'lucide-react';
+import { COMMUNITIES } from '@/businesses/community/config';
 import { PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationFooter } from './AutomationFooter';
 import { AutomationFeatureIcon } from './AutomationFeatureIcon';
@@ -105,6 +107,31 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                                     );
                                 })}
                             </div>
+
+                            <aside className={s.community} aria-labelledby="podcast-heading">
+                                <a className={s.podcast} href="https://www.ai-ta-krajta.cz/" hrefLang="cs">
+                                    <Image src="/pavol/media/ai-ta-krajta.jpg" alt="" width={88} height={88} />
+                                    <h3 id="podcast-heading">
+                                        <span>{copy.community.podcast}</span>
+                                        AI ta Krajta <ArrowUpRight size={16} aria-hidden="true" />
+                                    </h3>
+                                </a>
+                                <div>
+                                    <p>{copy.community.example}{' '}
+                                        <Link href={`${COMMUNITIES.promptbook.path}/clanky/cs/sprava-podcastu`} hrefLang="cs" prefetch={false}>
+                                            {copy.community.read}<ArrowRight size={16} aria-hidden="true" />
+                                        </Link>
+                                    </p>
+                                    <div className={s.communityLinks}>
+                                        <a href="https://greenhack.eu/editions/2026/">
+                                            <Leaf size={18} aria-hidden="true" />{copy.community.greenhack}
+                                        </a>
+                                        <Link href={COMMUNITIES.promptbook.path} hrefLang="cs" prefetch={false}>
+                                            <CalendarDays size={18} aria-hidden="true" />{copy.community.workshops}
+                                        </Link>
+                                    </div>
+                                </div>
+                            </aside>
                         </div>
                     </section>
 
@@ -116,7 +143,6 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                             <div className={s.detailContent}>
                                 <p>{copy.team.intro} {copy.team.experience}</p>
                                 <div className={s.comparisonLinks}>
-                                    <a href="https://www.ai-ta-krajta.cz/">{copy.team.podcast}<ArrowUpRight size={16} aria-hidden="true" /></a>
                                     <a href="https://barcamp20.cz/2026/program">{copy.team.talk}<ArrowUpRight size={16} aria-hidden="true" /></a>
                                 </div>
                                 <aside className={s.ownUse}>
