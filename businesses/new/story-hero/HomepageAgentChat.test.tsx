@@ -22,7 +22,9 @@ describe('homepage robot conversation', () => {
         fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Free text question' } });
         fireEvent.click(screen.getByRole('button', { name: 'Odeslat otázku' }));
         await screen.findByText('Generated follow-up.');
-        const first = JSON.parse(fetchMock.mock.calls[0][1].body), second = JSON.parse(fetchMock.mock.calls[1][1].body);
+        type RequestBody = { conversationId: string; messages: { role: string; content: string }[] };
+        const first = JSON.parse(fetchMock.mock.calls[0][1].body) as RequestBody;
+        const second = JSON.parse(fetchMock.mock.calls[1][1].body) as RequestBody;
         expect(first.messages.at(-1)).toMatchObject({ role: 'user', content: 'Test suggestion' });
         expect(second.conversationId).toBe(first.conversationId);
         expect(second.messages).toEqual(expect.arrayContaining([expect.objectContaining({ role: 'assistant', content: 'Generated first answer.' }), expect.objectContaining({ role: 'user', content: 'Free text question' })]));
