@@ -37,6 +37,8 @@ export type FloatingAgentChatProps = {
     readonly showExportActions?: boolean;
     readonly showMessageCopy?: boolean;
     readonly suggestionAction?: ReactNode;
+    /** Optional public first-question previews. They are never saved or accepted as the reply until the server confirms the recorded turn. */
+    readonly preparedSuggestions?: { readonly receivedAt: number; readonly maxAgeMs: number; readonly answers: Readonly<Record<string,string>> };
     readonly previousIntroductions?: readonly string[];
     readonly plainIntroduction?: boolean;
     readonly composerPlaceholder?: string;
@@ -81,7 +83,7 @@ function ChatTurn({ turn, title, cs, introduction = false, plainIntroduction = f
 
 function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introduction = '', language = 'cs',
     title, icon, launcherLabel, conversationTitle, id = sourceKey, brandLabel, variant = 'floating', subtitle, suggestions = [], onResponse, onNewChat, enableVoice = true,
-    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry, sendSuggestionsImmediately = true, showExportActions = true, previousIntroductions, composerPlaceholder, plainIntroduction = false, showMessageCopy = true, suggestionAction }: FloatingAgentChatProps) {
+    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry, sendSuggestionsImmediately = true, showExportActions = true, previousIntroductions, composerPlaceholder, plainIntroduction = false, showMessageCopy = true, suggestionAction, preparedSuggestions }: FloatingAgentChatProps) {
     const cs = language === 'cs';
     const [open, setOpen] = useState(false);
     const visible = variant === 'page' || open;
@@ -99,6 +101,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
     const [voiceMuted, setVoiceMuted] = useState(false);
     const [voicePartial, setVoicePartial] = useState('');
     const [streamingReply, setStreamingReply] = useState('');
+    const [previewing, setPreviewing] = useState(false);
     const [cacheReveal, setCacheReveal] = useState<{ index: number; full: string; length: number } | null>(null);
     const recoveryAttempt = useRef<string | null>(null);
     const voice = useRef<BrowserVoiceChat | null>(null);
@@ -237,6 +240,25 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
         recoveryAttempt.current = retry.id;
         const submitted = { ...current, retry };
         latestSession.current = submitted; updateSession(submitted);
+        const firstQuestion = turns.length === 0 || (turns.length === 1 && turns[0].role === 'assistant' && turns[0].content === introduction);
+        const prepared = !voiceSession && !attachments.length && firstQuestion && preparedSuggestions &&
+            Date.now() - preparedSuggestions.receivedAt < preparedSuggestions.maxAgeMs && Object.hasOwn(preparedSuggestions.answers, question)
+            ? preparedSuggestions.answers[question] : undefined;
+        let previewTimer: ReturnType<typeof setInterval> | undefined;
+        if (prepared) {
+            setPreviewing(true);
+            const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            setStreamingReply(reduced ? prepared : prepared.slice(0, 24));
+            if (!reduced) {
+                const start = performance.now(), duration = Math.min(850, Math.max(300, prepared.length * 2));
+                previewTimer = setInterval(() => {
+                    if (controller.signal.aborted) { clearInterval(previewTimer); return; }
+                    const progress = Math.min(1, (performance.now() - start) / duration);
+                    setStreamingReply(prepared.slice(0, Math.max(24, Math.ceil(prepared.length * progress))));
+                    if (progress === 1) { clearInterval(previewTimer); setPreviewing(false); }
+                }, 32);
+            } else setPreviewing(false);
+        }
         let voiceResult: Awaited<ReturnType<BrowserVoiceChat['readReply']>> | undefined;
         try {
             const response = await fetch(endpoint, {
@@ -259,7 +281,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
             const next: MessageChatSession = { ...submitted, retry: null, draft: spokenQuestion ? current.draft : '', attachments: [], turns: [...turns,
                 { ...questionTurn, createdAt }, { role: 'assistant', content: result.reply, createdAt: new Date().toISOString(),
                     ...(voiceResult ? { turnId: voiceResult.turnId, voice: voiceResult.voice } : {}) }] };
-            if (result.cached === true && !voiceResult && !(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            if (result.cached === true && !prepared && !voiceResult && !(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
                 setCacheReveal({ index: next.turns.length - 1, full: result.reply, length: Math.min(18, result.reply.length) });
             }
             latestSession.current = next; updateSession(next); setExpanded(false);
@@ -282,6 +304,8 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                 if (voiceSession) voice.current?.stop();
             }
         } finally {
+            clearInterval(previewTimer);
+            setPreviewing(false);
             if (inFlight.current === controller) { inFlight.current = null; setPendingQuestion(null); setStreamingReply(''); }
         }
     }
@@ -350,7 +374,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                     </div>}
                     {pendingQuestion && <>
                         <ChatTurn turn={{ role: 'user', content: pendingQuestion, attachments }} title={title} cs={cs} showMessageCopy={showMessageCopy} />
-                        {streamingReply && <ChatTurn turn={{ role: 'assistant', content: streamingReply }} title={title} cs={cs} showMessageCopy={showMessageCopy} />}
+                        {streamingReply && <ChatTurn turn={{ role: 'assistant', content: streamingReply }} title={title} cs={cs} showMessageCopy={showMessageCopy && !previewing} revealText={previewing ? streamingReply : undefined} />}
                         {!streamingReply && <div className="message-chat-pending" role="status"><LoaderCircle size={17} className="message-chat-loading" aria-hidden="true" />
                             <span>{slowReply ? cs ? 'Delší odpověď může chvíli trvat…' : 'A longer answer may take a moment…' : cs ? 'Připravuji odpověď…' : 'Preparing a reply…'}</span>
                         </div>}

@@ -29,12 +29,27 @@ export function publicChatCacheKey(subject: PublicChatSubject, agent: ManagedAge
     return chatReplyCacheKey(scope, agent, subject.instructions, publicChatModelInput(subject, agent, turns));
 }
 
+function fixedSuggestionTurns(subject: PublicChatSubject, question: string): MessageChatTurn[] {
+    return [...(subject.introduction ? [{ role: 'assistant' as const, content: subject.introduction }] : []), { role: 'user', content: question }];
+}
+
+/** Return only already-generated fixed public suggestions, never user-supplied cache keys, arbitrary answers or private histories. */
+export async function readPublicChatSuggestions(subject: PublicChatSubject) {
+    const agent = await loadManagedAgent(subject.agentId);
+    if (!agent?.isEnabled || !subject.warmSuggestions?.length) return { introduction: subject.introduction, answers: {} };
+    const entries = await Promise.all(subject.warmSuggestions.map(async question => {
+        const key = publicChatCacheKey(subject, agent, fixedSuggestionTurns(subject, question), '');
+        return [question, key ? await readChatReplyCache(key) : null] as const;
+    }));
+    return { introduction: subject.introduction, answers: Object.fromEntries(entries.filter(([, reply]) => reply !== null)) };
+}
+
 /** Warm only trusted quick questions; never log fictitious visitor conversations. */
 export async function warmPublicChatSuggestions(subject: PublicChatSubject, signal?: AbortSignal) {
     const agent = await loadManagedAgent(subject.agentId);
     if (!agent?.isEnabled || !subject.warmSuggestions?.length) return { ready: 0, pending: 0, failed: 0 };
     const results = await Promise.all(subject.warmSuggestions.map(async question => {
-        const turns: MessageChatTurn[] = [...(subject.introduction ? [{ role: 'assistant' as const, content: subject.introduction }] : []), { role: 'user', content: question }];
+        const turns = fixedSuggestionTurns(subject, question);
         const key = publicChatCacheKey(subject, agent, turns, '');
         if (!key) return 'failed';
         if (await readChatReplyCache(key)) return 'ready';

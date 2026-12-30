@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { beginMessageChatTurn, finishMessageChatTurn } from '@/lib/messages/messageConversationDatabase';
 
-import { publicChatModelInput, publicChatCacheKey, warmPublicChatSuggestions, type PublicChatSubject } from './publicChatCache';
+import { publicChatModelInput, publicChatCacheKey, warmPublicChatSuggestions, readPublicChatSuggestions, type PublicChatSubject } from './publicChatCache';
 import { readChatReplyCache, writeChatReplyCache } from './chatReplyCache';
 import { allowPublicChatRequest } from './publicChatRateLimit';
 import type { ChatAttachmentRow } from './messageAttachmentDatabase';
@@ -39,6 +39,13 @@ export async function respondToPublicChat(request: Request, subject: PublicChatS
     const origin = request.headers.get('origin');
     if (origin && origin !== new URL(request.url).origin) return json({ error: 'Neplatný požadavek.' }, 403);
     const body = await boundedJson(request) as Record<string, unknown> | null;
+    if (body?.action === 'cached-suggestions') {
+        if (!subject.warmSuggestions?.length) return json({ error: 'Not found.' }, 404);
+        const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+        if (!allowPublicChatRequest('cached-suggestions:' + subject.rateKey + ':' + ip, 20)) return json({ error: 'Too many requests.' }, 429);
+        try { return json(await readPublicChatSuggestions(subject)); }
+        catch { return json({ error: 'Cache unavailable.' }, 503); }
+    }
     if (body?.action === 'warm-suggestions') {
         if (!subject.warmSuggestions?.length) return json({ error: 'Not found.' }, 404);
         const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';

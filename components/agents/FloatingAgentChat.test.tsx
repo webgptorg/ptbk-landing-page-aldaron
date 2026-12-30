@@ -77,6 +77,20 @@ describe('shared chat interaction', () => {
         expect(screen.getByRole('button', { name: 'Kopírovat odpověď' })).toBeVisible();
     });
 
+    it('reveals a prefetched first reply while recording, but only persists the server-confirmed answer', async () => {
+        let finish!: (response: Response) => void;
+        fetchMock.mockReturnValueOnce(new Promise<Response>(resolve => { finish = resolve; }));
+        render(<FloatingAgentChat {...props} preparedSuggestions={{ receivedAt: Date.now(), maxAgeMs: 120000, answers: { 'Explain anchoring': 'Prepared response to show instantly.' } }} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Explain anchoring' }));
+        expect(await screen.findByText(/Prepared response/)).toBeVisible();
+        const draft = JSON.parse(localStorage.getItem(messageChatStorageKey(props.sourceKey))!) as { turns: { content: string }[] };
+        expect(draft.turns.map(turn => turn.content)).not.toContain('Prepared response to show instantly.');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await act(async () => finish(Response.json({ reply: 'Current server answer', cached: true })));
+        expect(await screen.findByText('Current server answer')).toBeVisible();
+        expect(screen.queryByText(/Prepared response/)).toBeNull();
+    });
+
     it('recovers the exact submitted request after an interrupted refresh', async () => {
         fetchMock.mockReturnValueOnce(new Promise<Response>(() => {}));
         fetchMock.mockResolvedValueOnce(Response.json({ reply: 'Recovered after refresh' }));

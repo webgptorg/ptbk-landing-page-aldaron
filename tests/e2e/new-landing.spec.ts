@@ -316,6 +316,8 @@ for (const locale of ['cs', 'en'] as const) {
         await expect(trigger).toHaveAttribute('aria-expanded', 'true');
         const sent: { messages: { role: string; content: string }[]; conversationId: string; requestId: string }[] = [];
         await page.route(`**/api/site-agents/homepage/${locale}`, async route => {
+            const payload = route.request().postDataJSON() as { action?: string };
+            if (payload.action === 'cached-suggestions') { await route.fulfill({ json: { answers: {} } }); return; }
             sent.push(route.request().postDataJSON());
             await route.fulfill({ json: { reply: sent.length === 1 ? 'A model-generated test answer.' : 'A follow-up test answer.' } });
         });
@@ -467,6 +469,17 @@ test.describe('homepage on a phone', () => {
 
     test('the product chat fills a phone and keeps history through close and reload', async ({page}) => {
         await page.emulateMedia({reducedMotion:'reduce'});
+        let confirm!: () => void;
+        const recorded = new Promise<void>(resolve => { confirm = resolve; });
+        await page.route('**/api/site-agents/homepage/cs', async route => {
+            if (route.request().postDataJSON()?.action === 'cached-suggestions') {
+                await route.fulfill({ json: { introduction: 'Dobrý den! S jakou agendou by Vám mohl Promptbook ve firmě pomoct? Jsem AI poradce; konverzaci si může přečíst náš tým.',
+                    answers: { 'V čem se Promptbook liší od ChatGPT?': 'Odpověď z cache.' } } });
+                return;
+            }
+            await recorded;
+            await route.fulfill({ json: { reply: 'Odpověď z cache.', cached: true } });
+        });
         await visit(page, '/cs');
         await page.evaluate(() => window.scrollTo({top:innerHeight,behavior:'instant'}));
         const companion = page.locator('[data-hero-companion]');
@@ -484,9 +497,12 @@ test.describe('homepage on a phone', () => {
         expect(bounds.y).toBeCloseTo(0, 0);
         expect(bounds.height).toBeCloseTo(844, 0);
         await expect(chat).toHaveAttribute('aria-modal', 'true');
-        await page.route('**/api/site-agents/homepage/cs', route => route.fulfill({ json: { reply: 'Odpověď z cache.', cached: true } }));
         await chat.getByRole('button', { name: 'V čem se Promptbook liší od ChatGPT?' }).tap();
         await expect(chat.getByText('Odpověď z cache.', { exact:true })).toBeVisible();
+        // The text appeared before the actual response and is still being recorded.
+        await expect(chat.getByRole('log')).toHaveAttribute('aria-busy', 'true');
+        confirm();
+        await expect(chat.getByRole('log')).toHaveAttribute('aria-busy', 'false');
         await expect(chat.getByRole('button', { name: /Kopírovat/ })).toHaveCount(0);
         await expect(chat.getByText('AI asistent · Odeslaný chat mohou číst oprávnění správci.')).toHaveCount(0);
         await chat.getByRole('button', { name: 'Zavřít chat', exact:true }).tap();

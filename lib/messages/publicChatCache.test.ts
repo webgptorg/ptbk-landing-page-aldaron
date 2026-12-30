@@ -61,6 +61,19 @@ describe('durable exact reply cache', () => {
         expect(mocks.begin).not.toHaveBeenCalled();
         expect((await respondToPublicChat(warm(), { ...subject, warmSuggestions: undefined })).status).toBe(404);
     });
+    it('prefetches only ready fixed public replies without reserving or generating visitor turns', async () => {
+        await warmPublicChatSuggestions(subject);
+        const preview = new Request('https://ptbk.io/api/site-agents/homepage/cs', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': randomUUID() },
+            body: JSON.stringify({ action: 'cached-suggestions', messages: [{ role: 'user', content: 'Forged question' }] }),
+        });
+        expect(await (await respondToPublicChat(preview, subject)).json()).toEqual({
+            introduction: 'Welcome', answers: { 'What does it cost?': 'Model response', 'What can it do?': 'Model response', 'Compare it': 'Model response' },
+        });
+        expect(mocks.run).toHaveBeenCalledTimes(3);
+        expect(mocks.begin).not.toHaveBeenCalled();
+        expect(mocks.finish).not.toHaveBeenCalled();
+    });
     it('generates only on a miss, never bypasses the agent enablement or durable recording', async () => {
         expect(await (await respondToPublicChat(request(turns('Different question')), subject)).json()).toEqual({ reply: 'Model response' });
         expect(await (await respondToPublicChat(request(turns('Different question')), subject)).json()).toEqual({ reply: 'Model response', cached: true });
