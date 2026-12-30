@@ -83,16 +83,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                                     return (
                                         <article key={project.kind}>
                                             <span className={s.mark} data-brand={project.kind} aria-hidden="true">
-                                                {project.kind === 'grants' && (
-                                                    <>
-                                                        <svg width="32" height="36" viewBox="0 0 32 36" fill="none" aria-hidden="true">
-                                                            <path d="M5 2h13l9 9v20a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z" fill="currentColor" />
-                                                            <path d="M18 2v7a2 2 0 0 0 2 2h7Z" fill="var(--automation-line)" />
-                                                            <path d="m8 21 4 4 9-10" stroke="var(--ptbk-white)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                                                        </svg>
-                                                        PASU
-                                                    </>
-                                                )}
+                                                {project.kind === 'grants' && 'PASU'}
                                             </span>
                                             <h3>
                                                 <a href={url} target="_blank" rel="noopener noreferrer">

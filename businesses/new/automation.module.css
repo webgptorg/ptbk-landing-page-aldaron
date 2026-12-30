@@ -670,11 +670,9 @@
     color: var(--ptbk-blue);
 }
 .mark[data-brand="grants"] {
-    gap: .22em;
     font: 700 clamp(1.35rem, 2.2vw, 2rem)/1 var(--font-promptbook-heading), sans-serif;
     letter-spacing: -.025em;
 }
-.mark[data-brand="grants"] svg { width: 1em; height: auto; }
 .mark::before, .mark::after {
     width: var(--row-height);
     aspect-ratio: 1;

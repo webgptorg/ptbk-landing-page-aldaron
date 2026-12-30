@@ -208,7 +208,7 @@ describe('bilingual launch site', () => {
         expect(projects[0].textContent).toContain(locale === 'cs' ? 'Slezská univerzita v Opavě' : 'Silesian University in Opava');
         const mark = projects[0].querySelector('[data-brand="grants"]')!;
         expect(mark.textContent).toBe('PASU');
-        expect(mark.querySelector('img')).toBeNull();
+        expect(mark.childElementCount).toBe(0);
         expect(projects[0].querySelector('details p')?.textContent).toContain('PASU');
         const partners = [
             ['CHUTOO', 'Martin Kotek'],
