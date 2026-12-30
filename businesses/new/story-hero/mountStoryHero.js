@@ -59,7 +59,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
     on(library, 'click', (event) => {
         if (event.target === library) library.close();
         const item = event.target.closest('button[data-film]');
-        if (item) startStory(stories.find((story) => story.film === item.dataset.film));
+        if (item) startStory(stories.find((story) => story.film === item.dataset.film), true);
     });
     function releaseFilm() {
         if (!video.hasAttribute('src')) return;
@@ -69,7 +69,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
         video.load();
     }
 
-    function startStory(story) {
+    function startStory(story, fromPicker = false) {
         cancelEnd();
         if (library.open) library.close();
         status.hidden = true;
@@ -78,6 +78,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
             selected = story;
             teaser.hidden = true;
         }
+        teaser.inert = true;
         player.hidden = false;
         find('current').textContent = story.title;
         $('#film-summary').textContent = story.synopsis;
@@ -92,10 +93,10 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
             if (error.name === 'NotSupportedError' && !player.hidden) status.hidden = false;
         });
         video.focus({ preventScroll: true });
-        const rect = player.getBoundingClientRect();
-        const dock = page.querySelector('[data-hero-companion]')?.getBoundingClientRect();
-        const edge = dock?.width && dock.left < rect.right ? dock.top : window.innerHeight;
-        if (rect.bottom > edge - 14 || rect.top < 50) {
+        // A direct play/close gesture must not move the page. Only bring the
+        // stage back into view when choosing a film from a completely offscreen picker.
+        const rect = media.getBoundingClientRect();
+        if (fromPicker && (rect.bottom <= 0 || rect.top >= window.innerHeight)) {
             media.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'instant' : 'smooth' });
         }
     }
@@ -103,6 +104,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
         cancelEnd();
         releaseFilm();
         player.hidden = true;
+        teaser.inert = false;
         if (cycle) cycle.restore(advance, !!event && (event.type === 'keydown' || event.detail === 0));
         else {
             teaser.hidden = false;
@@ -167,7 +169,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
         // The server-rendered poster and the film controls remain available.
         if (controller.signal.aborted) return;
         console.error('Unable to load the 3D story hero', error);
-        teaser.inert = false;
+        teaser.inert = teaser.hidden;
         delete teaser.dataset.arriving;
         delete teaser.dataset.ready;
     });
@@ -181,6 +183,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
         if (library.open) library.close();
         player.hidden = true;
         teaser.hidden = false;
+        teaser.inert = false;
         toggle.hidden = false;
     };
 }

@@ -209,20 +209,42 @@ test('localized pages retain public metadata and legacy calculation queries', as
 });
 
 for (const locale of ['cs', 'en'] as const) {
-    test(`the hero film fills its stage edge to edge in ${locale}`, async ({ page }) => {
+    test(`playback preserves the hero stage and the page layout in ${locale}`, async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await page.setViewportSize({ width: 359, height: 800 });
+        await page.setViewportSize({ width: 359, height: 900 });
         await visit(page, `/${locale}`);
         const stage = page.locator('#examples');
+        const poster = stage.locator('button[data-film]');
         const video = stage.locator('video');
         const close = stage.getByRole('button', { name: locale === 'cs' ? 'Zavřít video' : 'Close video' });
         const more = stage.getByRole('button', { name: locale === 'cs' ? 'Další ukázky' : 'More examples' });
-        await page.locator('header a[href="#examples"]').click();
-        await page.locator('#story-list [data-film="09"]').click();
-        await expect(video).toBeVisible();
+        await expect(poster.locator('canvas[data-renderer]')).toBeVisible();
+
+        // Document coordinates distinguish a layout jump from ordinary scrolling.
+        const geometry = () => stage.evaluate(element => {
+            const box = element.getBoundingClientRect();
+            const top = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().top + scrollY;
+            return [box.x, box.y + scrollY, box.width, box.height,
+                top('#automation-title'), top('button[aria-describedby="consultation-note"]'), top('#it')];
+        });
+        const unchanged = async (before: number[]) => {
+            const after = await geometry();
+            after.forEach((value, i) => expect(Math.abs(value - before[i])).toBeLessThan(1));
+        };
 
         for (const width of [359, 647, 1147, 1905]) {
             await page.setViewportSize({ width, height: 900 });
+            await stage.scrollIntoViewIfNeeded();
+            await poster.evaluate(button => (button as HTMLElement).focus({ preventScroll: true }));
+            const before = await geometry();
+            const scrollBefore = await page.evaluate(() => scrollY);
+            await page.keyboard.press('Enter');
+            await expect(video).toBeVisible();
+            await video.evaluate(element => (element as HTMLVideoElement).pause());
+            await expect(poster).toBeHidden();
+            await unchanged(before);
+            expect(await page.evaluate(() => scrollY)).toBe(scrollBefore);
+
             const stageBox = (await stage.boundingBox())!;
             const filmBox = (await video.boundingBox())!;
             const closeBox = (await close.boundingBox())!;
@@ -230,7 +252,9 @@ for (const locale of ['cs', 'en'] as const) {
             expect(Math.abs(filmBox.x - stageBox.x)).toBeLessThan(1);
             expect(Math.abs(filmBox.y - stageBox.y)).toBeLessThan(1);
             expect(Math.abs(filmBox.width - stageBox.width)).toBeLessThan(1);
-            expect(Math.abs(filmBox.width / filmBox.height - 16 / 9)).toBeLessThan(0.01);
+            await expect(video).toHaveCSS('object-fit', 'contain');
+            await expect(video).toHaveCSS('object-position', '50% 50%');
+            await expect(video).toHaveCSS('border-radius', '0px');
             expect(closeBox.x).toBeGreaterThan(filmBox.x);
             expect(closeBox.y).toBeGreaterThan(filmBox.y);
             expect(closeBox.x + closeBox.width).toBeLessThan(filmBox.x + filmBox.width);
@@ -239,12 +263,30 @@ for (const locale of ['cs', 'en'] as const) {
             expect(closeBox.height).toBeGreaterThanOrEqual(44);
             expect(moreBox.y).toBeGreaterThanOrEqual(filmBox.y + filmBox.height);
             expect(moreBox.x + moreBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width);
-            await expect(video).toHaveCSS('border-radius', '0px');
+
+            // Selecting a different title must not resize either preview or film.
+            await more.click();
+            await page.locator('#story-list [data-film="09"]').click();
+            await expect(video).toHaveAttribute('src', '/showcase/v1/09.mp4');
+            await video.evaluate(element => (element as HTMLVideoElement).pause());
+            await unchanged(before);
+            await page.keyboard.press('Escape');
+            await expect(video).toBeHidden();
+            await expect(poster).toBeVisible();
+            await unchanged(before);
         }
 
+        // A responsive resize during playback must not leave a stale height.
+        await page.setViewportSize({ width: 390, height: 844 });
+        await poster.press('Enter');
+        await expect(video).toBeVisible();
+        await video.evaluate(element => (element as HTMLVideoElement).pause());
+        await page.setViewportSize({ width: 900, height: 600 });
+        const resized = await geometry();
         await close.click();
         await expect(video).toBeHidden();
-        await expect(stage.locator('button[data-film]')).toBeVisible();
+        await expect(poster).toBeVisible();
+        await unchanged(resized);
     });
 }
 

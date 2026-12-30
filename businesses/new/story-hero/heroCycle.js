@@ -34,7 +34,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     function finishEntrance(){
         order ??= createStoryOrder(stories.length);
         trigger.hidden=false;
-        teaser.inert=false;
+        teaser.inert=teaser.hidden;
         if(teaser.hasAttribute('data-arriving')&&!reduced()&&initialIndex<0){
             for(const element of [find('playline'),toggle]){
                 element.animate([{opacity:0},{opacity:1}],{duration:fadeIn,easing:'ease-out'});
@@ -423,6 +423,9 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             const next = advance && !paused;
             if (next) order.step(1);
             renderStory(next,true);
+            // The hidden teaser retained its responsive size, but the renderer
+            // was paused. Refresh its geometry before returning the robot.
+            layout();
             guest.video(false);
             if (focus) poster.focus({ preventScroll: true });
             refresh();

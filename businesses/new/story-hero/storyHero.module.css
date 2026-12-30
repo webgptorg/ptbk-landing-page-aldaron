@@ -382,10 +382,14 @@
     gap: 0.22em;
     flex: 1;
 }
-.clipName {
+.clipNames {
+    display: grid;
+    align-items: end;
     text-wrap: balance;
     letter-spacing: -0.012em;
 }
+.clipName, .clipNames > span { grid-area: 1 / 1; }
+.clipNames > [aria-hidden="true"] { visibility: hidden; }
 .playHint {
     display: flex;
     align-items: center;
@@ -515,24 +519,36 @@
 .poster:hover :global(.rays) path:nth-child(3) {
     animation-delay: 0.12s;
 }
-/* The playing film owns the stage's full width, without the teaser's gutters. */
-.scene:has(.player:not([hidden])) {
-    align-items: start;
+/* The teaser continues to size the responsive stage even while inactive.
+   Its hidden/inert subtree is not painted or interactive. The film is an
+   overlay and can never resize the hero, including after media metadata. */
+.hero .scene > .teaser[hidden] {
+    display: block !important;
+    visibility: hidden;
+    pointer-events: none;
 }
 .player {
-    position: relative;
-    width: 100%;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
     min-width: 0;
-    animation: appear 0.24s ease-out;
+    min-height: 0;
+    overflow: hidden;
+    color: var(--ptbk-white);
+    background: var(--hero-film);
 }
 .player video {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 16/9;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
     background: var(--hero-film);
     border-radius: 0;
     object-fit: contain;
+    object-position: center;
 }
 .player video:focus-visible {
     outline-offset: -3px;
@@ -543,7 +559,7 @@
 }
 .playbackActions {
     gap: 12px;
-    margin-top: 8px;
+    padding-block: 4px;
     line-height: 1.25;
     font-size: clamp(16px, 1.25vw, 20px);
 }
@@ -555,9 +571,14 @@
 .playbackActions button {
     white-space: nowrap;
     min-height: 44px;
-    color: var(--navy);
+    color: var(--ptbk-white);
     font-size: 0.92em;
     font-weight: 500;
+}
+.player .playbackActions button:hover,
+.player .playbackActions button:focus-visible {
+    color: var(--ptbk-white);
+    text-decoration: underline;
 }
 .close {
     display: grid;
@@ -586,6 +607,7 @@
     color: var(--ptbk-white);
 }
 .error {
+    padding-bottom: 8px;
     font-size: 16px;
 }
 .error a {
@@ -771,9 +793,6 @@
     .scene {
         margin-inline: calc(-1 * var(--page-gutter));
         padding: 28px var(--page-gutter) 32px;
-    }
-    .scene:has(.player:not([hidden])) {
-        padding: 0 0 16px;
     }
     .teaser {
         max-width: 435px;

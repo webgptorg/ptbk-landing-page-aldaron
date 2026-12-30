@@ -82,7 +82,12 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                                 </svg>
                             </span>
                             <span className={s.videoCopy}>
-                                <span className={s.clipName}>{first.title}</span>
+                                <span className={s.clipNames}>
+                                    <span className={s.clipName}>{first.title}</span>
+                                    {stories.map(story => (
+                                        <span key={story.film} aria-hidden="true">{story.title}</span>
+                                    ))}
+                                </span>
                                 <span className={s.playHint}>
                                     {cs ? 'Přehrát video' : 'Play video'}{' '}
                                     <span className={s.clipTime}>{first.duration}</span>
