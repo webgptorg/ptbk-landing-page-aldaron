@@ -316,8 +316,14 @@ export const automationCopy = {
                 {
                     kind: 'maintenance',
                     title: 'H-Edu',
-                    focus: 'Údržba učebnic a tabule',
-                    body: 'Promptbook nám pomáhá s dlouhodobou údržbou a aktualizacemi Collboardu a elektronických učebnic pro učitele a žáky.',
+                    focus: 'Interaktivní učebnice',
+                    body: 'Pro H-Edu jsme navrhli, jak budou elektronické učebnice fungovat. Dnes nám Promptbook pomáhá s jejich údržbou a aktualizacemi.',
+                },
+                {
+                    kind: 'whiteboard',
+                    title: 'Collboard',
+                    focus: 'Sdílená online tabule',
+                    body: 'Na tabuli Collboard mohou učitelé a žáci společně kreslit a řešit úlohy. Promptbook nám pomáhá s průběžnou údržbou tabule.',
                 },
                 {
                     kind: 'operations',
@@ -708,19 +714,25 @@ export const automationCopy = {
                 {
                     kind: 'lessons',
                     title: 'CHUTOO',
-                    focus: 'Preparing lessons and quizzes',
+                    focus: 'Lessons and quizzes',
                     body: 'We deployed an AI tutor in Promptbook for CHUTOO. It turned English course materials into short Czech lessons with summaries and practice questions.',
                 },
                 {
                     kind: 'maintenance',
                     title: 'H-Edu',
-                    focus: 'Textbooks and whiteboard',
-                    body: 'Promptbook helps us maintain and update Collboard and digital textbooks for teachers and students over time.',
+                    focus: 'Interactive textbooks',
+                    body: 'We designed the architecture for H-Edu’s digital textbooks. Today, Promptbook helps us maintain and update them.',
+                },
+                {
+                    kind: 'whiteboard',
+                    title: 'Collboard',
+                    focus: 'Shared whiteboard',
+                    body: 'Teachers and students draw and solve problems together on Collboard. We use Promptbook to help maintain the online whiteboard.',
                 },
                 {
                     kind: 'operations',
                     title: 'CEE Hacks',
-                    focus: 'Website and email operations',
+                    focus: 'Website and email',
                     body: 'We keep the CEE Hacks website running and maintain the team’s DNS records and email services.',
                 },
             ],

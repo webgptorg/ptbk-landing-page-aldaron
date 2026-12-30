@@ -223,12 +223,12 @@ describe('bilingual launch site', () => {
         ]);
         if (locale === 'en') expect(remainingCzech(page.querySelector('main')!.textContent || '')).toEqual([]);
     });
-    it.each(['cs', 'en'] as const)('links the four branded AI projects without personal quotes in %s', locale => {
+    it.each(['cs', 'en'] as const)('links five distinct projects without personal quotes in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
         const references = page.querySelector('[aria-labelledby="projects-heading"]')!;
         const projects = references.querySelectorAll('article');
-        expect(projects).toHaveLength(4);
+        expect(projects).toHaveLength(5);
         expect(projects[0].textContent).toContain(locale === 'cs' ? 'Slezská univerzita v Opavě' : 'Silesian University in Opava');
         const mark = projects[0].querySelector('[data-brand="grants"]')!;
         expect(mark.textContent).toBe('PASU');
@@ -237,26 +237,29 @@ describe('bilingual launch site', () => {
         const partners = [
             ['CHUTOO', 'Martin Kotek'],
             ['H-Edu', 'Jan Šedo'],
+            ['Collboard', ''],
             ['CEE Hacks', 'Tomáš Studeník'],
         ];
         partners.forEach(([organisation, person], i) => {
             const project = projects[i + 1];
-            expect(project.querySelector('h3 a')?.textContent).toBe(organisation);
-            expect(project.querySelector('summary')?.textContent).not.toContain(person);
-            expect(project.querySelector('details:not([open]) > p + p:last-child')?.textContent).toBe(person);
+            expect(project.querySelector('details a')?.textContent).toBe(organisation);
+            if (person) {
+                expect(project.querySelector('summary')?.textContent).not.toContain(person);
+                expect(project.querySelector('details:not([open]) a + span')?.textContent).toBe(person);
+            }
         });
         expect(projects[1].textContent).toContain(locale === 'cs' ? 'nasadili' : 'deployed');
-        expect(projects[2].textContent).toContain('Collboard');
-        expect(projects[3].textContent).toContain('DNS');
+        expect(projects[2].textContent).not.toContain('Collboard');
+        expect(projects[4].textContent).toContain('DNS');
         expect(references.textContent).not.toMatch(/prototyp|v plánu|planned|mentor/i);
         expect(references.querySelector('figure, blockquote, a[href*="testimonials"]')).toBeNull();
-        expect(references.querySelectorAll('article details:not([open]) > summary')).toHaveLength(4);
-        expect(Array.from(references.querySelectorAll('h3 a'), link => {
+        expect(references.querySelectorAll('article details:not([open]) > summary')).toHaveLength(5);
+        expect(Array.from(references.querySelectorAll('article details a'), link => {
             expect(link.getAttribute('rel')).toContain('noopener');
             return link.getAttribute('href');
         })).toEqual(['https://pasu.ptbk.io/', 'https://chutoo.com/', 'https://www.h-edu.cz/', 'https://collboard.com/', 'https://www.ceehacks.com/']);
         expect(Array.from(references.querySelectorAll('[data-brand]'), mark => mark.getAttribute('data-brand')))
-            .toEqual(['grants', 'lessons', 'maintenance', 'operations']);
+            .toEqual(['grants', 'lessons', 'maintenance', 'whiteboard', 'operations']);
     });
     it.each(['cs', 'en'] as const)('shows the podcast workflow and community links below the projects in %s', locale => {
         const page = document.createElement('div');

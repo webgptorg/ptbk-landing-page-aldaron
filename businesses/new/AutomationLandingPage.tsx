@@ -12,19 +12,13 @@ import { Founders } from './Founders';
 import { StoryHero } from './story-hero/StoryHero';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { InlineContactForm } from './InlineContactForm';
+import { ProjectCards } from './ProjectCards';
 import { ControlFlow } from './ControlFlow';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
 import { promptbookBody, promptbookHeading } from './typography';
 import './homepage-tokens.css';
 import s from './automation.module.css';
-
-const projectSites = {
-    grants: { url: 'https://pasu.ptbk.io/', person: null },
-    lessons: { url: 'https://chutoo.com/', person: 'Martin Kotek' },
-    maintenance: { url: 'https://www.h-edu.cz/', person: 'Jan Šedo' },
-    operations: { url: 'https://www.ceehacks.com/', person: 'Tomáš Studeník' },
-};
 
 export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
     const copy = automationCopy[locale];
@@ -79,34 +73,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     <section className={s.references} id={locale === 'cs' ? 'reference' : 'projects'} aria-labelledby="projects-heading">
                         <div className={s.wrap}>
                             <h2 id="projects-heading">{copy.references.title}</h2>
-                            <div className={s.projects}>
-                                {copy.references.projects.map(project => {
-                                    const { url, person } = projectSites[project.kind];
-                                    return (
-                                        <article key={project.kind}>
-                                            <span className={s.mark} data-brand={project.kind} aria-hidden="true">
-                                                {project.kind === 'grants' && 'PASU'}
-                                            </span>
-                                            <h3>
-                                                <a href={url} target="_blank" rel="noopener noreferrer">
-                                                    {project.title}<ArrowUpRight size={16} aria-hidden="true" />
-                                                </a>
-                                                {project.kind === 'maintenance' && <>
-                                                    <span className={s.join}>+</span>
-                                                    <a href="https://collboard.com/" target="_blank" rel="noopener noreferrer">
-                                                        Collboard<ArrowUpRight size={16} aria-hidden="true" />
-                                                    </a>
-                                                </>}
-                                            </h3>
-                                            <details className={s.disclosure}>
-                                                <summary>{project.focus}<ChevronDown size={18} aria-hidden="true" /></summary>
-                                                <p>{project.body}</p>
-                                                {person && <p className={s.projectPerson}>{person}</p>}
-                                            </details>
-                                        </article>
-                                    );
-                                })}
-                            </div>
+                            <ProjectCards locale={locale} />
 
                             <aside className={s.community} aria-labelledby="podcast-heading">
                                 <a className={s.podcast} href="https://www.ai-ta-krajta.cz/" hrefLang="cs">

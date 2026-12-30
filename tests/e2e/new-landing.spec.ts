@@ -246,17 +246,18 @@ test('the logo, hero and every section share one left edge', async ({page}) => {
     }
 });
 
-test('reference cards toggle outside the project links on desktop and phone', async ({page}) => {
+test('project cards open from their marks and keep links inside the disclosure', async ({page}) => {
     await page.emulateMedia({reducedMotion:'reduce'});
     await visit(page, '/cs');
     const cards = page.locator('#reference article');
-    await expect(cards).toHaveCount(4);
+    await expect(cards).toHaveCount(5);
     const first = cards.first();
-    await expect(first.getByRole('link')).toHaveAttribute('href', /^https:\/\/pasu\.ptbk\.io/);
+    await expect(first.locator('a')).toHaveAttribute('href', /^https:\/\/pasu\.ptbk\.io/);
     for (const width of [1440, 390]) {
         await page.setViewportSize({width, height: 900});
-        const columns = await cards.evaluateAll(items => new Set(items.map(item => item.getBoundingClientRect().left)).size);
-        expect(columns).toBe(width === 1440 ? 2 : 1);
+        const rows = await cards.evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+        expect(new Set(rows).size).toBe(width === 1440 ? 2 : 5);
+        expect(rows.filter(y => y === rows[0])).toHaveLength(width === 1440 ? 2 : 1);
         await first.scrollIntoViewIfNeeded();
         const mark = (await first.locator('[data-brand="grants"]').boundingBox())!;
         await page.mouse.click(mark.x + mark.width / 2, mark.y + mark.height / 2);
