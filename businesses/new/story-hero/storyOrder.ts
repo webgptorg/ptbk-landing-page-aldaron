@@ -1,53 +1,31 @@
-/** Shuffle only positions. The picker, translations and film IDs keep their stable order. */
-export function createStoryOrder(count: number, random = Math.random) {
-    const indices = Array.from({ length: count }, (_, i) => i);
+import type { HeroStory } from './stories';
 
-    function shuffle(items: number[]) {
-        for (let i = items.length - 1; i > 0; i--) {
-            const j = Math.floor(random() * (i + 1));
-            [items[i], items[j]] = [items[j], items[i]];
-        }
-        return items;
-    }
-    function roundAfter(last: number) {
-        const round = shuffle([...indices]);
-        if (count > 1 && round[0] === last) {
-            const j = 1 + Math.floor(random() * (count - 1));
-            [round[0], round[j]] = [round[j], round[0]];
-        }
-        return round;
+/** One Fisher–Yates shuffle per page, leaving the picker in its authored order. */
+export function shuffleStories(catalogue: readonly HeroStory[], initialFilm?: string, random = Math.random) {
+    const stories = [...catalogue];
+    for (let i = stories.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [stories[i], stories[j]] = [stories[j], stories[i]];
     }
 
-    // The initial parcel is server-rendered. A new round uses each film once.
-    let order = [0, ...shuffle(indices.slice(1))];
-    let cursor = 0;
+    // An explicit ?scene= link starts on that film without dropping or duplicating it.
+    const requested = stories.findIndex(story => story.film === initialFilm);
+    if (requested > 0) [stories[0], stories[requested]] = [stories[requested], stories[0]];
+    return stories;
+}
+
+/** All navigation, including the picker, moves within the same circular sequence. */
+export function createStoryCursor(count: number) {
+    let index = 0;
     return {
         get index() {
-            return order[cursor];
+            return index;
         },
         step(direction: 1 | -1) {
-            if (direction === 1 && cursor === order.length - 1) {
-                order.push(...roundAfter(order[cursor]));
-                if (order.length > 3 * count) {
-                    order.splice(0, count);
-                    cursor -= count;
-                }
-            } else if (direction === -1 && cursor === 0) {
-                order.unshift(...roundAfter(order[0]).reverse());
-                cursor += count;
-                order.length = Math.min(order.length, 3 * count);
-            }
-            cursor += direction;
+            index = (index + direction + count) % count;
         },
-        select(index: number) {
-            if (order[cursor] === index) return;
-            // Direct selection starts a fresh set, with the selected film already seen.
-            order = [
-                ...order.slice(Math.max(0, cursor + 1 - count), cursor + 1),
-                index,
-                ...shuffle(indices.filter((i) => i !== index)),
-            ];
-            cursor = order.length - count;
+        select(position: number) {
+            index = position;
         },
     };
 }

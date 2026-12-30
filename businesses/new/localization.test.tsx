@@ -9,6 +9,7 @@ import { AutomationLandingPage } from './AutomationLandingPage';
 import { DiscoveryCall } from './DiscoveryCall';
 import { automationCopy } from './automationCopy';
 import { conferences, hackathons } from './communityEvents';
+import { heroStories } from './story-hero/stories';
 import OriginalHero from './story-hero/OriginalHero';
 import { getLegalDocumentLinks } from '@/lib/legal/legalLinks';
 import { getOperatorIdentification } from '@/lib/legal/legalOperator';
@@ -113,6 +114,15 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('[data-illustration="hub"] > [data-promptbook-robot]')).not.toBeNull();
         expect(page.querySelector('[data-hub-worker]')).toBeNull();
     });
+    it.each(['cs', 'en'] as const)('renders the requested film before the 3D scene loads in %s', locale => {
+        const page = document.createElement('div');
+        page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} initialFilm="02" />);
+        const opening = heroStories(locale).find(story => story.film === '02')!;
+        const poster = page.querySelector('#examples button[data-film]')!;
+        expect(poster.getAttribute('data-film')).toBe(opening.film);
+        expect(poster.getAttribute('aria-label')).toBe(opening.label);
+        expect(poster.querySelector('#story-example > [aria-hidden="false"]')?.textContent).toBe(opening.benefit);
+    });
     it.each(['cs', 'en'] as const)('shows workflow examples and links to the other homepage in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
@@ -121,11 +131,10 @@ describe('bilingual launch site', () => {
         expect(films.map(item => item.getAttribute('data-film'))).toEqual([
             '13', '01', '02', '05', '10', '09', '08', '11', '17', '15', '03', '12', '04', '14', '16', '06', '07',
         ]);
-        expect(poster.getAttribute('data-film')).toBe('13');
-        expect(poster.getAttribute('aria-label')).toBe(films[0].getAttribute('aria-label'));
-        expect(poster.textContent).toContain(locale === 'cs' ? 'Zásilka se zastavila v depu' : 'A shipment stuck at the depot');
-        expect(poster.textContent).toContain('0:38');
-        // Reserve the stage on the server. Only the renderer paints the robot and parcel.
+        const opening = heroStories(locale).find(story => story.film === poster.getAttribute('data-film'))!;
+        expect(poster.getAttribute('aria-label')).toBe(opening.label);
+        expect(poster.textContent).toContain(opening.duration);
+        // Reserve the stage on the server. Only the renderer paints the robot and its prop.
         const art = poster.querySelector(':scope > span[aria-hidden="true"]');
         expect(art).not.toBeNull();
         expect(art?.querySelector('svg, img, picture, canvas')).toBeNull();
@@ -140,7 +149,7 @@ describe('bilingual launch site', () => {
         const benefits = poster.querySelectorAll('#story-example > span');
         expect(benefits).toHaveLength(films.length);
         expect(benefits[0].getAttribute('aria-hidden')).toBe('false');
-        expect(benefits[0].textContent).toContain(locale === 'cs' ? 'zásilka' : 'shipment');
+        expect(benefits[0].textContent).toBe(opening.benefit);
         expect(Array.from(benefits).slice(1).every(item => item.getAttribute('aria-hidden') === 'true')).toBe(true);
         expect(page.querySelector('#collaboration h3')).not.toBeNull();
         expect(page.querySelector(`header a[href="/${locale}/open-source"]`)).not.toBeNull();

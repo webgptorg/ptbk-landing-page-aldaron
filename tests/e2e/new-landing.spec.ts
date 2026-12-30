@@ -155,8 +155,9 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(video).not.toHaveAttribute('src');
         await expect(models).toBeVisible();
         await expect(models).toHaveAttribute('data-renderer', /^(webgl2|cpu-3d)$/);
-        await checkPair('13');
-        const films = new Set(['13']);
+        const firstFilm = (await poster.getAttribute('data-film'))!;
+        await checkPair(firstFilm);
+        const films = [firstFilm];
         for (let i = 1; i < stories.length; i++) {
             await poster.press('ArrowRight');
             const id = await poster.getAttribute('data-film');
@@ -164,12 +165,18 @@ test('localized pages retain public metadata and legacy calculation queries', as
             await checkPair(story.film);
             expect(Math.abs((await buttonTop()) - actionTop)).toBeLessThan(1);
             await expect(poster).toHaveAccessibleName(story.label);
-            films.add(story.film);
+            films.push(story.film);
         }
-        expect(films.size).toBe(17);
+        expect(new Set(films).size).toBe(17);
         await expect(video).not.toHaveAttribute('src');
-        for (let i = 1; i < stories.length; i++) await poster.press('ArrowLeft');
-        await checkPair('13');
+        await poster.press('ArrowRight');
+        await checkPair(firstFilm);
+        await poster.press('ArrowRight');
+        await checkPair(films[1]);
+        await poster.press('ArrowLeft');
+        await checkPair(firstFilm);
+        await poster.press('ArrowLeft');
+        await checkPair(films[films.length - 1]);
         await page.locator('header a[href="#examples"]').click();
         const choices = page.locator('#story-list button[data-film]');
         await expect(choices).toHaveCount(17);
@@ -185,6 +192,8 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await page.keyboard.press('Escape');
         await expect(video).toBeHidden();
         await checkPair('09');
+        await poster.press('ArrowRight');
+        await checkPair(films[(films.indexOf('09') + 1) % films.length]);
         await expect(page.locator('#collaboration')).not.toContainText(/jednorázově|roční (služba|platba)|one-time setup|annual service/i);
         await expect(page.locator('#collaboration')).not.toContainText(/CZK|Kč|€|\$|\d[\s,.]*000/i);
         await expect(page.locator('#collaboration ol:first-child > li')).toHaveCount(3);
@@ -294,7 +303,7 @@ for (const locale of ['cs', 'en'] as const) {
     test(`the 3D assistant keeps the conversation independent of its position in ${locale}`, async ({page}) => {
         await page.emulateMedia({reducedMotion:'reduce'});
         await page.setViewportSize({width: 1440, height: 900});
-        await visit(page, `/${locale}`);
+        await visit(page, `/${locale}?scene=13`);
         const models = page.locator('#examples canvas[data-renderer][data-film="13"]');
         const video = page.locator('#examples video');
         const companion = page.locator('[data-hero-companion]');
@@ -307,7 +316,7 @@ for (const locale of ['cs', 'en'] as const) {
         await expect(companion).toHaveAttribute('data-state', 'home');
         await expect(chat).toBeHidden();
 
-        // The robot's head is on the right of the default parcel composition.
+        // The robot's head is on the right of the requested parcel composition.
         // Click the projected mesh, not the keyboard-only equivalent button.
         const box = (await models.boundingBox())!;
         await page.mouse.click(box.x + box.width * .72, box.y + box.height * .38);
@@ -440,7 +449,7 @@ test('project cards open from their marks and keep links inside the disclosure',
 });
 
 for (const phone of [true, false]) {
-    test(`the robot starts ${phone ? 'with the parcel on phones' : 'with a jump on desktop'} and still jumps to chat`, async ({page}) => {
+    test(`the robot starts ${phone ? 'beside the first example on phones' : 'with a jump on desktop'} and still jumps to chat`, async ({page}) => {
         await page.emulateMedia({reducedMotion:'no-preference'});
         await page.setViewportSize(phone ? {width:390,height:844} : {width:1440,height:900});
         // Record the entrance before navigation finishes, even on a slow runner.
@@ -448,14 +457,15 @@ for (const phone of [true, false]) {
             const observer = new MutationObserver(() => {
                 const stage = document.querySelector('#examples [data-ready]');
                 if (!stage) return;
-                document.documentElement.dataset.firstPose = stage.hasAttribute('data-arriving') ? 'jump' : 'parcel';
+                document.documentElement.dataset.firstPose = stage.hasAttribute('data-arriving') ? 'jump' : 'beside';
                 observer.disconnect();
             });
             observer.observe(document, {subtree:true, attributes:true, attributeFilter:['data-ready']});
         });
         await visit(page, '/cs');
-        await expect(page.locator('html')).toHaveAttribute('data-first-pose', phone ? 'parcel' : 'jump');
-        await expect(page.locator('#examples canvas[data-renderer]')).toHaveAttribute('data-film', '13');
+        await expect(page.locator('html')).toHaveAttribute('data-first-pose', phone ? 'beside' : 'jump');
+        const firstFilm = (await page.locator('#examples button[data-film]').getAttribute('data-film'))!;
+        await expect(page.locator('#examples canvas[data-renderer]')).toHaveAttribute('data-film', firstFilm);
         const companion = page.locator('[data-hero-companion]');
         await page.evaluate(() => window.scrollTo({top:innerHeight,behavior:'instant'}));
         await expect(companion).toHaveAttribute('data-state', 'chat');
@@ -566,7 +576,7 @@ test('original hero artwork remains accessible as a separate variant', async ({p
     await expect(page.locator('[data-illustration="original"]')).toBeVisible();
     await expect(page.locator('main h1#automation-title')).toHaveText('AI přímo ve Vašich systémech');
     await visit(page, '/cs');
-    await expect(page.locator('#examples canvas[data-renderer][data-film="13"]')).toBeVisible();
+    await expect(page.locator('#examples canvas[data-renderer][data-film]')).toBeVisible();
 });
 
 test('licence offer and partnership share a compact keyboard carousel and ungrouped testimonials',async({page})=>{

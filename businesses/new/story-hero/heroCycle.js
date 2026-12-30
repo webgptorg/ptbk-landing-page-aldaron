@@ -1,7 +1,7 @@
 import { companion } from './scene/companion.js';
 import { orbitControl } from './scene/orbit.js';
 import { attention } from './scene/attention.js';
-import { createStoryOrder } from './storyOrder';
+import { createStoryCursor } from './storyOrder';
 import { studio } from './scene/studio.js';
 
 // One position drives the illustration, accessible name, caption and media file.
@@ -30,9 +30,9 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     const readTime = 5600;
     const fadeOut = 290, fadeIn = 360;
     let reveal;
-    let order;
+    let cursor;
     function finishEntrance(){
-        order ??= createStoryOrder(stories.length);
+        cursor ??= createStoryCursor(stories.length);
         trigger.hidden=false;
         teaser.inert=teaser.hidden;
         if(teaser.hasAttribute('data-arriving')&&!reduced()&&initialIndex<0){
@@ -79,10 +79,10 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     }});
     const guest=companion({
         hero:root,trigger,on,stage,reduce,play,refresh,stories,locale,blocked,onChatMount,
-        story:()=>order?stories[order.index]:null,
+        story:()=>cursor?stories[cursor.index]:null,
         prepare(){
             orbit.release();
-            if(!order){
+            if(!cursor){
                 // Fast scrolling or opening the library can interrupt the
                 // original entrance before its first story has been drawn.
                 finishEntrance();
@@ -112,7 +112,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
                     reveal.currentTime=Math.min(fadeIn,lastFrame);
                     if(lastFrame>=fadeIn)reveal=null;
                 }
-                if(!order && lastFrame>=0){
+                if(!cursor && lastFrame>=0){
                     finishEntrance();
                     renderStory();
                     look.resample();
@@ -123,7 +123,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             }
             // Collect the pointer while jumping, but let the gaze ease
             // towards it only once the character has actually landed.
-            const pose=order?look.update(now,!paused):{blink:1,yaw:0,pitch:0,drift:0,rays:999};
+            const pose=cursor?look.update(now,!paused):{blink:1,yaw:0,pitch:0,drift:0,rays:999};
             // Return to the same neutral stance on every automatic change.
             const weight=leaving?Math.min(1,Math.max(0,(deadline-now)/fadeOut)):1;
             pose.engagement=weight*weight*(3-2*weight);
@@ -141,9 +141,13 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
 
     // The heading, introduction and links belong to the server-rendered
     // left column. Only the matching example under the drawing changes.
-    function showBenefit() {
+    function updatePreview(story) {
+        title.textContent = story.title;
+        duration.textContent = story.duration;
+        poster.dataset.film = story.film;
+        poster.setAttribute('aria-label', story.label);
         benefit.setAttribute('aria-hidden', 'true');
-        benefit = benefits[order.index];
+        benefit = benefits[cursor.index];
         benefit.setAttribute('aria-hidden', 'false');
     }
     function updateToggle() {
@@ -160,18 +164,14 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             for (const animation of element.getAnimations?.() ?? []) animation.cancel();
         }
         reveal=null;
-        const story = stories[order.index];
+        const story = stories[cursor.index];
         settled=durationFor(story.film);
         stage.select(story.film);
-        title.textContent = story.title;
-        duration.textContent = story.duration;
-        poster.dataset.film = story.film;
-        poster.setAttribute('aria-label', story.label);
         stopTimer();
         remaining = readTime;
         clock.currentTime = 0;
         const animate = transition && !reduced();
-        showBenefit();
+        updatePreview(story);
         gesture(interact && !reduced() && !teaser.hidden);
         if (!animate) return;
         // Keep the play target fixed while the next illustration settles onto the floor.
@@ -194,7 +194,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
 
     function allowProgress() {
         return (
-            !!order && visible && !guest.busy() && !guest.isOpen() &&
+            !!cursor && visible && !guest.busy() && !guest.isOpen() &&
             !teaser.hidden &&
             !paused &&
             !pointerOver &&
@@ -249,7 +249,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     }
     function step(direction) {
         orbit.release();
-        order.step(direction);
+        cursor.step(direction);
         renderStory();
         refresh();
     }
@@ -322,7 +322,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             guest.openChat();
             return;
         }
-        play(stories[order.index]);
+        play(stories[cursor.index]);
     });
     on(toggle, 'click', () => {
         paused = !paused;
@@ -372,13 +372,13 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     if(desktop && initialIndex<0 && !reduced()){
         teaser.inert=true;
         teaser.dataset.arriving='';
-        // Start on the same parcel as the server once the robot lands.
+        // Reveal the server-selected story once the robot lands.
         lastFrame=-1030;
         motion={start:null};
         stage.seek(lastFrame);
     }else{
         finishEntrance();
-        if(initialIndex>=0)order.select(initialIndex);
+        if(initialIndex>=0)cursor.select(initialIndex);
         renderStory(false,initialIndex<0 || fixedFrame===null);
         if(initialIndex>=0&&fixedFrame!==null){lastFrame=fixedFrame;stage.seek(lastFrame);}
     }
@@ -412,16 +412,16 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             keyboard = pointerOver = false;
             dragStart = null;
             finishEntrance();
-            order.select(stories.indexOf(story));
+            cursor.select(stories.indexOf(story));
             // Keep the original geometry alive until the robot has let go.
             // The new prop is built when the player closes.
-            showBenefit();
+            updatePreview(story);
             refresh();
         },
         restore(advance, focus) {
             teaser.hidden = false;
             const next = advance && !paused;
-            if (next) order.step(1);
+            if (next) cursor.step(1);
             renderStory(next,true);
             // The hidden teaser retained its responsive size, but the renderer
             // was paused. Refresh its geometry before returning the robot.

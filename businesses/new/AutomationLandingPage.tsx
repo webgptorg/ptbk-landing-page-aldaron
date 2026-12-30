@@ -23,9 +23,11 @@ import s from './automation.module.css';
 export function AutomationLandingPage({
     locale,
     workshops = [],
+    initialFilm,
 }: {
     locale: SiteLocale;
     workshops?: readonly HomepageWorkshop[];
+    initialFilm?: string;
 }) {
     const copy = automationCopy[locale];
 
@@ -37,7 +39,7 @@ export function AutomationLandingPage({
 
                 <DiscoveryCall copy={copy.form}>
                 <main id="automation-content" tabIndex={-1}>
-                    <StoryHero locale={locale} />
+                    <StoryHero locale={locale} initialFilm={initialFilm} />
 
                     <section className={`${s.wrap} ${s.features}`} id="it" aria-labelledby="features-title">
                         <h2 className="sr-only" id="features-title">{copy.it.title}</h2>

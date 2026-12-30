@@ -5,12 +5,15 @@ import { automationCopy } from '../automationCopy';
 import type { SiteLocale } from '../localization';
 import { HeroStage } from './HeroStage';
 import { heroStories } from './stories';
+import { shuffleStories } from './storyOrder';
 import s from './storyHero.module.css';
 
-export function StoryHero({ locale }: { locale: SiteLocale }) {
+export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initialFilm?: string }) {
     const copy = automationCopy[locale];
     const cs = locale === 'cs';
-    const stories = heroStories(locale);
+    // Shuffle on the server so the first paint, early play and 3D stage all use the same film.
+    const catalogue = heroStories(locale);
+    const stories = shuffleStories(catalogue, initialFilm);
     const first = stories[0];
     const pause = cs ? 'Pozastavit střídání ukázek' : 'Pause example rotation';
     return (
@@ -177,7 +180,7 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                         </button>
                     </header>
                     <div className={s.list}>
-                        {stories.map((story) => (
+                        {catalogue.map((story) => (
                             <button
                                 type="button"
                                 key={story.film}
