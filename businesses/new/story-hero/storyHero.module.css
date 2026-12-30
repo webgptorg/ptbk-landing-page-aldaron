@@ -236,19 +236,39 @@
     font-weight: 600;
     line-height: 1.24;
 }
+/* Follow the 76 × 52 play key with its 13-unit corner radius. */
 .playSymbol {
+    position: relative;
     display: block;
     width: 3.65em;
     flex: none;
     color: var(--navy);
-    transition:
-        transform 0.23s,
-        color 0.2s;
+    border-radius: 17.1% / 25%;
+    box-shadow: var(--action-shadow);
 }
 .playSymbol svg {
     width: 100%;
     height: auto;
-    overflow: visible;
+}
+.playSymbol::before,
+.playSymbol::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+}
+.playSymbol::before {
+    border: 1px solid currentColor;
+    opacity: 0;
+}
+.playSymbol::after {
+    background: var(--action-surface);
+    box-shadow: var(--action-edge);
+}
+.playSymbol path {
+    transform-box: fill-box;
+    transform-origin: center;
 }
 .videoCopy {
     display: grid;
@@ -312,29 +332,44 @@
     color: var(--quiet);
     font-size: 0.88em;
 }
-.poster:is(:hover, :focus-visible, :active) .playSymbol,
-.poster:is(:hover, :focus-visible, :active) .playline {
+.poster:is(:focus-visible, :active) .playline,
+.poster:is(:focus-visible, :active) .playSymbol {
     color: var(--accent);
 }
+@media (hover: hover) {
+    .poster:hover .playline,
+    .poster:hover .playSymbol {
+        color: var(--accent);
+    }
+    .poster:hover .playSymbol::before {
+        opacity: .4;
+        transform: scale(1.13, 1.19);
+    }
+}
 @media (prefers-reduced-motion: no-preference) {
-    .secondary::after,
-    .playSymbol path {
+    .secondary::after {
         transition: transform .24s cubic-bezier(.22, 1, .36, 1);
     }
-    @media (hover: hover) {
-        .poster:hover .playSymbol {
-            transform: translateY(-2px) scale(1.04);
-        }
-        .poster:hover .playSymbol path {
-            transform: translateX(3px);
-        }
+    .playline,
+    .playSymbol {
+        transition: color .24s ease;
     }
-    .poster:active .playSymbol {
-        transform: scale(.96);
+    .playSymbol::before {
+        transition: transform .42s cubic-bezier(.22, 1, .36, 1), opacity .24s;
+    }
+    .playSymbol path {
+        transition: transform .36s cubic-bezier(.22, 1, .36, 1);
+    }
+    @media (hover: hover) {
+        .poster:hover .playSymbol path { transform: scale(1.14); }
+    }
+    .poster:active .playSymbol path {
+        transform: scale(.92);
         transition-duration: .08s;
     }
 }
 @media (forced-colors: active) {
+    .playSymbol::before, .playSymbol::after { display: none; }
     .playSymbol svg {
         forced-color-adjust: none;
         color: ButtonText;
