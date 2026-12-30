@@ -728,6 +728,7 @@
 
 /* The three steps and the form are one closing thought on one band. */
 .closing {
+    overflow-x: clip;
     padding-block: var(--section);
     background: var(--ptbk-blue);
 }
@@ -1083,13 +1084,28 @@
     gap: 0;
     margin-top: var(--heading-gap);
 }
-.collaboration .collaborationSteps li { padding-right: var(--columns); }
-.collaboration .collaborationSteps li:not(:last-child)::after {
-    top: calc(var(--milestone) / 2 - 1px);
-    left: calc(var(--milestone) + 12px);
-    right: 12px;
-    height: 2px;
-    background: var(--automation-on-blue-line);
+/* Keep the end labels on the same edges as the heading and contact form,
+   letting the fine rail continue through the gutters to the screen edges. */
+@media (min-width: 801px) {
+    .collaboration .collaborationSteps {
+        position: relative;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr);
+    }
+    .collaboration .collaborationSteps::before {
+        content: '';
+        position: absolute;
+        inset-inline: calc(-1 * var(--page-gutter));
+        top: calc(var(--milestone) / 2 - 1px);
+        height: 2px;
+        background: linear-gradient(to right, transparent, var(--automation-on-blue-line) var(--page-gutter),
+            var(--automation-on-blue-line) calc(100% - var(--page-gutter)), transparent);
+    }
+    .collaboration .collaborationSteps li::after { display: none; }
+    .collaboration .collaborationSteps li:nth-child(2) { text-align: center; }
+    .collaboration .collaborationSteps li:nth-child(2) .stageMarker { margin-inline: auto; }
+    .collaboration .collaborationSteps li:last-child { text-align: right; }
+    .collaboration .collaborationSteps li:last-child .stageMarker { margin-left: auto; }
+    .collaboration .stageMarker { box-shadow: 0 0 0 10px var(--ptbk-blue); }
 }
 .collaboration .stageMarker {
     width: var(--milestone);
@@ -1182,6 +1198,7 @@
     }
     .collaboration .collaborationSteps li:not(:last-child) { min-height: 60px; }
     .collaboration .collaborationSteps li:not(:last-child)::after {
+        background: var(--automation-on-blue-line);
         top: calc(var(--milestone) + 8px);
         bottom: calc(8px - var(--step-gap));
         left: calc(var(--milestone) / 2 - 1px);
@@ -1195,6 +1212,7 @@
 @media (forced-colors: active) {
     .stageMarker { color: Canvas; background: CanvasText; }
     .collaborationSteps li:not(:last-child)::after,
+    .collaboration .collaborationSteps::before,
     .collaboration .collaborationSteps li:not(:last-child)::after { background: CanvasText; }
 }
 

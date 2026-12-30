@@ -236,6 +236,14 @@ test('the logo, hero and every section share one left edge', async ({page}) => {
             }));
         expect(new Set(edges).size, `${width}px: ${edges}`).toBe(1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+        const offsets = await page.locator('#collaboration').evaluate(section => {
+            const edge = section.getBoundingClientRect();
+            const [first, middle, last] = Array.from(section.querySelectorAll('ol:first-child > li > [aria-hidden]'),
+                marker => marker.getBoundingClientRect());
+            return [first.left - edge.left, (middle.left + middle.right - edge.left - edge.right) / 2, last.right - edge.right];
+        });
+        expect(offsets.every(offset => Math.abs(offset) < 1), `${width}px timeline offsets: ${offsets}`).toBe(true);
     }
 });
 
