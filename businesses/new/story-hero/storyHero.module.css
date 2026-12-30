@@ -130,20 +130,28 @@
     .hero .message h1:lang(cs) { font-size: min(9.8vw, 60px); }
     .hero .message h1:lang(cs) span { font-size: 1.22em; }
 }
-/* Stack all the captions in one cell. The longest at the current width
-   reserves the space, so switching examples never moves the buttons. */
-.benefits > span { grid-area: 1 / 1; }
-.benefits > [aria-hidden="true"] { visibility: hidden; }
+.intro {
+    margin-top: var(--item-gap);
+    color: var(--body);
+    font-size: var(--type-lead);
+    line-height: 1.48;
+    letter-spacing: -.009em;
+    max-width: min(45ch, calc(100% - var(--columns)));
+    text-wrap: balance;
+}
+/* Reserve the height of the longest example at this width so neither
+   the illustration nor the video controls move between stories. */
 .benefits {
     display: grid;
     align-items: center;
-    text-wrap: balance;
+    max-width: min(42ch, 100% - 2 * var(--bar-inset, 0px));
+    margin-block: 0 var(--item-gap);
     color: var(--body);
-    font-size: var(--type-lead);
-    margin-top: var(--item-gap);
-    letter-spacing: -0.009em;
-    line-height: 1.5;
+    text-wrap: balance;
+    font: 500 var(--type-body)/1.4 var(--font-promptbook-body), sans-serif;
 }
+.benefits > span { grid-area: 1 / 1; }
+.benefits > [aria-hidden="true"] { visibility: hidden; }
 .actions {
     composes: group from '../homepage-actions.module.css';
     flex-wrap: wrap;
@@ -325,7 +333,7 @@
     flex: 1;
 }
 .clipName {
-    text-wrap: pretty;
+    text-wrap: balance;
     letter-spacing: -0.012em;
 }
 .playHint {
@@ -631,15 +639,13 @@
     .hero .message h1 {
         font-size: 6.9cqi;
     }
-    .hero .message p {
-        font-size: var(--type-title);
-    }
+
     .actions,
     .scene {
         font-size: var(--type-lead);
     }
     .scene {
-        --drawing: min(55cqi, 84svh);
+        --drawing: min(100%, 55cqi, 84svh);
     }
     .art {
         width: var(--drawing);
@@ -675,6 +681,8 @@
         width: 100%;
         padding-block: 0;
     }
+    .intro { margin-inline: auto; max-width: min(100%, 48ch); }
+    .benefits { margin-block: 12px 0; }
     .hero .message h1 {
         font-size: clamp(34px, 9vw, 64px);
         line-height: 1.08;
@@ -749,7 +757,7 @@
         line-height: 1.09;
         letter-spacing: -0.046em;
     }
-    .message p {
+    .intro {
         font-size: var(--type-body);
     }
     .actions {

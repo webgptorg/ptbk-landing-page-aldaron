@@ -21,10 +21,10 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                     <span>{cs ? 'AI přímo ve' : 'AI in your'}</span> <br />
                     {cs ? 'Vašich systémech' : 'systems'}
                 </h1>
-                <p className={s.benefits}>
-                    {stories.map(story => (
-                        <span key={story.film} aria-hidden={story !== first}>{story.benefit}</span>
-                    ))}
+                <p className={s.intro}>
+                    {cs
+                        ? 'Propojíme Vaše stávající systémy a společně nastavíme AI tak, abyste ji měli pod kontrolou a nemuseli se učit nový program.'
+                        : 'We connect the systems you already use and set up AI with you, so you stay in control without learning new software.'}
                 </p>
                 <div className={s.actions}>
                     <DiscoveryButton
@@ -52,6 +52,7 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                         type="button"
                         className={s.poster}
                         aria-label={first.label}
+                        aria-describedby="story-example"
                         aria-keyshortcuts="ArrowLeft ArrowRight"
                         data-film={first.film}
                     >
@@ -64,6 +65,11 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                             xmlns="http://www.w3.org/2000/svg"
                             dangerouslySetInnerHTML={{ __html: artwork }}
                         />
+                        <span className={s.benefits} id="story-example">
+                            {stories.map(story => (
+                                <span key={story.film} aria-hidden={story !== first}>{story.benefit}</span>
+                            ))}
+                        </span>
                         <span className={s.playline}>
                             <span className={s.playSymbol} aria-hidden="true">
                                 <svg viewBox="0 0 76 52" width="76" height="52" focusable="false">

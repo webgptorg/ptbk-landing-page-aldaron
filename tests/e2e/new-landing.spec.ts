@@ -136,12 +136,15 @@ test('localized pages retain public metadata and legacy calculation queries', as
         const video = page.locator('#examples video');
         const heading = page.locator('#automation-title');
         const stories = heroStories(language === 'cs' ? 'cs' : 'en');
-        const benefit = page.locator('#automation-title + p span[aria-hidden="false"]');
+        const benefit = page.locator('#story-example > span[aria-hidden="false"]');
         const action = page.locator('main button[aria-describedby="consultation-note"]');
+        const intro = page.locator('#automation-title + p');
+        const opening = await intro.innerText();
         const actionTop = (await action.boundingBox())!.y;
         const checkPair = async (film: string) => {
             await expect(poster).toHaveAttribute('data-film', film);
             await expect(heading).toHaveText(language === 'cs' ? 'AI přímo ve Vašich systémech' : 'AI in your systems');
+            await expect(intro).toHaveText(opening);
             await expect(benefit).toHaveText(stories.find(item => item.film === film)!.benefit);
             await expect(poster.locator('#subject > [data-object]:not([display="none"])')).toHaveAttribute('data-object', film);
         };
