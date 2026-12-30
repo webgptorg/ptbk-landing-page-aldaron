@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, History } from 'lucide-react';
-import { COMMUNITIES } from '@/businesses/community/config';
+import { ArrowRight, ArrowUpRight, ChevronDown, History } from 'lucide-react';
+import { WorkshopPreview } from './WorkshopPreview';
+import type { HomepageWorkshop } from './homepageWorkshops';
 import { PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationFooter } from './AutomationFooter';
 import { AutomationFeatureIcon } from './AutomationFeatureIcon';
@@ -19,7 +20,13 @@ import { promptbookBody, promptbookHeading } from './typography';
 import './homepage-tokens.css';
 import s from './automation.module.css';
 
-export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
+export function AutomationLandingPage({
+    locale,
+    workshops = [],
+}: {
+    locale: SiteLocale;
+    workshops?: readonly HomepageWorkshop[];
+}) {
     const copy = automationCopy[locale];
 
     return (
@@ -79,16 +86,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                     <section className={`${s.wrap} ${s.community}`} aria-labelledby="community-heading">
                         <h2 id="community-heading">{copy.community.title}</h2>
                         <CommunityCards locale={locale} />
-                        <section className={s.workshops} aria-labelledby="workshops-heading">
-                            <CalendarDays size={36} strokeWidth={1.6} aria-hidden="true" />
-                            <div>
-                                <h3 id="workshops-heading">{copy.community.workshops}</h3>
-                                <p>{copy.community.invitation}</p>
-                            </div>
-                            <Link href={COMMUNITIES.promptbook.path} hrefLang="cs" prefetch={false}>
-                                {copy.community.dates}<ArrowRight size={18} aria-hidden="true" />
-                            </Link>
-                        </section>
+                        <WorkshopPreview locale={locale} workshops={workshops} />
                     </section>
 
                     <section className={`${s.wrap} ${s.team}`} id={locale === 'cs' ? 'tym' : 'team'} aria-labelledby="team-heading">

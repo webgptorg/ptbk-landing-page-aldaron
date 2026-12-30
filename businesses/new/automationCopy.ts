@@ -344,8 +344,8 @@ export const automationCopy = {
             conferences: 'Konference',
             talk: 'Na konferenci AI Horizons Prague vedl Pavol workshop From Vibe to Spec. Ukázal, jak při vývoji s AI převést nápad do přesného zadání.',
             workshops: 'Otevřené workshopy',
-            invitation: 'Na bezplatných online workshopech ukazujeme, jak zapojit AI do každodenní práce. Přijďte s vlastní otázkou.',
-            dates: 'Zobrazit termíny',
+            format: 'Online zdarma · Pražský čas',
+            more: 'Více termínů',
         },
         team: {
             experience: 'Pavol se 16 let věnuje vývoji softwaru. Poslední čtyři roky zavádí AI do praxe.',
@@ -755,8 +755,8 @@ export const automationCopy = {
             conferences: 'Conferences',
             talk: 'At AI Horizons Prague, Pavol led From Vibe to Spec, a workshop on turning an idea into a clear brief for AI-assisted development.',
             workshops: 'Open workshops',
-            invitation: 'Join a free online workshop in Czech and see how to use AI in your day-to-day work. Bring your questions.',
-            dates: 'View dates',
+            format: 'Free online · In Czech · Prague time',
+            more: 'More dates',
         },
         team: {
             experience: 'Pavol has spent 16 years building software, including four years putting AI to work in organisations.',

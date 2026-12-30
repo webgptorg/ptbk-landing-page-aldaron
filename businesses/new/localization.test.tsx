@@ -275,7 +275,8 @@ describe('bilingual launch site', () => {
         expect(community.textContent).toContain('LinkedIn');
         const invitation = community.querySelector('[aria-labelledby="workshops-heading"]')!;
         expect(invitation.closest('details')).toBeNull();
-        expect(invitation.querySelector('a')?.textContent).toBe(locale === 'cs' ? 'Zobrazit termíny' : 'View dates');
+        expect(invitation.textContent).toContain(locale === 'cs' ? 'Více termínů' : 'More dates');
+        expect(invitation.querySelector('time')).toBeNull();
         expect(Array.from(community.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
             'https://www.ai-ta-krajta.cz/',
             '/cs/komunity/promptbook/clanky/cs/sprava-podcastu',
@@ -284,6 +285,7 @@ describe('bilingual launch site', () => {
             'https://www.rakathon.cz/lide',
             'https://aihorizonsprague.cz/',
             '/cs/komunity/promptbook',
+            '/cs/komunity/vyvojari',
         ]);
     });
 
