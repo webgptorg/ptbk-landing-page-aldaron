@@ -4,7 +4,7 @@ The public Czech and English homepages share the same 17 Czech product films. Ea
 
 ## How to change the order or add an example
 
-1. Set the opening film and both languages of the short benefit for each film in `businesses/new/story-hero/stories.ts`. Use the two-digit film ID from `automationHeadlines.ts`. The first item opens the page. The remaining previews rotate in shuffled order. The main heading stays fixed.
+1. Set the opening film and both languages of the short benefit for each film in `businesses/new/story-hero/stories.ts`. Use the two-digit film ID from `automationHeadlines.ts`. The first item opens the page. The remaining previews rotate in shuffled order. The heading and the explanation of the service stay fixed. Each rotating benefit sits below its matching illustration and describes a specific action in the customer’s tools.
 2. Keep the matching `kind` in both locales of `automationCopy.ts`. Match quantities, approvals and dates against the actual film. Include the drawing and gesture for each film in `story-hero/heroObjects.js` and `story-hero/heroGestures.js`.
 3. Supply the MP4, a readable opening WebP still and timed English WebVTT cues. Use a new versioned path for changed media because previously published URLs are cached for a year. Update the path and matching cache rule in `next.config.js`. Master exports and project files stay outside the website.
 4. Update the sequence and localization tests if the number of examples changes. Check that the active illustration, caption, benefit and video stay paired without moving the consultation button.
