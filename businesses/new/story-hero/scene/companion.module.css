@@ -1,0 +1,210 @@
+.companion {
+    --diameter: clamp(72px, 5.2vw, 84px);
+    --inset: clamp(22px, 2.4vw, 40px);
+    position: fixed;
+    right: calc(var(--inset) + env(safe-area-inset-right));
+    bottom: calc(var(--clearance, 0px) + var(--inset) + env(safe-area-inset-bottom));
+    width: var(--diameter);
+    height: var(--diameter);
+    pointer-events: none;
+    color-scheme: light;
+    z-index: 31;
+}
+.companion[hidden] {
+    display: none;
+}
+.toggle {
+    display: block;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 50% 50% 8% 50%;
+    cursor: pointer;
+    background: linear-gradient(145deg, var(--hero-focus) 2%, var(--automation-blue-hover) 80%, var(--ptbk-blue));
+    box-shadow: var(--call-glow), var(--action-edge);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+        box-shadow 0.22s,
+        filter 0.22s;
+}
+.toggle:not(:disabled) {
+    pointer-events: auto;
+}
+.toggle:enabled:hover,
+.toggle[aria-expanded='true'] {
+    box-shadow: var(--call-glow-raised), var(--action-edge);
+    filter: brightness(1.09);
+}
+.companion .toggle:focus-visible {
+    outline-offset: 4px;
+}
+.avatar {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    pointer-events: none;
+    transform-origin: 0 0;
+    max-width: none;
+    display: block;
+}
+@media (max-width: 800px), (max-height: 580px) {
+    .companion {
+        --diameter: 64px;
+        --inset: 16px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .toggle {
+        transition: none;
+    }
+}
+
+/* The conversation has its own lifetime. Only the traveller and the
+   launcher disappear when the robot is back in the illustration. */
+.companion[data-state='home'] :is(.toggle, .avatar, .floor) {
+    display: none;
+}
+.floor {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    pointer-events: none;
+    max-width: none;
+    filter: blur(2.35px);
+}
+.avatar {
+    z-index: 1;
+}
+
+.panel {
+    position: absolute;
+    inset: auto 0 calc(100% + 14px) auto;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    width: min(345px, 100vw - 56px - env(safe-area-inset-right) - env(safe-area-inset-left));
+    max-height: calc(
+        100dvh - var(--clearance, 0px) - var(--inset) - var(--diameter) - 28px - env(safe-area-inset-top) -
+            env(safe-area-inset-bottom)
+    );
+    overflow: hidden;
+    background: var(--ptbk-white);
+    color: var(--hero-ink);
+    text-align: left;
+    border: 1px solid var(--automation-rule);
+    border-radius: 20px 20px 7px 20px;
+    box-shadow: var(--hero-shadow-dialog);
+    font: 400 16px/1.39 var(--font-promptbook-body);
+    transform-origin: bottom right;
+}
+.panel[hidden] {
+    display: none;
+}
+.panel button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 500;
+    color: var(--ptbk-blue);
+    text-align: left;
+    padding: 8px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.panel button:focus-visible {
+    outline: 2px solid var(--hero-focus);
+    outline-offset: 2px;
+}
+.panel .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 9px 6px 18px;
+    border-bottom: 1px solid var(--automation-rule);
+}
+.bar strong {
+    font: 600 19px/1.2 var(--font-promptbook-heading);
+    letter-spacing: -0.025em;
+}
+.panel .bar button {
+    padding: 0;
+    width: 44px;
+    border-radius: 50%;
+}
+.body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    gap: 8px;
+}
+.body > * {
+    flex: none;
+}
+.panel p {
+    margin: 0;
+    padding: 11px 14px;
+}
+.panel .answer {
+    margin-bottom: 5px;
+    align-self: flex-start;
+    background: var(--hero-wash);
+    border-radius: 14px 14px 14px 4px;
+    outline: none;
+}
+.panel .choice {
+    border: 1px solid var(--automation-rule-strong);
+    border-radius: 14px 14px 4px 14px;
+}
+.panel button:hover {
+    background: var(--hero-wash);
+}
+.panel .question,
+.panel .watch {
+    background: var(--ptbk-blue);
+    color: var(--ptbk-white);
+}
+.panel .question {
+    border-radius: 14px 14px 4px 14px;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: stretch;
+    gap: 4px;
+}
+.panel .back {
+    padding-inline: 9px;
+}
+.panel .watch:hover {
+    background: var(--automation-blue-hover);
+}
+.watch::before {
+    content: '';
+    border-block: 5px solid transparent;
+    border-left: 8px solid var(--ptbk-white);
+    margin-right: 9px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .panel {
+        animation: chat-show 0.2s ease-out;
+    }
+    @keyframes chat-show {
+        from {
+            opacity: 0;
+            transform: translateY(6px) scale(0.98);
+        }
+    }
+}

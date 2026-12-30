@@ -1,19 +1,21 @@
-import { makeHeroCycle } from './heroCycle';
 import s from './storyHero.module.css';
 
 // The hero owns all running animation, observers and input listeners. The only
 // links outside this section are the existing home / examples anchors.
 export function mountStoryHero(root, stories, locale) {
     const controller = new AbortController();
-    const on = (target, type, listener) => target?.addEventListener(type, listener, { signal: controller.signal });
+    const on = (target, type, listener, options = {}) =>
+        target?.addEventListener(type, listener, { ...options, signal: controller.signal });
     const $ = (selector) => root.querySelector(selector);
     const find = (name) => $('.' + s[name]);
     const poster = find('poster'),
         player = find('player'),
         video = $('video'),
         media = find('scene');
-    const art = find('art');
-    const original = art.cloneNode(true);
+    let cycle, createCycle, selected;
+    const teaser = find('teaser');
+    const toggle = find('cycle');
+    toggle.hidden = true;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const status = find('error');
     const library = find('library');
@@ -71,7 +73,11 @@ export function mountStoryHero(root, stories, locale) {
         cancelEnd();
         if (library.open) library.close();
         status.hidden = true;
-        cycle.select(story);
+        if (cycle) cycle.select(story);
+        else {
+            selected = story;
+            teaser.hidden = true;
+        }
         player.hidden = false;
         find('current').textContent = story.title;
         $('#film-summary').textContent = story.synopsis;
@@ -87,7 +93,9 @@ export function mountStoryHero(root, stories, locale) {
         });
         video.focus({ preventScroll: true });
         const rect = player.getBoundingClientRect();
-        if (rect.bottom > window.innerHeight - 14 || rect.top < 50) {
+        const dock = page.querySelector('[data-hero-companion]')?.getBoundingClientRect();
+        const edge = dock?.width && dock.left < rect.right ? dock.top : window.innerHeight;
+        if (rect.bottom > edge - 14 || rect.top < 50) {
             media.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'instant' : 'smooth' });
         }
     }
@@ -95,7 +103,11 @@ export function mountStoryHero(root, stories, locale) {
         cancelEnd();
         releaseFilm();
         player.hidden = true;
-        cycle.restore(advance, !!event && (event.type === 'keydown' || event.detail === 0));
+        if (cycle) cycle.restore(advance, !!event && (event.type === 'keydown' || event.detail === 0));
+        else {
+            teaser.hidden = false;
+            activate();
+        }
     }
     on(video, 'error', () => {
         if (!player.hidden && video.hasAttribute('src')) status.hidden = false;
@@ -136,123 +148,39 @@ export function mountStoryHero(root, stories, locale) {
             resetStory(event);
     });
 
-    // Rotate the original cube about its neck in Promptbook's isometric projection.
-    // Match the viewing angle to the height of the single featured object.
-    const head = $('[data-promptbook-robot-head]');
-    const [side, face, screen, topPlane, triangle] = head.children;
-    const eyes = $('[data-promptbook-robot-eyes]');
-    function pose(yaw, pitch, blink = 1) {
-        const cy = Math.cos(yaw),
-            sy = Math.sin(yaw);
-        const cp = Math.cos(pitch),
-            sp = Math.sin(pitch);
-        const project = (x, y, z) => {
-            const sx = x * (cy + sy) + z * (sy - cy);
-            const dz = (x * (cy - sy) + z * (sy + cy)) / Math.SQRT2;
-            return [56 + 33.01 * sx, 64.18 + 19.06 * Math.SQRT2 * (dz * cp - y * sp) - 38.12 * (y * cp + dz * sp)];
-        };
-        const tl = project(-0.5, 1, 0.5),
-            tr = project(0.5, 1, 0.5),
-            bl = project(-0.5, 0, 0.5),
-            br = project(0.5, 0, 0.5);
-        const left = project(-0.5, 1, -0.5),
-            right = project(0.5, 1, -0.5);
-        const poly = (element, ...p) => element.setAttribute('points', p.join(' '));
-        poly(side, br, project(0.5, 0, -0.5), right, tr);
-        poly(face, bl, br, tr, tl);
-        poly(topPlane, tl, tr, right, left);
-        poly(triangle, left, tl, project(0, 1, 0));
-        const map = [tr[0] - tl[0], tr[1] - tl[1], bl[0] - tl[0], bl[1] - tl[1], ...tl];
-        screen.setAttribute('transform', 'matrix(' + map.join(' ') + ')');
-        eyes.setAttribute('transform', 'translate(-.034 ' + (0.018 + 0.427 * (1 - blink)) + ') scale(1 ' + blink + ')');
-    }
-    let sightHeight = 0,
-        reaching = 0;
-    function setGaze(pitch, reach) {
-        sightHeight = pitch;
-        reaching = reach;
-        renderPose();
-    }
-    let active = false;
-    let frame = 0,
-        position = 0,
-        blinking = 0;
-    function renderPose() {
-        pose(
-            0.195 - position * 0.094 - reaching * 0.117,
-            -0.036 + sightHeight - position * 0.108 * (1 - reaching),
-            1 - blinking * 0.94,
-        );
-    }
-    function lean(next) {
-        if (reduce.matches || active === next) return;
-        active = next;
-        cancelAnimationFrame(frame);
-        const t0 = performance.now(),
-            start = position;
-        function step(now) {
-            const t = Math.max(0, Math.min((now - t0) / 460, 1));
-            position = start + ((next ? 1 : 0) - start) * t * t * (3 - 2 * t);
-            renderPose();
-            if (t < 1) frame = requestAnimationFrame(step);
-        }
-        frame = requestAnimationFrame(step);
-    }
-    renderPose();
-    on(poster, 'pointerenter', (e) => {
-        if (e.pointerType === 'mouse') lean(true);
+    // Keep the native film player and picker usable while the 3D chunk
+    // downloads. A film started early must finish before measuring the art.
+    on(poster, 'click', () => {
+        if (!cycle) startStory(stories[0]);
     });
-    on(poster, 'pointerleave', () => lean(false));
-    on(poster, 'focus', () => {
-        if (poster.matches(':focus-visible')) lean(true);
-    });
-    on(poster, 'blur', () => lean(false));
-    on(reduce, 'change', () => {
-        cancelAnimationFrame(frame);
-        active = false;
-        position = 0;
-        blinking = 0;
-        renderPose();
-    });
-    let blinkFrame = 0;
-    const blinkTimer = setInterval(() => {
-        if (reduce.matches || document.hidden || !player.hidden || blocked()) return;
-        const start = performance.now();
-        function blink(now) {
-            const t = Math.max(0, Math.min(1, (now - start) / 154));
-            blinking = reduce.matches ? 0 : Math.sin(t * Math.PI);
-            renderPose();
-            if (t < 1 && !reduce.matches) blinkFrame = requestAnimationFrame(blink);
-        }
-        blinkFrame = requestAnimationFrame(blink);
-    }, 5300);
-
-    const cycle = makeHeroCycle({
-        find,
-        poster,
-        stories,
-        play: startStory,
-        reduce,
-        setGaze,
-        on,
-        blocked,
-        watchDialogs,
-        locale,
+    function activate() {
+        if (!createCycle || cycle || controller.signal.aborted || !player.hidden) return;
+        cycle = createCycle({
+            root, find, poster, stories, play: startStory, reduce, on, blocked, watchDialogs, locale, selected,
+        });
+        toggle.hidden = false;
+    }
+    import('./heroCycle').then(({ makeHeroCycle }) => {
+        createCycle = makeHeroCycle;
+        activate();
+    }).catch((error) => {
+        // The server-rendered poster and the film controls remain available.
+        if (controller.signal.aborted) return;
+        console.error('Unable to load the 3D story hero', error);
+        teaser.inert = false;
+        delete teaser.dataset.arriving;
+        delete teaser.dataset.ready;
     });
 
     if (location.hash === '#examples') showLibrary();
     return () => {
         controller.abort();
-        cycle.destroy();
+        cycle?.destroy();
         cancelEnd();
-        clearInterval(blinkTimer);
-        cancelAnimationFrame(frame);
-        cancelAnimationFrame(blinkFrame);
         releaseFilm();
         if (library.open) library.close();
-        // Strict Mode and navigation may mount the same SVG again.
-        art.replaceChildren(...original.childNodes);
         player.hidden = true;
-        find('teaser').hidden = false;
+        teaser.hidden = false;
+        toggle.hidden = false;
     };
 }

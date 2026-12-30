@@ -5,10 +5,16 @@ The public Czech and English homepages share the same 17 Czech product films. Ea
 ## How to change the order or add an example
 
 1. Set the opening film and both languages of the short benefit for each film in `businesses/new/story-hero/stories.ts`. Use the two-digit film ID from `automationHeadlines.ts`. The first item opens the page. The remaining previews rotate in shuffled order. The heading and the explanation of the service stay fixed. Each rotating benefit sits below its matching illustration and describes a specific action in the customer’s tools.
-2. Keep the matching `kind` in both locales of `automationCopy.ts`. Match quantities, approvals and dates against the actual film. Include the drawing and gesture for each film in `story-hero/heroObjects.js` and `story-hero/heroGestures.js`.
+2. Keep the matching `kind` in both locales of `automationCopy.ts`. Match quantities, approvals and dates against the actual film. Build the prop and hand action for each film in `story-hero/scene` and add a question in both languages in `scene/chatPanel.js`.
 3. Supply the MP4, a readable opening WebP still and timed English WebVTT cues. Use a new versioned path for changed media because previously published URLs are cached for a year. Update the path and matching cache rule in `next.config.js`. Master exports and project files stay outside the website.
 4. Update the sequence and localization tests if the number of examples changes. Check that the active illustration, caption, benefit and video stay paired without moving the consultation button.
 5. The separate `#control` diagram in `businesses/new/ControlFlow.tsx` uses one example to illustrate the approval boundary. Its copy lives in `automationCopy.ts`.
+
+## Interactive illustration
+
+The server supplies a static parcel and the native film controls. After hydration, `mountStoryHero.js` loads the 3D scene separately from the picker and video player. The renderer uses the local Three.js r180 modules (MIT, licence in `scene/vendor`) and a CPU triangle renderer where WebGL2 is unavailable. Use `?scene=13&frame=2400` to inspect a settled example. The public entry point starts on the parcel and shuffles the remaining 16 examples.
+
+Drag to orbit. Click a visible part of the robot to open the guided questions, or activate the chat button with the keyboard. Click a prop or the play bar for the matching film. The same rig moves to the corner when the hero leaves view or a movie starts. Scrolling preserves the conversation. The answers come from the localized example synopses and do not call a chat service.
 
 ## Preparing the public media
 

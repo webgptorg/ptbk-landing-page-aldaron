@@ -55,15 +55,17 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                         aria-keyshortcuts="ArrowLeft ArrowRight"
                         data-film={first.film}
                     >
-                        <svg
-                            className={s.art}
-                            viewBox="0 0 560 390"
-                            fill="none"
-                            aria-hidden="true"
-                            focusable="false"
-                            xmlns="http://www.w3.org/2000/svg"
-                            dangerouslySetInnerHTML={{ __html: artwork }}
-                        />
+                        <span className={s.art} aria-hidden="true">
+                            <svg
+                                viewBox="0 0 560 390"
+                                fill="none"
+                                aria-hidden="true"
+                                focusable="false"
+                                xmlns="http://www.w3.org/2000/svg"
+                                dangerouslySetInnerHTML={{ __html: artwork }}
+                            />
+                            <span className={s.world} />
+                        </span>
                         <span className={s.benefits} id="story-example">
                             {stories.map(story => (
                                 <span key={story.film} aria-hidden={story !== first}>{story.benefit}</span>
@@ -87,6 +89,16 @@ export function StoryHero({ locale }: { locale: SiteLocale }) {
                                 </span>
                             </span>
                         </span>
+                    </button>
+                    <button
+                        type="button"
+                        className={s.chatTrigger}
+                        aria-expanded="false"
+                        aria-haspopup="dialog"
+                        aria-controls="promptbook-chat"
+                        hidden
+                    >
+                        {cs ? 'Otevřít chat s Promptbookem' : 'Open chat with Promptbook'}
                     </button>
                     <button
                         type="button"

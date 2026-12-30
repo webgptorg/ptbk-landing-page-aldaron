@@ -137,37 +137,37 @@ test('localized pages retain public metadata and legacy calculation queries', as
         const heading = page.locator('#automation-title');
         const stories = heroStories(language === 'cs' ? 'cs' : 'en');
         const benefit = page.locator('#story-example > span[aria-hidden="false"]');
+        const models = poster.locator('canvas[data-renderer]');
         const action = page.locator('main button[aria-describedby="consultation-note"]');
         const intro = page.locator('#automation-title + p');
         const opening = await intro.innerText();
-        const actionTop = (await action.boundingBox())!.y;
+        // Keyboard focus can scroll the poster into view. Measure the button
+        // in document coordinates so that a real layout shift still fails.
+        const buttonTop = () => action.evaluate(button => button.getBoundingClientRect().top + window.scrollY);
+        const actionTop = await buttonTop();
         const checkPair = async (film: string) => {
             await expect(poster).toHaveAttribute('data-film', film);
             await expect(heading).toHaveText(language === 'cs' ? 'AI přímo ve Vašich systémech' : 'AI in your systems');
             await expect(intro).toHaveText(opening);
             await expect(benefit).toHaveText(stories.find(item => item.film === film)!.benefit);
-            await expect(poster.locator('#subject > [data-object]:not([display="none"])')).toHaveAttribute('data-object', film);
+            await expect(models).toHaveAttribute('data-film', film);
         };
         await expect(video).not.toHaveAttribute('src');
-        await expect(page.locator('#mascot')).toBeVisible();
+        await expect(models).toBeVisible();
+        await expect(models).toHaveAttribute('data-renderer', /^(webgl2|cpu-3d)$/);
         await checkPair('13');
         const films = new Set(['13']);
-        const activeTool = poster.locator('#implement [data-tool][display="inline"]');
-        await expect(activeTool).toHaveAttribute('data-tool', 'scanner');
-        const implementsSeen = new Set(['scanner']);
         for (let i = 1; i < stories.length; i++) {
             await poster.press('ArrowRight');
             const id = await poster.getAttribute('data-film');
             const story = stories.find(item => item.film === id)!;
             await checkPair(story.film);
-            expect(Math.abs((await action.boundingBox())!.y - actionTop)).toBeLessThan(1);
+            expect(Math.abs((await buttonTop()) - actionTop)).toBeLessThan(1);
             await expect(poster).toHaveAccessibleName(story.label);
             films.add(story.film);
-            await expect(activeTool).toHaveCount(1);
-            implementsSeen.add((await activeTool.getAttribute('data-tool'))!);
         }
         expect(films.size).toBe(17);
-        expect(implementsSeen.size).toBe(17);
+        await expect(video).not.toHaveAttribute('src');
         for (let i = 1; i < stories.length; i++) await poster.press('ArrowLeft');
         await checkPair('13');
         await page.locator('header a[href="#examples"]').click();
@@ -177,6 +177,9 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await page.locator('#story-list [data-film="09"]').click();
         await expect(video).toBeVisible();
         await expect(video).toHaveAttribute('src','/showcase/v1/09.mp4');
+        await expect(poster).toHaveAttribute('data-film','09');
+        await expect(page.locator('[data-hero-companion]')).toHaveAttribute('data-state', 'chat');
+        await expect(page.locator('#promptbook-chat')).toBeHidden();
         await expect(benefit).toHaveText(stories.find(item => item.film === '09')!.benefit);
         if (language === 'en') await expect(video.locator('track')).toHaveAttribute('src','/showcase/v1/09.en.vtt');
         await page.keyboard.press('Escape');
@@ -204,6 +207,60 @@ test('localized pages retain public metadata and legacy calculation queries', as
         await expect(switcher.locator(`a[hreflang="${other}"]`)).toHaveAttribute('href', `/${other}/licence`);
     }
 });
+
+for (const locale of ['cs', 'en'] as const) {
+    test(`the 3D assistant keeps the conversation independent of its position in ${locale}`, async ({page}) => {
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await page.setViewportSize({width: 1440, height: 900});
+        await visit(page, `/${locale}`);
+        const models = page.locator('#examples canvas[data-renderer][data-film="13"]');
+        const video = page.locator('#examples video');
+        const companion = page.locator('[data-hero-companion]');
+        const chat = page.locator('#promptbook-chat');
+        const trigger = page.locator('#examples button[aria-controls="promptbook-chat"]');
+        const launcher = companion.locator('button[aria-controls="promptbook-chat"]');
+        const open = locale === 'cs' ? 'Otevřít chat s Promptbookem' : 'Open chat with Promptbook';
+        await expect(models).toBeVisible();
+        await expect(trigger).toHaveAccessibleName(open);
+        await expect(companion).toHaveAttribute('data-state', 'home');
+        await expect(chat).toBeHidden();
+
+        // The robot's head is on the right of the default parcel composition.
+        // Click the projected mesh, not the keyboard-only equivalent button.
+        const box = (await models.boundingBox())!;
+        await page.mouse.click(box.x + box.width * .72, box.y + box.height * .38);
+        await expect(chat).toBeVisible();
+        await expect(video).not.toHaveAttribute('src');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        await chat.getByRole('button').nth(1).click(); // first suggestion after the close button
+        const answer = chat.getByText(heroStories(locale)[0].synopsis, {exact:true});
+        await expect(answer).toBeVisible();
+
+        const scroll = async (away: boolean) => {
+            await page.evaluate(down => window.scrollTo({top: down ? innerHeight : 0, behavior:'instant'}), away);
+            await expect(companion).toHaveAttribute('data-state', away ? 'chat' : 'home');
+        };
+        await scroll(true);
+        await expect(launcher).toBeVisible();
+        await expect(answer).toBeVisible();
+        await scroll(false);
+        await expect(launcher).toBeHidden();
+        await expect(answer).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(chat).toBeHidden();
+        await scroll(true);
+        await expect(chat).toBeHidden();
+        await expect(launcher).toHaveAccessibleName(open);
+        await launcher.click();
+        await expect(chat).toBeVisible();
+        await scroll(false);
+        await expect(chat).toBeVisible();
+        await page.keyboard.press('Escape');
+        await trigger.press('Enter');
+        await expect(chat).toBeVisible();
+        await expect(video).not.toHaveAttribute('src');
+    });
+}
 
 test('the control example keeps the decision visible and technical details optional', async ({page}) => {
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -235,6 +292,10 @@ test('the logo, hero and every section share one left edge', async ({page}) => {
             }));
         expect(new Set(edges).size, `${width}px: ${edges}`).toBe(1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+        const seam = await page.locator('#examples').evaluate(stage =>
+            stage.getBoundingClientRect().left - document.documentElement.clientWidth * (2 - Math.SQRT2));
+        expect(Math.abs(seam), `${width}px hero split`).toBeLessThan(1);
 
         const offsets = await page.locator('#collaboration').evaluate(section => {
             const edge = section.getBoundingClientRect();
@@ -319,7 +380,7 @@ test('original hero artwork remains accessible as a separate variant', async ({p
     await expect(page.locator('[data-illustration="original"]')).toBeVisible();
     await expect(page.locator('main h1#automation-title')).toHaveText('AI přímo ve Vašich systémech');
     await visit(page, '/cs');
-    await expect(page.locator('#examples [data-film="13"] #mascot')).toBeVisible();
+    await expect(page.locator('#examples canvas[data-renderer][data-film="13"]')).toBeVisible();
 });
 
 test('licence offer and partnership share a compact keyboard carousel and ungrouped testimonials',async({page})=>{
@@ -380,33 +441,47 @@ test.describe('touch in the hero', () => {
     test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
     test('the robot keeps following the finger during native scrolling', async ({ page, context }) => {
-        await visit(page, '/cs');
-        const face = page.locator('[data-promptbook-robot-head] > g');
-        const eyes = face.locator('[data-promptbook-robot-eyes]');
-        const restingHead = await face.getAttribute('transform');
-        const restingEyes = await eyes.getAttribute('transform');
-        const faceWidth = () => face.evaluate((node: SVGGElement) => node.transform.baseVal.getItem(0).matrix.a);
-        const eyesOffset = () => eyes.evaluate((node: SVGGElement) => node.transform.baseVal.getItem(0).matrix.e);
+        // Freeze the scene clock on a settled parcel, leaving attention and scrolling live.
+        await visit(page, '/cs?scene=13&frame=2400');
+        const canvas = page.locator('#examples canvas[data-renderer][data-film="13"]');
+        await expect(canvas).toBeVisible();
+        const { default: sharp } = await import('sharp');
+        // Measure the dark face display on the actual composited image, relative to
+        // the moving canvas. This works with both WebGL and the software renderer.
+        const faceX = async () => {
+            const box = (await canvas.boundingBox())!;
+            const clip = {
+                x: box.x + box.width * .5, y: box.y + box.height * .15,
+                width: box.width * .42, height: box.height * .56,
+            };
+            const png = await page.screenshot({clip, scale: 'css'});
+            const {data, info} = await sharp(png).removeAlpha().raw().toBuffer({resolveWithObject: true});
+            let sum = 0, count = 0;
+            for (let i = 0; i < data.length; i += info.channels) {
+                if (data[i] < 40 && data[i + 1] < 40 && data[i + 2] < 50) {
+                    sum += (i / info.channels) % info.width;
+                    count++;
+                }
+            }
+            expect(count).toBeGreaterThan(300);
+            return sum / count;
+        };
+        const resting = await faceX();
         const touch = await context.newCDPSession(page);
         const drag = (type: 'touchStart' | 'touchMove', x: number, y: number) =>
             touch.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y, id: 1 }] });
 
-        await drag('touchStart', 80, 370);
-        await expect.poll(eyesOffset).toBeLessThan(-.02);
-        await expect(face).not.toHaveAttribute('transform', restingHead!);
-
-        for (let y = 350; y >= 250; y -= 20) await drag('touchMove', 80, y);
+        await drag('touchStart', 30, 370);
+        await expect.poll(faceX).toBeLessThan(resting - 3);
+        for (let y = 350; y >= 250; y -= 20) await drag('touchMove', 30, y);
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(35);
-        await expect.poll(eyesOffset).toBeLessThan(-.02);
-        const leftFacingWidth = await faceWidth();
-
-        await drag('touchMove', 300, 240);
-        await expect.poll(eyesOffset).toBeGreaterThan(.02);
-        await expect.poll(faceWidth).toBeGreaterThan(leftFacingWidth + 8);
-
+        await expect.poll(faceX).toBeLessThan(resting - 3);
+        await drag('touchMove', 350, 240);
+        await expect.poll(faceX).toBeGreaterThan(resting + 10);
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        await expect(eyes).toHaveAttribute('transform', restingEyes!);
-        await expect(face).toHaveAttribute('transform', restingHead!);
+        await expect.poll(async () => Math.abs(await faceX() - resting)).toBeLessThan(5);
+        await expect(page.locator('#promptbook-chat')).toBeHidden();
+        await expect(page.locator('#examples video')).not.toHaveAttribute('src');
     });
 
     test('shows separate lights for two touches and honors display preferences', async ({ page, context }) => {
