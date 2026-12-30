@@ -1,0 +1,57 @@
+/* Only the consultation and contact actions share this finish. The light passes
+   behind the label once on entry, leaving no animation running while idle. */
+/* Keep the gradient above the shared form's solid hover background. */
+.group button[type]:enabled {
+    background: var(--action-light) 100% 0 / 250% 100% no-repeat, var(--action-surface) var(--ptbk-blue);
+    box-shadow: var(--action-edge), var(--action-shadow);
+    touch-action: manipulation;
+}
+
+.group button:enabled:focus-visible {
+    background-color: var(--automation-blue-hover);
+}
+
+@media (hover: hover) {
+    .group button:enabled:hover {
+        background-color: var(--automation-blue-hover);
+        box-shadow: var(--action-edge), var(--action-shadow-lifted);
+    }
+}
+
+.group button:enabled:active {
+    background-color: var(--ptbk-blue);
+    box-shadow: var(--action-shadow-pressed);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .group button:enabled {
+        transition: background-color .18s, box-shadow .22s, transform .22s cubic-bezier(.22, 1, .36, 1);
+    }
+    .group button:enabled > svg {
+        transition: transform .22s ease-out;
+    }
+    @media (hover: hover) {
+        .group button:enabled:hover {
+            transform: translateY(-2px);
+            animation: glint .62s ease-out;
+        }
+        .group button:enabled:hover > svg {
+            transform: translateX(3px);
+        }
+    }
+    .group button:enabled:active {
+        transform: translateY(1px) scale(.99);
+        transition-duration: .08s;
+        animation: none;
+    }
+}
+
+@keyframes glint {
+    to { background-position: 0 0, 0 0; }
+}
+
+@media (forced-colors: active) {
+    .group button {
+        border: 1px solid ButtonText;
+    }
+}

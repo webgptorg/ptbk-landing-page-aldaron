@@ -54,7 +54,6 @@
 .hero :is(button, a, video):focus-visible {
     outline: 3px solid var(--hero-focus);
     outline-offset: 5px;
-    border-radius: 4px;
 }
 .hero svg {
     display: block;
@@ -84,7 +83,6 @@
 .library header {
     justify-content: space-between;
 }
-.secondary:hover,
 .playbackActions button:hover {
     color: var(--accent);
     text-decoration: underline;
@@ -133,33 +131,28 @@
     line-height: 1.5;
 }
 .actions {
-    gap: clamp(24px, 2vw, 36px);
+    composes: group from '../homepage-actions.module.css';
+    flex-wrap: wrap;
+    gap: 4px clamp(24px, 2vw, 36px);
     margin-top: clamp(28px, 2.65vw, 44px);
     font-size: clamp(17px, 1.31vw, 21px);
 }
 .primary {
     color: var(--ptbk-white);
-    background: var(--navy);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: .6em;
     min-height: 52px;
-    padding: 0 1.48em;
+    padding: 0 1.24em;
     white-space: nowrap;
     border-radius: 10px;
     font-weight: 600;
     line-height: 1.24;
 }
 .primary > svg {
-    display: none;
-}
-.primary:hover {
-    box-shadow: var(--hero-shadow-button);
-    background: var(--automation-blue-hover);
-    transform: translateY(-1px);
-}
-.primary:active {
-    transform: translateY(0);
+    width: 1.05em;
+    height: 1.05em;
 }
 .hero button:disabled {
     background: var(--contact-disabled);
@@ -167,11 +160,28 @@
     cursor: not-allowed;
 }
 .secondary {
+    position: relative;
+    white-space: nowrap;
+    min-height: 44px;
     font-size: 0.95em;
     line-height: 1.4;
     font-weight: 500;
     color: var(--navy);
     padding-block: 12px;
+}
+.secondary::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 7px;
+    border-bottom: 1px solid currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+.secondary:is(:hover, :focus-visible, :active) {
+    color: var(--accent);
+}
+.secondary:is(:hover, :focus-visible, :active)::after {
+    transform: scaleX(1);
 }
 /* The stage runs from the text to the right edge of the window. */
 .scene {
@@ -302,13 +312,34 @@
     color: var(--quiet);
     font-size: 0.88em;
 }
-.poster:hover .playSymbol,
-.poster:focus-visible .playSymbol {
-    transform: translateY(-2px) scale(1.05);
+.poster:is(:hover, :focus-visible, :active) .playSymbol,
+.poster:is(:hover, :focus-visible, :active) .playline {
     color: var(--accent);
 }
-.poster:hover .playline {
-    color: var(--accent);
+@media (prefers-reduced-motion: no-preference) {
+    .secondary::after,
+    .playSymbol path {
+        transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+    }
+    @media (hover: hover) {
+        .poster:hover .playSymbol {
+            transform: translateY(-2px) scale(1.04);
+        }
+        .poster:hover .playSymbol path {
+            transform: translateX(3px);
+        }
+    }
+    .poster:active .playSymbol {
+        transform: scale(.96);
+        transition-duration: .08s;
+    }
+}
+@media (forced-colors: active) {
+    .playSymbol svg {
+        forced-color-adjust: none;
+        color: ButtonText;
+    }
+    .playSymbol path { fill: ButtonFace; }
 }
 .art :global(.rays) path {
     transform-box: fill-box;
@@ -697,20 +728,21 @@
         height: 28px;
     }
 }
+@media (max-width: 410px) {
+    .primary > svg { display: none; }
+}
+@media (max-width: 370px) {
+    .actions {
+        gap: 4px 10px;
+        font-size: 15px;
+    }
+    .primary {
+        padding-inline: .75em;
+    }
+}
 @media (max-width: 355px) {
     .hero {
         padding-top: 20px;
-    }
-    .actions {
-        flex-wrap: wrap;
-        gap: 4px 12px;
-        font-size: 15px;
-    }
-    .secondary {
-        white-space: nowrap;
-    }
-    .primary {
-        padding-inline: 0.85em;
     }
     .teaser {
         font-size: 15px;

@@ -685,6 +685,10 @@
     background: var(--ptbk-blue);
 }
 
+.contact {
+    composes: group from './homepage-actions.module.css';
+}
+
 .page .contact {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: 24px var(--columns);
@@ -741,10 +745,6 @@
     border-radius: 8px;
     padding: 12px 20px;
     min-height: 48px;
-}
-
-.contact form button:hover:not(:disabled) {
-    background: var(--automation-blue-hover);
 }
 
 @media (min-width: 801px) {
