@@ -21,8 +21,11 @@ describe('allowlisted public Book embed', () => {
             expect((await POST(request(), params('homepage', language))).status).toBe(200);
             expect(mocks.respond.mock.calls.at(-1)?.[1]).toMatchObject({ agentId: SITE_AGENT_EMBEDS.homepage.agentId, source: { sourceKey: `site-homepage-${language}` } });
             const subject = mocks.respond.mock.calls.at(-1)?.[1];
-            expect(JSON.parse(subject.context) as { examples: unknown[] }).toMatchObject({ examples: expect.any(Array) });
-            expect((JSON.parse(subject.context) as { examples: unknown[] }).examples).toHaveLength(17);
+            const context = JSON.parse(subject.context) as { comparison: { alternatives: { name: string }[]; promptbook: unknown }; links: { consultation: string } };
+            expect(context.comparison.promptbook).toBeTruthy();
+            expect(context.comparison.alternatives.map(item => item.name)).toEqual(expect.arrayContaining(['Claude Code', 'OpenAI Codex', 'ChatGPT']));
+            expect(context.links.consultation).toBe(`https://www.ptbk.io/${language}#discovery`);
+            expect(subject.instructions).toContain('voluntarily share an email address or phone number');
             expect(subject.instructions).toContain('Do not quote managed-service fees');
         }
         mocks.respond.mockClear();

@@ -34,6 +34,9 @@ export type FloatingAgentChatProps = {
     readonly pageLayout?: 'card' | 'plain';
     readonly renderPageTools?: (tools: ReactNode) => ReactNode;
     readonly showComposerHelp?: boolean;
+    readonly showExportActions?: boolean;
+    readonly previousIntroductions?: readonly string[];
+    readonly composerPlaceholder?: string;
     readonly showIntroduction?: boolean;
     readonly suggestionsLabel?: string;
     readonly browserTelemetry?: ChatBrowserMode;
@@ -75,11 +78,11 @@ function ChatTurn({ turn, title, cs, introduction = false }: {
 
 function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introduction = '', language = 'cs',
     title, icon, launcherLabel, conversationTitle, id = sourceKey, brandLabel, variant = 'floating', subtitle, suggestions = [], onResponse, onNewChat, enableVoice = true,
-    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry, sendSuggestionsImmediately = false }: FloatingAgentChatProps) {
+    pageLayout = 'card', renderPageTools, showComposerHelp = true, showIntroduction = true, suggestionsLabel, browserTelemetry, sendSuggestionsImmediately = false, showExportActions = true, previousIntroductions, composerPlaceholder }: FloatingAgentChatProps) {
     const cs = language === 'cs';
     const [open, setOpen] = useState(false);
     const visible = variant === 'page' || open;
-    const { session, updateSession, reset, ready, storageFailed } = useMessageChatSession(sourceKey, introduction);
+    const { session, updateSession, reset, ready, storageFailed } = useMessageChatSession(sourceKey, introduction, previousIntroductions);
     const { turns, draft, attachments } = session;
     const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
     const [error, setError] = useState('');
@@ -272,10 +275,10 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
             if (variant === 'page' && (hasConversation || draft.trim() || attachments.length)) setConfirmReset(true);
             else newChat();
         }}><MessageSquarePlus size={16} aria-hidden="true" /><span>{cs ? 'Nový chat' : 'New chat'}</span></button>
-        <MessageExportActions subject={cs ? 'konverzaci' : 'conversation'} language={language} disabled={pending || !ready || turns.length === 0}
+        {showExportActions && <MessageExportActions subject={cs ? 'konverzaci' : 'conversation'} language={language} disabled={pending || !ready || turns.length === 0}
             loadDocument={async () => ({ kind: 'chat', title: createConversationExportTitle(turns, conversationTitle), sourceTitle: conversationTitle,
                 conversationId: session.conversationId, language, assistantName: title, brandLabel,
-                createdAt: turns.find(turn => turn.createdAt)?.createdAt ?? new Date().toISOString(), sourceUrl: `${window.location.origin}${window.location.pathname}`, turns })} />
+                createdAt: turns.find(turn => turn.createdAt)?.createdAt ?? new Date().toISOString(), sourceUrl: `${window.location.origin}${window.location.pathname}`, turns })} />}
     </div>;
     const content = <div ref={contentElement} data-empty={!hasConversation || undefined} className={`message-chat-content${dragging ? ' message-chat-is-dragging' : ''}`}
         onDragEnter={event => { if (attachmentEndpoint && event.dataTransfer.types.includes('Files')) { event.preventDefault(); dragDepth.current++; if (!pending && !uploading) setDragging(true); } }}
@@ -294,7 +297,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                     {turns.map((turn, index) => !showIntroduction && index === 0 && turn.role === 'assistant' ? null
                         : <ChatTurn key={index} turn={turn} cs={cs} title={title} introduction={index === 0 && turn.role === 'assistant' && turn.content === introduction} />)}
                     {!hasConversation && !pending && !draft.trim() && suggestions.length > 0 && <div className="message-chat-suggestions" aria-label={cs ? 'Zkus se zeptat' : 'Try a question'}>
-                        <p>{suggestionsLabel ?? (cs ? 'Třeba…' : 'For example…')}</p>
+                        {suggestionsLabel !== '' && <p>{suggestionsLabel ?? (cs ? 'Třeba…' : 'For example…')}</p>}
                         {suggestions.map(suggestion => <button type="button" key={suggestion} disabled={!ready} onClick={() => {
                             if (sendSuggestionsImmediately) {
                                 const next = { ...latestSession.current, draft: suggestion };
@@ -333,7 +336,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
                 onRemove={uploading ? undefined : fileId => updateSession({ ...session, attachments: attachments.filter(file => file.id !== fileId) })} /></div>}
             {uploading && <p className="message-chat-uploading" role="status"><LoaderCircle size={14} className="message-chat-loading" aria-hidden="true" />{cs ? 'Nahrávám přílohu…' : 'Uploading attachment…'}</p>}
             <form ref={form} onSubmit={submit} className="message-chat-form" aria-busy={pending || uploading}>
-                <textarea ref={input} aria-label={cs ? 'Tvoje otázka' : 'Your question'} aria-describedby={showComposerHelp ? `${id}-composer-help` : undefined} placeholder={pending ? cs ? 'Počkej na odpověď…' : 'Waiting for the reply…' : cs ? 'Na co se chceš zeptat?' : 'What would you like to know?'} rows={2} maxLength={CHAT_QUESTION_MAX_CHARACTERS} value={pending ? '' : draft} disabled={pending || !ready}
+                <textarea ref={input} aria-label={cs ? 'Tvoje otázka' : 'Your question'} aria-describedby={showComposerHelp ? `${id}-composer-help` : undefined} placeholder={pending ? cs ? 'Počkej na odpověď…' : 'Waiting for the reply…' : composerPlaceholder ?? (cs ? 'Na co se chceš zeptat?' : 'What would you like to know?')} rows={2} maxLength={CHAT_QUESTION_MAX_CHARACTERS} value={pending ? '' : draft} disabled={pending || !ready}
                     onPaste={event => { const files = Array.from(event.clipboardData.files); if (attachmentEndpoint && files.length) { event.preventDefault(); void uploadFiles(files); } }}
                     onChange={event => updateSession({ ...session, draft: event.target.value })} onKeyDown={event => {
                         const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
@@ -360,7 +363,7 @@ function AgentChatSession({ sourceKey, endpoint, attachmentEndpoint, introductio
             {browserTelemetry && <details className="message-chat-privacy"><summary>{cs ? 'Co se ukládá' : 'What is saved'}</summary><p>{cs
                 ? 'Oprávnění správci si mohou přečíst odeslaný chat a přílohy. Záznam obsahuje základní údaje o prohlížeči a jeho náhodné ID v rámci tohoto webu.'
                 : 'Authorized admins can read the submitted chat and attachments. Its record includes basic browser details and a random browser ID for this site.'}</p></details>}
-            {storageFailed && <p className="message-chat-error" role="status">{cs ? 'Konverzaci se nepodařilo uložit v tomto prohlížeči. Před zavřením si ji stáhni.' : 'This browser could not save the conversation. Download it before closing.'}</p>}
+            {storageFailed && <p className="message-chat-error" role="status">{showExportActions ? cs ? 'Konverzaci se nepodařilo uložit v tomto prohlížeči. Před zavřením si ji stáhni.' : 'This browser could not save the conversation. Download it before closing.' : cs ? 'Historii se nepodařilo uložit v tomto prohlížeči.' : 'This browser could not save the chat history.'}</p>}
         </div>
     </div>;
     if (variant === 'page') return <section id={id} className={`message-chat message-chat-page${pageLayout === 'plain' ? ' message-chat-plain' : ''}`} aria-label={conversationTitle}>

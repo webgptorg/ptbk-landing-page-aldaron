@@ -277,10 +277,19 @@ for (const locale of ['cs', 'en'] as const) {
             sent.push(route.request().postDataJSON());
             await route.fulfill({ json: { reply: sent.length === 1 ? 'A model-generated test answer.' : 'A follow-up test answer.' } });
         });
-        await chat.getByRole('button', { name: locale === 'cs' ? 'Co když se zásilka zpozdí?' : 'What if a shipment is late?' }).click();
+        await expect(chat.getByRole('button', { name: locale === 'cs' ? 'Nový chat' : 'New chat' })).toBeVisible();
+        await expect(chat.getByRole('button', { name: locale === 'cs' ? 'Kopírovat konverzaci' : 'Copy conversation' })).toHaveCount(0);
+        await expect(chat.getByRole('button', { name: locale === 'cs' ? 'Stáhnout konverzaci' : 'Download conversation' })).toHaveCount(0);
+        await chat.getByRole('button', { name: locale === 'cs' ? 'Domluvit úvodní hovor' : 'Book a discovery call' }).click();
+        const discovery = page.getByRole('dialog').filter({ has: page.getByRole('progressbar') });
+        await expect(discovery).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(discovery).toBeHidden();
+        await expect(chat).toBeVisible();
+        await chat.getByRole('button', { name: locale === 'cs' ? 'V čem se Promptbook liší od Claude Code?' : 'How does Promptbook differ from Claude Code?' }).click();
         const answer = chat.getByText('A model-generated test answer.', {exact:true});
         await expect(answer).toBeVisible();
-        const question = locale === 'cs' ? 'A co když máme dva sklady?' : 'What if we have two warehouses?';
+        const question = locale === 'cs' ? 'A co když používáme OpenAI?' : 'What if we use OpenAI?';
         await chat.getByRole('textbox').fill(question);
         await chat.getByRole('button', { name: locale === 'cs' ? 'Odeslat otázku' : 'Send question' }).click();
         await expect(chat.getByText('A follow-up test answer.', {exact:true})).toBeVisible();
@@ -412,6 +421,24 @@ for (const phone of [true, false]) {
 
 test.describe('homepage on a phone', () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+    test('the product chat fits a phone with its composer and discovery action visible', async ({page}) => {
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await visit(page, '/cs');
+        await page.evaluate(() => window.scrollTo({top:innerHeight,behavior:'instant'}));
+        const companion = page.locator('[data-hero-companion]');
+        await expect(companion).toHaveAttribute('data-state', 'chat');
+        await companion.getByRole('button', { name: 'Otevřít chat s Promptbookem' }).tap();
+        const chat = page.locator('#promptbook-chat');
+        await expect(chat.getByRole('button', { name: 'Nový chat' })).toBeVisible();
+        await expect(chat.getByRole('textbox')).toBeInViewport();
+        await expect(chat.getByRole('button', { name: 'Domluvit úvodní hovor' })).toBeInViewport();
+        await expect(chat.getByRole('button', { name: 'V čem se Promptbook liší od Claude Code?' })).toBeInViewport();
+        const bounds = (await chat.boundingBox())!;
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
+        expect(bounds.y).toBeGreaterThanOrEqual(0);
+    });
 
     test('the header menu reaches every section and closes again', async ({page}) => {
         await page.emulateMedia({reducedMotion:'reduce'});

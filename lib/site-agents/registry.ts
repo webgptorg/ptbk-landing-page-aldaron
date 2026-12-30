@@ -7,7 +7,18 @@ export const SITE_AGENT_EMBEDS = {
         title: { cs: 'Promptbook', en: 'Promptbook' },
         launcher: { cs: 'Otevřít chat s Promptbookem', en: 'Open chat with Promptbook' },
         unavailable: { cs: 'Chat teď není dostupný. Zkuste to prosím později nebo se nám ozvěte na jiri@ptbk.io.', en: 'Chat is currently unavailable. Please try again later or contact jiri@ptbk.io.' },
-        introduction: { cs: 'Dobrý den, co Vás zajímá? Jsem AI asistent Promptbooku. Odeslanou konverzaci mohou číst oprávnění správci.', en: 'Hello, what would you like to know? I am Promptbook’s AI assistant. Authorized admins can read submitted conversations.' },
+        introduction: {
+            cs: 'Dobrý den! Co Vás zajímá o Promptbooku a jeho využití ve Vaší firmě?',
+            en: 'Hello! What would you like to know about Promptbook and how it can help your business?',
+        },
+        previousIntroductions: {
+            cs: ['Dobrý den, co Vás zajímá? Jsem AI asistent Promptbooku. Odeslanou konverzaci mohou číst oprávnění správci.'],
+            en: ['Hello, what would you like to know? I am Promptbook’s AI assistant. Authorized admins can read submitted conversations.'],
+        },
+        suggestions: {
+            cs: ['V čem se Promptbook liší od Claude Code?', 'Co může Promptbook dělat v naší firmě?', 'Kolik Promptbook stojí?'],
+            en: ['How does Promptbook differ from Claude Code?', 'What can Promptbook do in our company?', 'How much does Promptbook cost?'],
+        },
     },
     comparison: {
         agentId: 'd1edb5cf-c3ee-42bd-a19c-bebdd25b4235',

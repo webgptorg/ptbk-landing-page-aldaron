@@ -12,7 +12,7 @@ it('lists Telegram and MCP threads by channel, keeps quotas for everybody withou
     try {
         await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
             CREATE TABLE messages(id uuid PRIMARY KEY, title text, domain text, agent_id uuid);
-            CREATE TABLE workshop_agents(id uuid PRIMARY KEY, name text, book_source text, is_enabled boolean);
+            CREATE TABLE workshop_agents(id uuid PRIMARY KEY, name text, book_source text, is_enabled boolean, updated_at timestamptz DEFAULT now());
             CREATE TABLE promptbook_orders(id text PRIMARY KEY);
             GRANT SELECT ON messages TO service_role;`);
         for (const migration of ['2026-10-2800-admin-users', '2026-11-2000-licensing-api-admin-permissions',
@@ -101,7 +101,7 @@ it('seeds the editable homepage Book and adds independent private website histor
     try {
         await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
             CREATE TABLE messages(id uuid PRIMARY KEY, title text, domain text, agent_id uuid);
-            CREATE TABLE workshop_agents(id uuid PRIMARY KEY, name text, book_source text, is_enabled boolean);
+            CREATE TABLE workshop_agents(id uuid PRIMARY KEY, name text, book_source text, is_enabled boolean, updated_at timestamptz DEFAULT now());
             CREATE TABLE promptbook_orders(id text PRIMARY KEY);
             GRANT SELECT ON messages TO service_role;`);
         for (const migration of ['2026-10-2800-admin-users', '2026-11-2000-licensing-api-admin-permissions',
@@ -123,6 +123,18 @@ it('seeds the editable homepage Book and adds independent private website histor
         await db.query("UPDATE workshop_agents SET book_source='Edited Book', is_enabled=false WHERE id=$1", [id]);
         await db.exec(migration);
         expect((await db.query('SELECT book_source,is_enabled FROM workshop_agents WHERE id=$1', [id])).rows).toEqual([{ book_source: 'Edited Book', is_enabled: false }]);
+        // Update the dedicated Book, preserving any editor changes and its disabled state.
+        const otherAgents = (await db.query('SELECT id,book_source,is_enabled FROM workshop_agents WHERE id<>$1 ORDER BY id', [id])).rows;
+        const productMigration = sql('2026-12-3001-promptbook-homepage-product-agent');
+        await db.exec(productMigration);
+        const updated = (await db.query<{ book_source: string; is_enabled: boolean }>('SELECT book_source,is_enabled FROM workshop_agents WHERE id=$1', [id])).rows[0];
+        expect(updated.book_source).toMatch(/^Edited Book/);
+        expect(updated.book_source).toContain('product and business adviser');
+        expect(updated.book_source).toContain('discovery call');
+        expect(updated.is_enabled).toBe(false);
+        await db.exec(productMigration);
+        expect((await db.query('SELECT book_source,is_enabled FROM workshop_agents WHERE id=$1', [id])).rows).toEqual([updated]);
+        expect((await db.query('SELECT id,book_source,is_enabled FROM workshop_agents WHERE id<>$1 ORDER BY id', [id])).rows).toEqual(otherAgents);
         await insert('site-homepage-cs', id); await insert('site-homepage-en', id);
         await expect(insert('site-homepage-cs', id)).rejects.toThrow();
         await expect(insert('site-arbitrary-cs', id)).rejects.toThrow();

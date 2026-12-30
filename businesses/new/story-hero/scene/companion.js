@@ -66,7 +66,7 @@ export function companion({
         lookX = 0,
         lookY = 0,
         pointer;
-    const chat = chatPanel({ host, button, on, story, close, locale, blocked, onChatMount });
+    const chat = chatPanel({ host, button, on, close, locale, blocked, onChatMount });
     // Opening the conversation and changing where its avatar lives are
     // independent. Neither crossing the hero boundary nor an interrupted
     // flight should replace the question, scroll offset or focused reply.
