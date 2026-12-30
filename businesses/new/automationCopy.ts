@@ -263,7 +263,6 @@ export const automationCopy = {
             title: 'Čím více AI svěříte, tím důležitější je mít ji pod kontrolou',
             more: 'Přístupy, data a výběr modelů',
             desk: {
-                label: 'Ukázka na smyšlených datech',
                 waiting: 'Čeká na člověka',
                 done: 'Vyřízeno na pozadí',
                 rest: 'Co zůstává na lidech',
@@ -657,7 +656,6 @@ export const automationCopy = {
             title: 'The more you entrust to AI, the more control matters',
             more: 'Access, data and model choice',
             desk: {
-                label: 'Example with fictional data',
                 waiting: 'Waiting for a person',
                 done: 'Handled in the background',
                 rest: 'What stays with people',

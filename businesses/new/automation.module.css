@@ -1019,15 +1019,9 @@
 .control { padding-block: clamp(40px, 5vw, 80px); }
 .control h2 {
     max-width: 29ch;
+    margin-bottom: clamp(20px, 2vw, 32px);
     font-size: clamp(1.75rem, 1.15rem + 2.2vw, 3rem);
     line-height: 1.12;
-}
-.controlHead { margin-bottom: clamp(20px, 2vw, 32px); }
-.controlHead p {
-    margin-top: 12px;
-    color: var(--automation-muted);
-    font-size: 1rem;
-    line-height: 1.4;
 }
 .control .disclosure { margin-top: 12px; }
 .control .detailContent { text-align: left; }

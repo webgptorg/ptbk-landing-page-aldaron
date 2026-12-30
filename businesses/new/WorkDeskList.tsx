@@ -48,7 +48,7 @@ export function WorkDeskList({ labels, items }: Props) {
     }
 
     return (
-        <div className={s.desk} role="group" aria-labelledby="desk-label" data-work-desk="" data-touched={touched || undefined}>
+        <div className={s.desk} role="group" aria-labelledby="control-title" data-work-desk="" data-touched={touched || undefined}>
             {[true, false].map(waiting => {
                 const group = items.filter(item => item.waiting === waiting);
                 return (

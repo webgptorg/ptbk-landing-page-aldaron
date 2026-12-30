@@ -8,15 +8,15 @@ import { WorkDesk } from './WorkDesk';
 afterEach(cleanup);
 
 function show(locale: 'cs' | 'en') {
-    const { container } = render(<><p id="desk-label">{automationCopy[locale].control.desk.label}</p><WorkDesk locale={locale} /></>);
+    const { container } = render(<><h2 id="control-title">{automationCopy[locale].control.title}</h2><WorkDesk locale={locale} /></>);
     const desk = container.querySelector<HTMLElement>('[data-work-desk]')!;
     return { container, desk, rows: within(desk).getAllByRole('button') };
 }
 
 describe('homepage work desk', () => {
-    it.each(['cs', 'en'] as const)('says that the data is fictional and starts with a decision in %s', locale => {
+    it.each(['cs', 'en'] as const)('uses the section heading as its accessible name and starts with a decision in %s', locale => {
         const { desk } = show(locale);
-        expect(within(desk.parentElement!).getByRole('group', { name: automationCopy[locale].control.desk.label })).toBe(desk);
+        expect(within(desk.parentElement!).getByRole('group', { name: automationCopy[locale].control.title })).toBe(desk);
         const active = desk.querySelectorAll('[data-active]');
         expect(active).toHaveLength(1);
         const risk = automationCopy[locale].examples.find(example => example.kind === 'risk')!;

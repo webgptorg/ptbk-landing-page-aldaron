@@ -49,10 +49,7 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
 
                     <div className={s.controlBand}>
                         <section className={`${s.wrap} ${s.control}`} id="control" aria-labelledby="control-title">
-                            <div className={s.controlHead}>
-                                <h2 id="control-title">{copy.control.title}</h2>
-                                <p id="desk-label">{copy.control.desk.label}</p>
-                            </div>
+                            <h2 id="control-title">{copy.control.title}</h2>
                             <WorkDesk locale={locale} />
                             <details className={s.disclosure}>
                                 <summary>{copy.control.more}<ChevronDown size={18} aria-hidden="true" /></summary>
