@@ -3,9 +3,9 @@
     --desk-tint: var(--ptbk-surface);
     --desk-ease: cubic-bezier(.22, 1, .36, 1);
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: repeat(8, auto) 1fr;
-    gap: 4px 8px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: repeat(8, auto);
+    gap: 2px 8px;
     padding: 8px;
     border-radius: 20px;
     background: var(--ptbk-white);
@@ -19,15 +19,16 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    padding: 12px 12px 8px;
+    padding: 10px 12px 6px;
     color: var(--automation-muted);
-    font: 500 .94rem/1.35 var(--font-promptbook-body), sans-serif;
+    font: 600 .94rem/1.35 var(--font-promptbook-body), sans-serif;
     letter-spacing: 0;
 }
 
 .row + .group,
 .detail + .group {
-    margin-top: 12px;
+    margin-top: 6px;
+    border-top: 1px solid var(--automation-rule);
 }
 
 .group svg {
@@ -42,16 +43,15 @@
 .row {
     grid-column: 1;
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     align-content: center;
-    column-gap: 16px;
-    min-height: 76px;
+    column-gap: 12px;
+    min-height: 68px;
     padding: 8px 12px;
     border-radius: 12px;
     line-height: 1.35;
     text-align: left;
     cursor: pointer;
-    transition: background-color .16s var(--desk-ease);
 }
 
 .row:hover {
@@ -60,30 +60,31 @@
 
 .row[aria-pressed='true'] {
     background: var(--desk-tint);
+    box-shadow: inset 3px 0 var(--ptbk-blue);
 }
 
 .thumb {
     grid-row: span 2;
     align-self: center;
-    width: 56px;
-    height: 56px;
+    width: clamp(40px, 4vw, 52px);
+    height: clamp(40px, 4vw, 52px);
 }
 
 .rowTitle {
     align-self: end;
     color: var(--ptbk-text);
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .rowResult {
     color: var(--automation-muted);
     font-size: .92rem;
     font-variant-numeric: tabular-nums;
+    overflow: hidden;
 }
 
 /* A narrow row breaks between the two facts, never inside an amount or a time.
    The dot hangs before the second fact, so it is cut off when that fact starts a line. */
-.rowResult { overflow: hidden; }
 .rowResult > span {
     position: relative;
     display: inline-block;
@@ -101,10 +102,10 @@
     grid-column: 2;
     grid-row: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-template-rows: 1fr auto;
-    gap: 24px 32px;
-    padding: 24px;
+    gap: clamp(16px, 1.8vw, 28px);
+    padding: clamp(20px, 2.2vw, 40px);
     border-radius: 14px;
     background: var(--desk-tint);
     visibility: hidden;
@@ -116,19 +117,21 @@
 
 .story {
     align-self: center;
-    padding-left: 16px;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .story h4 {
     margin: 0;
     color: var(--ptbk-text);
-    font: 600 clamp(1.5rem, .9rem + 1.7vw, 2.375rem)/1.12 var(--font-promptbook-heading), sans-serif;
+    font: 600 clamp(1.5rem, .9rem + 1.55vw, 2.25rem)/1.15 var(--font-promptbook-heading), sans-serif;
     letter-spacing: -.03em;
     text-wrap: balance;
 }
 
 .story p {
-    margin: 16px 0 0;
+    margin: 12px 0 0;
+    line-height: 1.5;
     color: var(--automation-secondary);
     text-wrap: pretty;
 }
@@ -137,6 +140,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
     min-height: 44px;
     margin-top: 12px;
     color: var(--ptbk-blue);
@@ -158,7 +162,7 @@
     align-self: center;
     justify-self: center;
     width: 100%;
-    height: 348px;
+    height: clamp(184px, 21vw, 320px);
 }
 
 /* What stays with a person lies on the desk as a slip of paper. */
@@ -194,17 +198,6 @@
     text-wrap: pretty;
 }
 
-@media (max-width: 1100px) {
-    .detail {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 200px);
-        gap: 16px;
-        padding: 16px;
-    }
-
-    .story { padding-left: 8px; }
-    .object { height: 224px; }
-}
-
 /* On phones and tablets the detail opens under its own row. */
 @media (max-width: 900px) {
     .desk {
@@ -217,37 +210,43 @@
         grid-row: auto;
         display: none;
         margin-bottom: 8px;
+        padding: 16px;
     }
 
     .detail[data-active] { display: grid; }
+    /* The selected row already introduces the example directly above its detail. */
+    .story h4 { display: none; }
+    .story p { margin-top: 0; }
+    .object { height: 156px; }
 }
 
 @media (max-width: 560px) {
     .row {
-        column-gap: 12px;
+        column-gap: 10px;
         padding-inline: 8px;
     }
 
     .group { padding-inline: 8px; }
 
     .detail {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 26%;
+        gap: 10px;
         padding: 12px;
     }
 
-    .object {
-        grid-row: 1;
-        height: 176px;
-    }
-
-    .story { padding-inline: 4px; }
-    .story h4 { display: none; }
-    .story p { margin-top: 0; }
-    .story a { margin-top: 4px; }
+    .object { height: 132px; }
+    .story a { gap: 5px; margin-top: 4px; font-size: .94rem; }
     .step { padding: 12px; }
 }
 
+@media (max-width: 380px) {
+    .detail { grid-template-columns: minmax(0, 1fr); }
+    .object { grid-row: 1; height: 116px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+    .row { transition: background-color .16s var(--desk-ease); }
+
     .desk[data-touched] .detail[data-active] > * {
         animation: settle .32s var(--desk-ease) backwards;
     }

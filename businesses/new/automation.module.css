@@ -992,11 +992,20 @@
 .page .collaboration :focus-visible { outline-color: var(--ptbk-white); }
 
 .controlBand { background: var(--ptbk-surface); }
-.control { padding-block: var(--section); }
-.control h2 { max-width: 28ch; }
-.controlHead { display: flex; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: clamp(24px, 3vw, 48px); }
-.controlHead p { flex: none; color: var(--automation-muted); font-size: .94rem; line-height: 1.35; }
-.control .disclosure { margin-top: 16px; }
+.control { padding-block: clamp(40px, 5vw, 80px); }
+.control h2 {
+    max-width: 29ch;
+    font-size: clamp(1.75rem, 1.15rem + 2.2vw, 3rem);
+    line-height: 1.12;
+}
+.controlHead { margin-bottom: clamp(20px, 2vw, 32px); }
+.controlHead p {
+    margin-top: 12px;
+    color: var(--automation-muted);
+    font-size: 1rem;
+    line-height: 1.4;
+}
+.control .disclosure { margin-top: 12px; }
 .control .detailContent { text-align: left; }
 .control .detailContent dl { margin-top: 20px; }
 .control dt { font-size: 1.14rem; }
@@ -1097,7 +1106,6 @@
 @media (max-width: 800px) {
     .hero, .control, .references, .team, .page .contact > div { text-align: center; }
     .control h2 { margin-inline: auto; }
-    .controlHead { flex-direction: column; align-items: center; margin-bottom: 24px; }
     .hero .definition, .page .contact > div > p { margin-inline: auto; }
     .heroActions { justify-content: center; gap: 12px; margin-top: 20px; }
 
