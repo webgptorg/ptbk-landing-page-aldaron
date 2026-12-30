@@ -264,13 +264,16 @@ describe('bilingual launch site', () => {
     it.each(['cs', 'en'] as const)('shows the podcast workflow and community links below the projects in %s', locale => {
         const page = document.createElement('div');
         page.innerHTML = renderToStaticMarkup(<AutomationLandingPage locale={locale} />);
-        const community = page.querySelector('aside[aria-labelledby="podcast-heading"]')!;
+        const community = page.querySelector('[aria-labelledby="community-heading"]')!;
+        expect(community.querySelectorAll('details:not([open]) > summary')).toHaveLength(2);
+        expect(community.querySelector('summary')?.textContent).toContain(locale === 'cs' ? 'Pravidelní hosté' : 'Regular podcast guests');
+        expect(community.textContent).not.toMatch(/Náš podcast|Our Czech podcast/);
         expect(community.textContent).toContain('AI ta Krajta');
         expect(community.textContent).toContain('LinkedIn');
         expect(Array.from(community.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
             'https://www.ai-ta-krajta.cz/',
             '/cs/komunity/promptbook/clanky/cs/sprava-podcastu',
-            'https://greenhack.eu/editions/2026/',
+            locale === 'cs' ? 'https://greenhack.eu/cs/editions/2026/' : 'https://greenhack.eu/editions/2026/',
             '/cs/komunity/promptbook',
         ]);
     });

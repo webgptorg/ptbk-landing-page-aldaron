@@ -1,6 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, History, Leaf } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, History } from 'lucide-react';
 import { COMMUNITIES } from '@/businesses/community/config';
 import { PROMPTBOOK_BRAND_STYLE } from '@/lib/promptbook-brand';
 import { AutomationFooter } from './AutomationFooter';
@@ -12,7 +11,7 @@ import { Founders } from './Founders';
 import { StoryHero } from './story-hero/StoryHero';
 import { SiteLocaleProvider } from './LocaleProvider';
 import { InlineContactForm } from './InlineContactForm';
-import { ProjectCards } from './ProjectCards';
+import { CommunityCards, ProjectCards } from './ProjectCards';
 import { ControlFlow } from './ControlFlow';
 import { automationCopy } from './automationCopy';
 import type { SiteLocale } from './localization';
@@ -74,32 +73,15 @@ export function AutomationLandingPage({ locale }: { locale: SiteLocale }) {
                         <div className={s.wrap}>
                             <h2 id="projects-heading">{copy.references.title}</h2>
                             <ProjectCards locale={locale} />
-
-                            <aside className={s.community} aria-labelledby="podcast-heading">
-                                <a className={s.podcast} href="https://www.ai-ta-krajta.cz/" hrefLang="cs">
-                                    <Image src="/pavol/media/ai-ta-krajta.jpg" alt="" width={88} height={88} />
-                                    <h3 id="podcast-heading">
-                                        <span>{copy.community.podcast}</span>
-                                        AI ta Krajta <ArrowUpRight size={16} aria-hidden="true" />
-                                    </h3>
-                                </a>
-                                <div>
-                                    <p>{copy.community.example}{' '}
-                                        <Link href={`${COMMUNITIES.promptbook.path}/clanky/cs/sprava-podcastu`} hrefLang="cs" prefetch={false}>
-                                            {copy.community.read}<ArrowRight size={16} aria-hidden="true" />
-                                        </Link>
-                                    </p>
-                                    <div className={s.communityLinks}>
-                                        <a href="https://greenhack.eu/editions/2026/">
-                                            <Leaf size={18} aria-hidden="true" />{copy.community.greenhack}
-                                        </a>
-                                        <Link href={COMMUNITIES.promptbook.path} hrefLang="cs" prefetch={false}>
-                                            <CalendarDays size={18} aria-hidden="true" />{copy.community.workshops}
-                                        </Link>
-                                    </div>
-                                </div>
-                            </aside>
                         </div>
+                    </section>
+
+                    <section className={`${s.wrap} ${s.community}`} aria-labelledby="community-heading">
+                        <h2 id="community-heading">{copy.community.title}</h2>
+                        <CommunityCards locale={locale} />
+                        <Link className={s.workshops} href={COMMUNITIES.promptbook.path} hrefLang="cs" prefetch={false}>
+                            <CalendarDays size={20} aria-hidden="true" />{copy.community.workshops}
+                        </Link>
                     </section>
 
                     <section className={`${s.wrap} ${s.team}`} id={locale === 'cs' ? 'tym' : 'team'} aria-labelledby="team-heading">

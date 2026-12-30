@@ -589,57 +589,16 @@
 .references { padding-block: var(--section); }
 .team { scroll-margin-top: 48px; padding-bottom: var(--section); }
 
-/* A concrete example from our own team below the projects. */
-.community {
-    display: grid;
-    grid-template-columns: minmax(max-content, 1fr) 2fr;
-    align-items: center;
-    gap: var(--item-gap) var(--columns);
-    margin-top: var(--heading-gap);
-    padding-top: var(--heading-gap);
-    border-top: 1px solid var(--automation-rule);
-    color: var(--automation-secondary);
-    text-align: left;
-}
-.community a {
+.community { padding-bottom: var(--section); }
+.workshops {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-height: 44px;
+    margin-top: var(--item-gap);
     color: var(--ptbk-blue);
-    font-weight: 500;
-    text-underline-offset: 4px;
 }
-.community a:is(:hover, :focus-visible) { text-decoration: underline 1px; }
-.community .podcast { gap: var(--item-gap); justify-self: start; }
-.podcast img { width: clamp(64px, 6vw, 88px); height: auto; }
-.podcast h3 {
-    color: var(--ptbk-text);
-    font: 600 var(--type-title)/1.2 var(--font-promptbook-heading), sans-serif;
-    letter-spacing: -.025em;
-}
-.podcast h3 span {
-    display: block;
-    margin-bottom: 4px;
-    font: 500 var(--type-note)/1.35 var(--font-promptbook-body), sans-serif;
-    color: var(--automation-muted);
-    letter-spacing: normal;
-}
-.podcast svg { display: inline; vertical-align: middle; }
-.community p { max-width: 70ch; text-wrap: pretty; }
-.community p a { font-weight: 600; white-space: nowrap; }
-.communityLinks { display: flex; flex-wrap: wrap; column-gap: var(--columns); margin-top: 8px; }
-.communityLinks a { min-height: 44px; }
-@media (max-width: 800px) {
-    .community { grid-template-columns: minmax(0, 1fr); }
-    .community .podcast { justify-self: center; }
-    .community p { text-align: center; }
-    .communityLinks { justify-content: center; }
-}
-@media (prefers-reduced-motion: no-preference) {
-    .community svg { transition: transform .2s ease-out; }
-    .podcast:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
-    .community p a:is(:hover, :focus-visible) svg { transform: translateX(4px); }
-}
+.workshops:hover { text-decoration: underline; }
 
 /* Allow for the empty space on either side of the raised portraits. */
 .team h2 { margin-bottom: var(--item-gap); }
@@ -1207,7 +1166,7 @@
 
 /* Center mobile marketing content without centering form labels or long FAQ answers. */
 @media (max-width: 800px) {
-    .hero, .control, .references, .team, .page .contact > div { text-align: center; }
+    .hero, .control, .references, .community, .team, .page .contact > div { text-align: center; }
     .hero .definition, .page .contact > div > p { margin-inline: auto; }
     .heroActions { justify-content: center; gap: 12px; margin-top: 20px; }
 
