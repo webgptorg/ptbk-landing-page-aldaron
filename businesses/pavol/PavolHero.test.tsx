@@ -23,7 +23,7 @@ it.each(['cs', 'en'] as const)('uses the selected portrait while preserving the 
     render(<PavolHero content={content} onPrimaryAction={onPrimaryAction} />);
 
     const hero = screen.getByRole('region', { name: content.title });
-    expect(hero).toHaveAttribute('data-pavol-hero-treatment', 'lined-cyan-drop');
+    expect(hero).toHaveAttribute('data-pavol-hero-treatment', 'lined-linen-drop');
     expect(within(hero).queryByText(/AI agenti a vývoj softwaru|AI agents and software development/i)).not.toBeInTheDocument();
 
     const figure = hero.querySelector<HTMLElement>('.pavol-drop')!;
@@ -32,6 +32,7 @@ it.each(['cs', 'en'] as const)('uses the selected portrait while preserving the 
     expect(figure.style.getPropertyValue('--pavol-drop-mask')).toBe('url("#' + clip.id + '")');
     expect(figure.querySelector('.pavol-drop-cast')).toHaveAttribute('aria-hidden', 'true');
     expect(figure.querySelector('.pavol-drop-face')).toBeInTheDocument();
+    expect(hero.querySelector('.pavol-hero-claim-accent')).toHaveTextContent(content.introduction.split('\n')[1]!);
 
     const contact = within(hero).getByRole('link', { name: content.primaryAction });
     expect(contact).toHaveAttribute('href', '#contact');

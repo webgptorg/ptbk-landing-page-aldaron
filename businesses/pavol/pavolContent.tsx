@@ -1,3 +1,4 @@
+import { PAVOL_BRAND_COPY } from './pavolBrandCopy';
 import { PAVOL_EXPERIENCE_YEARS } from './config-numbers';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import type { LucideIcon } from 'lucide-react';
@@ -126,10 +127,10 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
         hero: {
             eyebrow: 'AI konzultace, workshopy a vývoj',
             title: 'Pavol Hejný',
-            introduction: 'Navrhuji AI agentní týmy.\nA stavím s nimi produkty.',
+            introduction: PAVOL_BRAND_COPY.cs.claim,
             portraitCaption: 'Vývojář · AI konzultant · Lektor',
             description:
-                'Vyvíjím Promptbook a pomáhám firmám zapojit AI agenty do každodenní práce.',
+                PAVOL_BRAND_COPY.cs.subtitle,
             badges: ['AI konzultace', 'Workshopy a přednášky', PAVOL_EXPERIENCE_YEARS.development + '+ let vývoje · ' + PAVOL_EXPERIENCE_YEARS.appliedAi + '+ roky s AI v praxi'],
             primaryAction: 'Domluvit hovor',
             avatarAction: 'Spolupracovat s mým AI avatarem',
@@ -142,7 +143,7 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
             items: [
                 {
                     id: 'ai-agents', icon: Bot, title: 'AI agenti pro vaši firmu',
-                    description: 'Navrhnu agenty pro vaši firemní agendu a s kolegy je propojím s vašimi nástroji.',
+                    description: 'Pomohu vám nasadit AI agenty, kteří převezmou rutinní práci na pozadí ve vašich stávajících systémech a pod vaší kontrolou.',
                     topics: ['Návrh rolí a pravidel agentů', 'Propojení s vašimi nástroji', 'Nasazení a ověření v provozu'],
                     buttonLabel: 'Probrat nasazení agentů',
                     prefillMessage: 'Dobrý den, Pavole. Máme zájem o nasazení AI agentů v naší firmě.',
@@ -239,7 +240,7 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
         },
         footer: {
             description:
-                'Pomáhám firmám a týmům používat AI v praxi, od strategie a workshopů po konkrétní produktové a vývojové workflow.',
+                'Vyvíjím Promptbook, pomáhám firmám zavádět AI a sdílím své zkušenosti prostřednictvím konzultací, workshopů, článků a podcastu.',
             navigationTitle: 'Navigace',
             connectTitle: 'Spojte se se mnou',
             primaryAction: 'Napište mi',
@@ -264,9 +265,9 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
         hero: {
             eyebrow: 'AI consulting, workshops, and software development',
             title: 'Pavol Hejný',
-            introduction: 'I design AI agent teams.\nAnd build products with them.',
+            introduction: PAVOL_BRAND_COPY.en.claim,
             portraitCaption: 'Developer · AI consultant · Educator',
-            description: 'I develop Promptbook and help companies put AI agents to work.',
+            description: PAVOL_BRAND_COPY.en.subtitle,
             badges: ['AI consulting', 'Workshops and talks', PAVOL_EXPERIENCE_YEARS.development + '+ years building software · ' + PAVOL_EXPERIENCE_YEARS.appliedAi + '+ years applying AI'],
             primaryAction: "Let's talk",
             avatarAction: 'Work with my AI avatar',
@@ -279,7 +280,7 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
             items: [
                 {
                     id: 'ai-agents', icon: Bot, title: 'AI agents for your company',
-                    description: 'I design agents for your company’s ongoing work and bring in colleagues to connect them to your tools.',
+                    description: 'I help you deploy AI agents that take routine work off your hands, in the background of your existing systems and under your control.',
                     topics: ['Agent roles and rules', 'Connections to your tools', 'Deployment and real-world validation'],
                     buttonLabel: 'Discuss deploying agents',
                     prefillMessage: 'Hi Pavol, we would like to discuss deploying AI agents in our company.',
@@ -375,7 +376,7 @@ export const PAVOL_PAGE_CONTENT: Record<SupportedHomepageLanguage, PavolPageCont
         },
         footer: {
             description:
-                'I help companies and teams use AI in their work, from strategy and workshops to product and engineering workflows.',
+                'I build Promptbook, help companies adopt AI and share my experience through consulting, workshops, articles and podcasts.',
             navigationTitle: 'Navigation',
             connectTitle: 'Elsewhere',
             primaryAction: 'Contact me',
