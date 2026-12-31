@@ -8,7 +8,7 @@ import { useId, type CSSProperties } from 'react';
 const DROP_PATH =
     'M .067 .235 C .218 .067 .507 .014 .715 .117 C .883 .195 .961 .361 .965 .478 C .976 .574 .844 .594 .743 .704 C .639 .817 .569 .94 .357 .972 C .173 .995 .069 .917 .031 .773 C -.018 .573 -.022 .376 .067 .235 Z';
 
-function PavolCyanDropPortrait() {
+function PavolLinenDropPortrait() {
     const clipId = useId();
     const clipStyle = { '--pavol-drop-mask': 'url("#' + clipId + '")' } as CSSProperties;
 
@@ -45,11 +45,15 @@ export function PavolHero({
     const titleId = useId();
 
     return (
-        <section className="pavol-hero" aria-labelledby={titleId} data-pavol-hero-treatment="lined-cyan-drop">
+        <section className="pavol-hero" aria-labelledby={titleId} data-pavol-hero-treatment="lined-linen-drop">
             <div className={PAVOL_CONTAINER_CLASS_NAME + ' pavol-hero-layout'}>
                 <div className="pavol-hero-intro min-w-0">
                     <h1 id={titleId} className="pavol-hero-name">{content.title}</h1>
-                    <p className="pavol-hero-claim whitespace-pre-line">{content.introduction}</p>
+                    <p className="pavol-hero-claim">
+                        {content.introduction.split('\n').map((line, index) => (
+                            <span key={index} className={index === 0 ? 'block' : 'block pavol-hero-claim-accent'}>{line}</span>
+                        ))}
+                    </p>
                     <p className="pavol-hero-description">{content.description}</p>
                     <div className="pavol-hero-actions">
                         <Button asChild size="lg" className="pavol-primary-button pavol-hero-button h-11 px-4 text-sm">
@@ -73,7 +77,7 @@ export function PavolHero({
                     </div>
                     <p className="pavol-hero-badge">{content.badges.at(-1)}</p>
                 </div>
-                <PavolCyanDropPortrait />
+                <PavolLinenDropPortrait />
             </div>
         </section>
     );

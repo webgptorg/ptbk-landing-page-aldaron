@@ -1,3 +1,4 @@
+import { PAVOL_COLORS } from '@/businesses/pavol/layout';
 import { createPageMetadata } from '@/lib/metadata/create-page-metadata';
 import { createSocialPreviewOptions } from '@/lib/metadata/create-social-preview-options';
 import type { PageMetadataDefinition } from '@/lib/metadata/page-metadata-definition';
@@ -70,7 +71,7 @@ export function createArticleSocialPreviewOptions(definition: PageMetadataDefini
         eyebrow: definition.language === 'cs' ? 'Články · AI a programování' : 'Articles · AI and programming',
         artwork: publication === 'personal' ? 'person' : 'knowledge',
         paletteSeed: publication === 'personal'
-            ? { backgroundStart: '#143d33', backgroundEnd: '#244d40', accent: '#d7b375', accentSoft: '#e9ddc6' }
+            ? { backgroundStart: PAVOL_COLORS.PAPER, backgroundEnd: PAVOL_COLORS.RAISED, accent: PAVOL_COLORS.ACCENT, accentSoft: PAVOL_COLORS.OFFSET }
             : { backgroundStart: '#080c35', backgroundEnd: '#163a81', accent: '#8eb8ff', accentSoft: '#c8d9ff' },
     });
 }

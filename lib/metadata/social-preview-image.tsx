@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- ImageResponse embeds local image data; next/image requires a browser. */
 import { SocialPreviewArtwork, type SocialPreviewArtworkKind } from '@/lib/metadata/social-preview-artwork';
-import { loadSocialPreviewAssets, type SocialPreviewBrandKind } from '@/lib/metadata/social-preview-assets';
+import { PAVOL_COLORS } from '@/businesses/pavol/layout';
+import { loadPersonalPreviewFonts, loadSocialPreviewAssets, type SocialPreviewBrandKind } from '@/lib/metadata/social-preview-assets';
 import type { SocialPreviewPalette } from '@/lib/metadata/social-preview-palette';
 import { shortenText } from '@/lib/language/shortenText';
 import { ImageResponse } from 'next/og';
@@ -233,8 +234,52 @@ function SocialPreviewFeature({
     );
 }
 
-/** One composition for every page, with real brand assets and embedded Czech-capable fonts. */
+/** Public personal-domain previews share the Linen, Fraunces and Manrope identity.
+ * The private Messages artwork retains its existing treatment and other brands never enter this branch. */
+async function createPersonalSocialPreviewImage(options: SocialPreviewImageOptions, headers?: HeadersInit) {
+    const [assets, fonts] = await Promise.all([loadSocialPreviewAssets('personal'), loadPersonalPreviewFonts()]);
+    const title = preparePreviewText(options.title, 110);
+    const description = preparePreviewText(options.description, 135);
+    const titleSize = title.length > 80 ? 43 : title.length > 55 ? 50 : title.length > 32 ? 57 : 68;
+
+    return new ImageResponse(
+        <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', overflow: 'hidden', background: PAVOL_COLORS.PAPER,
+            color: PAVOL_COLORS.INK, fontFamily: 'Pavol Manrope', fontWeight: 400 }}>
+            <div style={{ display: 'flex', position: 'absolute', top: 43, left: 56, alignItems: 'center', gap: 14 }}>
+                <img src={assets.logo} alt="" width={45} height={45} style={{ objectFit: 'contain' }} />
+                <div style={{ display: 'flex', fontFamily: 'Pavol Fraunces', fontWeight: 700, fontSize: 28 }}>{preparePreviewText(options.brandLabel, 48)}</div>
+            </div>
+            <div style={{ display: 'flex', position: 'absolute', right: 24, bottom: 12, width: 468, height: 510, alignItems: 'flex-end', justifyContent: 'center' }}>
+                <div style={{ display: 'flex', position: 'absolute', width: 408, height: 408, bottom: 35, borderRadius: 999, background: PAVOL_COLORS.HIGHLIGHT }} />
+                <div style={{ display: 'flex', position: 'absolute', width: 372, height: 372, bottom: 53, borderRadius: 999, border: '1px solid ' + PAVOL_COLORS.BORDER }} />
+                {assets.portrait && <img src={assets.portrait} alt="" width={468} height={468} style={{ objectFit: 'contain' }} />}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', position: 'absolute', left: 56, top: 130,
+                width: 625, height: 374, gap: 18 }}>
+                <div style={{ display: 'block', lineClamp: 2, color: PAVOL_COLORS.ACCENT, fontSize: 20, lineHeight: 1.3, overflow: 'hidden' }}>{preparePreviewText(options.eyebrow, 64)}</div>
+                <div style={{ display: 'block', lineClamp: 3, color: PAVOL_COLORS.INK, fontFamily: 'Pavol Fraunces', fontWeight: 700,
+                    fontSize: titleSize, lineHeight: 1.08, letterSpacing: -1, overflow: 'hidden', wordBreak: 'break-word' }}>{title}</div>
+                <div style={{ display: 'block', lineClamp: 3, color: PAVOL_COLORS.MUTED, fontSize: 23, lineHeight: 1.35,
+                    width: 585, overflow: 'hidden', wordBreak: 'break-word' }}>{description}</div>
+            </div>
+            <div style={{ display: 'flex', position: 'absolute', left: 56, bottom: 44, color: PAVOL_COLORS.ACCENT, fontSize: 22 }}>{options.hostname}</div>
+        </div>,
+        {
+            ...SOCIAL_PREVIEW_IMAGE_SIZE,
+            headers,
+            fonts: [
+                { name: 'Pavol Manrope', data: fonts.bodyFont, weight: 400, style: 'normal' },
+                { name: 'Pavol Fraunces', data: fonts.headingFont, weight: 700, style: 'normal' },
+            ],
+        },
+    );
+}
+
+/** Shared brand compositions, with real brand assets and embedded Czech-capable fonts. */
 export async function createSocialPreviewImage(options: SocialPreviewImageOptions, headers?: HeadersInit) {
+    if (options.brandKind === 'personal' && options.artwork !== 'message') {
+        return createPersonalSocialPreviewImage(options, headers);
+    }
     const assets = await loadSocialPreviewAssets(options.brandKind);
 
     return new ImageResponse(

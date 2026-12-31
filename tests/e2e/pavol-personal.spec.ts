@@ -35,21 +35,21 @@ for (const SITE of PERSONAL_SITES) {
             const response = await page.goto(new URL(path, SITE_URL).toString(), { waitUntil: 'domcontentloaded' });
             expect(response?.status(), path).toBe(200);
             await expect(page.locator('body')).toHaveClass(/\bpavol-theme\b/);
-            await expect(page.locator('.pavol-site, .article-site[data-publication="personal"]')).toHaveCSS('background-color', 'rgb(250, 248, 243)');
+            await expect(page.locator('.pavol-site, .article-site[data-publication="personal"]')).toHaveCSS('background-color', 'rgb(239, 230, 220)');
             await expect(page.getByRole('heading', { level: 1, includeHidden: true }).first()).toHaveCSS('font-family', /Pavol Fraunces/);
         }
     });
 
-    test(`${SITE.hostname} shows the lined cyan drop on desktop and mobile`, async ({ page }) => {
+    test(`${SITE.hostname} shows the lined Linen drop on desktop and mobile`, async ({ page }) => {
         await page.goto(SITE_URL.toString());
         const HERO = page.getByRole('region', { name: CONTENT.hero.title, exact: true });
         const PORTRAIT = HERO.getByRole('img', { name: 'Pavol Hejný', exact: true });
         const FACE = HERO.locator('.pavol-drop-face');
         const HEADING = HERO.getByRole('heading', { level: 1 });
-        await expect(HERO).toHaveAttribute('data-pavol-hero-treatment', 'lined-cyan-drop');
+        await expect(HERO).toHaveAttribute('data-pavol-hero-treatment', 'lined-linen-drop');
         await expect(page.locator('header .pavol-wordmark img')).toHaveAttribute('src', '/logo/pavol-hejny-ph.svg');
         await expect(PORTRAIT).toBeVisible();
-        await expect(FACE).toHaveCSS('background-color', 'rgb(105, 220, 227)');
+        await expect(FACE).toHaveCSS('background-color', 'rgb(216, 203, 184)');
         expect(await FACE.evaluate((element) => {
             const style = getComputedStyle(element);
             return {

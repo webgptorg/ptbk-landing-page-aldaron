@@ -16,7 +16,7 @@
 
 .pavol-home .pavol-hero-name {
     padding-block: .025em .11em;
-    font-size: clamp(2.75rem, 12.5vw, 5.5rem);
+    font-size: clamp(2.75rem, 12.5vw, 4.65rem);
     line-height: 1.1;
     letter-spacing: -.042em;
     word-spacing: .045em;
@@ -25,11 +25,15 @@
 
 .pavol-hero-claim {
     margin-top: .25rem;
-    font-size: clamp(1.375rem, 3.8vw, 1.6875rem);
-    font-weight: 745;
-    line-height: 1.25;
-    letter-spacing: -.024em;
+    font-family: var(--pavol-display);
+    font-size: clamp(1.55rem, 3.6vw, 2.45rem);
+    font-weight: 700;
+    line-height: 1.17;
+    letter-spacing: -.028em;
+    text-wrap: balance;
 }
+
+.pavol-hero-claim-accent { color: var(--pavol-accent); font-style: italic; }
 
 .pavol-hero-description {
     max-width: 39ch;
@@ -116,14 +120,14 @@
 
 .pavol-drop-face::before {
     inset: 15% 14% 12% 11%;
-    border: 1px solid #13778c5c;
+    border: 1px solid color-mix(in srgb, var(--pavol-muted) 32%, transparent);
     border-radius: 44% 49% 52% 41%;
     transform: rotate(-11deg);
 }
 
 .pavol-drop-face::after {
     inset: 9% 13% 7% 8%;
-    border: 1px solid #effbfcbb;
+    border: 1px solid color-mix(in srgb, var(--pavol-raised) 85%, transparent);
     border-radius: 45% 56% 48% 42%;
     transform: rotate(-7deg);
 }
@@ -144,7 +148,7 @@
         grid-template-columns: minmax(0, .98fr) minmax(0, 1.1fr);
     }
 
-    .pavol-home .pavol-hero-name { font-size: clamp(3.35rem, 7.3vw, 5.5rem); }
+    .pavol-home .pavol-hero-name { font-size: clamp(3.35rem, 6.4vw, 4.65rem); }
     .pavol-drop { aspect-ratio: 1; }
     .pavol-drop-image { height: 90%; }
     .pavol-hero-actions { margin-top: 1.45rem; }

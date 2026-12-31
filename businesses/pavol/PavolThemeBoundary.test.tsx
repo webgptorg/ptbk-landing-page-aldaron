@@ -13,7 +13,7 @@ it('provides the selected palette to the personal route content rather than the 
     const theme = screen.getByRole('main').closest<HTMLElement>('.pavol-theme')!;
     expect(theme.style.getPropertyValue('--pavol-paper')).toBe(PAVOL_COLORS.PAPER);
     expect(theme.style.getPropertyValue('--pavol-accent')).toBe(PAVOL_COLORS.ACCENT);
-    expect(theme.style.getPropertyValue('--pavol-highlight')).toBe('#69dce3');
+    expect(theme.style.getPropertyValue('--pavol-highlight')).toBe('#d8cbb8');
     expect(document.body.style.getPropertyValue('--pavol-paper')).toBe('');
 });
 

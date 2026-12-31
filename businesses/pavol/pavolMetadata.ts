@@ -1,3 +1,4 @@
+import { PAVOL_BRAND_COPY } from '@/businesses/pavol/pavolBrandCopy';
 import { PAVOL_COLORS } from '@/businesses/pavol/layout';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import { PAVOL_CZECH_INTERNAL_PATH, PAVOL_ENGLISH_INTERNAL_PATH } from '@/lib/domains/publicDomainRouting';
@@ -38,7 +39,7 @@ const PAVOL_LANGUAGE_ALTERNATES: Readonly<Record<SupportedHomepageLanguage, stri
 };
 
 /**
- * The personal brand's ink and cyan also identify shared page previews.
+ * The personal brand's espresso ink and Linen accents also identify supporting page previews.
  */
 const PAVOL_PALETTE_SEED: SocialPreviewPaletteSeed = {
     backgroundStart: PAVOL_COLORS.DEEP,
@@ -52,12 +53,13 @@ export const PAVOL_PAGE_DEFINITIONS: Readonly<Record<SupportedHomepageLanguage, 
         path: PAVOL_LANGUAGE_ALTERNATES.cs,
         language: 'cs',
         brand: { name: PAVOL_NAME },
-        title: 'Pavol Hejný | AI konzultace, vývoj a workshopy',
-        socialTitle: 'Pavol Hejný',
+        title: 'Pavol Hejný | AI, která lidi zbavuje rutiny',
+        socialTitle: PAVOL_NAME + ' | ' + PAVOL_BRAND_COPY.cs.claim.replace('\n', ' '),
         description:
-            'Osobní stránka Pavola Hejného. Pomáhá firmám s AI ve vývoji, produktech a interních procesech. Nabízí konzultace, workshopy a přednášky.',
-        socialDescription: 'AI konzultace, vývoj a workshopy pro firmy a týmy.',
-        socialPreviewImageAlt: 'Pavol Hejný - AI konzultace, vývoj a workshopy',
+            'Pomáhám firmám zavádět AI, která přebírá rutinní práci na pozadí pod lidskou kontrolou. Promptbook, konzultace, workshopy, podcast a články.',
+        socialDescription: PAVOL_BRAND_COPY.cs.subtitle,
+        socialPreviewImageAlt: 'Pavol Hejný při přednášce – ' + PAVOL_BRAND_COPY.cs.claim.replace('\n', ' '),
+        socialPreviewContentVersion: 'linen-2026-12',
         keywords: ['Pavol Hejný', 'AI konzultace', 'AI workshopy', 'přednášky', 'vývoj', 'Promptbook'],
         languageAlternates: PAVOL_LANGUAGE_ALTERNATES,
         openGraphType: 'profile',
@@ -68,12 +70,13 @@ export const PAVOL_PAGE_DEFINITIONS: Readonly<Record<SupportedHomepageLanguage, 
         path: PAVOL_LANGUAGE_ALTERNATES.en,
         language: 'en',
         brand: { name: PAVOL_NAME },
-        title: 'Pavol Hejný | AI consulting, software development, and workshops',
-        socialTitle: 'Pavol Hejný',
+        title: 'Pavol Hejný | AI that frees people from routine',
+        socialTitle: PAVOL_NAME + ' | ' + PAVOL_BRAND_COPY.en.claim.replace('\n', ' '),
         description:
-            'Pavol Hejný helps companies use AI in development, products, and internal processes through consulting, workshops, and talks.',
-        socialDescription: 'AI consulting, software development, and workshops for companies and teams.',
-        socialPreviewImageAlt: 'Pavol Hejný - AI consulting, software development, and workshops',
+            'I help companies deploy AI that takes care of routine work in the background, under human control. Promptbook, consulting, workshops, podcasts and articles.',
+        socialDescription: PAVOL_BRAND_COPY.en.subtitle,
+        socialPreviewImageAlt: 'Pavol Hejný speaking – ' + PAVOL_BRAND_COPY.en.claim.replace('\n', ' '),
+        socialPreviewContentVersion: 'linen-2026-12',
         keywords: ['Pavol Hejný', 'AI consulting', 'AI workshops', 'talks', 'development', 'Promptbook'],
         languageAlternates: PAVOL_LANGUAGE_ALTERNATES,
         openGraphType: 'profile',
@@ -102,14 +105,14 @@ export const PAVOL_SOCIAL_PREVIEW_OPTIONS: Readonly<Record<SupportedHomepageLang
     cs: createSocialPreviewOptions(PAVOL_PAGE_DEFINITIONS.cs, {
         brandLabel: PAVOL_NAME,
         brandKind: 'personal',
-        eyebrow: 'AI konzultace, workshopy a vývoj',
+        eyebrow: 'Promptbook · Konzultace · Workshopy · Podcast',
         artwork: 'person',
         paletteSeed: PAVOL_PALETTE_SEED,
     }),
     en: createSocialPreviewOptions(PAVOL_PAGE_DEFINITIONS.en, {
         brandLabel: PAVOL_NAME,
         brandKind: 'personal',
-        eyebrow: 'AI consulting · Workshops · Development',
+        eyebrow: 'Promptbook · Consulting · Workshops · Podcast',
         artwork: 'person',
         paletteSeed: PAVOL_PALETTE_SEED,
     }),
