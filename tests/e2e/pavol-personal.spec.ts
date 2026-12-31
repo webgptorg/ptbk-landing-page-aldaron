@@ -30,7 +30,7 @@ for (const SITE of PERSONAL_SITES) {
     const SITE_URL = new URL(LOCAL_SERVER_URL);
     SITE_URL.hostname = SITE.hostname;
 
-    test(`${SITE.hostname} shares the lined drop palette across personal subpages`, async ({ page }) => {
+    test(`${SITE.hostname} shares the Linen palette across personal subpages`, async ({ page }) => {
         for (const path of ['/articles', '/podcasts', '/projects', '/talks', '/gallery', '/training', '/avatar', '/avatar/full-time', '/avatar/context', '/avatar/legal']) {
             const response = await page.goto(new URL(path, SITE_URL).toString(), { waitUntil: 'domcontentloaded' });
             expect(response?.status(), path).toBe(200);
@@ -40,13 +40,13 @@ for (const SITE of PERSONAL_SITES) {
         }
     });
 
-    test(`${SITE.hostname} shows the lined Linen drop on desktop and mobile`, async ({ page }) => {
+    test(`${SITE.hostname} shows the plain Linen drop on desktop and mobile`, async ({ page }) => {
         await page.goto(SITE_URL.toString());
         const HERO = page.getByRole('region', { name: CONTENT.hero.title, exact: true });
         const PORTRAIT = HERO.getByRole('img', { name: 'Pavol Hejný', exact: true });
         const FACE = HERO.locator('.pavol-drop-face');
         const HEADING = HERO.getByRole('heading', { level: 1 });
-        await expect(HERO).toHaveAttribute('data-pavol-hero-treatment', 'lined-linen-drop');
+        await expect(HERO).toHaveAttribute('data-pavol-hero-treatment', 'linen-drop');
         await expect(page.locator('header .pavol-wordmark img')).toHaveAttribute('src', '/logo/pavol-hejny-ph.svg');
         await expect(PORTRAIT).toBeVisible();
         await expect(FACE).toHaveCSS('background-color', 'rgb(216, 203, 184)');
@@ -54,9 +54,9 @@ for (const SITE of PERSONAL_SITES) {
             const style = getComputedStyle(element);
             return {
                 clipped: style.clipPath !== 'none',
-                lines: ['::before', '::after'].map((pseudo) => getComputedStyle(element, pseudo).borderTopWidth),
+                contours: ['::before', '::after'].map((pseudo) => getComputedStyle(element, pseudo).content),
             };
-        })).toEqual({ clipped: true, lines: ['1px', '1px'] });
+        })).toEqual({ clipped: true, contours: ['none', 'none'] });
 
         for (const width of [1440, 900, 777, 390, 320]) {
             await page.setViewportSize({ width, height: 900 });
