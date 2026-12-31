@@ -21,7 +21,6 @@ function PavolLinenDropPortrait() {
                     </clipPath>
                 </defs>
             </svg>
-            <div className="pavol-drop-cast" aria-hidden="true" />
             <div className="pavol-drop-face">
                 <div className="pavol-drop-image">
                     <PavolPortrait
@@ -45,7 +44,7 @@ export function PavolHero({
     const titleId = useId();
 
     return (
-        <section className="pavol-hero" aria-labelledby={titleId} data-pavol-hero-treatment="lined-linen-drop">
+        <section className="pavol-hero" aria-labelledby={titleId} data-pavol-hero-treatment="linen-drop">
             <div className={PAVOL_CONTAINER_CLASS_NAME + ' pavol-hero-layout'}>
                 <div className="pavol-hero-intro min-w-0">
                     <h1 id={titleId} className="pavol-hero-name">{content.title}</h1>

@@ -404,7 +404,7 @@ use cases, and audiences. Keep these rules current when behavior changes.
   Small covers, short excerpts and native full-description disclosures sit in simple separator rows, without
   show-specific groups, archives or nested cards. Full descriptions also remain readable without JavaScript.
   Provenance and unresolved research are documented in `businesses/pavol/pavolPodcastSources.md`.
-  Both homepages use the approved Linen palette with the existing portrait, two inner contours and no eyebrow. The shared claim emphasizes freeing people from routine, with the second line in bold italic Fraunces. The homepage Open Graph cards use the approved conference photo, localized copy and the Linen/espresso/burgundy palette.
+  Both homepages use the approved Linen palette with the existing portrait on a single solid drop, without inner contours, an offset layer or an eyebrow. The shared claim emphasizes freeing people from routine, with the second line in bold italic Fraunces. The homepage Open Graph cards use the approved conference photo, localized copy and the Linen/espresso/burgundy palette.
   The shared personal palette and local Fraunces and Manrope extend to both locales' archives, posts, training,
   gallery, avatar, legal pages, forms and game shell. Opt in only within the personal domains and their locale
   layout boundaries. Keep the shared component fallbacks and other domain treatments unchanged. Keep localized
