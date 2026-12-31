@@ -71,7 +71,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     }
     const look=attention({stage,poster,on,wake,reduce});
     const orbit=orbitControl({
-        on,poster,art:subject,playline,stage,reduce,wake,swipe:step,
+        on,poster,art:find('art'),playline,stage,reduce,wake,swipe:step,
         blocked:()=>guest.busy()||teaser.hidden||blocked(),
         activate(head){
             if(head)guest.openChat();
@@ -348,6 +348,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
 
     return {
         destroy() {
+            orbit.destroy();
             guest.destroy();
             trigger.hidden=true;
             teaser.inert=false;

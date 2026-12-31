@@ -89,6 +89,7 @@ export function studio(art,stage,locale){
   let current,now=2400,pose={},blink=1,rays=999,dirty=true,pad=36;
   let bufferHeight=normalHeight,topMargin=0,extraRight=0,runway=0;
   let reframe=true,azimuth=0,elevation=0,drift=0,turn=0,liftView=0,left=0;
+  let panX=0,panY=0;
   let reflectedLift=-1,reflectedYaw=0,reflectedPitch=0,reflectedDrift=0;
   const orbit=Math.max(-36,Math.min(36,Number(new URLSearchParams(location.search).get('orbit'))||0));
   function layout() {
@@ -160,11 +161,12 @@ export function studio(art,stage,locale){
       camera.top+=topMargin;camera.right+=extraRight;
       camera.bottom=camera.top-bufferHeight;
       camera.updateProjectionMatrix();
-      if(orbit||turn||liftView) {
+      const tilted=!!(orbit||turn||liftView);
+      if(tilted||panX||panY) {
         const peak=peakTime[current.id];
         if(peak)animateAction(current,mascot,peak,pose,blink);
         current.marks.move(285,orbit+azimuth+turn);
-        frameOrbit(camera,scene,pad,left,orbit+turn);
+        frameOrbit(camera,scene,pad,left,orbit+turn,panX,panY,tilted);
         if(peak)animateAction(current,mascot,now,pose,blink);
         current.marks.move(rays,orbit+azimuth+turn);
       }
@@ -216,10 +218,10 @@ export function studio(art,stage,locale){
     }
     draw();
   }
-  function inspect(yaw,pitch){
-    if(turn===yaw&&liftView===pitch)return;
+  function inspect(yaw,pitch,x=0,y=0){
+    if(turn===yaw&&liftView===pitch&&panX===x&&panY===y)return;
     const fitLight=current?.id==='15'&&!!(turn||liftView)!==!!(yaw||pitch);
-    turn=yaw;liftView=pitch;
+    turn=yaw;liftView=pitch;panX=x;panY=y;
     if(fitLight)layout();
     reframe=true;
     dirty=true;draw();
@@ -232,7 +234,7 @@ export function studio(art,stage,locale){
       scale:rect.height/(camera.top-camera.bottom),rotation:camera.quaternion.clone()};
   }
   function hitHead(x,y){
-    return !travelling && now>=0 && pickRobotHead(scene,camera,mascot,canvas.getBoundingClientRect(),x,y);
+    return !travelling && now>=0 && pickRobotHead(scene,camera,mascot,canvas,x,y);
   }
   function detach(active){
     travelling=active;dirty=true;

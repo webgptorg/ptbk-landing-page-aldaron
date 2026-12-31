@@ -4,7 +4,7 @@
 
 31 December 2026 · The Czech homepage uses variant E. Set “Vaše AI uvnitř” above “Vašich systémů” in one colour and size. Italicise only AI and align both ends of the lines, including the accents on ř and ů. Keep the Czech sharing title in sync.
 
-31 December 2026 · On /cs and /en a one-finger, mouse or pen drag rotates the 3D illustration. Keep carousel swipes on the play bar. Only the visible head in the current camera view opens the homepage chat. Other taps play the selected film. A drag must never activate either action.
+31 December 2026 · Keep the 3D illustration on /cs and /en scrollable by default. A right drag pans the camera and unlocks left-drag rotation. A double tap on the drawing toggles touch rotation, which locks again on page scroll. Escape resets the view. Keep carousel swipes on the play bar. A single tap on the visible head in the current camera view opens the homepage chat. Other single taps play the selected film. Drags and double taps must never activate either action.
 
 30 December 2026 · On /cs and /en shuffle all 17 hero previews once per page request, including the first one. Use the same circular order for automatic rotation, arrows, swipes and returning from a film. A valid `?scene=` link opens on the requested film. Keep the picker in its authored order. Selecting a film moves to its position in the existing cycle.
 

@@ -2,7 +2,7 @@
 
 > 31. prosince 2026 · Česká úvodní stránka používá variantu E. První řádek „Vaše AI uvnitř“ a druhý „Vašich systémů“ mají stejnou velikost, barvu a šířku. Kurzívou je jen AI. Obě V i háček nad ř a kroužek nad ů jsou pod sebou. Stejné znění má i český náhled odkazu.
 
-> 31. prosince 2026 · Na /cs a /en se 3D scéna otáčí tahem jednoho prstu, myši nebo pera. Klepnutí na viditelnou část hlavy robůtka v aktuálním natočení otevře chat. Klepnutí jinam v náhledu spustí příslušné video. Po tažení se nespustí ani jedna akce. Přejetím po spodní liště lze dál přepínat ukázky.
+> 31. prosince 2026 · Na /cs a /en lze přes 3D scénu běžně posouvat stránku. Rychlý dvojťuk na ilustraci zapne nebo vypne otáčení jedním prstem. Posun stránky otáčení prstem opět zamkne. Na počítači tah pravým tlačítkem posune scénu a odemkne otáčení levým tlačítkem. Esc obnoví výchozí pohled a zamkne otáčení. Klepnutí na viditelnou část hlavy robůtka v aktuálním pohledu otevře chat. Klepnutí jinam v náhledu spustí příslušné video. Tah ani dvojťuk nespustí žádnou z těchto akcí. Přejetím po spodní liště lze dál přepínat ukázky.
 
 > 30. prosince 2026 · Plocha ukázek má stejnou responsivní výšku s robůtkem i s přehrávaným videem. Přehrávač je vrstva přes původní scénu a nepohne nadpisem, CTA ani dalším obsahem. Obraz 16:9 se vystředí, bez ořezu a přes celou šířku, pokud výška dovolí; volné místo má stejnou tmavou modrou barvu jako pozadí filmu. Křížek dál plave v pravém horním rohu a název s výběrem dalších ukázek zůstávají dole na tmavé ploše. Přímé přehrání neposouvá stránku.
 

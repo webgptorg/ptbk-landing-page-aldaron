@@ -21,10 +21,15 @@ function intersect(mesh){
 
 // Use the matrices from the last rendered frame and the entire model canvas,
 // including overscan. Only solid geometry blocks a click through light or ink.
-export function pickRobotHead(scene,camera,rig,rect,clientX,clientY){
-    if(!rect.width||!rect.height||!rig.base.visible)return false;
-    pointer.set(2*(clientX-rect.left)/rect.width-1,1-2*(clientY-rect.top)/rect.height);
-    if(Math.abs(pointer.x)>1||Math.abs(pointer.y)>1)return false;
+export function pickRobotHead(scene,camera,rig,canvas,clientX,clientY){
+    const rect=canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height||!canvas.width||!canvas.height||!rig.base.visible)return false;
+    // Sample the centre of the rendered pixel. After panning, an exact
+    // subpixel ray along a shared vertex can fall between adjacent faces.
+    const x=Math.floor((clientX-rect.left)*canvas.width/rect.width);
+    const y=Math.floor((clientY-rect.top)*canvas.height/rect.height);
+    if(x<0||y<0||x>=canvas.width||y>=canvas.height)return false;
+    pointer.set((2*x+1)/canvas.width-1,1-(2*y+1)/canvas.height);
     ray.setFromCamera(pointer,camera);
     ray.near=camera.near;ray.far=camera.far;
     rig.base.traverseVisible(intersect);

@@ -21,7 +21,7 @@ const projected=v();
 // system. Only run this pass during manual inspection. The same projection
 // is then used for the depth-tested art, printed labels and floor reflection.
 const modelView=new T.Matrix4();
-export function frameOrbit(camera,scene,pad,left,yaw){
+export function frameOrbit(camera,scene,pad,left,yaw,panX=0,panY=0,fit=true){
   scene.updateMatrixWorld(true);
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
   for(const p of headEnvelope){
@@ -49,12 +49,17 @@ export function frameOrbit(camera,scene,pad,left,yaw){
     }
   });
   const L=Math.max(-400-pad+36,left-410),R=151,B=-56,U=332;
-  const scale=Math.min(1,(R-L)/(maxX-minX),(U-B)/(maxY-minY));
+  const scale=fit?Math.min(1,(R-L)/(maxX-minX),(U-B)/(maxY-minY)):1;
   // Centre the reverse view without changing framing near the isometric pose.
   const blend=Math.sin(yaw*Math.PI/360)**2;
   const x=blend*(L+R-(minX+maxX)*scale)/2;
-  const dx=Math.max(L-minX*scale,Math.min(R-maxX*scale,x));
-  const dy=Math.max(B-minY*scale,Math.min(U-maxY*scale,0));
+  let dx=fit?Math.max(L-minX*scale,Math.min(R-maxX*scale,x)):0;
+  let dy=fit?Math.max(B-minY*scale,Math.min(U-maxY*scale,0)):0;
+  // Pan the orthographic view in artboard units. Keep the original framing
+  // at rest and use only the room around the posed model for the offset.
+  const room=(delta,low,high)=>delta<0?Math.max(delta,Math.min(0,low)):Math.min(delta,Math.max(0,high));
+  dx+=room(panX,L-28-minX*scale-dx,156-maxX*scale-dx);
+  dy+=room(-panY,-74-minY*scale-dy,337-maxY*scale-dy);
   camera.left=(camera.left-dx)/scale;camera.right=(camera.right-dx)/scale;
   camera.top=(camera.top-dy)/scale;camera.bottom=(camera.bottom-dy)/scale;
   camera.updateProjectionMatrix();

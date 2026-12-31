@@ -16,7 +16,9 @@ For each homepage request, `StoryHero` shuffles all 17 previews once on the serv
 
 The server reserves space for the canvas and supplies the film controls. The first visible illustration comes directly from the 3D renderer. After hydration, `mountStoryHero.js` loads the 3D scene separately from the picker and video player. The renderer uses the local Three.js r180 modules (MIT, licence in `scene/vendor`) and a CPU triangle renderer where WebGL2 is unavailable. Use `?scene=13&frame=2400` to inspect a settled example. Phones start with the robot beside the opening example. The desktop robot jumps in first.
 
-Drag the illustration with one finger, a mouse or a pen to orbit the scene. The gesture ends without opening chat or starting a film, even if it ends where it began. Pinch to zoom remains available. Scroll vertically outside the drawing.
+The illustration starts locked so a swipe over the robot scrolls the page. A quick double tap in the drawing toggles one-finger rotation. Scrolling outside the drawing locks touch rotation again. Pinch zoom stays available. A single tap inside the drawing waits up to 300 ms for the second tap. The caption and play bar respond immediately.
+
+Drag with the right mouse button to pan the camera and unlock rotation with the left button. A right click without movement leaves rotation locked. Escape resets the camera and locks both controls. No gesture state persists across page loads. A drag never opens chat or plays a film, even if it ends where it began.
 
 Tap the visible head to open the homepage chat, or use the keyboard chat button. The hit test uses the camera and solid meshes from the displayed frame, so the target moves with the head and excludes parts hidden behind a prop or arm. Tap anywhere else on the poster, including the body or play bar, to play the current film. The same rig moves to the corner when the hero leaves view or a movie starts. Scrolling preserves the conversation.
 
