@@ -51,3 +51,14 @@ export async function loadSocialPreviewAssets(brandKind: SocialPreviewBrandKind)
     const [[bodyFont, headingFont], images] = await Promise.all([loadFontData(), brandAssets]);
     return { bodyFont, headingFont, ...images };
 }
+
+let personalPreviewFonts: Promise<{ bodyFont: Buffer; headingFont: Buffer }> | undefined;
+
+/** Satori's ImageResponse accepts TrueType, not the website's WOFF2 assets. */
+export function loadPersonalPreviewFonts() {
+    personalPreviewFonts ??= Promise.all([
+        readFile(join(process.cwd(), 'businesses/pavol/fonts/manrope-regular.ttf')),
+        readFile(join(process.cwd(), 'businesses/pavol/fonts/fraunces-bold.ttf')),
+    ]).then(([bodyFont, headingFont]) => ({ bodyFont, headingFont }));
+    return personalPreviewFonts;
+}
