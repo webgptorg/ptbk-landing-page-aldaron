@@ -633,8 +633,90 @@ test('licence offer and partnership share a compact keyboard carousel and ungrou
     for(const forbidden of ['Napíšete knihu','MangoWeb','Současný web','AI zaměstnanci pro vás','Instance je samostatné'])expect(text).not.toContain(forbidden);
 });
 
+for (const touch of [true, false]) {
+    test.describe(`3D illustration with ${touch ? 'touch' : 'a mouse'}`, () => {
+        test.use({
+            viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+            hasTouch: touch, isMobile: touch, contextOptions: { reducedMotion: 'reduce' },
+        });
+
+        test('dragging moves the chat target with the head and never plays the film', async ({ page, context }) => {
+            await visit(page, '/cs?scene=13&frame=2400');
+            const poster = page.locator('#examples button[data-film]');
+            const canvas = poster.locator('canvas[data-renderer]');
+            const chat = page.locator('#promptbook-chat');
+            const video = page.locator('#examples video');
+            await expect(canvas).toBeVisible();
+            const box = (await canvas.boundingBox())!;
+            const x = (fraction: number) => Math.round(box.x + box.width * fraction);
+            const y = (fraction: number) => Math.round(box.y + box.height * fraction);
+            const tap = (u: number, v: number) => touch
+                ? page.touchscreen.tap(x(u), y(v)) : page.mouse.click(x(u), y(v));
+
+            // Start on the face and turn the parcel scene roughly half a revolution.
+            if (touch) {
+                const session = await context.newCDPSession(page);
+                const point = (u: number) => [{ x: x(u), y: y(.34), id: 1 }];
+                await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(.72) });
+                await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(.22) });
+                await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            } else {
+                await page.mouse.move(x(.72), y(.34));
+                await page.mouse.down();
+                await page.mouse.move(x(.22), y(.34), { steps: 4 });
+                await page.mouse.up();
+            }
+            await expect(poster).toHaveAttribute('data-film', '13');
+            await expect(chat).toBeHidden();
+            await expect(video).not.toHaveAttribute('src');
+
+            await tap(.30, .34); // Back of the head, now on the left.
+            await expect(chat).toBeVisible();
+            await expect(video).not.toHaveAttribute('src');
+            const close = chat.getByRole('button', { name: 'Zavřít chat', exact: true });
+            if (touch) await close.tap();
+            else await close.click();
+            await expect(page.locator('#examples [aria-controls="promptbook-chat"]')).toHaveCSS('pointer-events', 'none');
+            for (const [u, v] of [[.72, .34], [.30, .63]]) { // Old head position, then the torso.
+                await tap(u, v);
+                await expect(video).toHaveAttribute('src', '/showcase/v1/13.mp4');
+                await expect(chat).toBeHidden();
+                await page.keyboard.press('Escape');
+                await expect(poster).toBeVisible();
+            }
+        });
+    });
+}
+
 test.describe('touch in the hero', () => {
     test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+    test('vertical drags tilt the drawing and horizontal swipes on the play bar still change films', async ({ page, context }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await visit(page, '/cs?scene=13&frame=2400');
+        const poster = page.locator('#examples button[data-film]');
+        const canvas = poster.locator('canvas[data-renderer]');
+        await expect(canvas).toBeVisible();
+        const box = (await canvas.boundingBox())!;
+        const touch = await context.newCDPSession(page);
+        const drag = (type: 'touchStart' | 'touchMove', x: number, y: number) =>
+            touch.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y, id: 1 }] });
+        const before = await canvas.screenshot();
+        await drag('touchStart', box.x + box.width * .3, box.y + box.height * .65);
+        await drag('touchMove', box.x + box.width * .3, box.y + box.height * .32);
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+        expect(await canvas.screenshot()).not.toEqual(before);
+        await expect(poster).toHaveAttribute('data-film', '13');
+
+        const bar = (await poster.locator('svg').boundingBox())!;
+        await drag('touchStart', bar.x + 185, bar.y + bar.height / 2);
+        await drag('touchMove', bar.x + 20, bar.y + bar.height / 2);
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await expect(poster).not.toHaveAttribute('data-film', '13');
+        await expect(page.locator('#promptbook-chat')).toBeHidden();
+        await expect(page.locator('#examples video')).not.toHaveAttribute('src');
+    });
 
     test('the robot keeps following the finger during native scrolling', async ({ page, context }) => {
         // Freeze the scene clock on a settled parcel, leaving attention and scrolling live.

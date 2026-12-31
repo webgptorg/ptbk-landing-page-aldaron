@@ -54,7 +54,9 @@ export function chatPanel({ host, button, on, close, locale, blocked, onChatMoun
     function mountConversation() {
         onChatMount({ element: body, header });
     }
-    on(closeButton, 'click', () => close(true));
+    // On the stage the keyboard launcher would cover the drawing after a tap.
+    // Restore focus for keyboard users and for the visible corner button.
+    on(closeButton, 'click', event => close(event.detail === 0 || !button.disabled));
     on(
         window,
         'keydown',

@@ -57,9 +57,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     let visible = false,
         paused = reduce.matches || initialIndex>=0,
         pointerOver = false;
-    let keyboard = false,
-        dragStart = null,
-        suppressTap = false;
+    let keyboard = false;
     const reduced = () => reduce.matches || !dial.animate;
     let lastFrame=2400;
     let frame = 0,
@@ -72,11 +70,19 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
         if(!frame && canDraw())frame=requestAnimationFrame(runGesture);
     }
     const look=attention({stage,poster,on,wake,reduce});
-    const orbit=orbitControl({on,poster,art:subject,playline,stage,reduce,wake,blocked:()=>guest.busy()||teaser.hidden||blocked(),refresh(){
-        if(motion)motion.start=null;
-        look.pause();
-        refresh();
-    }});
+    const orbit=orbitControl({
+        on,poster,art:subject,playline,stage,reduce,wake,swipe:step,
+        blocked:()=>guest.busy()||teaser.hidden||blocked(),
+        activate(head){
+            if(head)guest.openChat();
+            else play(stories[cursor.index]);
+        },
+        refresh(){
+            if(motion)motion.start=null;
+            look.pause();
+            refresh();
+        }
+    });
     const guest=companion({
         hero:root,trigger,on,stage,reduce,play,refresh,stories,locale,blocked,onChatMount,
         story:()=>cursor?stories[cursor.index]:null,
@@ -198,7 +204,6 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             !teaser.hidden &&
             !paused &&
             !pointerOver &&
-            !dragStart &&
             !orbit.active() &&
             !keyboard &&
             !document.hidden &&
@@ -279,50 +284,6 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             keyboard = true;
             step(event.key === 'ArrowLeft' ? -1 : 1);
         }
-    });
-    let picked=false;
-    const overRobot=e=>!playline.contains(e.target)&&stage.hitRobot(e.clientX,e.clientY);
-    on(poster,'pointermove',event=>{
-        if(event.pointerType==='touch'||orbit.active())return;
-        poster.toggleAttribute('data-on-robot',overRobot(event));
-    });
-    on(poster,'pointerleave',()=>poster.removeAttribute('data-on-robot'));
-    on(poster, 'pointerdown', (event) => {
-        suppressTap = false;
-        // Pick at press time so a gaze change before release can't make
-        // a tap on the edge of the head start a movie instead.
-        picked=event.isPrimary && event.button===0 && overRobot(event);
-        // Touch swipes still navigate stories. Mouse and pen orbit instead.
-        if (event.pointerType!=='touch'||!event.isPrimary||event.button!==0) return;
-        dragStart = { x: event.clientX, y: event.clientY };
-        poster.setPointerCapture?.(event.pointerId);
-        refresh();
-    });
-    on(poster, 'pointerup', (event) => {
-        if (!dragStart || !event.isPrimary) return;
-        const x = event.clientX - dragStart.x,
-            y = event.clientY - dragStart.y;
-        dragStart = null;
-        if (Math.abs(x) > 42 && Math.abs(x) > Math.abs(y) * 1.5) {
-            suppressTap = true;
-            step(x < 0 ? 1 : -1);
-        } else refresh();
-    });
-    on(poster, 'pointercancel', () => {
-        dragStart = null;
-        refresh();
-    });
-    on(poster, 'click', (event) => {
-        if (suppressTap && event.detail !== 0) {
-            suppressTap = false;
-            return;
-        }
-        if(event.detail && picked){
-            picked=false;
-            guest.openChat();
-            return;
-        }
-        play(stories[cursor.index]);
     });
     on(toggle, 'click', () => {
         paused = !paused;
@@ -410,7 +371,6 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             guest.video(true);
             teaser.hidden = true;
             keyboard = pointerOver = false;
-            dragStart = null;
             finishEntrance();
             cursor.select(stories.indexOf(story));
             // Keep the original geometry alive until the robot has let go.

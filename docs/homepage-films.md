@@ -12,11 +12,13 @@ The public Czech and English homepages share the same 17 Czech product films. Ea
 
 ## Interactive illustration
 
-For each homepage request, `StoryHero` shuffles all 17 previews once on the server. Every film can open the page. The first caption, play button and 3D illustration use the same order. Automatic rotation, keyboard navigation and swipes wrap in that order. Choosing a film from the picker moves the cursor to its position in the cycle. A link such as `?scene=01` opens on the requested film with rotation paused. An unknown ID leaves the shuffle unchanged.
+For each homepage request, `StoryHero` shuffles all 17 previews once on the server. Every film can open the page. The first caption, play button and 3D illustration use the same order. Automatic rotation, keyboard navigation and swipes on the play bar wrap in that order. Choosing a film from the picker moves the cursor to its position in the cycle. A link such as `?scene=01` opens on the requested film with rotation paused. An unknown ID leaves the shuffle unchanged.
 
 The server reserves space for the canvas and supplies the film controls. The first visible illustration comes directly from the 3D renderer. After hydration, `mountStoryHero.js` loads the 3D scene separately from the picker and video player. The renderer uses the local Three.js r180 modules (MIT, licence in `scene/vendor`) and a CPU triangle renderer where WebGL2 is unavailable. Use `?scene=13&frame=2400` to inspect a settled example. Phones start with the robot beside the opening example. The desktop robot jumps in first.
 
-Drag to orbit. Click a visible part of the robot to open the guided questions, or activate the chat button with the keyboard. Click a prop or the play bar for the matching film. The same rig moves to the corner when the hero leaves view or a movie starts. Scrolling preserves the conversation. The answers come from the localized example synopses and do not call a chat service.
+Drag the illustration with one finger, a mouse or a pen to orbit the scene. The gesture ends without opening chat or starting a film, even if it ends where it began. Pinch to zoom remains available. Scroll vertically outside the drawing.
+
+Tap the visible head to open the homepage chat, or use the keyboard chat button. The hit test uses the camera and solid meshes from the displayed frame, so the target moves with the head and excludes parts hidden behind a prop or arm. Tap anywhere else on the poster, including the body or play bar, to play the current film. The same rig moves to the corner when the hero leaves view or a movie starts. Scrolling preserves the conversation.
 
 ## Preparing the public media
 

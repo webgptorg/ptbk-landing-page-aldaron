@@ -1,5 +1,5 @@
 import {setPrintFont} from './lettering.js';
-import {pickRobot} from './pickRobot.js';
+import {pickRobotHead} from './pickRobot.js';
 import {flightPose} from './flightPose.js';
 import {sheetShadows} from './fallingSheet.js';
 import {frameOrbit} from './frameOrbit.js';
@@ -231,8 +231,8 @@ export function studio(art,stage,locale){
     return {x:rect.left+.5*(1+p.x)*rect.width,y:rect.top+.5*(1-p.y)*rect.height,
       scale:rect.height/(camera.top-camera.bottom),rotation:camera.quaternion.clone()};
   }
-  function hitRobot(x,y){
-    return !travelling && now>=0 && pickRobot(scene,camera,mascot,canvas.getBoundingClientRect(),x,y);
+  function hitHead(x,y){
+    return !travelling && now>=0 && pickRobotHead(scene,camera,mascot,canvas.getBoundingClientRect(),x,y);
   }
   function detach(active){
     travelling=active;dirty=true;
@@ -257,7 +257,7 @@ export function studio(art,stage,locale){
     reflection?.render(mascot.base,view,true);
     hide.forEach((node,i)=>node.visible=state[i]);
   }
-  return {origin,detach,portrait,hitRobot,select,reference,expression,orbit:inspect,software:canvas.dataset.renderer==='cpu-3d',resize(){layout();draw();},seek(t){now=t;if(t<0)layout();draw();},
+  return {origin,detach,portrait,hitHead,select,reference,expression,orbit:inspect,software:canvas.dataset.renderer==='cpu-3d',resize(){layout();draw();},seek(t){now=t;if(t<0)layout();draw();},
 
     destroy(){canvas.removeEventListener('webglcontextrestored',contextRestored);
       current?.dispose();mascot.skeleton.dispose();release(mascot.base);renderer.dispose();mirror.dispose();art.replaceChildren();}
