@@ -18,7 +18,7 @@ const HOMEPAGE_LANGUAGE_ALTERNATES: Readonly<Record<SupportedHomepageLanguage, s
 
 function homepageDefinition(language: SupportedHomepageLanguage): PageMetadataDefinition {
     const copy = automationCopy[language];
-    const headline = scenes[0][language].filter(Boolean).join(' ');
+    const headline = language === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : scenes[0].en.filter(Boolean).join(' ');
     return {
         path: HOMEPAGE_LANGUAGE_ALTERNATES[language],
         language,
@@ -29,7 +29,7 @@ function homepageDefinition(language: SupportedHomepageLanguage): PageMetadataDe
         socialPreviewImageAlt: `Promptbook — ${headline}`,
         languageAlternates: HOMEPAGE_LANGUAGE_ALTERNATES,
         isSocialPreviewImageGenerated: true,
-        socialPreviewContentVersion: 'automation-7',
+        socialPreviewContentVersion: language === 'cs' ? 'automation-8' : 'automation-7',
         sitemapPriority: 1,
         sitemapChangeFrequency: 'weekly',
     };

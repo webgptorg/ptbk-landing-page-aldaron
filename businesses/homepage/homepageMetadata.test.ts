@@ -13,7 +13,7 @@ describe('automation homepage metadata', () => {
             const definition = HOMEPAGE_PAGE_DEFINITIONS[language];
             const metadata = HOMEPAGE_METADATA[language];
             expect(metadata.title).toBe(automationCopy[language].title);
-            expect(definition.socialTitle).toBe(language === 'cs' ? 'AI přímo ve Vašich systémech' : 'AI in the systems you already use');
+            expect(definition.socialTitle).toBe(language === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : 'AI in the systems you already use');
             expect(metadata.description).toBe(automationCopy[language].description);
             expect(metadata.robots).toBeUndefined();
             expect(metadata.alternates?.canonical).toBe(`https://ptbk.io/${language}`);
@@ -33,7 +33,7 @@ describe('automation homepage metadata', () => {
                 description: automationCopy[language].description,
             });
             expect(resolveSocialPreviewImagePath(definition)).toBe(
-                `/${language}/opengraph-image?v=2&content=automation-7`,
+                `/${language}/opengraph-image?v=2&content=${language === 'cs' ? 'automation-8' : 'automation-7'}`,
             );
         },
     );
@@ -51,7 +51,7 @@ describe('automation homepage metadata', () => {
     it('keeps the preserved offer and authored previews independent of the homepage revision', () => {
         expect(PRO_FIRMY_METADATA.alternates?.canonical).toBe('https://ptbk.io/cs/pro-firmy');
         expect(JSON.stringify(PRO_FIRMY_METADATA)).toContain('virtuálního zaměstnance');
-        expect(JSON.stringify(PRO_FIRMY_METADATA)).not.toContain('automation-7');
+        expect(JSON.stringify(PRO_FIRMY_METADATA)).not.toMatch(/automation-\d+/);
         expect(
             resolveSocialPreviewImagePath({ ...HOMEPAGE_PAGE_DEFINITIONS.en, socialPreviewImagePath: '/authored.png' }),
         ).toBe('/authored.png');

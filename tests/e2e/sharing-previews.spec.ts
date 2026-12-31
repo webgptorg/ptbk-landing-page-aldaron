@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 
 const SHARING_PREVIEW_PAGES = [
-    { hostname: 'ptbk.io', path: '/cs', title: /AI přímo ve Vašich systémech$/ },
+    { hostname: 'ptbk.io', path: '/cs', title: /Vaše AI uvnitř Vašich systémů$/ },
     { hostname: 'ptbk.io', path: '/en', title: /AI in the systems you already use$/ },
     { hostname: 'ptbk.io', path: '/cs/licence', title: /Dřív jste AI úkolovali/ },
     { hostname: 'ptbk.io', path: '/en/licence', title: /You used to give AI tasks/ },
@@ -31,7 +31,8 @@ for (const preview of SHARING_PREVIEW_PAGES) {
             waitUntil: 'domcontentloaded',
         });
 
-        const contentRevision = preview.path === '/cs' || preview.path === '/en' ? '&content=automation-7'
+        const contentRevision = preview.path === '/cs' ? '&content=automation-8'
+            : preview.path === '/en' ? '&content=automation-7'
             : preview.path.endsWith('/licence') ? '&content=offer-1' : '';
         const expectedImageUrl = `https://${preview.hostname}${preview.path.replace(/\/$/, '')}/opengraph-image?v=2${contentRevision}`;
         await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', preview.title);

@@ -1,5 +1,7 @@
 # Promptbook launch website
 
+31 December 2026 · The Czech homepage uses variant E. Set “Vaše AI uvnitř” above “Vašich systémů” in one colour and size. Italicise only AI and align both ends of the lines, including the accents on ř and ů. Keep the Czech sharing title in sync.
+
 31 December 2026 · On /cs and /en a one-finger, mouse or pen drag rotates the 3D illustration. Keep carousel swipes on the play bar. Only the visible head in the current camera view opens the homepage chat. Other taps play the selected film. A drag must never activate either action.
 
 30 December 2026 · On /cs and /en shuffle all 17 hero previews once per page request, including the first one. Use the same circular order for automatic rotation, arrows, swipes and returning from a film. A valid `?scene=` link opens on the requested film. Keep the picker in its authored order. Selecting a film moves to its position in the existing cycle.

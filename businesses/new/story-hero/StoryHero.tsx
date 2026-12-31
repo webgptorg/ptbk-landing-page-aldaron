@@ -20,8 +20,14 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
         <HeroStage stories={stories} locale={locale}>
             <div className={s.message}>
                 <h1 id="automation-title">
-                    <span>{cs ? 'AI přímo ve' : 'AI in your'}</span> <br />
-                    {cs ? 'Vašich systémech' : 'systems'}
+                    {cs ? (
+                        <>
+                            <span className={s.opening}>Vaše <em>AI</em> <span>uvnitř</span></span>{' '}
+                            Vašich <span className={s.systems}>systémů</span>
+                        </>
+                    ) : (
+                        <><span>AI in your</span> <br />systems</>
+                    )}
                 </h1>
                 <p className={s.intro}>
                     {cs

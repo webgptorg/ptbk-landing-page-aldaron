@@ -112,22 +112,55 @@
     margin-left: -0.04em;
     white-space: nowrap;
 }
-/* Keep “Vašich systémech” together. Give the shorter Czech line
-   a little more size and breathing room, especially when centred. */
+/* Four glyphs from the approved Czech lettering. The two line endings
+   have matching ink widths and aligned accents. All other letters use Exo 2. */
+@font-face {
+    font-family: 'Promptbook Hero Details';
+    src: url('/fonts/promptbook/HeroDetails.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+    unicode-range: U+0159, U+016F;
+}
+@font-face {
+    font-family: 'Promptbook Hero Details';
+    src: url('/fonts/promptbook/HeroDetails.woff2') format('woff2');
+    font-weight: 740;
+    font-style: italic;
+    font-display: swap;
+    unicode-range: U+0041, U+0049;
+}
 .hero .message h1:lang(cs) {
-    font-size: clamp(42px, 5.25vw, 84px);
+    width: fit-content;
+    margin-left: -.012em;
+    font-family: 'Promptbook Hero Details', var(--font-promptbook-heading), Arial, sans-serif;
+    font-size: 6vw;
+    letter-spacing: -.031em;
+    line-height: 1.018;
+    word-spacing: -.024em;
+    text-rendering: geometricPrecision;
 }
-.hero .message h1:lang(cs) span {
-    font-size: 1.16em;
-    letter-spacing: -.025em;
-    word-spacing: .065em;
+/* Let the second line set the measure. Only the spaces around AI flex. */
+.opening {
+    display: block;
+    text-align-last: justify;
 }
+.opening em {
+    font-style: italic;
+    font-weight: 740;
+    letter-spacing: .001em;
+    margin-inline-start: .055em;
+}
+.opening span { letter-spacing: .008em; }
+.systems { letter-spacing: -.042em; }
 @media (min-width: 1101px) {
-    .hero .message h1:lang(cs) { font-size: 6.53cqi; }
+    .hero .message h1:lang(cs) { font-size: 7.4cqi; }
 }
 @media (max-width: 800px) {
-    .hero .message h1:lang(cs) { font-size: min(9.8vw, 60px); }
-    .hero .message h1:lang(cs) span { font-size: 1.22em; }
+    .hero .message h1:lang(cs) {
+        margin-inline: auto;
+        margin-block-start: .05em;
+        font-size: min(11.24vw, 68px);
+    }
 }
 .intro {
     margin-top: var(--item-gap);

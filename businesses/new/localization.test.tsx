@@ -141,7 +141,8 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('main dialog[open], main video[src], main video[autoplay], #examples [data-move]')).toBeNull();
         expect(page.querySelectorAll('#examples video track[srclang="en"]')).toHaveLength(locale === 'en' ? 1 : 0);
         expect(page.querySelector('header a[href="#examples"]')).not.toBeNull();
-        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'AI přímo ve Vašich systémech' : 'AI in your systems');
+        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : 'AI in your systems');
+        expect(page.querySelector('#automation-title em')?.textContent).toBe(locale === 'cs' ? 'AI' : undefined);
         const intro = page.querySelector('#automation-title + p')!;
         expect(intro.textContent).toContain(locale === 'cs' ? 'pod kontrolou' : 'in control');
         expect(intro.textContent).toContain(locale === 'cs' ? 'nový program' : 'new software');
