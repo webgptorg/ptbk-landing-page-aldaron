@@ -328,7 +328,6 @@
 /* The poster scrolls normally. Only a deliberate double tap changes the
    browser's handling of subsequent drags, and only over the drawing. */
 .poster[data-touch-orbit] .art { touch-action: pinch-zoom; }
-.teaser[data-arriving] :is(.benefits, .playline, .cycle) { visibility: hidden; }
 @property --hero-scene-ink {
     syntax: "<number>";
     inherits: true;

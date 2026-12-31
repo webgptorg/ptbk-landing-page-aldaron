@@ -170,7 +170,6 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
         if (controller.signal.aborted) return;
         console.error('Unable to load the 3D story hero', error);
         teaser.inert = teaser.hidden;
-        delete teaser.dataset.arriving;
         delete teaser.dataset.ready;
     });
 

@@ -1,6 +1,6 @@
 import {gripper,inset} from './hands.js';
 import {grainSurfaces} from './grain.js';
-import {T,v,group,box,roundBox,ease,arc} from './kit.js';
+import {T,v,group,box,roundBox,ease} from './kit.js';
 import {right,up,near,faceRotation,point} from './space.js';
 const blue='#17386C';
 const easeClamp=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a)));
@@ -149,7 +149,7 @@ export function robot(parent) {
   base.updateMatrixWorld(true);
   const skeleton=new T.Skeleton(Object.values(bones));
   let wave=0,follow=0,pitch=0,join=1;
-  const landing=[point(288,260,93),v(68,88,51)];
+  const neutralWrist=[point(288,260,93),v(68,88,51)];
   const resting=[primary.palm.userData.rest,faceRotation.clone().multiply(
     new T.Quaternion().setFromEuler(new T.Euler(.44,-.26,.53,'YXZ')))];
   function reach(p,lift,progress,pressure=0){
@@ -164,10 +164,10 @@ export function robot(parent) {
     const chain=other?secondary:primary;
     const key=Number(tap);
     const wrist=target.clone().add(v(inset+(26.6-inset)*key,-2.8*key,0).applyQuaternion(orientation));
-    // Match the touchdown exactly, even for two-handed jobs. Interpolate
+    // Start from the same resting pose, even for two-handed jobs. Interpolate
     // the end effector before IK so the entire sleeve follows the wrist.
     const index=other?1:0;
-    wrist.lerp(landing[index],1-join);
+    wrist.lerp(neutralWrist[index],1-join);
     if(other)wrist.y-=13*Math.sin(Math.PI*join);
     progress*=join; pressure*=join;
     chain.solve(wrist,lift*join,progress,pressure,other,other?follow:wave);
@@ -204,35 +204,8 @@ export function robot(parent) {
     eyes.position.set(.079*w*eyeX,(.073-.049*eyeY)*w,0);
     eyes.scale.y=blink;
   }
-  function jump(ms,distance){
-    stance(0,0);
-    // A ballistic flight with a short, damped follow-through. The feet
-    // settle first, followed by the chest, then the head and the wrists.
-    const t=easeClamp(ms,68,754),flight=4*t*(1-t);
-    const travel=(1-t)*(1-t*t*.87);
-    const sink=arc(ms,716,923),recover=arc(ms,876,1030);
-    const swing=Math.sin(t*Math.PI)*Math.cos(t*Math.PI);
-    base.position.copy(right).multiplyScalar(distance*travel);
-    base.position.y=81*flight;
-    base.quaternion.setFromAxisAngle(near,.064*flight-.026*sink);
-    chest.position.y+=3*flight-8.3*sink+1.35*recover;
-    for(const {side,hip,knee,ankle} of legs){
-      hip.quaternion.setFromAxisAngle(near,side*.7*flight+.42*swing);
-      knee.quaternion.setFromAxisAngle(right,-(.43+.12*side)*flight);
-      ankle.quaternion.setFromAxisAngle(near,-side*.4*flight+.17*swing);
-    }
-    const lag=arc(ms,148,860),land=arc(ms,757,972);
-    wave=lag;follow=-lag;
-    gaze(.195-.18*flight,-.036-.035*swing+.078*land,1-.48*arc(ms,760,885),-.4*flight,.3*flight);
-    const lead=landing[0].clone().addScaledVector(right,-14*flight)
-      .addScaledVector(up,29*lag-8*land).addScaledVector(near,14*flight);
-    reach(lead,0,lag,land);
-    support(landing[1].clone().add(v(22*flight,26*lag-9*land,-22*flight)),lag,land);
-    secondary.palm.quaternion.copy(faceRotation).multiply(new T.Quaternion().setFromEuler(
-      new T.Euler(.44,-.26,.53+.42*flight,'YXZ')));
-  }
   grainSurfaces(base,'ceramic');
-  return {base,bones,skeleton,head,reach,support,grip,stance,jump,gaze,hand:primary.palm,otherHand:secondary.palm};
+  return {base,bones,skeleton,head,reach,support,grip,stance,gaze,hand:primary.palm,otherHand:secondary.palm};
 }
 // Sweep the closed sleeve along the upper arm, elbow and flexible
 // forearm. The moving cross sections are perpendicular to the actual 3D

@@ -482,21 +482,25 @@ test('project cards open from their marks and keep links inside the disclosure',
 });
 
 for (const phone of [true, false]) {
-    test(`the robot starts ${phone ? 'beside the first example on phones' : 'with a jump on desktop'} and still jumps to chat`, async ({page}) => {
+    test(`the robot starts beside the first example on ${phone ? 'phones' : 'desktop'} and still jumps to chat`, async ({page}) => {
         await page.emulateMedia({reducedMotion:'no-preference'});
         await page.setViewportSize(phone ? {width:390,height:844} : {width:1440,height:900});
-        // Record the entrance before navigation finishes, even on a slow runner.
+        // Record the first interactive frame before navigation finishes, even on a slow runner.
         await page.addInitScript(() => {
             const observer = new MutationObserver(() => {
                 const stage = document.querySelector('#examples [data-ready]');
                 if (!stage) return;
-                document.documentElement.dataset.firstPose = stage.hasAttribute('data-arriving') ? 'jump' : 'beside';
+                const canvas = stage.querySelector('canvas[data-renderer]');
+                const film = stage.querySelector('button[data-film]')?.getAttribute('data-film');
+                if (film && canvas?.getAttribute('data-film') === film && !stage.hasAttribute('inert')) {
+                    document.documentElement.dataset.firstPose = 'beside';
+                }
                 observer.disconnect();
             });
             observer.observe(document, {subtree:true, attributes:true, attributeFilter:['data-ready']});
         });
         await visit(page, '/cs');
-        await expect(page.locator('html')).toHaveAttribute('data-first-pose', phone ? 'beside' : 'jump');
+        await expect(page.locator('html')).toHaveAttribute('data-first-pose', 'beside');
         const firstFilm = (await page.locator('#examples button[data-film]').getAttribute('data-film'))!;
         await expect(page.locator('#examples canvas[data-renderer]')).toHaveAttribute('data-film', firstFilm);
         const companion = page.locator('[data-hero-companion]');

@@ -87,46 +87,45 @@ export function studio(art,stage,locale){
   const mascot=robot(scene);
   let travelling=false;
   let current,now=2400,pose={},blink=1,rays=999,dirty=true,pad=36;
-  let bufferHeight=normalHeight,topMargin=0,extraRight=0,runway=0;
+  let bufferHeight=normalHeight,topMargin=0,extraRight=0;
   let reframe=true,azimuth=0,elevation=0,drift=0,turn=0,liftView=0,left=0;
   let panX=0,panY=0;
   let reflectedLift=-1,reflectedYaw=0,reflectedPitch=0,reflectedDrift=0;
   const orbit=Math.max(-36,Math.min(36,Number(new URLSearchParams(location.search).get('orbit'))||0));
   function layout() {
     const rect=art.getBoundingClientRect();
-    if(!rect.width||(!current&&now>=0))return;
+    if(!rect.width||!current)return;
     const unit=rect.width/560;
     const seam=stage.getBoundingClientRect().left;
     const wide=matchMedia('(min-width:801px)').matches;
     const spill=Math.min(40,Math.max(23,innerWidth*.024));
-    left=wide?(seam-rect.left-spill)/unit:Math.min(30,145-(current?.width??200)/2);
-    if(!wide && current?.id==='02')left=-19;
+    left=wide?(seam-rect.left-spill)/unit:Math.min(30,145-current.width/2);
+    if(!wide && current.id==='02')left=-19;
     // Keep the robot in reach even on ultrawide and very short viewports.
     left=Math.max(-52,Math.min(left,wide?10:30));
-    const overflow=['01','10','09'].includes(current?.id);
+    const overflow=['01','10','09'].includes(current.id);
     // Leave room for escaped sheets on both sides. On phones keep the
     // calculator separate from the totals and the wrist off the counter.
-    const invoice=current?.id==='09',mail=current?.id==='10';
+    const invoice=current.id==='09',mail=current.id==='10';
     if(wide&&overflow)left=Math.max(left,invoice?-17:-11);
     if(!wide && overflow)left=invoice?15:mail?38:51;
-    if(!wide && ['06','16'].includes(current?.id))left=-19;
+    if(!wide && ['06','16'].includes(current.id))left=-19;
     // Make room for the measuring tape and the warehouse map.
-    if(current?.id==='17'||current?.id==='08')left=Math.min(left,-24);
+    if(current.id==='17'||current.id==='08')left=Math.min(left,-24);
     const fit=wide ? 1 : invoice ? .81 : mail ? .91 : 1;
     if(!wide && invoice)left=Math.max(left,Math.ceil(131*fit-rect.left/unit));
-    current?.align(left,fit);
+    current.align(left,fit);
     pad=Math.ceil(Math.max(36,-left+48));
-    const opening=now<0,light=current?.id==='15';
+    const light=current.id==='15';
     if(overflow)pad=Math.max(pad,Math.ceil(133-left));
     if(light)pad=Math.max(pad,Math.ceil(322-left));
-    runway=Math.max(300,(innerWidth-rect.left)/unit-400+152);
     // Orbit can send the lamp pool upwards or to the opposite edge.
     // Allocate just the overscan that's actually visible on this page.
     const turningLight=light&&(turn||liftView||orbit);
-    const availableRight=Math.ceil(Math.max(0,runway-333));
+    const availableRight=Math.ceil(Math.max(0,(innerWidth-rect.left)/unit-585));
     const availableTop=Math.ceil(Math.max(0,rect.top+window.scrollY)/unit);
-    topMargin=opening?91:invoice?34:turningLight?Math.min(300,availableTop):0;
-    extraRight=opening?Math.ceil(runway-280):turningLight?Math.min(265,availableRight):0;
+    topMargin=invoice?34:turningLight?Math.min(300,availableTop):0;
+    extraRight=turningLight?Math.min(265,availableRight):0;
     bufferHeight=(light?(turningLight?684:560):normalHeight)+topMargin;
     const width=585+pad+extraRight;
     art.style.setProperty('--fade-start',(pad+245)/width*100+'%');
@@ -144,15 +143,6 @@ export function studio(art,stage,locale){
   }
   function draw(){
     if(!canvas.width||art.closest('[hidden]'))return;
-    if(now<0){
-      mascot.jump(now+1030,runway);
-      positionCamera(camera,pad);
-      camera.top+=topMargin;camera.right+=extraRight;
-      camera.updateProjectionMatrix();
-      mirror.render(scene,camera,true);
-      renderer.render(scene,camera);
-      return;
-    }
     if(!current)return;
     animateAction(current,mascot,now,pose,blink);
     current.marks.move(rays,orbit+azimuth+turn);
@@ -195,7 +185,6 @@ export function studio(art,stage,locale){
     if(travelling)actors.forEach((o,i)=>o.visible=visible[i]);
   }
   function select(id){
-    if(now<0){now=0;pose={};azimuth=elevation=drift=0;blink=1;}
     if(current?.id===id){layout();return;}
     current?.dispose();
     current=buildModel(scene,id,locale);canvas.dataset.film=id;layout();
@@ -234,7 +223,7 @@ export function studio(art,stage,locale){
       scale:rect.height/(camera.top-camera.bottom),rotation:camera.quaternion.clone()};
   }
   function hitHead(x,y){
-    return !travelling && now>=0 && pickRobotHead(scene,camera,mascot,canvas,x,y);
+    return !travelling && pickRobotHead(scene,camera,mascot,canvas,x,y);
   }
   function detach(active){
     travelling=active;dirty=true;
@@ -243,7 +232,7 @@ export function studio(art,stage,locale){
   // Release the prop with the existing joint solver, then change to the
   // airborne pose. Both solvers share the same wrist and shoulder frames.
   function portrait(pass,view,t,eyes,x,y,reflection){
-    const working=t<.14 && current && now>=0;
+    const working=t<.14 && current;
     if(working){
       const blend=1-ease(t,0,.14);
       const job={...pose,engagement:(pose.engagement??1)*blend,release:blend};
@@ -259,7 +248,7 @@ export function studio(art,stage,locale){
     reflection?.render(mascot.base,view,true);
     hide.forEach((node,i)=>node.visible=state[i]);
   }
-  return {origin,detach,portrait,hitHead,select,reference,expression,orbit:inspect,software:canvas.dataset.renderer==='cpu-3d',resize(){layout();draw();},seek(t){now=t;if(t<0)layout();draw();},
+  return {origin,detach,portrait,hitHead,select,reference,expression,orbit:inspect,software:canvas.dataset.renderer==='cpu-3d',resize(){layout();draw();},seek(t){now=t;draw();},
 
     destroy(){canvas.removeEventListener('webglcontextrestored',contextRestored);
       current?.dispose();mascot.skeleton.dispose();release(mascot.base);renderer.dispose();mirror.dispose();art.replaceChildren();}

@@ -30,18 +30,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     const readTime = 5600;
     const fadeOut = 290, fadeIn = 360;
     let reveal;
-    let cursor;
-    function finishEntrance(){
-        cursor ??= createStoryCursor(stories.length);
-        trigger.hidden=false;
-        teaser.inert=teaser.hidden;
-        if(teaser.hasAttribute('data-arriving')&&!reduced()&&initialIndex<0){
-            for(const element of [find('playline'),toggle]){
-                element.animate([{opacity:0},{opacity:1}],{duration:fadeIn,easing:'ease-out'});
-            }
-        }
-        delete teaser.dataset.arriving;
-    }
+    const cursor=createStoryCursor(stories.length);
     const exiting = [];
     // Timers drive the selection, even on a low-frame-rate screen. The ring
     // is a visual indicator only and pauses on the same deadline.
@@ -85,16 +74,8 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     });
     const guest=companion({
         hero:root,trigger,on,stage,reduce,play,refresh,stories,locale,blocked,onChatMount,
-        story:()=>cursor?stories[cursor.index]:null,
-        prepare(){
-            orbit.release();
-            if(!cursor){
-                // Fast scrolling or opening the library can interrupt the
-                // original entrance before its first story has been drawn.
-                finishEntrance();
-                renderStory(false,true);
-            }
-        }
+        story:()=>stories[cursor.index],
+        prepare(){orbit.release();}
     });
     function runGesture(now) {
         frame=0;
@@ -118,18 +99,9 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
                     reveal.currentTime=Math.min(fadeIn,lastFrame);
                     if(lastFrame>=fadeIn)reveal=null;
                 }
-                if(!cursor && lastFrame>=0){
-                    finishEntrance();
-                    renderStory();
-                    look.resample();
-                    refresh();
-                    return;
-                }
                 if(lastFrame>=settled)motion=null;
             }
-            // Collect the pointer while jumping, but let the gaze ease
-            // towards it only once the character has actually landed.
-            const pose=cursor?look.update(now,!paused):{blink:1,yaw:0,pitch:0,drift:0,rays:999};
+            const pose=look.update(now,!paused);
             // Return to the same neutral stance on every automatic change.
             const weight=leaving?Math.min(1,Math.max(0,(deadline-now)/fadeOut)):1;
             pose.engagement=weight*weight*(3-2*weight);
@@ -200,7 +172,7 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
 
     function allowProgress() {
         return (
-            !!cursor && visible && !guest.busy() && !guest.isOpen() &&
+            visible && !guest.busy() && !guest.isOpen() &&
             !teaser.hidden &&
             !paused &&
             !pointerOver &&
@@ -310,7 +282,6 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     on(reduce, 'change', () => {
         stopTimer();
         paused = reduce.matches;
-        finishEntrance();
         stage.expression(look.reset(),settled);
         renderStory(false);
         updateToggle();
@@ -326,23 +297,13 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
     resize?.observe(subject); resize?.observe(scene);
     on(window,'resize',layout);
     updateToggle();
+    // Start beside the server-selected example on every screen.
+    trigger.hidden=false;
+    teaser.inert=teaser.hidden;
+    if(initialIndex>=0)cursor.select(initialIndex);
+    renderStory(false,initialIndex<0 || fixedFrame===null);
+    if(initialIndex>=0&&fixedFrame!==null){lastFrame=fixedFrame;stage.seek(lastFrame);}
     teaser.dataset.ready='';
-    // Keep phones (including landscape) on the first story from frame zero.
-    // Only the opening jump depends on the layout, never the trip to chat.
-    const desktop = window.matchMedia('(min-width: 801px) and (hover: hover)').matches;
-    if(desktop && initialIndex<0 && !reduced()){
-        teaser.inert=true;
-        teaser.dataset.arriving='';
-        // Reveal the server-selected story once the robot lands.
-        lastFrame=-1030;
-        motion={start:null};
-        stage.seek(lastFrame);
-    }else{
-        finishEntrance();
-        if(initialIndex>=0)cursor.select(initialIndex);
-        renderStory(false,initialIndex<0 || fixedFrame===null);
-        if(initialIndex>=0&&fixedFrame!==null){lastFrame=fixedFrame;stage.seek(lastFrame);}
-    }
     guest.check();
     refresh();
 
@@ -353,7 +314,6 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             trigger.hidden=true;
             teaser.inert=false;
             delete teaser.dataset.ready;
-            delete teaser.dataset.arriving;
             delete poster.dataset.onRobot;
             stage.destroy();
             visible = false;
@@ -372,7 +332,6 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
             guest.video(true);
             teaser.hidden = true;
             keyboard = pointerOver = false;
-            finishEntrance();
             cursor.select(stories.indexOf(story));
             // Keep the original geometry alive until the robot has let go.
             // The new prop is built when the player closes.
