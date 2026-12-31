@@ -3,7 +3,7 @@ import {pickRobotHead} from './pickRobot.js';
 import {flightPose} from './flightPose.js';
 import {sheetShadows} from './fallingSheet.js';
 import {frameOrbit} from './frameOrbit.js';
-import {grainSurfaces} from './grain.js';
+import {grainSurfaces,startGrain} from './grain.js';
 import {T,v,group,release,ease} from './kit.js';
 import {right,up,near,floorAt,bounds} from './space.js';
 import {robot} from './robot.js';
@@ -86,6 +86,12 @@ export function studio(art,stage,locale){
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-400,160,325,-65,1,4000);
   const mascot=robot(scene);
   let travelling=false;
+  // Paused scenes also need one redraw when their final textures arrive.
+  const stopGrain=startGrain(()=>{
+    dirty=true;
+    draw();
+    canvas.dataset.textured='';
+  });
   let current,now=2400,pose={},blink=1,rays=999,dirty=true,pad=36;
   let bufferHeight=normalHeight,topMargin=0,extraRight=0;
   let reframe=true,azimuth=0,elevation=0,drift=0,turn=0,liftView=0,left=0;
@@ -182,6 +188,7 @@ export function studio(art,stage,locale){
     }
     if(!travelling)current.lens?.(camera,now);
     renderer.render(scene,camera);
+    if(!art.hasAttribute('data-painted'))art.dataset.painted='';
     if(travelling)actors.forEach((o,i)=>o.visible=visible[i]);
   }
   function select(id){
@@ -250,7 +257,10 @@ export function studio(art,stage,locale){
   }
   return {origin,detach,portrait,hitHead,select,reference,expression,orbit:inspect,software:canvas.dataset.renderer==='cpu-3d',resize(){layout();draw();},seek(t){now=t;draw();},
 
-    destroy(){canvas.removeEventListener('webglcontextrestored',contextRestored);
+    destroy(){
+      stopGrain();
+      delete art.dataset.painted;
+      canvas.removeEventListener('webglcontextrestored',contextRestored);
       current?.dispose();mascot.skeleton.dispose();release(mascot.base);renderer.dispose();mirror.dispose();art.replaceChildren();}
   };
 }

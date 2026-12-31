@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import { DiscoveryButton } from '../DiscoveryCall';
@@ -58,6 +59,15 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                     >
                         <span className={s.art} aria-hidden="true">
                             <span className={s.world} />
+                            <Image
+                                className={s.restPose}
+                                src="/showcase/v1/robot-rest-8a9b45b4.webp"
+                                alt=""
+                                width={560}
+                                height={780}
+                                loading="eager"
+                                unoptimized
+                            />
                         </span>
                         <span className={s.benefits} id="story-example">
                             {stories.map(story => (

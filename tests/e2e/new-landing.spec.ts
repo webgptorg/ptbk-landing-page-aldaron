@@ -481,6 +481,36 @@ test('project cards open from their marks and keep links inside the disclosure',
     }
 });
 
+test('the mobile hero keeps its opening pose until the first live frame', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    let resume!: () => void;
+    const pending = new Promise<void>(resolve => { resume = resolve; });
+    await page.route('**/*.js*', async route => {
+        if (route.request().resourceType() === 'script') await pending;
+        await route.fallback();
+    });
+    try {
+        await page.goto('/cs', {waitUntil:'commit'});
+        const pose = page.locator('#examples button[data-film] img');
+        await expect(pose).toBeVisible();
+        await expect.poll(() => pose.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(560);
+        await expect(page.locator('#examples canvas')).toHaveCount(0);
+        await page.evaluate(() => {
+            const image = document.querySelector('#examples button[data-film] img')!;
+            function check() {
+                const live = document.querySelector('#examples [data-painted] canvas[data-renderer]');
+                if (getComputedStyle(image).visibility === 'visible') requestAnimationFrame(check);
+                else document.documentElement.dataset.handoff =
+                    live && getComputedStyle(live).visibility === 'visible' ? 'painted' : 'gap';
+            }
+            check();
+        });
+    } finally {
+        resume();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-handoff','painted');
+});
+
 for (const phone of [true, false]) {
     test(`the robot starts beside the first example on ${phone ? 'phones' : 'desktop'} and still jumps to chat`, async ({page}) => {
         await page.emulateMedia({reducedMotion:'no-preference'});
@@ -690,6 +720,7 @@ for (const touch of [true, false]) {
             const tap = (u: number, v: number) => touch
                 ? page.touchscreen.tap(x(u), y(v)) : page.mouse.click(x(u), y(v));
 
+            await expect(canvas).toHaveAttribute('data-textured', '');
             const original = await canvas.screenshot();
             // A plain drag from the face must neither rotate nor activate either target.
             if (touch) {
@@ -760,6 +791,7 @@ test.describe('touch in the hero', () => {
         const session = await context.newCDPSession(page);
         const box = (await canvas.boundingBox())!;
         const x = box.x + box.width * .72, y = box.y + box.height * .34;
+        await expect(canvas).toHaveAttribute('data-textured', '');
         const original = await canvas.screenshot();
         const scroll = async () => {
             await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
@@ -796,6 +828,7 @@ test.describe('touch in the hero', () => {
         const touch = await context.newCDPSession(page);
         const drag = (type: 'touchStart' | 'touchMove', x: number, y: number) =>
             touch.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y, id: 1 }] });
+        await expect(canvas).toHaveAttribute('data-textured', '');
         const before = await canvas.screenshot();
         await page.touchscreen.tap(box.x + box.width * .3, box.y + box.height * .65);
         await page.touchscreen.tap(box.x + box.width * .3, box.y + box.height * .65);

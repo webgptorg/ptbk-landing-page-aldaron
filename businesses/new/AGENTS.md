@@ -1,5 +1,7 @@
 # Promptbook launch website
 
+31 December 2026 · On phones and desktop, start with the standing robot in the exact opening pose. Keep its WebP visible until the first 3D draw succeeds. Preserve the trip to chat and back on scroll and film playback. See `docs/homepage-films.md`.
+
 31 December 2026 · The English homepage uses “Your AI Inside” above “Your Systems”. Align both occurrences of “Your” and both right edges. Use the same colour and size throughout, with only AI in italics. The heading and sharing title use the same copy.
 
 31 December 2026 · The Czech homepage uses variant E. Set “Vaše AI uvnitř” above “Vašich systémů” in one colour and size. Italicise only AI and align both ends of the lines, including the accents on ř and ů. Keep the Czech sharing title in sync.

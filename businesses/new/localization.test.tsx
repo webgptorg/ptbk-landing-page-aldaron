@@ -134,10 +134,14 @@ describe('bilingual launch site', () => {
         const opening = heroStories(locale).find(story => story.film === poster.getAttribute('data-film'))!;
         expect(poster.getAttribute('aria-label')).toBe(opening.label);
         expect(poster.textContent).toContain(opening.duration);
-        // Reserve the stage on the server. Only the renderer paints the robot and its prop.
+        // All films share the neutral pose. Only the live renderer adds the selected prop.
         const art = poster.querySelector(':scope > span[aria-hidden="true"]');
         expect(art).not.toBeNull();
-        expect(art?.querySelector('svg, img, picture, canvas')).toBeNull();
+        expect(art?.querySelector('svg, picture, canvas')).toBeNull();
+        const pose = art?.querySelector('img');
+        expect(pose?.getAttribute('src')).toMatch(/^\/showcase\/v1\/robot-rest-[a-f0-9]+\.webp$/);
+        expect(pose?.getAttribute('loading')).toBe('eager');
+        expect(pose?.alt).toBe('');
         expect(page.querySelector('main dialog[open], main video[src], main video[autoplay], #examples [data-move]')).toBeNull();
         expect(page.querySelectorAll('#examples video track[srclang="en"]')).toHaveLength(locale === 'en' ? 1 : 0);
         expect(page.querySelector('header a[href="#examples"]')).not.toBeNull();

@@ -151,15 +151,16 @@ export function makeHeroCycle({ root, find, poster, stories, play, reduce, on, b
         const animate = transition && !reduced();
         updatePreview(story);
         gesture(interact && !reduced() && !teaser.hidden);
-        if (!animate) return;
-        // Keep the play target fixed while the next illustration settles onto the floor.
-        if(motion){
+        // The opening caption is already visible. Reveal just the first prop
+        // using the same clock and mask as subsequent story changes.
+        if(motion && (animate || !teaser.hasAttribute('data-ready'))){
             reveal=subject.animate([isolateLeft(0),isolateLeft(1)],{
                 duration:fadeIn,easing:'cubic-bezier(.22,.61,.36,1)'
             });
             reveal.pause();
             reveal.currentTime=0;
         }
+        if (!animate) return;
         benefit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
         label.animate(
             [

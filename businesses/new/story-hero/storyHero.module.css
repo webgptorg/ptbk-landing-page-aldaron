@@ -325,6 +325,18 @@
     flex: none;
 }
 .world { position: absolute; inset: 0; }
+/* The neutral pose covers x=260..540 on the same 560 × 390 artboard.
+   Switch both layers together, after the first successful draw. */
+.art .restPose {
+    position: absolute;
+    top: 0;
+    left: calc(100% * 260 / 560);
+    width: 50%;
+    height: 100%;
+    pointer-events: none;
+}
+.world:not([data-painted]) canvas,
+.world[data-painted] + .restPose { visibility: hidden; }
 /* The poster scrolls normally. Only a deliberate double tap changes the
    browser's handling of subsequent drags, and only over the drawing. */
 .poster[data-touch-orbit] .art { touch-action: pinch-zoom; }

@@ -40,22 +40,68 @@ function maple(u,v){
   return 8*perlin(u*5,z*22)+10*perlin(u*9,z*81)+5*perlin(u*17,z*173)
     -16*(rings**6-.2256);
 }
+function paintRow(kind,rgba,y){
+  const source=kind==='paper'?null:finishes.get('paper').image.data;
+  for(let x=0;x<N;x++){
+    const u=(x+.5)/N,v=(y+.5)/N,k=(y*N+x)*4;
+    const grain=p=>perlin(p*u,p*v,p);
+    const n=source?(source[k]-base)*contrast[kind]+(kind==='wood'?maple(u,v):0)
+                  :10*grain(5)+12*grain(17)+17*grain(47)
+                    +21*grain(89)+26*grain(151)+32*grain(219);
+    const gray=Math.max(150,Math.min(255,Math.round(base+n)));
+    rgba[k]=rgba[k+1]=rgba[k+2]=gray;rgba[k+3]=255;
+  }
+}
+
+// Only shared textures enter the queue, never a scene or its materials.
+const queue=[],listeners=new Set();
+const idle=typeof requestIdleCallback==='function';
+let task=null;
+function schedule(){
+  if(task!==null||!listeners.size||!queue.length)return;
+  task=idle?requestIdleCallback(work,{timeout:150}):setTimeout(work,8);
+}
+function work(deadline){
+  task=null;
+  const budget=deadline&&!deadline.didTimeout?Math.min(3,deadline.timeRemaining()):3;
+  const end=performance.now()+budget;
+  const job=queue[0];
+  job.data??=new Uint8Array(N*N*4);
+  do{
+    paintRow(job.kind,job.data,job.y++);
+  }while(job.y<N&&performance.now()<end);
+  if(job.y===N){
+    // Drop immutable GPU storage for the neutral tile before resizing it.
+    job.texture.dispose();
+    job.texture.image={data:job.data,width:N,height:N};
+    job.texture.needsUpdate=true;
+    queue.shift();
+    if(!queue.length)requestAnimationFrame(()=>listeners.forEach(redraw=>redraw()));
+  }
+  schedule();
+}
+export function startGrain(onReady){
+  const redraw=()=>onReady?.();
+  const frame=requestAnimationFrame(()=>{
+    listeners.add(redraw);
+    if(queue.length)schedule();
+    else redraw();
+  });
+  return ()=>{
+    cancelAnimationFrame(frame);
+    listeners.delete(redraw);
+    if(!listeners.size&&task!==null){
+      if(idle)cancelIdleCallback(task);else clearTimeout(task);
+      task=null;
+    }
+  };
+}
 function finish(kind){
   if(finishes.has(kind))return finishes.get(kind);
-  const rgba=new Uint8Array(N*N*4);
-  const source=kind==='paper'?null:finish('paper').image.data;
-  for(let y=0;y<N;y++){
-    for(let x=0;x<N;x++){
-      const u=(x+.5)/N,v=(y+.5)/N,k=(y*N+x)*4;
-      const grain=p=>perlin(p*u,p*v,p);
-      const n=source?(source[k]-base)*contrast[kind]+(kind==='wood'?maple(u,v):0)
-                    :10*grain(5)+12*grain(17)+17*grain(47)
-                      +21*grain(89)+26*grain(151)+32*grain(219);
-      const gray=Math.max(150,Math.min(255,Math.round(base+n)));
-      rgba[k]=rgba[k+1]=rgba[k+2]=gray;rgba[k+3]=255;
-    }
-  }
-  const texture=new T.DataTexture(rgba,N,N);
+  if(kind!=='paper')finish('paper');
+  // The neutral texel cancels the colour multiplier from the first draw.
+  // Keeping a map attached avoids recompiling shaders when grain arrives.
+  const texture=new T.DataTexture(new Uint8Array([base,base,base,255]),1,1);
   texture.wrapS=texture.wrapT=T.RepeatWrapping;
   texture.minFilter=T.LinearMipmapLinearFilter;texture.magFilter=T.LinearFilter;
   texture.generateMipmaps=true;
@@ -63,6 +109,8 @@ function finish(kind){
   texture.userData.grain=kind;
   texture.needsUpdate=true;
   finishes.set(kind,texture);
+  queue.push({texture,kind,y:0});
+  schedule();
   return texture;
 }
 
@@ -70,6 +118,7 @@ function finish(kind){
 // applying the sRGB transfer to the gain once rather than per colour channel.
 const gains=Float32Array.from({length:256},(_,i)=>(i/base)**(1/2.4));
 export function grainAt(col,u,v,texture){
+  if(texture.image.width===1)return col;
   const pixels=texture.image.data;
   const x=u*N-.5,y=v*N-.5,ix=Math.floor(x),iy=Math.floor(y),s=x-ix,t=y-iy;
   const a=ix&511,b=iy&511,c=(ix+1)&511,d=(iy+1)&511;
