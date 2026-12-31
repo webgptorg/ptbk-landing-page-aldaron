@@ -1,3 +1,5 @@
+> 31. prosince 2026 · Anglická úvodní stránka používá „Your AI Inside“ nad „Your Systems“. Obě „Your“ i oba pravé okraje jsou zarovnané. Kurzívou je jen AI. Podnadpis zní „We connect your existing tools and work with you to set up AI. You stay in control, and there’s no new software to learn.“
+
 > 31. prosince 2026 · Česká úvodní stránka používá variantu E. První řádek „Vaše AI uvnitř“ a druhý „Vašich systémů“ mají stejnou velikost, barvu a šířku. Kurzívou je jen AI. Obě V i háček nad ř a kroužek nad ů jsou pod sebou. Stejné znění má i český náhled odkazu.
 
 > 31. prosince 2026 · Na /cs a /en se 3D scéna otáčí tahem jednoho prstu, myši nebo pera. Klepnutí na viditelnou část hlavy robůtka v aktuálním natočení otevře chat. Klepnutí jinam v náhledu spustí příslušné video. Po tažení se nespustí ani jedna akce. Přejetím po spodní liště lze dál přepínat ukázky.

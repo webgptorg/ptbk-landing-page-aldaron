@@ -10,6 +10,7 @@ import s from './storyHero.module.css';
 
 export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initialFilm?: string }) {
     const copy = automationCopy[locale];
+    const [opening, ai, inside, owner, systems] = copy.storyHeadline;
     const cs = locale === 'cs';
     // Shuffle on the server so the first paint, early play and 3D stage all use the same film.
     const catalogue = heroStories(locale);
@@ -20,20 +21,12 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
         <HeroStage stories={stories} locale={locale}>
             <div className={s.message}>
                 <h1 id="automation-title">
-                    {cs ? (
-                        <>
-                            <span className={s.opening}>Vaše <em>AI</em> <span>uvnitř</span></span>{' '}
-                            Vašich <span className={s.systems}>systémů</span>
-                        </>
-                    ) : (
-                        <><span>AI in your</span> <br />systems</>
-                    )}
+                    <span className={s.opening}>
+                        {opening} <em>{ai}</em> <span>{inside}</span>
+                    </span>{' '}
+                    {owner} <span className={s.systems}>{systems}</span>
                 </h1>
-                <p className={s.intro}>
-                    {cs
-                        ? 'Propojíme Vaše stávající systémy a společně nastavíme AI tak, abyste ji měli pod kontrolou a nemuseli se učit nový program.'
-                        : 'We connect the systems you already use and set up AI with you, so you stay in control without learning new software.'}
-                </p>
+                <p className={s.intro}>{copy.storyIntro}</p>
                 <div className={s.actions}>
                     <DiscoveryButton
                         className={s.primary}

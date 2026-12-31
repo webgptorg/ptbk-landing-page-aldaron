@@ -1,5 +1,7 @@
 # Promptbook launch website
 
+31 December 2026 · The English homepage uses “Your AI Inside” above “Your Systems”. Align both occurrences of “Your” and both right edges. Use the same colour and size throughout, with only AI in italics. The heading and sharing title use the same copy.
+
 31 December 2026 · The Czech homepage uses variant E. Set “Vaše AI uvnitř” above “Vašich systémů” in one colour and size. Italicise only AI and align both ends of the lines, including the accents on ř and ů. Keep the Czech sharing title in sync.
 
 31 December 2026 · On /cs and /en a one-finger, mouse or pen drag rotates the 3D illustration. Keep carousel swipes on the play bar. Only the visible head in the current camera view opens the homepage chat. Other taps play the selected film. A drag must never activate either action.

@@ -141,11 +141,12 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('main dialog[open], main video[src], main video[autoplay], #examples [data-move]')).toBeNull();
         expect(page.querySelectorAll('#examples video track[srclang="en"]')).toHaveLength(locale === 'en' ? 1 : 0);
         expect(page.querySelector('header a[href="#examples"]')).not.toBeNull();
-        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : 'AI in your systems');
-        expect(page.querySelector('#automation-title em')?.textContent).toBe(locale === 'cs' ? 'AI' : undefined);
+        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : 'Your AI Inside Your Systems');
+        expect(page.querySelector('#automation-title em')?.textContent).toBe('AI');
         const intro = page.querySelector('#automation-title + p')!;
-        expect(intro.textContent).toContain(locale === 'cs' ? 'pod kontrolou' : 'in control');
-        expect(intro.textContent).toContain(locale === 'cs' ? 'nový program' : 'new software');
+        expect(intro.textContent).toBe(locale === 'cs'
+            ? 'Propojíme Vaše stávající systémy a společně nastavíme AI tak, abyste ji měli pod kontrolou a nemuseli se učit nový program.'
+            : 'We connect your existing tools and work with you to set up AI. You stay in control, and there’s no new software to learn.');
         expect(poster.getAttribute('aria-describedby')).toBe('story-example');
         const benefits = poster.querySelectorAll('#story-example > span');
         expect(benefits).toHaveLength(films.length);

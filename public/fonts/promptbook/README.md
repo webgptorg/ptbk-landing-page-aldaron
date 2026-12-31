@@ -4,9 +4,9 @@ Headings: Exo 2, weight 600. Body/UI: Barlow 400, emphasis 500-700.
 The hero uses Exo 2 600, letter-spacing -0.025em and line-height 1.18.
 The deployment subtitle uses Exo 2 500. Body text uses line-height 1.6.
 
-The Czech homepage heading uses HeroDetails.woff2 for four characters only.
+Both homepage headings use HeroDetails.woff2 for the italic word AI.
 A and I come from Exo 2 Italic at weight 740 (@fontsource-variable/exo-2).
-The final ř and ů use modified Exo 2 600 outlines with matching right edges
+The Czech ř and ů use modified Exo 2 600 outlines with matching right edges
 and accent centres for variant E. This subset is licensed under exo2-OFL.txt.
 
 Desktop: install Exo2-Variable.ttf and Barlow-*.ttf in your operating system

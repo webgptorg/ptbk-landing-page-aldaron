@@ -1,4 +1,3 @@
-import { scenes } from '@/businesses/new/automationHeadlines';
 import { automationCopy } from '@/businesses/new/automationCopy';
 import type { SupportedHomepageLanguage } from '@/lib/homepage-language';
 import { createPageMetadata } from '@/lib/metadata/create-page-metadata';
@@ -18,7 +17,7 @@ const HOMEPAGE_LANGUAGE_ALTERNATES: Readonly<Record<SupportedHomepageLanguage, s
 
 function homepageDefinition(language: SupportedHomepageLanguage): PageMetadataDefinition {
     const copy = automationCopy[language];
-    const headline = language === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : scenes[0].en.filter(Boolean).join(' ');
+    const headline = copy.storyHeadline.join(' ');
     return {
         path: HOMEPAGE_LANGUAGE_ALTERNATES[language],
         language,
@@ -29,7 +28,7 @@ function homepageDefinition(language: SupportedHomepageLanguage): PageMetadataDe
         socialPreviewImageAlt: `Promptbook — ${headline}`,
         languageAlternates: HOMEPAGE_LANGUAGE_ALTERNATES,
         isSocialPreviewImageGenerated: true,
-        socialPreviewContentVersion: language === 'cs' ? 'automation-8' : 'automation-7',
+        socialPreviewContentVersion: 'automation-8',
         sitemapPriority: 1,
         sitemapChangeFrequency: 'weekly',
     };

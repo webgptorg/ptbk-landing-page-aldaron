@@ -147,7 +147,7 @@ test('localized pages retain public metadata and legacy calculation queries', as
         const actionTop = await buttonTop();
         const checkPair = async (film: string) => {
             await expect(poster).toHaveAttribute('data-film', film);
-            await expect(heading).toHaveText(language === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : 'AI in your systems');
+            await expect(heading).toHaveText(language === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : 'Your AI Inside Your Systems');
             await expect(intro).toHaveText(opening);
             await expect(benefit).toHaveText(stories.find(item => item.film === film)!.benefit);
             await expect(models).toHaveAttribute('data-film', film);
@@ -399,33 +399,38 @@ test('the control example keeps the decision visible and technical details optio
     }
 });
 
-test('the Czech headline aligns both lines and italicises only AI', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await visit(page, '/cs');
-    const heading = page.getByRole('heading', { level: 1, name: 'Vaše AI uvnitř Vašich systémů', exact: true });
-    await expect(heading.locator('em')).toHaveCSS('font-style', 'italic');
-    for (const width of [320, 412, 800, 801, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        const layout = await heading.evaluate(title => {
-            const style = getComputedStyle(title);
-            const words = Array.from(title.querySelectorAll('span, em'));
-            const ends = words.filter(word => /^(uvnitř|systémů)$/.test(word.textContent!));
-            const [top, bottom] = ends.map(word => word.getBoundingClientRect());
-            return {
-                rightOffset: top.right - bottom.right,
-                lineCount: title.getBoundingClientRect().height / parseFloat(style.lineHeight),
-                consistent: words.every(word => {
-                    const part = getComputedStyle(word);
-                    return part.fontSize === style.fontSize && part.color === style.color &&
-                        part.fontStyle === (word.textContent === 'AI' ? 'italic' : 'normal');
-                }),
-            };
-        });
-        expect(Math.abs(layout.rightOffset), `${width}px`).toBeLessThan(1);
-        expect(layout.lineCount).toBeCloseTo(2, 1);
-        expect(layout.consistent).toBe(true);
-    }
-});
+for (const [language, name] of [
+    ['cs', 'Vaše AI uvnitř Vašich systémů'],
+    ['en', 'Your AI Inside Your Systems'],
+] as const) {
+    test(`the ${language} headline aligns both lines and italicises only AI`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await visit(page, `/${language}`);
+        const heading = page.getByRole('heading', { level: 1, name, exact: true });
+        await expect(heading.locator('em')).toHaveCSS('font-style', 'italic');
+        for (const width of [320, 412, 800, 801, 1440]) {
+            await page.setViewportSize({ width, height: 900 });
+            const layout = await heading.evaluate(title => {
+                const style = getComputedStyle(title);
+                const words = Array.from(title.querySelectorAll('span, em'));
+                const ends = words.filter(word => /^(uvnitř|systémů|Inside|Systems)$/.test(word.textContent!));
+                const [top, bottom] = ends.map(word => word.getBoundingClientRect());
+                return {
+                    rightOffset: top.right - bottom.right,
+                    lineCount: title.getBoundingClientRect().height / parseFloat(style.lineHeight),
+                    consistent: words.every(word => {
+                        const part = getComputedStyle(word);
+                        return part.fontSize === style.fontSize && part.color === style.color &&
+                            part.fontStyle === (word.textContent === 'AI' ? 'italic' : 'normal');
+                    }),
+                };
+            });
+            expect(Math.abs(layout.rightOffset), `${width}px`).toBeLessThan(1);
+            expect(layout.lineCount).toBeCloseTo(2, 1);
+            expect(layout.consistent).toBe(true);
+        }
+    });
+}
 
 test('the logo, hero and every section share one left edge', async ({page}) => {
     await page.emulateMedia({reducedMotion:'reduce'});

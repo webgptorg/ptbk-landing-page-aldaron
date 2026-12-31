@@ -105,15 +105,8 @@
     font-weight: 600;
     text-wrap: initial;
 }
-.hero .message h1 {
-    font-size: clamp(43px, 5.51vw, 88px);
-    line-height: 1.074;
-    letter-spacing: -0.043em;
-    margin-left: -0.04em;
-    white-space: nowrap;
-}
-/* Four glyphs from the approved Czech lettering. The two line endings
-   have matching ink widths and aligned accents. All other letters use Exo 2. */
+/* Use the italic A and I only within the emphasis. The Czech line endings
+   also use two custom glyphs with matching ink widths and aligned accents. */
 @font-face {
     font-family: 'Promptbook Hero Details';
     src: url('/fonts/promptbook/HeroDetails.woff2') format('woff2');
@@ -129,15 +122,19 @@
     font-display: swap;
     unicode-range: U+0041, U+0049;
 }
-.hero .message h1:lang(cs) {
+.hero .message h1 {
     width: fit-content;
+    white-space: nowrap;
     margin-left: -.012em;
-    font-family: 'Promptbook Hero Details', var(--font-promptbook-heading), Arial, sans-serif;
     font-size: 6vw;
     letter-spacing: -.031em;
     line-height: 1.018;
     word-spacing: -.024em;
     text-rendering: geometricPrecision;
+}
+.hero .message h1:lang(cs),
+.opening em {
+    font-family: 'Promptbook Hero Details', var(--font-promptbook-heading), Arial, sans-serif;
 }
 /* Let the second line set the measure. Only the spaces around AI flex. */
 .opening {
@@ -152,14 +149,36 @@
 }
 .opening span { letter-spacing: .008em; }
 .systems { letter-spacing: -.042em; }
+/* Both occurrences of “Your” share the same tracking. Match the visible
+   right edges of the final e and s, allowing for their different spacing. */
+.hero .message h1:lang(en) {
+    margin-left: -.005em;
+    font-size: 6.53vw;
+    line-height: 1.019;
+    letter-spacing: -.024em;
+    word-spacing: .078em;
+}
+.opening:lang(en) { word-spacing: normal; }
+.opening:lang(en) em { margin-inline-start: .146em; }
+.opening:lang(en) span {
+    letter-spacing: -.031em;
+    padding-inline-end: .017em;
+}
+.systems:lang(en) { letter-spacing: -.014em; }
 @media (min-width: 1101px) {
-    .hero .message h1:lang(cs) { font-size: 7.4cqi; }
+    .hero .message h1 { font-size: 7.4cqi; }
+    .hero .message h1:lang(en) { font-size: 8.05cqi; }
 }
 @media (max-width: 800px) {
-    .hero .message h1:lang(cs) {
+    .hero .message h1 {
         margin-inline: auto;
         margin-block-start: .05em;
         font-size: min(11.24vw, 68px);
+    }
+    .hero .message h1:lang(en) {
+        margin: 0 auto;
+        padding-inline-start: .022em;
+        font-size: min(12.226vw, 74px);
     }
 }
 .intro {
@@ -171,6 +190,7 @@
     max-width: min(45ch, calc(100% - var(--columns)));
     text-wrap: balance;
 }
+.intro:lang(en) { text-rendering: geometricPrecision; }
 /* Reserve the height of the longest example at this width so neither
    the illustration nor the video controls move between stories. */
 .benefits {
@@ -730,10 +750,11 @@
     .hero {
         container-type: inline-size;
     }
-    .hero .message h1 {
-        font-size: 6.9cqi;
+    /* Fit each English sentence on its own line when the column is wide. */
+    .intro:lang(en) {
+        max-width: 26.5em;
+        text-wrap: wrap;
     }
-
     .actions,
     .scene {
         font-size: var(--type-lead);
@@ -776,12 +797,8 @@
         padding-block: 0;
     }
     .intro { margin-inline: auto; max-width: min(100%, 48ch); }
+    .intro:lang(en) { margin-top: calc(var(--item-gap) + .125em); }
     .benefits { margin-block: 12px 0; }
-    .hero .message h1 {
-        font-size: clamp(34px, 9vw, 64px);
-        line-height: 1.08;
-        letter-spacing: -0.04em;
-    }
     .actions {
         justify-content: center;
         gap: 24px;
@@ -839,11 +856,6 @@
 @media (max-width: 480px) {
     .hero {
         padding-top: 32px;
-    }
-    .hero .message h1 {
-        font-size: 10.15vw;
-        line-height: 1.09;
-        letter-spacing: -0.046em;
     }
     .intro {
         font-size: var(--type-body);
