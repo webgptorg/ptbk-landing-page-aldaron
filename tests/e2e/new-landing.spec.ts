@@ -241,7 +241,7 @@ for (const locale of ['cs', 'en'] as const) {
             after.forEach((value, i) => expect(Math.abs(value - before[i])).toBeLessThan(1));
         };
 
-        for (const width of [359, 647, 1147, 1905]) {
+        for (const width of [320, 359, 390, 412, 647, 1147, 1905]) {
             await page.setViewportSize({ width, height: 900 });
             await stage.scrollIntoViewIfNeeded();
             await poster.evaluate(button => (button as HTMLElement).focus({ preventScroll: true }));
@@ -272,6 +272,11 @@ for (const locale of ['cs', 'en'] as const) {
             expect(closeBox.height).toBeGreaterThanOrEqual(44);
             expect(moreBox.y).toBeGreaterThanOrEqual(filmBox.y + filmBox.height);
             expect(moreBox.x + moreBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width);
+            const chat = page.locator('[data-hero-companion] button[aria-controls="promptbook-chat"]');
+            await expect(chat).toBeVisible();
+            const chatBox = (await chat.boundingBox())!;
+            expect(moreBox.x + moreBox.width).toBeLessThanOrEqual(chatBox.x);
+            expect(filmBox.y + filmBox.height).toBeLessThanOrEqual(chatBox.y);
 
             // Selecting a different title must not resize either preview or film.
             await more.click();
@@ -457,6 +462,7 @@ test('a playing Promptbook video follows the visitor and keeps its position on r
     await expect(video).toHaveJSProperty('controls', true);
     await expect(video).toHaveJSProperty('paused', true);
     expect(await position()).toBeCloseTo(.1, 2);
+    await stage.getByRole('button', { name: 'Další ukázky' }).click({ trial: true });
     await scrollPast();
     await expect(mini).toBeHidden();
 });

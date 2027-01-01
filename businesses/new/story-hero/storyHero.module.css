@@ -700,12 +700,19 @@
     padding-inline: var(--bar-inset, var(--page-gutter));
 }
 .playbackActions {
-    gap: 12px;
+    /* Leave the chat button clear of the picker and the native video controls. */
+    --chat-space: calc(var(--hero-chat-size) + var(--hero-chat-inset) + 12px);
+    min-height: calc(var(--chat-space) + env(safe-area-inset-bottom, 0px));
+    padding-right: calc(var(--chat-space) + env(safe-area-inset-right, 0px));
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 12px;
     padding-block: 4px;
     line-height: 1.25;
     font-size: clamp(16px, 1.25vw, 20px);
 }
 .current {
+    flex: 1 1 10em;
     min-width: 0;
     overflow-wrap: anywhere;
     font-weight: 600;
@@ -930,6 +937,7 @@
     }
     .continuation { margin-bottom: 2px; }
     .scene, .actions { font-size: var(--type-body); }
+    .playbackActions { font-size: var(--type-note); }
     .actions { gap: 0; }
     .primary { min-height: 44px; }
     .artFrame { flex-basis: 84px; }
