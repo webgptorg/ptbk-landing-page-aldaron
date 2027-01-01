@@ -133,7 +133,7 @@ export function studio(art,stage,locale){
     canvas.dataset.textured='';
   });
   let current,now=2400,pose={},blink=1,rays=999,dirty=true,pad=36;
-  let bufferHeight=normalHeight,topMargin=0,extraRight=0;
+  let bufferHeight=normalHeight,topMargin=0,extraRight=0,wide=false;
   let reframe=true,azimuth=0,elevation=0,drift=0,turn=0,liftView=0,left=0;
   let panX=0,panY=0;
   let reflectedLift=-1,reflectedYaw=0,reflectedPitch=0,reflectedDrift=0;
@@ -142,26 +142,23 @@ export function studio(art,stage,locale){
     const rect=art.getBoundingClientRect();
     if(!rect.width||!current)return;
     const unit=rect.width/560;
-    const seam=stage.getBoundingClientRect().left;
-    // The full-width stage also appears on portrait tablets. Follow its
-    // actual left edge so props spill into the text column only in split view.
-    const wide=seam>1;
-    const spill=Math.min(40,Math.max(23,innerWidth*.024));
-    left=wide?(seam-rect.left-spill)/unit:Math.min(30,145-current.width/2);
-    if(!wide && current.id==='02')left=-19;
-    // Keep the robot in reach even on ultrawide and very short viewports.
-    left=Math.max(-52,Math.min(left,wide?10:30));
+    wide=stage.getBoundingClientRect().left>1;
     const overflow=['01','10','09'].includes(current.id);
-    // Leave room for escaped sheets on both sides. On phones keep the
-    // calculator separate from the totals and the wrist off the counter.
     const invoice=current.id==='09',mail=current.id==='10';
-    if(wide&&overflow)left=Math.max(left,invoice?-17:-11);
-    if(!wide && overflow)left=invoice?15:mail?38:51;
-    if(!wide && ['06','16'].includes(current.id))left=-19;
-    // Make room for the measuring tape and the warehouse map.
-    if(current.id==='17'||current.id==='08')left=Math.min(left,-24);
-    const fit=wide ? 1 : invoice ? .81 : mail ? .91 : 1;
-    if(!wide && invoice)left=Math.max(left,Math.ceil(131*fit-rect.left/unit));
+    let fit=1;
+    if(wide){
+      // The drawing begins at the split. Align the solid prop itself in
+      // artboard units, independently of canvas overscan and window width.
+      left=overflow?-18:-32;
+    }else{
+      // Centre the pair on phones, with room for loose sheets and the tools.
+      fit=invoice ? .81 : mail ? .91 : 1;
+      left=Math.min(30,145-current.width/2);
+      if(['02','06','16'].includes(current.id))left=-19;
+      if(overflow)left=invoice?Math.max(15,Math.ceil(131*fit-rect.left/unit)):mail?38:51;
+      if(current.id==='17'||current.id==='08')left=-24;
+    }
+    if(overflow)current.prop.root.userData.compactSpill=wide;
     current.align(left,fit);
     pad=Math.ceil(Math.max(36,-left+48));
     const light=current.id==='15';
@@ -172,7 +169,7 @@ export function studio(art,stage,locale){
     const turningLight=light&&(turn||liftView||orbit);
     const availableRight=Math.ceil(Math.max(0,(innerWidth-rect.left)/unit-585));
     const availableTop=Math.ceil(Math.max(0,rect.top+window.scrollY)/unit);
-    topMargin=invoice?34:turningLight?Math.min(300,availableTop):0;
+    topMargin=overflow?34:turningLight?Math.min(300,availableTop):0;
     extraRight=turningLight?Math.min(265,availableRight):0;
     bufferHeight=(light?(turningLight?684:560):normalHeight)+topMargin;
     const width=585+pad+extraRight;
@@ -195,7 +192,8 @@ export function studio(art,stage,locale){
     animateAction(current,mascot,now,pose,blink);
     current.marks.move(rays,orbit+azimuth+turn);
     if(reframe){
-      positionCamera(camera,pad,orbit+azimuth+turn,elevation+liftView,drift);
+      // Keep the lid above the mobile colour break as the page scrolls.
+      positionCamera(camera,pad,orbit+azimuth+turn,elevation+liftView,wide?drift:0);
       camera.top+=topMargin;camera.right+=extraRight;
       camera.bottom=camera.top-bufferHeight;
       camera.updateProjectionMatrix();

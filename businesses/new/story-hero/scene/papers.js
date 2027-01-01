@@ -123,6 +123,9 @@ function spillPages(root,specs,kind='receipts'){
                 const f=Math.max(0,Math.min(1,(ms-release)/descent));
                 settleSheet(page,f,front,mail,x,y,z);
             }
+            // In split view the folder itself crosses the edge. Fan loose
+            // pages closer to it so their flight stays clear of the headline.
+            if(root.userData.compactSpill && page.position.x<0)page.position.x*=.5;
             if((path==='spark'||(billing&&path==='loft'))&&t>.23){
                 const tip=local(root,page,billing?width*.32:width*.19,h/2,1);
                 // A new sheet takes the emphasis once it clears the pile.

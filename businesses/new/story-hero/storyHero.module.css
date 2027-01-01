@@ -319,7 +319,8 @@
     display: block;
     position: relative;
     width: 97%;
-    margin-block: auto;
+    /* Anchor the drawing to the split even in a short landscape window. */
+    margin: auto auto auto 0;
     height: auto;
     overflow: visible;
     aspect-ratio: 560 / 390;
@@ -354,12 +355,6 @@
     mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--hero-scene-ink, 1)) var(--fade-start, 49%), black var(--fade-end, 55%));
 }
 .world canvas[data-reflection] { filter: blur(clamp(.7px, .22vw, 1.65px)); }
-@media (min-width: 1101px) {
-    .poster .art {
-        align-self: flex-start;
-        margin-left: min(calc((100% - var(--drawing)) / 2), 5px);
-    }
-}
 @media (any-pointer: fine) {
     .poster[data-mouse-orbit] .art { cursor: grab; }
     .teaser[data-ready] .poster[data-on-robot] .art { cursor: pointer; }
@@ -869,6 +864,12 @@
     .poster {
         height: 100%;
     }
+    /* Include the projecting edge of the prop in the play and drag target. */
+    .art::before {
+        content: '';
+        position: absolute;
+        inset: 0 100% 0 -6%;
+    }
     .hero .playline {
         width: 100%;
         margin-top: 0;
@@ -887,11 +888,8 @@
     .scene {
         font-size: var(--type-lead);
     }
-    .scene {
-        --drawing: min(100%, 52cqi, 80svh);
-    }
     .art {
-        width: var(--drawing);
+        width: min(100%, 52cqi, 80svh);
     }
     .playbackActions {
         font-size: inherit;
@@ -910,7 +908,6 @@
     }
     .poster .art {
         width: min(96%, 100cqh * 560 / 390);
-        margin: auto;
     }
     .benefits {
         color: var(--hero-quiet);
@@ -1017,8 +1014,24 @@
         right: calc((100% - var(--rail)) / 2 + 44px);
     }
     .scene {
+        --stage-pad: calc(12px + .5 * var(--space));
         flex: 1 0 auto;
-        padding: calc(16px + var(--space)) var(--page-gutter) 0;
+        padding: var(--stage-pad) var(--page-gutter) 0;
+    }
+    .art { margin-inline: auto; }
+    /* The lid starts around y=19 on the 390-unit drawing. Put the blue
+       edge at y=55, even when the frame has spare room above the art.
+       The still, canvas, hit targets and player keep the same coordinates. */
+    .art::before {
+        content: '';
+        position: absolute;
+        inset: calc(50% - 50cqh - var(--stage-pad) - 1px) calc((100% - 100vw) / 2) 86%;
+        background: var(--ptbk-white);
+        pointer-events: none;
+    }
+    /* A fine shadow separates the white lid from the white page. */
+    .art .restPose, .world canvas[data-renderer] {
+        filter: drop-shadow(0 -1px 1.5px rgb(23 56 108 / .12));
     }
     .teaser {
         align-self: stretch;

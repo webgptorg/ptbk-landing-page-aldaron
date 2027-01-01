@@ -1,5 +1,7 @@
 # Promptbook launch website
 
+1 January 2027 · On both homepages the robot's lid projects just above the blue background in the stacked layout, including the opening still. In the two-column layout each solid prop projects slightly left of the split. Keep loose sheets clear of the text and preserve the click targets and film controls.
+
 1 January 2027 · The Czech homepage uses “AI pracuje sama” above “ve Vašich systémech” in locally hosted Montserrat Bold (700), upright and dark. Both lines have equal visual widths, with a smaller second line. The mobile heading leaves wider side margins. Match the width of the headline with two Barlow lines without full stops. Use “Rutinu vyřídí, důležité kroky schválíte Vy” in navy semibold and “Na Vaší infrastruktuře, pod Vaší kontrolou” in regular weight. The English homepage follows the same layout and weights with “AI works on its own” above “in your existing systems”, followed by “It handles routine work – you approve key steps” and “On your own infrastructure, under your control”. Keep each sharing title in sync with its headline.
 
 On phones keep the quieter example caption below the illustration on the blue stage. Give the video controls their own white strip with a fine divider and place the next-section arrow beside pause. Keep the floor joints, reflections and contact shadows subtle in both the first image and the live scene.

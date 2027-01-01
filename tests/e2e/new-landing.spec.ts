@@ -637,6 +637,45 @@ test('project cards open from their marks and keep links inside the disclosure',
     }
 });
 
+test('the lid clears the top of the mobile stage and the book crosses the desktop split', async ({ page }) => {
+    const { default: sharp } = await import('sharp');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 412, height: 686 });
+    await visit(page, '/cs?scene=03&frame=2400');
+    await expect(page.locator('#examples canvas[data-film="03"]')).toBeVisible();
+    // Measure the composited pixels. The canvas includes transparent space
+    // for the hand, reflections and orbit, so its bounds are not the artwork.
+    for (const [width, height] of [[412, 686], [390, 844], [844, 390], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        const stage = (await page.locator('#examples').boundingBox())!;
+        const png = await page.screenshot({ scale: 'css' });
+        const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        const pixel = (x: number, y: number) => (y * info.width + x) * info.channels;
+        if (width < height) {
+            let edge = height, lid = height;
+            for (let y = Math.ceil(stage.y); y < edge; y++) {
+                if (data[pixel(3, y)] < 248) edge = y;
+                for (let x = Math.ceil(width / 2); x < width; x++) {
+                    if (data[pixel(x, y)] < 100) lid = Math.min(lid, y);
+                }
+            }
+            expect(edge).toBeLessThan(height);
+            expect(edge - lid).toBeGreaterThan(6);
+            expect(edge - lid).toBeLessThan(32);
+        } else {
+            const title = (await page.locator('#automation-title').boundingBox())!;
+            let left = width;
+            for (let y = Math.ceil(stage.y); y < height - 90; y++) {
+                for (let x = Math.ceil(title.x + title.width + 4); x < stage.x; x++) {
+                    if (data[pixel(x, y)] < 140) left = Math.min(left, x);
+                }
+            }
+            expect(stage.x - left).toBeGreaterThan(8);
+            expect(stage.x - left).toBeLessThan(44);
+        }
+    }
+});
+
 test('the mobile hero keeps its opening pose until the first live frame', async ({page}) => {
     await page.setViewportSize({width:390,height:844});
     let resume!: () => void;
