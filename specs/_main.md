@@ -1,4 +1,6 @@
-> 1. ledna 2027 · Česká úvodní stránka používá „AI pracuje sama“ nad „ve Vašich systémech“. Oba řádky mají stejnou optickou šířku a tmavou barvu. Písmo je Montserrat 700 bez kurzívy, druhý řádek je menší. Na mobilu má nadpis větší boční okraje. Pod ním je „Na pozadí a pod Vaší kontrolou“ bez tečky. Stejné znění nadpisu má český náhled odkazu.
+> 1. ledna 2027 · Česká úvodní stránka používá „AI pracuje sama“ nad „ve Vašich systémech“. Oba řádky mají stejnou optickou šířku a tmavou barvu. Písmo je Montserrat 700 bez kurzívy, druhý řádek je menší. Na mobilu má nadpis větší boční okraje. Pod ním je „Rutinu vyřídí na pozadí, na Vaší infrastruktuře a pod Vaší kontrolou“ se zalomením za čárkou a bez tečky. Stejné znění nadpisu má český náhled odkazu.
+
+> Pod nohama robůtka je jemný stín, odlesk a náznak dlažby. Na mobilu zůstává méně výrazný popisek pod ilustrací na modré ploše. Ovládání videa má samostatný bílý pruh s jemnou dělicí linkou.
 
 > Pod tlačítkem „Probrat automatizaci“ je podtržený odkaz „Chci jen licenci“. Po najetí myší získá obrys tlačítka. Na mobilu jsou obě akce uprostřed, na počítači vlevo. První obrazovku uzavírá šipka pod celou ukázkou včetně ovládání videa. Na velmi nízkých telefonech vede šipka k celé ukázce na další obrazovce. Robůtek má bílou horní plochu s modrým trojúhelníkem, světle modrou tvář a tmavě modrý pravý bok. Stínování se při přechodu z obrázku na 3D scénu nemění.
 

@@ -78,6 +78,46 @@ function surface(canvas) {
   canvas.dataset.renderer='webgl2';
   return {size:(w,h)=>renderer.setSize(w,h,false),render:(scene,camera)=>renderer.render(scene,camera),dispose:()=>renderer.dispose()};
 }
+// The orthographic projection of the floor is affine. Paint its two axes
+// behind the cached reflections so the joints stay fixed during an orbit.
+function ground(floor,camera,mascot){
+  const {width,height}=floor;
+  const origin=v().project(camera),x=v(1,0,0).project(camera).sub(origin),z=v(0,0,1).project(camera).sub(origin);
+  const cx=(1+origin.x)*width/2,cy=(1-origin.y)*height/2;
+  const a=x.x*width/2,b=-x.y*height/2,c=z.x*width/2,d=-z.y*height/2;
+  if(a*d-b*c<=0)return;
+  // Fade the last tile out before reaching the edge of a panned canvas.
+  const radius=Math.min(170,Math.min(cx,width-cx)/Math.hypot(a,c),Math.min(cy,height-cy)/Math.hypot(b,d));
+  if(radius<1)return;
+  const ctx=floor.getContext('2d');
+  ctx.save();
+  ctx.setTransform(a,b,c,d,cx,cy);
+  ctx.globalCompositeOperation='destination-over';
+  ctx.fillStyle='rgba(20,50,94,.22)';
+  for(const name of ['Ankle.L','Ankle.R']){
+    const foot=mascot.bones[name].getWorldPosition(v());
+    ctx.fillRect(foot.x-23,foot.z-23,46,46);
+  }
+  const shade=ctx.createRadialGradient(0,0,0,0,0,Math.min(radius,104));
+  shade.addColorStop(0,'rgba(39,76,127,.13)');
+  shade.addColorStop(1,'rgba(39,76,127,0)');
+  ctx.fillStyle=shade;
+  ctx.fillRect(-104,-104,208,208);
+  const grout=ctx.createRadialGradient(0,0,0,0,0,radius);
+  grout.addColorStop(0,'rgba(57,98,154,.25)');
+  grout.addColorStop(.52,'rgba(57,98,154,.14)');
+  grout.addColorStop(1,'rgba(57,98,154,0)');
+  ctx.strokeStyle=grout;
+  ctx.lineWidth=1.8;
+  ctx.beginPath();
+  for(let i=-2;i<=2;i++){
+    const t=i*58;
+    ctx.moveTo(-radius,t);ctx.lineTo(radius,t);
+    ctx.moveTo(t,-radius);ctx.lineTo(t,radius);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
 export function studio(art,stage,locale){
   setPrintFont(art);
   const canvas=document.createElement('canvas'),floor=document.createElement('canvas');
@@ -184,6 +224,7 @@ export function studio(art,stage,locale){
       const visibility=hidden.map(o=>o.visible);
       hidden.forEach(o=>o.visible=false);
       mirror.render(scene,camera,true);
+      if(mascot.base.visible)ground(floor,camera,mascot);
       sheetShadows(floor,camera,current.sheets);
       hidden.forEach((o,i)=>o.visible=visibility[i]);
       dirty=false; reflectedLift=lift; reflectedYaw=azimuth; reflectedPitch=elevation; reflectedDrift=drift;

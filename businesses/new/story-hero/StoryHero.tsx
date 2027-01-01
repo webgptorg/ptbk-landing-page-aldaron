@@ -77,7 +77,7 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                                 <span className={s.world} />
                                 <Image
                                     className={s.restPose}
-                                    src="/showcase/v1/robot-rest-4f13a098.webp"
+                                    src="/showcase/v1/robot-rest-03dd2d2b.webp"
                                     alt=""
                                     width={560}
                                     height={780}
@@ -102,15 +102,17 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                                 </svg>
                             </span>
                             <span className={s.videoCopy}>
-                                <span className={s.clipNames}>
-                                    <span className={s.clipName}>{first.title}</span>
+                                <span className={s.clipNames} aria-hidden="true">
                                     {stories.map(story => (
-                                        <span key={story.film} aria-hidden="true">{story.title}</span>
+                                        <span key={story.film}>{story.title}</span>
                                     ))}
                                 </span>
-                                <span className={s.playHint}>
-                                    {cs ? 'Přehrát video' : 'Play video'}{' '}
-                                    <span className={s.clipTime}>{first.duration}</span>
+                                <span className={s.clipDetails}>
+                                    <span className={s.clipName}>{first.title}</span>
+                                    <span className={s.playHint}>
+                                        {cs ? 'Přehrát video' : 'Play video'}{' '}
+                                        <span className={s.clipTime}>{first.duration}</span>
+                                    </span>
                                 </span>
                             </span>
                         </span>

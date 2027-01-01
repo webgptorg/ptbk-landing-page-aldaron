@@ -438,6 +438,22 @@ test('the first screen ends with a complete example or the link to it', async ({
         await expect(hero.locator('#story-example')).toBeInViewport({ ratio: .99 });
         await expect(playRow).toBeInViewport({ ratio: .99 });
         await expect(next).toBeInViewport({ ratio: .99 });
+        if (width < height) {
+            const layout = await playRow.evaluate(row => {
+                const caption = document.getElementById('story-example')!;
+                const band = getComputedStyle(row, '::before');
+                return {
+                    gap: row.getBoundingClientRect().top - caption.getBoundingClientRect().bottom,
+                    weight: getComputedStyle(caption).fontWeight,
+                    divider: band.borderTopWidth,
+                    coversViewport: parseFloat(band.width) >= document.documentElement.clientWidth - 1,
+                };
+            });
+            expect(layout.gap).toBeGreaterThanOrEqual(12);
+            expect(layout.weight).toBe('400');
+            expect(layout.divider).toBe('1px');
+            expect(layout.coversViewport).toBe(true);
+        }
         const bottom = await hero.evaluate(section => section.getBoundingClientRect().bottom);
         expect(Math.abs(bottom - height), `${width} × ${height}`).toBeLessThanOrEqual(1);
     }

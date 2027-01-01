@@ -201,7 +201,7 @@
     max-width: min(45ch, calc(100% - var(--columns)));
     text-wrap: balance;
 }
-.intro:lang(cs) { font-weight: 500; }
+.intro:lang(cs) { font-weight: 500; white-space: pre-line; }
 .intro:lang(en) { text-rendering: geometricPrecision; }
 /* Reserve the height of the longest example at this width so neither
    the illustration nor the video controls move between stories. */
@@ -385,7 +385,7 @@
     pointer-events: none;
     mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--hero-scene-ink, 1)) var(--fade-start, 49%), black var(--fade-end, 55%));
 }
-.world canvas[data-reflection] { filter: blur(2.35px); }
+.world canvas[data-reflection] { filter: blur(clamp(.7px, .22vw, 1.65px)); }
 @media (min-width: 1101px) {
     .poster .art {
         align-self: flex-start;
@@ -465,22 +465,36 @@
     transform-origin: center;
 }
 .videoCopy {
+    --hint-size: var(--type-note);
+    --hint-gap: .22em;
     display: grid;
-    gap: 0.22em;
     flex: 1;
 }
-.clipNames {
+.clipNames,
+.clipDetails {
     display: grid;
-    align-items: end;
+    grid-area: 1 / 1;
+}
+.clipNames,
+.clipName {
     text-wrap: balance;
     letter-spacing: -0.012em;
 }
-.clipName, .clipNames > span { grid-area: 1 / 1; }
-.clipNames > [aria-hidden="true"] { visibility: hidden; }
+/* Size for the longest title plus one hint line. Centre the visible
+   pair as a unit between the play and pause icons, even on one line. */
+.clipNames {
+    visibility: hidden;
+    padding-bottom: calc(var(--hint-gap) + 1.32 * var(--hint-size));
+}
+.clipNames > span { grid-area: 1 / 1; }
+.clipDetails {
+    align-self: center;
+    gap: var(--hint-gap);
+}
 .playHint {
     display: flex;
     align-items: center;
-    font-size: var(--type-note);
+    font-size: var(--hint-size);
     font-weight: 500;
     line-height: 1.32;
     color: var(--body);
@@ -832,6 +846,12 @@
         width: min(96%, 100cqh * 560 / 390);
         margin: auto;
     }
+    .benefits {
+        color: var(--hero-quiet);
+        font-size: var(--type-note);
+        font-weight: 400;
+        line-height: 1.32;
+    }
 }
 /* Short landscape windows use the two columns, with space for the full play row. */
 @media (min-width: 560px) and (max-height: 680px) and (orientation: landscape) {
@@ -850,8 +870,12 @@
     .actions { gap: 0; }
     .primary { min-height: 44px; }
     .artFrame { flex-basis: 84px; }
-    .benefits { line-height: 1.3; }
-    .hero .playline { padding-right: calc(var(--bar-inset) + 44px); gap: 8px; }
+    .benefits { margin-block: var(--item-gap); }
+    .hero .playline {
+        background: var(--ptbk-white);
+        padding-right: calc(var(--bar-inset) + 44px);
+        gap: 8px;
+    }
     .playSymbol { width: 3em; }
     .playHint { gap: .3em; }
     .clipTime { gap: .3em; }
@@ -862,7 +886,7 @@
     .hero .message h1:lang(en) { font-size: 9.2svh; }
     .intro:lang(en) { line-height: 1.28; }
     .hero .playline { font-size: var(--type-note); }
-    .playHint { font-size: .92em; }
+    .videoCopy { --hint-size: .92em; }
 }
 @media (width < 560px), (max-width: 800px) and (height > 680px), (max-width: 1100px) and (orientation: portrait) {
     .hero .message h1 {
@@ -881,14 +905,15 @@
     }
     .hero {
         --space: clamp(0px, 5svh - 30px, 16px);
+        --top-space: calc(12px + 1.5 * var(--space));
         display: flex;
         flex-direction: column;
         text-align: center;
-        padding-top: calc(16px + 1.5 * var(--space));
+        padding-top: var(--top-space);
     }
     .message {
         width: 100%;
-        padding-block: 0 calc(6px + var(--space));
+        padding-block: 0 calc(4px + var(--space));
         min-height: var(--intro-height, auto);
         display: flex;
         flex-direction: column;
@@ -898,9 +923,12 @@
         margin: calc(10px + .5 * var(--space)) auto 0;
         max-width: min(100%, 48ch);
     }
-    .intro:lang(cs) { font-size: clamp(1.0625rem, 4.65vw, 1.375rem); }
+    .intro:lang(cs) {
+        font-size: clamp(1rem, 4.3vw, 1.375rem);
+        line-height: 1.32;
+    }
     .intro:lang(en) { line-height: 1.36; }
-    .benefits { margin-block: calc(4px + .5 * var(--space)) 0; }
+    .benefits { margin-block: calc(12px + .4 * var(--space)) 0; }
     .actions {
         align-items: center;
         gap: 3px;
@@ -916,19 +944,42 @@
         margin-inline: calc(-1 * var(--page-gutter));
     }
     .continuation {
-        background: linear-gradient(var(--ptbk-surface), var(--ptbk-white));
+        background: var(--ptbk-white);
         padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .continuation a {
+        width: 60px;
+        height: 36px;
+        border-radius: 18px;
     }
     .scene {
         flex: 1 0 auto;
-        padding: calc(10px + var(--space)) var(--page-gutter) 0;
+        padding: calc(16px + var(--space)) var(--page-gutter) 0;
     }
     .teaser {
         align-self: stretch;
         max-width: min(72svh, 620px);
-        --rail-space: calc(5px + .5 * var(--space));
+        --rail-space: calc(12px + .5 * var(--space));
+        --rail-h: 4em;
     }
     .poster { height: 100%; }
+    /* Keep the controls in a separate full-width band. Only the label
+       fades when stories change, so the divider stays in place. */
+    .playline {
+        position: relative;
+        isolation: isolate;
+    }
+    .playline::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0 calc((100% - 100vw) / 2);
+        border-top: 1px solid var(--automation-rule-strong);
+        background: var(--ptbk-white);
+        pointer-events: none;
+    }
+    .videoCopy { --hint-size: .875rem; }
+    .playHint { color: var(--hero-quiet); }
     .playbackActions {
         text-align: left;
     }
@@ -941,17 +992,17 @@
 }
 /* If there is no room for a legible example, end the first screen at the
    link to it. The longer English introduction needs this break sooner. */
-@media (width < 560px) and (height < 650px), (orientation: portrait) and (height < 650px) {
+@media (width < 560px) and (height < 680px), (orientation: portrait) and (height < 680px) {
     .hero:lang(en) {
         --examples-link: grid;
-        --intro-height: calc(100svh - var(--page-header) - 60px - 1.5 * var(--space));
+        --intro-height: calc(100svh - var(--page-header) - var(--top-space) - 44px);
         --min-art: 48svh;
     }
 }
-@media (width < 560px) and (height < 600px), (orientation: portrait) and (height < 600px) {
+@media (width < 560px) and (height < 640px), (orientation: portrait) and (height < 640px) {
     .hero:lang(cs) {
         --examples-link: grid;
-        --intro-height: calc(100svh - var(--page-header) - 60px);
+        --intro-height: calc(100svh - var(--page-header) - var(--top-space) - 44px);
         --min-art: 48svh;
     }
 }
@@ -977,15 +1028,12 @@
         min-height: 49px;
         border-radius: 11px;
     }
-    .teaser {
-        --rail-h: 4em;
-    }
     .playline {
         gap: 12px;
         padding-right: 44px;
     }
     .playSymbol {
-        width: 3.25em;
+        width: 3em;
     }
     .cycle svg {
         width: 28px;
