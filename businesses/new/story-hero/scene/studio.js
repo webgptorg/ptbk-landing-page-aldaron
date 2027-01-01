@@ -103,7 +103,9 @@ export function studio(art,stage,locale){
     if(!rect.width||!current)return;
     const unit=rect.width/560;
     const seam=stage.getBoundingClientRect().left;
-    const wide=matchMedia('(min-width:801px)').matches;
+    // The full-width stage also appears on portrait tablets. Follow its
+    // actual left edge so props spill into the text column only in split view.
+    const wide=seam>1;
     const spill=Math.min(40,Math.max(23,innerWidth*.024));
     left=wide?(seam-rect.left-spill)/unit:Math.min(30,145-current.width/2);
     if(!wide && current.id==='02')left=-19;

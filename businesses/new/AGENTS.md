@@ -2,7 +2,7 @@
 
 1 January 2027 · The Czech homepage uses “AI pracuje sama” above “ve Vašich systémech” in locally hosted Montserrat Bold (700), upright and dark. Both lines have equal visual widths, with a smaller second line. The mobile heading leaves wider side margins. Its supporting line reads “Na pozadí a pod Vaší kontrolou” without a full stop. The English copy and licence pages are unchanged.
 
-The shared homepage hero stacks the smaller licence action below the consultation button. Both are centred on phones and left-aligned on desktop. The robot has a white lid around the navy logo triangle, a pale blue front and a shaded navy right side. The initial WebP and 3D scene use the same colours.
+The licence link sits below the consultation button, underlined at rest and outlined on hover. Centre both on phones and keep them left-aligned on desktop. Fit the full example, video controls and a link to the next section in the first screen. On very short phones put the whole example after a link to its preview. Keep `#examples` for opening the film picker. The robot has a white lid around the navy logo triangle, a pale blue front and a shaded navy right side. The initial WebP and 3D scene use the same colours.
 
 31 December 2026 · On phones and desktop, start with the standing robot in the exact opening pose. Keep its WebP visible until the first 3D draw succeeds. Preserve the trip to chat and back on scroll and film playback. See `docs/homepage-films.md`.
 

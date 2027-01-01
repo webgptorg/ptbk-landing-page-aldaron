@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { DiscoveryButton } from '../DiscoveryCall';
 import { automationCopy } from '../automationCopy';
 import type { SiteLocale } from '../localization';
@@ -51,8 +51,14 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                     </Link>
                 </div>
             </div>
+            <div className={s.toExamples}>
+                    <a href="#story-preview" aria-label={cs ? 'Přejít na ukázku' : 'Go to the example'}>
+                    <ChevronDown size={24} strokeWidth={1.75} aria-hidden="true" />
+                </a>
+            </div>
             <div className={s.scene} id="examples">
                 <div
+                    id="story-preview"
                     className={s.teaser}
                     role="group"
                     aria-label={cs ? 'Videoukázky' : 'Video examples'}
@@ -66,17 +72,19 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                         aria-keyshortcuts="ArrowLeft ArrowRight"
                         data-film={first.film}
                     >
-                        <span className={s.art} aria-hidden="true">
-                            <span className={s.world} />
-                            <Image
-                                className={s.restPose}
-                                src="/showcase/v1/robot-rest-4f13a098.webp"
-                                alt=""
-                                width={560}
-                                height={780}
-                                loading="eager"
-                                unoptimized
-                            />
+                        <span className={s.artFrame} aria-hidden="true">
+                            <span className={s.art}>
+                                <span className={s.world} />
+                                <Image
+                                    className={s.restPose}
+                                    src="/showcase/v1/robot-rest-4f13a098.webp"
+                                    alt=""
+                                    width={560}
+                                    height={780}
+                                    loading="eager"
+                                    unoptimized
+                                />
+                            </span>
                         </span>
                         <span className={s.benefits} id="story-example">
                             {stories.map(story => (
@@ -188,6 +196,11 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                         <a download>{cs ? 'Stáhnout MP4' : 'Download MP4'}</a>
                     </p>
                 </div>
+            </div>
+            <div className={s.continuation}>
+                <a href="#it" aria-label={copy.it.title}>
+                    <ChevronDown size={24} strokeWidth={1.75} aria-hidden="true" />
+                </a>
             </div>
             <dialog className={s.library} id="story-list" aria-labelledby="story-list-title">
                 <div className={s.dialogBody}>

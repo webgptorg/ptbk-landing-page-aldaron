@@ -406,6 +406,8 @@ test('the mobile hero centres the consultation above a smaller licence action', 
     const primary = hero.getByRole('button', { name: 'Probrat automatizaci', exact: true });
     const licence = hero.getByRole('link', { name: 'Chci jen licenci', exact: true });
     await expect(licence).toHaveAttribute('href', '/cs/licence');
+    await page.mouse.move(0, 0);
+    await expect(licence).toHaveCSS('text-decoration-line', 'underline');
     for (const width of [320, 390, 412, 800]) {
         await page.setViewportSize({ width, height: 900 });
         const [title, intro, call, link] = await Promise.all([
@@ -420,6 +422,33 @@ test('the mobile hero centres the consultation above a smaller licence action', 
         expect(link.width).toBeLessThan(call.width);
         expect(link.height).toBeGreaterThanOrEqual(44);
     }
+});
+
+test('the first screen ends with a complete example or the link to it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await visit(page, '/cs?scene=09');
+    const hero = page.locator('section[aria-labelledby="automation-title"]');
+    const next = hero.locator('a[href="#it"]');
+    const playRow = hero.locator('#story-example + span');
+    for (const [width, height] of [
+        [360, 640], [375, 667], [412, 686], [390, 844], [844, 390],
+        [768, 1024], [820, 1180], [1024, 768], [1440, 900],
+    ]) {
+        await page.setViewportSize({ width, height });
+        await expect(hero.locator('#story-example')).toBeInViewport({ ratio: .99 });
+        await expect(playRow).toBeInViewport({ ratio: .99 });
+        await expect(next).toBeInViewport({ ratio: .99 });
+        const bottom = await hero.evaluate(section => section.getBoundingClientRect().bottom);
+        expect(Math.abs(bottom - height), `${width} × ${height}`).toBeLessThanOrEqual(1);
+    }
+
+    await page.setViewportSize({ width: 320, height: 480 });
+    const preview = hero.locator('a[href="#story-preview"]');
+    await expect(preview).toBeInViewport({ ratio: .99 });
+    await expect(hero.locator('#story-preview')).not.toBeInViewport();
+    await preview.click();
+    await expect(playRow).toBeInViewport({ ratio: .99 });
+    await expect(page.locator('#story-list')).not.toBeVisible();
 });
 
 test('the Czech headline uses regular Montserrat 700 with balanced lines', async ({ page }) => {

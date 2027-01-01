@@ -84,9 +84,9 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 6px;
 }
-/* Header and hero together fill the first screen. */
+/* Use the space with browser controls visible. Allow extra height for zoomed text. */
 .hero {
-    min-height: clamp(520px, 100svh - var(--page-header), 1100px);
+    min-height: calc(100svh - var(--page-header));
     display: grid;
     /* Keep the original text measure. The spacer moves only the stage
        to (2 − √2) of the viewport, including the two outer gutters. */
@@ -156,7 +156,7 @@
     font-weight: 700;
     font-style: normal;
     font-synthesis: none;
-    font-size: 5.8vw;
+    font-size: 5.65vw;
     line-height: 1.06;
     letter-spacing: -.017em;
     word-spacing: normal;
@@ -189,24 +189,8 @@
 .systems:lang(en) { letter-spacing: -.014em; }
 @media (min-width: 1101px) {
     .hero .message h1 { font-size: 7.4cqi; }
-    .hero .message h1:lang(cs) { font-size: 6.6cqi; }
+    .hero .message h1:lang(cs) { font-size: 6.45cqi; }
     .hero .message h1:lang(en) { font-size: 8.05cqi; }
-}
-@media (max-width: 800px) {
-    .hero .message h1 {
-        margin-inline: auto;
-        margin-block-start: .05em;
-        font-size: min(11.24vw, 68px);
-    }
-    .hero .message h1:lang(cs) {
-        font-size: min(9.65vw, 64px);
-        margin-inline: auto;
-    }
-    .hero .message h1:lang(en) {
-        margin: 0 auto;
-        padding-inline-start: .022em;
-        font-size: min(12.226vw, 74px);
-    }
 }
 .intro {
     margin-top: var(--item-gap);
@@ -292,7 +276,6 @@
     cursor: not-allowed;
 }
 .secondary {
-    position: relative;
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
@@ -302,20 +285,36 @@
     font-weight: 500;
     color: var(--navy);
     padding-inline: 1em;
-}
-/* Keep the outline compact while preserving a full touch target. */
-.secondary::after {
-    content: '';
-    position: absolute;
-    inset: 5px 0;
-    border: 1px solid var(--automation-rule-strong);
     border-radius: 9px;
+    text-decoration: underline;
+    text-decoration-color: var(--automation-line);
+    text-underline-offset: .24em;
+    text-decoration-thickness: 1px;
 }
-.secondary:is(:hover, :focus-visible, :active) {
-    color: var(--accent);
+@media (hover: hover) {
+    .secondary:hover {
+        background: var(--automation-surface);
+        box-shadow: inset 0 0 0 1px var(--automation-rule-strong);
+        text-decoration: none;
+    }
 }
-.secondary:is(:hover, :focus-visible, :active)::after {
-    border-color: currentColor;
+.secondary:is(:focus-visible, :active) { background: var(--automation-surface-strong); }
+.toExamples { display: var(--examples-link, none); }
+.continuation {
+    display: grid;
+    place-items: center;
+}
+:is(.continuation, .toExamples) a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--hero-control);
+}
+:is(.continuation, .toExamples) a:is(:hover, :focus-visible) {
+    color: var(--navy);
+    background: var(--automation-surface-strong);
 }
 /* The stage runs from the text to the right edge of the window. */
 .scene {
@@ -347,10 +346,12 @@
     width: 100%;
 }
 /* Reserve the full stage before the first 3D frame, including on slow connections. */
+.artFrame { display: contents; }
 .art {
     display: block;
     position: relative;
     width: 97%;
+    margin-block: auto;
     height: auto;
     overflow: visible;
     aspect-ratio: 560 / 390;
@@ -544,9 +545,6 @@
     }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .secondary::after {
-        transition: border-color .18s;
-    }
     .playline,
     .playSymbol {
         transition: color .24s ease;
@@ -759,7 +757,8 @@
 }
 /* The robot has the whole stage and the film controls lie along its lower edge.
    The text is centred beside the robot, not beside the robot and the controls together. */
-@media (min-width: 801px) {
+@media (min-width: 1101px), (min-width: 801px) and (orientation: landscape),
+    (min-width: 560px) and (max-height: 680px) and (orientation: landscape) {
     .viewport { container-type: inline-size; }
     .scene { grid-column: 3; }
     .hero {
@@ -767,7 +766,16 @@
         --bar-inset: clamp(20px, 2.2vw, 40px);
     }
     .message {
+        grid-area: 1 / 1;
         padding-bottom: calc(48px + var(--bar));
+    }
+    .secondary { margin-left: -1em; }
+    .continuation {
+        grid-area: 1 / 1;
+        align-self: end;
+        justify-self: center;
+        z-index: 2;
+        margin-bottom: 12px;
     }
     .teaser {
         align-self: stretch;
@@ -775,9 +783,6 @@
     }
     .poster {
         height: 100%;
-    }
-    .art {
-        margin-block: auto;
     }
     .hero .playline {
         width: 100%;
@@ -812,50 +817,118 @@
         font-size: inherit;
     }
 }
-@media (max-width: 1100px) {
-    .hero {
-        min-height: clamp(480px, 72svh, 680px);
+
+/* Reserve the caption and play row first, then fit the 560 × 390
+   drawing inside the remaining space without changing its projection. */
+@media (max-width: 800px), (max-width: 1100px) and (orientation: portrait), (max-height: 680px) {
+    .artFrame {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        flex: 1 0 var(--min-art, 100px);
+        container-type: size;
+    }
+    .poster .art {
+        width: min(96%, 100cqh * 560 / 390);
+        margin: auto;
     }
 }
-@media (max-width: 800px) {
+/* Short landscape windows use the two columns, with space for the full play row. */
+@media (min-width: 560px) and (max-height: 680px) and (orientation: landscape) {
     .hero {
+        --bar: 72px;
+        --bar-inset: clamp(8px, 1.5vw, 20px);
+        --item-gap: clamp(6px, 2svh, 14px);
+        --heading-gap: clamp(8px, 3svh, 18px);
+    }
+    .message { padding-block: 8px 48px; }
+    .continuation { margin-bottom: 2px; }
+    .hero .message h1:lang(cs) { font-size: min(5.65vw, 10svh); }
+    .hero .message h1:lang(en) { font-size: min(6.53vw, 11svh); }
+    .intro { font-size: var(--type-body); line-height: 1.35; }
+    .scene, .actions { font-size: var(--type-body); }
+    .actions { gap: 0; }
+    .primary { min-height: 44px; }
+    .artFrame { flex-basis: 84px; }
+    .benefits { line-height: 1.3; }
+    .hero .playline { padding-right: calc(var(--bar-inset) + 44px); gap: 8px; }
+    .playSymbol { width: 3em; }
+    .playHint { gap: .3em; }
+    .clipTime { gap: .3em; }
+}
+@media (min-width: 560px) and (max-height: 390px) {
+    .message { padding-block: 4px; }
+    .continuation { justify-self: end; margin-right: 2rem; }
+    .hero .message h1:lang(en) { font-size: 9.2svh; }
+    .intro:lang(en) { line-height: 1.28; }
+    .hero .playline { font-size: var(--type-note); }
+    .playHint { font-size: .92em; }
+}
+@media (width < 560px), (max-width: 800px) and (height > 680px), (max-width: 1100px) and (orientation: portrait) {
+    .hero .message h1 {
+        margin-inline: auto;
+        margin-block-start: .05em;
+        font-size: min(11.24vw, 68px);
+    }
+    .hero .message h1:lang(cs) {
+        font-size: min(9.35vw, 6.7svh, 70px);
+        margin-inline: auto;
+    }
+    .hero .message h1:lang(en) {
+        margin: 0 auto;
+        padding-inline-start: .022em;
+        font-size: min(12.226vw, 8svh, 80px);
+    }
+    .hero {
+        --space: clamp(0px, 5svh - 30px, 16px);
         display: flex;
         flex-direction: column;
-        gap: 24px;
-        min-height: 0;
         text-align: center;
-        padding: clamp(32px, 5.9vw, 48px) 0 0;
+        padding-top: calc(16px + 1.5 * var(--space));
     }
     .message {
         width: 100%;
-        padding-block: 0;
+        padding-block: 0 calc(6px + var(--space));
+        min-height: var(--intro-height, auto);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
-    .intro { margin-inline: auto; max-width: min(100%, 48ch); }
+    .intro {
+        margin: calc(10px + .5 * var(--space)) auto 0;
+        max-width: min(100%, 48ch);
+    }
     .intro:lang(cs) { font-size: clamp(1.0625rem, 4.65vw, 1.375rem); }
-    .intro:lang(en) { margin-top: calc(var(--item-gap) + .125em); }
-    .benefits { margin-block: 12px 0; }
+    .intro:lang(en) { line-height: 1.36; }
+    .benefits { margin-block: calc(4px + .5 * var(--space)) 0; }
     .actions {
         align-items: center;
-        margin-top: 20px;
+        gap: 3px;
+        margin-top: calc(12px + .7 * var(--space));
     }
     .primary {
         min-height: 51px;
         padding-inline: 1.25em;
     }
-    /* On phones the stage is a band across the whole screen. */
+    .continuation,
     .scene {
+        align-self: stretch;
         margin-inline: calc(-1 * var(--page-gutter));
-        padding: 28px var(--page-gutter) 32px;
+    }
+    .continuation {
+        background: linear-gradient(var(--ptbk-surface), var(--ptbk-white));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .scene {
+        flex: 1 0 auto;
+        padding: calc(10px + var(--space)) var(--page-gutter) 0;
     }
     .teaser {
-        max-width: 435px;
+        align-self: stretch;
+        max-width: min(72svh, 620px);
+        --rail-space: calc(5px + .5 * var(--space));
     }
-    .art {
-        width: min(89%, 55svh);
-    }
-    .teaser {
-        --rail-space: 12px;
-    }
+    .poster { height: 100%; }
     .playbackActions {
         text-align: left;
     }
@@ -866,16 +939,23 @@
         width: min(92vw, 540px);
     }
 }
+/* If there is no room for a legible example, end the first screen at the
+   link to it. The longer English introduction needs this break sooner. */
+@media (width < 560px) and (height < 650px), (orientation: portrait) and (height < 650px) {
+    .hero:lang(en) {
+        --examples-link: grid;
+        --intro-height: calc(100svh - var(--page-header) - 60px - 1.5 * var(--space));
+        --min-art: 48svh;
+    }
+}
+@media (width < 560px) and (height < 600px), (orientation: portrait) and (height < 600px) {
+    .hero:lang(cs) {
+        --examples-link: grid;
+        --intro-height: calc(100svh - var(--page-header) - 60px);
+        --min-art: 48svh;
+    }
+}
 @media (max-width: 600px) {
-    .art {
-        width: min(93%, 60vw, 44svh);
-    }
-    .playline {
-        gap: 12px;
-    }
-    .playSymbol {
-        width: 3.6em;
-    }
     .library {
         --pad: 22px;
         border-radius: 16px;
@@ -889,9 +969,6 @@
     }
 }
 @media (max-width: 480px) {
-    .hero {
-        padding-top: 32px;
-    }
     .intro {
         font-size: var(--type-body);
     }
@@ -900,12 +977,8 @@
         min-height: 49px;
         border-radius: 11px;
     }
-    .art {
-        width: min(97%, 43svh);
-    }
     .teaser {
         --rail-h: 4em;
-        --rail-space: 7px;
     }
     .playline {
         gap: 12px;
@@ -920,9 +993,6 @@
     }
 }
 @media (max-width: 355px) {
-    .hero {
-        padding-top: 20px;
-    }
     .teaser {
         font-size: var(--type-note);
         --rail-h: 4.15em;
