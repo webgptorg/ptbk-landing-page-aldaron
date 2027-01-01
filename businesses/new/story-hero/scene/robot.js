@@ -10,7 +10,7 @@ const yAxis=v(0,1,0);
 function casing(parent,x,y,z,w,h,d,palette){
   const mesh=box(parent,x,y,z,w,h,d,palette,false);
   const {color,normal}=mesh.geometry.attributes;
-  const rear=palette[1]===blue?new T.Color('#31558A'):new T.Color('#85A5D1');
+  const rear=new T.Color('#31558A');
   const underside=new T.Color(palette[1]).multiplyScalar(.78);
   for(let i=0;i<normal.count;i++){
     if(normal.getZ(i)<-.9)rear.toArray(color.array,i*3);
@@ -34,15 +34,16 @@ function headShell(parent,w){
       rgb.push(color.r,color.g,color.b);
     }
   }
-  panel('#FFFFFF',a,d,D,A);
+  // Light from above: the lid catches the light, the face gets a cool fill.
+  panel('#DEEAFC',a,d,D,A);
   panel(blue,d,c,C,D);
   panel('#31558A',c,b,B,C);
   panel(new T.Color(blue).multiplyScalar(.78),a,b,c,d);
   panel(blue,b,a,A,B);
-  const frost='#DEEAFC';
-  panel(frost,A,D,centre);
-  panel(frost,D,C,centre);
-  panel(frost,C,B,centre);
+  const lid='#FFFFFF';
+  panel(lid,A,D,centre);
+  panel(lid,D,C,centre);
+  panel(lid,C,B,centre);
   panel(blue,A,centre,B);
   const shell=new T.BufferGeometry();
   shell.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
@@ -75,7 +76,8 @@ export function robot(parent) {
     return {hip,knee,ankle,side};
   });
   const chest=joint(pelvis,'Chest',0,42.25);
-  casing(chest,0,0,0,96.6,84.5,96.6,['#E0EBFB','#9EB5D9','#EDF3FF']);
+  // The head casts a little extra shade on the torso, separating both cubes.
+  casing(chest,0,0,0,96.6,84.5,96.6,['#C5D8F3','#112C57','#EDF3FF']);
   const neck=joint(chest,'Neck',0,49.5);
   // A short, almost square socket overlaps both panels even at full tilt.
   const collar=group(neck);

@@ -1,6 +1,8 @@
 # Promptbook launch website
 
-1 January 2027 · The Czech homepage uses the approved claim “AI pracuje sama” above “ve Vašich systémech”, with locally hosted Montserrat Bold (700), no italic emphasis, one dark colour, and equal visual widths. Use a smaller second-line font size rather than stretched glyphs. Update the Czech sharing title and preview revision. Preserve the English homepage, licence pages, existing introduction, illustration, and all other typography.
+1 January 2027 · The Czech homepage uses “AI pracuje sama” above “ve Vašich systémech” in locally hosted Montserrat Bold (700), upright and dark. Both lines have equal visual widths, with a smaller second line. The mobile heading leaves wider side margins. Its supporting line reads “Na pozadí a pod Vaší kontrolou” without a full stop. The English copy and licence pages are unchanged.
+
+The shared homepage hero stacks the smaller licence action below the consultation button. Both are centred on phones and left-aligned on desktop. The robot has a white lid around the navy logo triangle, a pale blue front and a shaded navy right side. The initial WebP and 3D scene use the same colours.
 
 31 December 2026 · On phones and desktop, start with the standing robot in the exact opening pose. Keep its WebP visible until the first 3D draw succeeds. Preserve the trip to chat and back on scroll and film playback. See `docs/homepage-films.md`.
 

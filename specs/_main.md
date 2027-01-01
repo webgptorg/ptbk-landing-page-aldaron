@@ -1,4 +1,6 @@
-> 1. ledna 2027 · Česká úvodní stránka používá „AI pracuje sama“ nad „ve Vašich systémech“. Oba řádky mají stejnou optickou šířku, jednu tmavou barvu a font Montserrat 700 bez kurzívy, menší velikost druhého řádku. Stejné znění má český náhled odkazu. Anglická a licenční stránka, podnadpis a ostatní typografie se nemění.
+> 1. ledna 2027 · Česká úvodní stránka používá „AI pracuje sama“ nad „ve Vašich systémech“. Oba řádky mají stejnou optickou šířku a tmavou barvu. Písmo je Montserrat 700 bez kurzívy, druhý řádek je menší. Na mobilu má nadpis větší boční okraje. Pod ním je „Na pozadí a pod Vaší kontrolou“ bez tečky. Stejné znění nadpisu má český náhled odkazu.
+
+> Menší tlačítko „Chci jen licenci“ je pod „Probrat automatizaci“. Na mobilu jsou obě uprostřed, na počítači vlevo. Robůtek má bílou horní plochu s modrým trojúhelníkem, světle modrou tvář a tmavě modrý pravý bok. Stínování se při přechodu z obrázku na 3D scénu nemění.
 
 > 31. prosince 2026 · Anglická úvodní stránka používá „Your AI Inside“ nad „Your Systems“. Obě „Your“ i oba pravé okraje jsou zarovnané. Kurzívou je jen AI. Podnadpis zní „We connect your existing tools and work with you to set up AI. You stay in control, and there’s no new software to learn.“
 

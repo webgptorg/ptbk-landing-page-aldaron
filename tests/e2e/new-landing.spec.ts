@@ -399,6 +399,29 @@ test('the control example keeps the decision visible and technical details optio
     }
 });
 
+test('the mobile hero centres the consultation above a smaller licence action', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await visit(page, '/cs');
+    const hero = page.locator('section[aria-labelledby="automation-title"]');
+    const primary = hero.getByRole('button', { name: 'Probrat automatizaci', exact: true });
+    const licence = hero.getByRole('link', { name: 'Chci jen licenci', exact: true });
+    await expect(licence).toHaveAttribute('href', '/cs/licence');
+    for (const width of [320, 390, 412, 800]) {
+        await page.setViewportSize({ width, height: 900 });
+        const [title, intro, call, link] = await Promise.all([
+            hero.locator('h1'), hero.locator('#automation-title + p'), primary, licence,
+        ].map(element => element.evaluate(node => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return { x, y, width, height, offset: x + width / 2 - document.documentElement.clientWidth / 2 };
+        })));
+        for (const box of [title, intro, call, link]) expect(Math.abs(box.offset), `${width}px`).toBeLessThan(1);
+        expect(title.x).toBeGreaterThan(width * .09);
+        expect(link.y).toBeGreaterThanOrEqual(call.y + call.height);
+        expect(link.width).toBeLessThan(call.width);
+        expect(link.height).toBeGreaterThanOrEqual(44);
+    }
+});
+
 test('the Czech headline uses regular Montserrat 700 with balanced lines', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await visit(page, '/cs');

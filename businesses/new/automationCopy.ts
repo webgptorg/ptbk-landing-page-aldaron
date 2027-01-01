@@ -7,7 +7,7 @@ export const automationCopy = {
         description: 'Svěřte opakovanou práci vlastnímu týmu AI agentů. Zprovozníme ho ve Vašich systémech, na Vaší infrastruktuře a podle Vašich pravidel.',
         skip: 'Přejít na obsah',
         storyHeadline: ['AI', 'pracuje', 'sama', 've', 'Vašich', 'systémech'],
-        storyIntro: 'Propojíme Vaše stávající systémy a společně nastavíme AI tak, abyste ji měli pod kontrolou a nemuseli se učit nový program.',
+        storyIntro: 'Na pozadí a pod Vaší kontrolou',
         heroBody: 'Promptbook na pozadí vyřídí rutinu. Ozve se Vám, když je potřeba rozhodnout.',
         heroAction: 'Probrat automatizaci',
         heroActionNote: '30 minut zdarma',

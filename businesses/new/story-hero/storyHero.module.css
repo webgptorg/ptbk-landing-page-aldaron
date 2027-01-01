@@ -199,7 +199,7 @@
         font-size: min(11.24vw, 68px);
     }
     .hero .message h1:lang(cs) {
-        font-size: min(10.3vw, 68px);
+        font-size: min(9.65vw, 64px);
         margin-inline: auto;
     }
     .hero .message h1:lang(en) {
@@ -217,6 +217,7 @@
     max-width: min(45ch, calc(100% - var(--columns)));
     text-wrap: balance;
 }
+.intro:lang(cs) { font-weight: 500; }
 .intro:lang(en) { text-rendering: geometricPrecision; }
 /* Reserve the height of the longest example at this width so neither
    the illustration nor the video controls move between stories. */
@@ -232,8 +233,9 @@
 .benefits > span { grid-area: 1 / 1; }
 .benefits > [aria-hidden="true"] { visibility: hidden; }
 .actions {
-    flex-wrap: wrap;
-    gap: 4px var(--columns);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
     margin-top: var(--heading-gap);
 }
 .primary {
@@ -291,26 +293,29 @@
 }
 .secondary {
     position: relative;
+    display: inline-flex;
+    align-items: center;
     white-space: nowrap;
     min-height: 44px;
+    font-size: var(--type-note);
     line-height: 1.4;
     font-weight: 500;
     color: var(--navy);
-    padding-block: 12px;
+    padding-inline: 1em;
 }
+/* Keep the outline compact while preserving a full touch target. */
 .secondary::after {
     content: '';
     position: absolute;
-    inset: auto 0 7px;
-    border-bottom: 1px solid currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
+    inset: 5px 0;
+    border: 1px solid var(--automation-rule-strong);
+    border-radius: 9px;
 }
 .secondary:is(:hover, :focus-visible, :active) {
     color: var(--accent);
 }
 .secondary:is(:hover, :focus-visible, :active)::after {
-    transform: scaleX(1);
+    border-color: currentColor;
 }
 /* The stage runs from the text to the right edge of the window. */
 .scene {
@@ -540,7 +545,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
     .secondary::after {
-        transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+        transition: border-color .18s;
     }
     .playline,
     .playSymbol {
@@ -812,15 +817,6 @@
         min-height: clamp(480px, 72svh, 680px);
     }
 }
-@media (min-width: 801px) and (max-width: 970px) {
-    .actions {
-        gap: 16px;
-    }
-    .primary {
-        padding-inline: 1.24em;
-        min-height: 50px;
-    }
-}
 @media (max-width: 800px) {
     .hero {
         display: flex;
@@ -835,11 +831,12 @@
         padding-block: 0;
     }
     .intro { margin-inline: auto; max-width: min(100%, 48ch); }
+    .intro:lang(cs) { font-size: clamp(1.0625rem, 4.65vw, 1.375rem); }
     .intro:lang(en) { margin-top: calc(var(--item-gap) + .125em); }
     .benefits { margin-block: 12px 0; }
     .actions {
-        justify-content: center;
-        gap: 24px;
+        align-items: center;
+        margin-top: 20px;
     }
     .primary {
         min-height: 51px;
@@ -898,9 +895,6 @@
     .intro {
         font-size: var(--type-body);
     }
-    .actions {
-        gap: 16px;
-    }
     .primary {
         padding-inline: 1.07em;
         min-height: 49px;
@@ -923,18 +917,6 @@
     .cycle svg {
         width: 28px;
         height: 28px;
-    }
-}
-@media (max-width: 410px) {
-    .primary > svg { display: none; }
-}
-@media (max-width: 370px) {
-    .actions {
-        gap: 4px 10px;
-        font-size: var(--type-note);
-    }
-    .primary {
-        padding-inline: .75em;
     }
 }
 @media (max-width: 355px) {

@@ -70,7 +70,7 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                             <span className={s.world} />
                             <Image
                                 className={s.restPose}
-                                src="/showcase/v1/robot-rest-8a9b45b4.webp"
+                                src="/showcase/v1/robot-rest-4f13a098.webp"
                                 alt=""
                                 width={560}
                                 height={780}
