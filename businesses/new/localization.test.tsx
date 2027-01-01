@@ -145,8 +145,14 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('main dialog[open], main video[src], main video[autoplay], #examples [data-move]')).toBeNull();
         expect(page.querySelectorAll('#examples video track[srclang="en"]')).toHaveLength(locale === 'en' ? 1 : 0);
         expect(page.querySelector('header a[href="#examples"]')).not.toBeNull();
-        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : 'Your AI Inside Your Systems');
-        expect(page.querySelector('#automation-title em')?.textContent).toBe('AI');
+        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'AI pracuje sama ve Vašich systémech' : 'Your AI Inside Your Systems');
+        expect(page.querySelector('#automation-title em')?.textContent).toBe(locale === 'cs' ? undefined : 'AI');
+        if (locale === 'cs') {
+            expect(Array.from(page.querySelectorAll('#automation-title > span'), span => span.textContent)).toEqual([
+                'AI pracuje sama',
+                've Vašich systémech',
+            ]);
+        }
         const intro = page.querySelector('#automation-title + p')!;
         expect(intro.textContent).toBe(locale === 'cs'
             ? 'Propojíme Vaše stávající systémy a společně nastavíme AI tak, abyste ji měli pod kontrolou a nemuseli se učit nový program.'

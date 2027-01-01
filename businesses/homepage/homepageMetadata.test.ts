@@ -13,7 +13,7 @@ describe('automation homepage metadata', () => {
             const definition = HOMEPAGE_PAGE_DEFINITIONS[language];
             const metadata = HOMEPAGE_METADATA[language];
             expect(metadata.title).toBe(automationCopy[language].title);
-            expect(definition.socialTitle).toBe(language === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : 'Your AI Inside Your Systems');
+            expect(definition.socialTitle).toBe(language === 'cs' ? 'AI pracuje sama ve Vašich systémech' : 'Your AI Inside Your Systems');
             expect(metadata.description).toBe(automationCopy[language].description);
             expect(metadata.robots).toBeUndefined();
             expect(metadata.alternates?.canonical).toBe(`https://ptbk.io/${language}`);
@@ -33,7 +33,7 @@ describe('automation homepage metadata', () => {
                 description: automationCopy[language].description,
             });
             expect(resolveSocialPreviewImagePath(definition)).toBe(
-                `/${language}/opengraph-image?v=2&content=automation-8`,
+                `/${language}/opengraph-image?v=2&content=${language === 'cs' ? 'automation-9' : 'automation-8'}`,
             );
         },
     );

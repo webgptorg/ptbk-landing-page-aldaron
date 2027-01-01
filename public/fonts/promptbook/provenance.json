@@ -11,9 +11,9 @@
       "bytes": 303940,
       "axes": {
         "wght": [
-          100.0,
-          400.0,
-          900.0
+          100,
+          400,
+          900
         ]
       },
       "weight": 400,
@@ -76,6 +76,21 @@
       "czech_verified": true,
       "source_sha256": "84e6a4d61e7c3e21f3c50ea6a4f7e5303a3467864c038be6ea3759bab8d547f9",
       "conversion": "Lossless WOFF2 compression; complete original glyph repertoire retained."
+    },
+    {
+      "slug": "montserrat",
+      "family": "Montserrat",
+      "file": "Montserrat-Bold.woff",
+      "license": "montserrat-OFL.txt",
+      "source": "https://github.com/JulietaUla/Montserrat",
+      "source_version": "9.000",
+      "sha256": "23c43f797d2fb785d7d09fe16050612c759474d387e61f089a3ee1563413a149",
+      "bytes": 11028,
+      "axes": {},
+      "weight": 700,
+      "czech_verified": true,
+      "source_sha256": "7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43",
+      "conversion": "Latin/Czech and punctuation subset of the Montserrat 700 static upright font used in the approved type specimen, WOFF compressed; kerning and common ligatures retained."
     }
   ],
   "desktopFonts": [

@@ -22,10 +22,19 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
         <HeroStage stories={stories} locale={locale}>
             <div className={s.message}>
                 <h1 id="automation-title">
-                    <span className={s.opening}>
-                        {opening} <em>{ai}</em> <span>{inside}</span>
-                    </span>{' '}
-                    {owner} <span className={s.systems}>{systems}</span>
+                    {cs ? (
+                        <>
+                            <span className={s.czechOpening}>{copy.storyHeadline.slice(0, 3).join(' ')}</span>{' '}
+                            <span className={s.czechSystems}>{copy.storyHeadline.slice(3).join(' ')}</span>
+                        </>
+                    ) : (
+                        <>
+                            <span className={s.opening}>
+                                {opening} <em>{ai}</em> <span>{inside}</span>
+                            </span>{' '}
+                            {owner} <span className={s.systems}>{systems}</span>
+                        </>
+                    )}
                 </h1>
                 <p className={s.intro}>{copy.storyIntro}</p>
                 <div className={s.actions}>

@@ -1,5 +1,7 @@
 # Promptbook launch website
 
+1 January 2027 · The Czech homepage uses the approved claim “AI pracuje sama” above “ve Vašich systémech”, with locally hosted Montserrat Bold (700), no italic emphasis, one dark colour, and equal visual widths. Use a smaller second-line font size rather than stretched glyphs. Update the Czech sharing title and preview revision. Preserve the English homepage, licence pages, existing introduction, illustration, and all other typography.
+
 31 December 2026 · On phones and desktop, start with the standing robot in the exact opening pose. Keep its WebP visible until the first 3D draw succeeds. Preserve the trip to chat and back on scroll and film playback. See `docs/homepage-films.md`.
 
 31 December 2026 · The English homepage uses “Your AI Inside” above “Your Systems”. Align both occurrences of “Your” and both right edges. Use the same colour and size throughout, with only AI in italics. The heading and sharing title use the same copy.

@@ -147,7 +147,7 @@ test('localized pages retain public metadata and legacy calculation queries', as
         const actionTop = await buttonTop();
         const checkPair = async (film: string) => {
             await expect(poster).toHaveAttribute('data-film', film);
-            await expect(heading).toHaveText(language === 'cs' ? 'Vaše AI uvnitř Vašich systémů' : 'Your AI Inside Your Systems');
+            await expect(heading).toHaveText(language === 'cs' ? 'AI pracuje sama ve Vašich systémech' : 'Your AI Inside Your Systems');
             await expect(intro).toHaveText(opening);
             await expect(benefit).toHaveText(stories.find(item => item.film === film)!.benefit);
             await expect(models).toHaveAttribute('data-film', film);
@@ -399,8 +399,47 @@ test('the control example keeps the decision visible and technical details optio
     }
 });
 
+test('the Czech headline uses regular Montserrat 700 with balanced lines', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await visit(page, '/cs');
+    const heading = page.getByRole('heading', { level: 1, name: 'AI pracuje sama ve Vašich systémech', exact: true });
+    await expect(heading.locator('em')).toHaveCount(0);
+    const lines = heading.locator(':scope > span');
+    await expect(lines).toHaveCount(2);
+    await expect(lines.first()).toHaveText('AI pracuje sama');
+    await expect(lines.last()).toHaveText('ve Vašich systémech');
+    await page.evaluate(async () => { await document.fonts.ready; });
+    await expect(heading).toHaveCSS('font-weight', '700');
+    await expect(heading).toHaveCSS('font-style', 'normal');
+    await expect(heading).toHaveCSS('font-family', /Promptbook Hero Montserrat/);
+    for (const width of [320, 412, 800, 801, 1440, 2560]) {
+        await page.setViewportSize({ width, height: 900 });
+        const layout = await heading.evaluate(title => {
+            const [a, b] = Array.from(title.children, child => child.getBoundingClientRect());
+            const parent = title.parentElement!.getBoundingClientRect();
+            const style = getComputedStyle(title);
+            return {
+                leftOffset: a.left - b.left,
+                rightOffset: a.right - b.right,
+                differentRows: a.bottom <= b.top + 1,
+                withinColumn: Math.min(a.left, b.left) >= parent.left - 1 &&
+                    Math.max(a.right, b.right) <= parent.right + 1,
+                consistent: Array.from(title.children).every(child => {
+                    const part = getComputedStyle(child);
+                    return part.fontStyle === 'normal' && part.fontWeight === '700' &&
+                        part.color === style.color && part.fontFamily === style.fontFamily;
+                }),
+                loaded: Array.from(document.fonts).some(face =>
+                    face.family.includes('Promptbook Hero Montserrat') && face.status === 'loaded'),
+            };
+        });
+        expect(Math.abs(layout.leftOffset), `${width}px`).toBeLessThan(1);
+        expect(Math.abs(layout.rightOffset), `${width}px`).toBeLessThan(1.5);
+        expect(layout.differentRows && layout.withinColumn && layout.consistent && layout.loaded).toBe(true);
+    }
+});
+
 for (const [language, name] of [
-    ['cs', 'Vaše AI uvnitř Vašich systémů'],
     ['en', 'Your AI Inside Your Systems'],
 ] as const) {
     test(`the ${language} headline aligns both lines and italicises only AI`, async ({ page }) => {

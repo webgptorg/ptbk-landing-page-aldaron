@@ -105,15 +105,17 @@
     font-weight: 600;
     text-wrap: initial;
 }
-/* Use the italic A and I only within the emphasis. The Czech line endings
-   also use two custom glyphs with matching ink widths and aligned accents. */
+/* The Czech homepage alone uses the approved Montserrat Bold specimen. A
+   self-hosted Latin/Czech subset keeps the extra font small; other pages
+   retain the existing Exo 2 and Barlow typography. */
 @font-face {
-    font-family: 'Promptbook Hero Details';
-    src: url('/fonts/promptbook/HeroDetails.woff2') format('woff2');
-    font-weight: 600;
+    font-family: 'Promptbook Hero Montserrat';
+    src: url('/fonts/promptbook/Montserrat-Bold.woff') format('woff');
+    font-weight: 700;
+    font-style: normal;
     font-display: swap;
-    unicode-range: U+0159, U+016F;
 }
+/* The English homepage retains the italic A and I within its emphasis. */
 @font-face {
     font-family: 'Promptbook Hero Details';
     src: url('/fonts/promptbook/HeroDetails.woff2') format('woff2');
@@ -132,7 +134,6 @@
     word-spacing: -.024em;
     text-rendering: geometricPrecision;
 }
-.hero .message h1:lang(cs),
 .opening em {
     font-family: 'Promptbook Hero Details', var(--font-promptbook-heading), Arial, sans-serif;
 }
@@ -149,6 +150,27 @@
 }
 .opening span { letter-spacing: .008em; }
 .systems { letter-spacing: -.042em; }
+/* Balance the two Czech lines with font size, without stretching glyphs. */
+.hero .message h1:lang(cs) {
+    font-family: 'Promptbook Hero Montserrat', Arial, sans-serif;
+    font-weight: 700;
+    font-style: normal;
+    font-synthesis: none;
+    font-size: 5.8vw;
+    line-height: 1.06;
+    letter-spacing: -.017em;
+    word-spacing: normal;
+    margin-left: 0;
+}
+.czechOpening,
+.czechSystems {
+    display: block;
+    width: max-content;
+}
+.czechSystems {
+    font-size: .772em;
+    margin-top: .09em;
+}
 /* Both occurrences of “Your” share the same tracking. Match the visible
    right edges of the final e and s, allowing for their different spacing. */
 .hero .message h1:lang(en) {
@@ -167,6 +189,7 @@
 .systems:lang(en) { letter-spacing: -.014em; }
 @media (min-width: 1101px) {
     .hero .message h1 { font-size: 7.4cqi; }
+    .hero .message h1:lang(cs) { font-size: 6.6cqi; }
     .hero .message h1:lang(en) { font-size: 8.05cqi; }
 }
 @media (max-width: 800px) {
@@ -174,6 +197,10 @@
         margin-inline: auto;
         margin-block-start: .05em;
         font-size: min(11.24vw, 68px);
+    }
+    .hero .message h1:lang(cs) {
+        font-size: min(10.3vw, 68px);
+        margin-inline: auto;
     }
     .hero .message h1:lang(en) {
         margin: 0 auto;
