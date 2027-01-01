@@ -424,6 +424,33 @@ test('the mobile hero centres the consultation above a smaller licence action', 
     }
 });
 
+test('both lines of the Czech introduction match the width of the headline', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await visit(page, '/cs');
+    const heading = page.locator('#automation-title');
+    const lines = page.locator('#automation-title + p > span');
+    await expect(lines).toHaveText([
+        'Rutinu vyřídí, důležité kroky schválíte Vy',
+        'Na Vaší infrastruktuře, pod Vaší kontrolou',
+    ]);
+    await expect(lines.first()).toHaveCSS('font-weight', '600');
+    await expect(lines.last()).toHaveCSS('font-weight', '400');
+    for (const [width, height] of [[320, 640], [412, 686], [768, 1024], [1280, 800], [1920, 1080]]) {
+        await page.setViewportSize({ width, height });
+        const title = (await heading.boundingBox())!;
+        const bounds = await lines.evaluateAll(elements => elements.map(element => {
+            const box = element.getBoundingClientRect();
+            return { left: box.left, right: box.right, rows: box.height / parseFloat(getComputedStyle(element).lineHeight) };
+        }));
+        // Allow for the different side bearings of Barlow and Montserrat.
+        for (const line of bounds) {
+            expect(line.rows).toBeCloseTo(1, 1);
+            expect(Math.abs(line.left - title.x)).toBeLessThan(title.width * .01);
+            expect(Math.abs(line.right - title.x - title.width)).toBeLessThan(title.width * .01);
+        }
+    }
+});
+
 test('a playing Promptbook video follows the visitor and keeps its position on return', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 412, height: 686 });

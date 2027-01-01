@@ -12,6 +12,7 @@ import s from './storyHero.module.css';
 export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initialFilm?: string }) {
     const copy = automationCopy[locale];
     const [opening, ai, inside, owner, systems] = copy.storyHeadline;
+    const [routine, infrastructure] = copy.storyIntro.split('\n');
     const cs = locale === 'cs';
     // Shuffle on the server so the first paint, early play and 3D stage all use the same film.
     const catalogue = heroStories(locale);
@@ -36,7 +37,14 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                         </>
                     )}
                 </h1>
-                <p className={s.intro}>{copy.storyIntro}</p>
+                <p className={s.intro}>
+                    {cs ? (
+                        <>
+                            <span>{routine}</span>{'\n'}
+                            <span>{infrastructure}</span>
+                        </>
+                    ) : copy.storyIntro}
+                </p>
                 <div className={s.actions}>
                     <DiscoveryButton
                         className={s.primary}

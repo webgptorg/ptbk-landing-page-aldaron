@@ -155,7 +155,7 @@ describe('bilingual launch site', () => {
         }
         const intro = page.querySelector('#automation-title + p')!;
         expect(intro.textContent).toBe(locale === 'cs'
-            ? 'Vyřídí rutinu na pozadí\nNa důležité věci se Vás zeptá\nNa Vaší infrastruktuře, pod Vaší kontrolou'
+            ? 'Rutinu vyřídí, důležité kroky schválíte Vy\nNa Vaší infrastruktuře, pod Vaší kontrolou'
             : 'We connect your existing tools and work with you to set up AI. You stay in control, and there’s no new software to learn.');
         expect(poster.getAttribute('aria-describedby')).toBe('story-example');
         const benefits = poster.querySelectorAll('#story-example > span');

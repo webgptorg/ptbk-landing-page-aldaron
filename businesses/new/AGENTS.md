@@ -1,6 +1,6 @@
 # Promptbook launch website
 
-1 January 2027 · The Czech homepage uses “AI pracuje sama” above “ve Vašich systémech” in locally hosted Montserrat Bold (700), upright and dark. Both lines have equal visual widths, with a smaller second line. The mobile heading leaves wider side margins. Its supporting copy uses three lines without full stops, “Vyřídí rutinu na pozadí”, “Na důležité věci se Vás zeptá” and “Na Vaší infrastruktuře, pod Vaší kontrolou”. The English copy and licence pages are unchanged.
+1 January 2027 · The Czech homepage uses “AI pracuje sama” above “ve Vašich systémech” in locally hosted Montserrat Bold (700), upright and dark. Both lines have equal visual widths, with a smaller second line. The mobile heading leaves wider side margins. Match the width of the headline with two Barlow lines without full stops. Use “Rutinu vyřídí, důležité kroky schválíte Vy” in navy semibold and “Na Vaší infrastruktuře, pod Vaší kontrolou” in regular weight. The English copy and licence pages are unchanged.
 
 On phones keep the quieter example caption below the illustration on the blue stage. Give the video controls their own white strip with a fine divider and place the next-section arrow beside pause. Keep the floor joints, reflections and contact shadows subtle in both the first image and the live scene.
 
