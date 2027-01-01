@@ -147,7 +147,7 @@ test('localized pages retain public metadata and legacy calculation queries', as
         const actionTop = await buttonTop();
         const checkPair = async (film: string) => {
             await expect(poster).toHaveAttribute('data-film', film);
-            await expect(heading).toHaveText(language === 'cs' ? 'AI pracuje sama ve Vašich systémech' : 'Your AI Inside Your Systems');
+            await expect(heading).toHaveText(language === 'cs' ? 'AI pracuje sama ve Vašich systémech' : 'AI works on its own in your existing systems');
             await expect(intro).toHaveText(opening);
             await expect(benefit).toHaveText(stories.find(item => item.film === film)!.benefit);
             await expect(models).toHaveAttribute('data-film', film);
@@ -424,33 +424,6 @@ test('the mobile hero centres the consultation above a smaller licence action', 
     }
 });
 
-test('both lines of the Czech introduction match the width of the headline', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await visit(page, '/cs');
-    const heading = page.locator('#automation-title');
-    const lines = page.locator('#automation-title + p > span');
-    await expect(lines).toHaveText([
-        'Rutinu vyřídí, důležité kroky schválíte Vy',
-        'Na Vaší infrastruktuře, pod Vaší kontrolou',
-    ]);
-    await expect(lines.first()).toHaveCSS('font-weight', '600');
-    await expect(lines.last()).toHaveCSS('font-weight', '400');
-    for (const [width, height] of [[320, 640], [412, 686], [768, 1024], [1280, 800], [1920, 1080]]) {
-        await page.setViewportSize({ width, height });
-        const title = (await heading.boundingBox())!;
-        const bounds = await lines.evaluateAll(elements => elements.map(element => {
-            const box = element.getBoundingClientRect();
-            return { left: box.left, right: box.right, rows: box.height / parseFloat(getComputedStyle(element).lineHeight) };
-        }));
-        // Allow for the different side bearings of Barlow and Montserrat.
-        for (const line of bounds) {
-            expect(line.rows).toBeCloseTo(1, 1);
-            expect(Math.abs(line.left - title.x)).toBeLessThan(title.width * .01);
-            expect(Math.abs(line.right - title.x - title.width)).toBeLessThan(title.width * .01);
-        }
-    }
-});
-
 test('a playing Promptbook video follows the visitor and keeps its position on return', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 412, height: 686 });
@@ -539,74 +512,78 @@ test('the first screen ends with a complete example or the link to it', async ({
     await expect(page.locator('#story-list')).not.toBeVisible();
 });
 
-test('the Czech headline uses regular Montserrat 700 with balanced lines', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await visit(page, '/cs');
-    const heading = page.getByRole('heading', { level: 1, name: 'AI pracuje sama ve Vašich systémech', exact: true });
-    await expect(heading.locator('em')).toHaveCount(0);
-    const lines = heading.locator(':scope > span');
-    await expect(lines).toHaveCount(2);
-    await expect(lines.first()).toHaveText('AI pracuje sama');
-    await expect(lines.last()).toHaveText('ve Vašich systémech');
-    await page.evaluate(async () => { await document.fonts.ready; });
-    await expect(heading).toHaveCSS('font-weight', '700');
-    await expect(heading).toHaveCSS('font-style', 'normal');
-    await expect(heading).toHaveCSS('font-family', /Promptbook Hero Montserrat/);
-    for (const width of [320, 412, 800, 801, 1440, 2560]) {
-        await page.setViewportSize({ width, height: 900 });
-        const layout = await heading.evaluate(title => {
-            const [a, b] = Array.from(title.children, child => child.getBoundingClientRect());
-            const parent = title.parentElement!.getBoundingClientRect();
-            const style = getComputedStyle(title);
-            return {
-                leftOffset: a.left - b.left,
-                rightOffset: a.right - b.right,
-                differentRows: a.bottom <= b.top + 1,
-                withinColumn: Math.min(a.left, b.left) >= parent.left - 1 &&
-                    Math.max(a.right, b.right) <= parent.right + 1,
-                consistent: Array.from(title.children).every(child => {
-                    const part = getComputedStyle(child);
-                    return part.fontStyle === 'normal' && part.fontWeight === '700' &&
-                        part.color === style.color && part.fontFamily === style.fontFamily;
-                }),
-                loaded: Array.from(document.fonts).some(face =>
-                    face.family.includes('Promptbook Hero Montserrat') && face.status === 'loaded'),
-            };
-        });
-        expect(Math.abs(layout.leftOffset), `${width}px`).toBeLessThan(1);
-        expect(Math.abs(layout.rightOffset), `${width}px`).toBeLessThan(1.5);
-        expect(layout.differentRows && layout.withinColumn && layout.consistent && layout.loaded).toBe(true);
-    }
-});
-
-for (const [language, name] of [
-    ['en', 'Your AI Inside Your Systems'],
-] as const) {
-    test(`the ${language} headline aligns both lines and italicises only AI`, async ({ page }) => {
+for (const { locale, headline, subtitle } of [
+    {
+        locale: 'cs',
+        headline: ['AI pracuje sama', 've Vašich systémech'],
+        subtitle: ['Rutinu vyřídí, důležité kroky schválíte Vy', 'Na Vaší infrastruktuře, pod Vaší kontrolou'],
+    },
+    {
+        locale: 'en',
+        headline: ['AI works on its own', 'in your existing systems'],
+        subtitle: ['It handles routine work – you approve key steps', 'On your own infrastructure, under your control'],
+    },
+]) {
+    test(`the ${locale} headline uses upright Montserrat 700 with balanced lines`, async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await visit(page, `/${language}`);
-        const heading = page.getByRole('heading', { level: 1, name, exact: true });
-        await expect(heading.locator('em')).toHaveCSS('font-style', 'italic');
-        for (const width of [320, 412, 800, 801, 1440]) {
+        await visit(page, `/${locale}`);
+        const heading = page.getByRole('heading', { level: 1, name: headline.join(' '), exact: true });
+        await expect(heading.locator('em')).toHaveCount(0);
+        const lines = heading.locator(':scope > span');
+        await expect(lines).toHaveCount(2);
+        await expect(lines).toHaveText(headline);
+        await page.evaluate(async () => { await document.fonts.ready; });
+        await expect(heading).toHaveCSS('font-weight', '700');
+        await expect(heading).toHaveCSS('font-style', 'normal');
+        await expect(heading).toHaveCSS('font-family', /Promptbook Hero Montserrat/);
+        for (const width of [320, 412, 800, 801, 1440, 2560]) {
             await page.setViewportSize({ width, height: 900 });
             const layout = await heading.evaluate(title => {
+                const [a, b] = Array.from(title.children, child => child.getBoundingClientRect());
+                const parent = title.parentElement!.getBoundingClientRect();
                 const style = getComputedStyle(title);
-                const words = Array.from(title.querySelectorAll('span, em'));
-                const ends = words.filter(word => /^(uvnitř|systémů|Inside|Systems)$/.test(word.textContent!));
-                const [top, bottom] = ends.map(word => word.getBoundingClientRect());
                 return {
-                    rightOffset: top.right - bottom.right,
-                    lineCount: title.getBoundingClientRect().height / parseFloat(style.lineHeight),
-                    consistent: words.every(word => {
-                        const part = getComputedStyle(word);
-                        return part.fontSize === style.fontSize && part.color === style.color &&
-                            part.fontStyle === (word.textContent === 'AI' ? 'italic' : 'normal');
+                    leftOffset: a.left - b.left,
+                    rightOffset: a.right - b.right,
+                    differentRows: a.bottom <= b.top + 1,
+                    withinColumn: Math.min(a.left, b.left) >= parent.left - 1 &&
+                        Math.max(a.right, b.right) <= parent.right + 1,
+                    consistent: Array.from(title.children).every(child => {
+                        const part = getComputedStyle(child);
+                        return part.fontStyle === 'normal' && part.fontWeight === '700' &&
+                            part.color === style.color && part.fontFamily === style.fontFamily;
                     }),
+                    loaded: Array.from(document.fonts).some(face =>
+                        face.family.includes('Promptbook Hero Montserrat') && face.status === 'loaded'),
                 };
             });
-            expect(Math.abs(layout.rightOffset), `${width}px`).toBeLessThan(1);
-            expect(layout.lineCount).toBeCloseTo(2, 1);
-            expect(layout.consistent).toBe(true);
+            expect(Math.abs(layout.leftOffset), `${width}px`).toBeLessThan(1);
+            expect(Math.abs(layout.rightOffset), `${width}px`).toBeLessThan(1.5);
+            expect(layout.differentRows && layout.withinColumn && layout.consistent && layout.loaded).toBe(true);
+        }
+    });
+
+    test(`both lines of the ${locale} introduction match the width of the headline`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await visit(page, `/${locale}`);
+        const heading = page.locator('#automation-title');
+        const lines = page.locator('#automation-title + p > span');
+        await expect(lines).toHaveText(subtitle);
+        await expect(lines.first()).toHaveCSS('font-weight', '600');
+        await expect(lines.last()).toHaveCSS('font-weight', '400');
+        for (const [width, height] of [[320, 640], [412, 686], [768, 1024], [1280, 800], [1920, 1080]]) {
+            await page.setViewportSize({ width, height });
+            const title = (await heading.boundingBox())!;
+            const bounds = await lines.evaluateAll(elements => elements.map(element => {
+                const box = element.getBoundingClientRect();
+                return { left: box.left, right: box.right, rows: box.height / parseFloat(getComputedStyle(element).lineHeight) };
+            }));
+            // Allow for the different side bearings of Barlow and Montserrat.
+            for (const line of bounds) {
+                expect(line.rows).toBeCloseTo(1, 1);
+                expect(Math.abs(line.left - title.x)).toBeLessThan(title.width * .01);
+                expect(Math.abs(line.right - title.x - title.width)).toBeLessThan(title.width * .01);
+            }
         }
     });
 }

@@ -11,7 +11,7 @@ import s from './storyHero.module.css';
 
 export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initialFilm?: string }) {
     const copy = automationCopy[locale];
-    const [opening, ai, inside, owner, systems] = copy.storyHeadline;
+    const [opening, systems] = copy.storyHeadline;
     const [routine, infrastructure] = copy.storyIntro.split('\n');
     const cs = locale === 'cs';
     // Shuffle on the server so the first paint, early play and 3D stage all use the same film.
@@ -23,27 +23,12 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
         <HeroStage stories={stories} locale={locale}>
             <div className={s.message}>
                 <h1 id="automation-title">
-                    {cs ? (
-                        <>
-                            <span className={s.czechOpening}>{copy.storyHeadline.slice(0, 3).join(' ')}</span>{' '}
-                            <span className={s.czechSystems}>{copy.storyHeadline.slice(3).join(' ')}</span>
-                        </>
-                    ) : (
-                        <>
-                            <span className={s.opening}>
-                                {opening} <em>{ai}</em> <span>{inside}</span>
-                            </span>{' '}
-                            {owner} <span className={s.systems}>{systems}</span>
-                        </>
-                    )}
+                    <span>{opening}</span>{' '}
+                    <span>{systems}</span>
                 </h1>
                 <p className={s.intro}>
-                    {cs ? (
-                        <>
-                            <span>{routine}</span>{'\n'}
-                            <span>{infrastructure}</span>
-                        </>
-                    ) : copy.storyIntro}
+                    <span>{routine}</span>{'\n'}
+                    <span>{infrastructure}</span>
                 </p>
                 <div className={s.actions}>
                     <DiscoveryButton

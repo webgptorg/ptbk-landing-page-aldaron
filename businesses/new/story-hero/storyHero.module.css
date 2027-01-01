@@ -94,21 +94,17 @@
     align-items: center;
 }
 .message {
-    --czech-heading-size: 5.65vw;
+    --heading-size: 5.65vw;
     position: relative;
     z-index: 1;
     min-width: 0;
     padding-block: 48px;
 }
-.hero .message h1,
 .hero .library h2 {
     font-family: var(--font-promptbook-heading), Arial, sans-serif;
     font-weight: 600;
     text-wrap: initial;
 }
-/* The Czech homepage alone uses the approved Montserrat Bold specimen. A
-   self-hosted Latin/Czech subset keeps the extra font small; other pages
-   retain the existing Exo 2 and Barlow typography. */
 @font-face {
     font-family: 'Promptbook Hero Montserrat';
     src: url('/fonts/promptbook/Montserrat-Bold.woff') format('woff');
@@ -116,95 +112,39 @@
     font-style: normal;
     font-display: swap;
 }
-/* The English homepage retains the italic A and I within its emphasis. */
-@font-face {
-    font-family: 'Promptbook Hero Details';
-    src: url('/fonts/promptbook/HeroDetails.woff2') format('woff2');
-    font-weight: 740;
-    font-style: italic;
-    font-display: swap;
-    unicode-range: U+0041, U+0049;
-}
+/* Both languages use the same two-line layout. Match the four lines by
+   adjusting the font sizes to the local copy, without stretching glyphs. */
 .hero .message h1 {
     width: fit-content;
     white-space: nowrap;
-    margin-left: -.012em;
-    font-size: 6vw;
-    letter-spacing: -.031em;
-    line-height: 1.018;
-    word-spacing: -.024em;
     text-rendering: geometricPrecision;
-}
-.opening em {
-    font-family: 'Promptbook Hero Details', var(--font-promptbook-heading), Arial, sans-serif;
-}
-/* Let the second line set the measure. Only the spaces around AI flex. */
-.opening {
-    display: block;
-    text-align-last: justify;
-}
-.opening em {
-    font-style: italic;
-    font-weight: 740;
-    letter-spacing: .001em;
-    margin-inline-start: .055em;
-}
-.opening span { letter-spacing: .008em; }
-.systems { letter-spacing: -.042em; }
-/* Balance the two Czech lines with font size, without stretching glyphs. */
-.hero .message h1:lang(cs) {
     font-family: 'Promptbook Hero Montserrat', Arial, sans-serif;
     font-weight: 700;
     font-style: normal;
     font-synthesis: none;
-    font-size: var(--czech-heading-size);
+    font-size: var(--heading-size);
     line-height: 1.06;
     letter-spacing: -.017em;
     word-spacing: normal;
     margin-left: 0;
 }
-.czechOpening,
-.czechSystems {
+.hero .message h1 > span {
     display: block;
     width: max-content;
 }
-.czechSystems {
+.hero .message h1 > span:last-child {
     font-size: .779em;
     margin-top: .09em;
 }
-/* Both occurrences of “Your” share the same tracking. Match the visible
-   right edges of the final e and s, allowing for their different spacing. */
-.hero .message h1:lang(en) {
-    margin-left: -.005em;
-    font-size: 6.53vw;
-    line-height: 1.019;
-    letter-spacing: -.024em;
-    word-spacing: .078em;
-}
-.opening:lang(en) { word-spacing: normal; }
-.opening:lang(en) em { margin-inline-start: .146em; }
-.opening:lang(en) span {
-    letter-spacing: -.031em;
-    padding-inline-end: .017em;
-}
-.systems:lang(en) { letter-spacing: -.014em; }
 @media (min-width: 1101px) {
-    .hero .message h1 { font-size: 7.4cqi; }
-    .message { --czech-heading-size: 6.45cqi; }
-    .hero .message h1:lang(en) { font-size: 8.05cqi; }
+    .message { --heading-size: 6.45cqi; }
 }
 .intro {
     margin-top: var(--item-gap);
     color: var(--body);
-    font-size: var(--type-lead);
-    line-height: 1.48;
-    letter-spacing: -.009em;
-    max-width: min(45ch, calc(100% - var(--columns)));
     text-wrap: balance;
-}
-.intro:lang(cs) {
     max-width: 100%;
-    font-size: max(.875rem, calc(var(--czech-heading-size) * .469));
+    font-size: max(.875rem, calc(var(--heading-size) * .469));
     font-weight: 400;
     line-height: 1.36;
     letter-spacing: -.008em;
@@ -212,19 +152,25 @@
 }
 /* Fit each Barlow line to the Montserrat title using its own weight's
    proportions. Allow natural wrapping when the visitor enlarges the text. */
-.intro:lang(cs) > span {
+.intro > span {
     display: block;
     width: fit-content;
     max-width: 100%;
-    /* Align the ink of the initial R and N with the A in Montserrat. */
+    /* Compensate for the side bearings of the two typefaces. */
     margin-inline-start: -.1em;
 }
-.intro:lang(cs) > span:first-child {
+.intro > span:first-child {
     font-size: 1.012em;
     font-weight: 600;
     color: var(--navy);
 }
-.intro:lang(en) { text-rendering: geometricPrecision; }
+/* The longer English lines need smaller type at the same visual width. */
+.hero .message h1:lang(en) {
+    font-size: max(26.25px, calc(var(--heading-size) * .8175));
+}
+.hero .message h1:lang(en) > span:last-child { font-size: .819em; }
+.intro:lang(en) { font-size: max(.84rem, calc(var(--heading-size) * .418)); }
+.intro:lang(en) > span:first-child { font-size: .965em; }
 /* Reserve the height of the longest example at this width so neither
    the illustration nor the video controls move between stories. */
 .benefits {
@@ -937,11 +883,6 @@
     .hero {
         container-type: inline-size;
     }
-    /* Fit each English sentence on its own line when the column is wide. */
-    .intro:lang(en) {
-        max-width: 26.5em;
-        text-wrap: wrap;
-    }
     .actions,
     .scene {
         font-size: var(--type-lead);
@@ -987,12 +928,10 @@
         --heading-gap: clamp(8px, 3svh, 18px);
     }
     .message {
-        --czech-heading-size: min(5.65vw, 10svh);
+        --heading-size: min(5.65vw, 10svh);
         padding-block: 8px 48px;
     }
     .continuation { margin-bottom: 2px; }
-    .hero .message h1:lang(en) { font-size: min(6.53vw, 11svh); }
-    .intro { font-size: var(--type-body); line-height: 1.35; }
     .scene, .actions { font-size: var(--type-body); }
     .actions { gap: 0; }
     .primary { min-height: 44px; }
@@ -1010,8 +949,6 @@
 @media (min-width: 560px) and (max-height: 390px) {
     .message { padding-block: 4px; }
     .continuation { justify-self: end; margin-right: 2rem; }
-    .hero .message h1:lang(en) { font-size: 9.2svh; }
-    .intro:lang(en) { line-height: 1.28; }
     .hero .playline { font-size: var(--type-note); }
     .videoCopy { --hint-size: .92em; }
 }
@@ -1019,13 +956,6 @@
     .hero .message h1 {
         margin-inline: auto;
         margin-block-start: .05em;
-        font-size: min(11.24vw, 68px);
-    }
-    .hero .message h1:lang(cs) { margin-inline: auto; }
-    .hero .message h1:lang(en) {
-        margin: 0 auto;
-        padding-inline-start: .022em;
-        font-size: min(12.226vw, 8svh, 80px);
     }
     .hero {
         --space: clamp(0px, 5svh - 30px, 16px);
@@ -1039,7 +969,7 @@
         padding-block: var(--top-space) env(safe-area-inset-bottom, 0px);
     }
     .message {
-        --czech-heading-size: min(9.35vw, 6.7svh, 70px);
+        --heading-size: min(9.35vw, 6.7svh, 70px);
         width: 100%;
         padding-block: 0 calc(4px + var(--space));
         min-height: var(--intro-height, auto);
@@ -1048,21 +978,15 @@
         justify-content: center;
     }
     .intro {
-        margin: calc(10px + .5 * var(--space)) auto 0;
-        max-width: min(100%, 48ch);
-    }
-    .intro:lang(cs) {
-        margin-block-start: calc(16px + .5 * var(--space));
+        margin: calc(16px + .5 * var(--space)) auto 0;
         line-height: 1.48;
     }
-    .intro:lang(cs) > span { margin-inline: auto; }
-    .intro:lang(cs) + .actions { margin-top: calc(18px + .7 * var(--space)); }
-    .intro:lang(en) { line-height: 1.36; }
+    .intro > span { margin-inline: auto; }
     .benefits { margin-block: calc(12px + .4 * var(--space)) 0; }
     .actions {
         align-items: center;
         gap: 3px;
-        margin-top: calc(12px + .7 * var(--space));
+        margin-top: calc(18px + .7 * var(--space));
     }
     .primary {
         min-height: 51px;
@@ -1133,16 +1057,9 @@
     }
 }
 /* If there is no room for a legible example, end the first screen at the
-   link to it. The longer English introduction needs this break sooner. */
-@media (width < 560px) and (height < 680px), (orientation: portrait) and (height < 680px) {
-    .hero:lang(en) {
-        --examples-link: grid;
-        --intro-height: calc(100svh - var(--page-header) - var(--top-space) - 44px);
-        --min-art: 48svh;
-    }
-}
+   link to it. */
 @media (width < 560px) and (height < 640px), (orientation: portrait) and (height < 640px) {
-    .hero:lang(cs) {
+    .hero {
         --examples-link: grid;
         --intro-height: calc(100svh - var(--page-header) - var(--top-space) - 44px);
         --min-art: 48svh;
@@ -1170,9 +1087,6 @@
         text-wrap: balance;
         font-size: .875rem;
         line-height: 1.2;
-    }
-    .intro {
-        font-size: var(--type-body);
     }
     .primary {
         padding-inline: 1.07em;

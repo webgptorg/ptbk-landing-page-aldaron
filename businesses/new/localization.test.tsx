@@ -145,18 +145,18 @@ describe('bilingual launch site', () => {
         expect(page.querySelector('main dialog[open], main video[src], main video[autoplay], #examples [data-move]')).toBeNull();
         expect(page.querySelectorAll('#examples video track[srclang="en"]')).toHaveLength(locale === 'en' ? 1 : 0);
         expect(page.querySelector('header a[href="#examples"]')).not.toBeNull();
-        expect(page.querySelector('#automation-title')?.textContent?.trim()).toBe(locale === 'cs' ? 'AI pracuje sama ve Vašich systémech' : 'Your AI Inside Your Systems');
-        expect(page.querySelector('#automation-title em')?.textContent).toBe(locale === 'cs' ? undefined : 'AI');
-        if (locale === 'cs') {
-            expect(Array.from(page.querySelectorAll('#automation-title > span'), span => span.textContent)).toEqual([
-                'AI pracuje sama',
-                've Vašich systémech',
-            ]);
-        }
+        const headline = locale === 'cs'
+            ? ['AI pracuje sama', 've Vašich systémech']
+            : ['AI works on its own', 'in your existing systems'];
+        const subtitle = locale === 'cs'
+            ? ['Rutinu vyřídí, důležité kroky schválíte Vy', 'Na Vaší infrastruktuře, pod Vaší kontrolou']
+            : ['It handles routine work – you approve key steps', 'On your own infrastructure, under your control'];
+        expect(page.querySelector('#automation-title')?.textContent).toBe(headline.join(' '));
+        expect(page.querySelector('#automation-title em')).toBeNull();
+        expect(Array.from(page.querySelectorAll('#automation-title > span'), span => span.textContent)).toEqual(headline);
         const intro = page.querySelector('#automation-title + p')!;
-        expect(intro.textContent).toBe(locale === 'cs'
-            ? 'Rutinu vyřídí, důležité kroky schválíte Vy\nNa Vaší infrastruktuře, pod Vaší kontrolou'
-            : 'We connect your existing tools and work with you to set up AI. You stay in control, and there’s no new software to learn.');
+        expect(intro.textContent).toBe(subtitle.join('\n'));
+        expect(Array.from(intro.children, span => span.textContent)).toEqual(subtitle);
         expect(poster.getAttribute('aria-describedby')).toBe('story-example');
         const benefits = poster.querySelectorAll('#story-example > span');
         expect(benefits).toHaveLength(films.length);

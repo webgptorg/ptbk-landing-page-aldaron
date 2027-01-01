@@ -1,6 +1,6 @@
 # Promptbook launch website
 
-1 January 2027 · The Czech homepage uses “AI pracuje sama” above “ve Vašich systémech” in locally hosted Montserrat Bold (700), upright and dark. Both lines have equal visual widths, with a smaller second line. The mobile heading leaves wider side margins. Match the width of the headline with two Barlow lines without full stops. Use “Rutinu vyřídí, důležité kroky schválíte Vy” in navy semibold and “Na Vaší infrastruktuře, pod Vaší kontrolou” in regular weight. The English copy and licence pages are unchanged.
+1 January 2027 · The Czech homepage uses “AI pracuje sama” above “ve Vašich systémech” in locally hosted Montserrat Bold (700), upright and dark. Both lines have equal visual widths, with a smaller second line. The mobile heading leaves wider side margins. Match the width of the headline with two Barlow lines without full stops. Use “Rutinu vyřídí, důležité kroky schválíte Vy” in navy semibold and “Na Vaší infrastruktuře, pod Vaší kontrolou” in regular weight. The English homepage follows the same layout and weights with “AI works on its own” above “in your existing systems”, followed by “It handles routine work – you approve key steps” and “On your own infrastructure, under your control”. Keep each sharing title in sync with its headline.
 
 On phones keep the quieter example caption below the illustration on the blue stage. Give the video controls their own white strip with a fine divider and place the next-section arrow beside pause. Keep the floor joints, reflections and contact shadows subtle in both the first image and the live scene.
 
@@ -9,10 +9,6 @@ Only the Promptbook homepage docks its playing video at the bottom when the visi
 The licence link sits below the consultation button, underlined at rest and outlined on hover. Centre both on phones and keep them left-aligned on desktop. Fit the full example, video controls and a link to the next section in the first screen. On very short phones put the whole example after a link to its preview. Keep `#examples` for opening the film picker. The robot has a white lid around the navy logo triangle, a pale blue front and a shaded navy right side. The initial WebP and 3D scene use the same colours.
 
 31 December 2026 · On phones and desktop, start with the standing robot in the exact opening pose. Keep its WebP visible until the first 3D draw succeeds. Preserve the trip to chat and back on scroll and film playback. See `docs/homepage-films.md`.
-
-31 December 2026 · The English homepage uses “Your AI Inside” above “Your Systems”. Align both occurrences of “Your” and both right edges. Use the same colour and size throughout, with only AI in italics. The heading and sharing title use the same copy.
-
-31 December 2026 · The Czech homepage uses variant E. Set “Vaše AI uvnitř” above “Vašich systémů” in one colour and size. Italicise only AI and align both ends of the lines, including the accents on ř and ů. Keep the Czech sharing title in sync.
 
 31 December 2026 · Keep the 3D illustration on /cs and /en scrollable by default. A right drag pans the camera and unlocks left-drag rotation. A double tap on the drawing toggles touch rotation, which locks again on page scroll. Escape resets the view. Keep carousel swipes on the play bar. A single tap on the visible head in the current camera view opens the homepage chat. Other single taps play the selected film. Drags and double taps must never activate either action.
 
