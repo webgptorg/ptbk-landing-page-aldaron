@@ -629,6 +629,109 @@
 .player video:focus-visible {
     outline-offset: -3px;
 }
+/* The full player stays on the stage until a playing film scrolls away.
+   The compact controls reserve their own space for the chat launcher. */
+.miniControls { display: none; }
+.viewport:has(.player[data-mini]) {
+    position: relative;
+    z-index: 30;
+    overflow: visible;
+}
+.player[data-mini] {
+    --thumb: clamp(84px, 24vw, 156px);
+    --gutter: max(8px, (100% - 960px) / 2);
+    --left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    --right: max(var(--gutter), env(safe-area-inset-right, 0px));
+    --bottom: env(safe-area-inset-bottom, 0px);
+    position: fixed;
+    inset: auto 0 0;
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    box-shadow: var(--automation-shadow-menu);
+    background: var(--navy);
+}
+.player[data-mini] .playbackActions { display: none; }
+.player[data-mini] video {
+    grid-area: 1 / 1;
+    width: var(--thumb);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin: 0 0 var(--bottom) var(--left);
+    border-radius: 8px;
+    pointer-events: none;
+}
+.player[data-mini] .stop {
+    top: calc((100% - var(--bottom) - 44px) / 2);
+    right: var(--right);
+    background: transparent;
+    box-shadow: none;
+}
+.player[data-mini] .miniControls {
+    position: relative;
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: var(--thumb) 44px minmax(0, 1fr);
+    gap: clamp(6px, 2vw, 18px);
+    align-items: center;
+    padding: 10px calc(var(--right) + 52px) calc(10px + var(--bottom)) var(--left);
+    text-align: left;
+}
+.miniControls button {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+}
+.miniControls [data-expand] {
+    aspect-ratio: 16 / 9;
+    place-items: end;
+    border-radius: 8px;
+}
+.miniControls [data-expand] svg {
+    background: var(--hero-film);
+    border-radius: 5px;
+    padding: 3px;
+    margin: 3px;
+}
+.miniControls [data-toggle-video] {
+    width: 44px;
+    height: 44px;
+    color: var(--navy);
+    background: var(--ptbk-white);
+}
+.miniControls [data-toggle-video][data-paused] svg:first-child,
+.miniControls [data-toggle-video]:not([data-paused]) svg:last-child { display: none; }
+.miniTrack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+    font: 600 1rem/1.3 var(--font-promptbook-body), sans-serif;
+}
+.miniTrack [data-mini-title] {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.miniTrack [data-time] {
+    color: var(--automation-on-blue-muted);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+.miniTrack input {
+    width: 100%;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    accent-color: var(--ptbk-white);
+    cursor: pointer;
+}
+.hero .player[data-mini] :is(button, input):focus-visible {
+    outline: 2px solid var(--ptbk-white);
+    outline-offset: 2px;
+}
 .playbackActions,
 .error {
     padding-inline: var(--bar-inset, var(--page-gutter));
@@ -888,6 +991,9 @@
     .hero .playline { font-size: var(--type-note); }
     .videoCopy { --hint-size: .92em; }
 }
+@media (min-width: 560px) and (max-height: 350px) {
+    .intro:lang(cs) { font-size: var(--type-note); line-height: 1.25; }
+}
 @media (width < 560px), (max-width: 800px) and (height > 680px), (max-width: 1100px) and (orientation: portrait) {
     .hero .message h1 {
         margin-inline: auto;
@@ -906,10 +1012,13 @@
     .hero {
         --space: clamp(0px, 5svh - 30px, 16px);
         --top-space: calc(12px + 1.5 * var(--space));
+        --controls-width: min(100%, 25rem, 72svh);
+        --controls-height: 4.25rem;
+        position: relative;
         display: flex;
         flex-direction: column;
         text-align: center;
-        padding-top: var(--top-space);
+        padding-block: var(--top-space) env(safe-area-inset-bottom, 0px);
     }
     .message {
         width: 100%;
@@ -938,19 +1047,29 @@
         min-height: 51px;
         padding-inline: 1.25em;
     }
-    .continuation,
     .scene {
         align-self: stretch;
         margin-inline: calc(-1 * var(--page-gutter));
     }
+    /* Put the next-section link in the rail, outside the video button.
+       Keep the two 44px touch targets independent. */
     .continuation {
-        background: var(--ptbk-white);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
+        position: absolute;
+        right: calc((100% - var(--controls-width)) / 2);
+        bottom: env(safe-area-inset-bottom, 0px);
+        height: var(--controls-height);
+        z-index: 1;
     }
-    .continuation a {
-        width: 60px;
-        height: 36px;
-        border-radius: 18px;
+    .continuation::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        height: 22px;
+        border-left: 1px solid var(--automation-rule);
+    }
+    .scene:has(.teaser[hidden]) + .continuation { display: none; }
+    .cycle {
+        right: calc((100% - var(--rail)) / 2 + 44px);
     }
     .scene {
         flex: 1 0 auto;
@@ -959,8 +1078,9 @@
     .teaser {
         align-self: stretch;
         max-width: min(72svh, 620px);
+        --rail: var(--controls-width);
         --rail-space: calc(12px + .5 * var(--space));
-        --rail-h: 4em;
+        --rail-h: var(--controls-height);
     }
     .poster { height: 100%; }
     /* Keep the controls in a separate full-width band. Only the label
@@ -968,6 +1088,7 @@
     .playline {
         position: relative;
         isolation: isolate;
+        padding-right: 92px;
     }
     .playline::before {
         content: '';
@@ -1020,6 +1141,15 @@
     }
 }
 @media (max-width: 480px) {
+    .miniTrack [data-mini-title] {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        text-wrap: balance;
+        font-size: .875rem;
+        line-height: 1.2;
+    }
     .intro {
         font-size: var(--type-body);
     }
@@ -1030,7 +1160,6 @@
     }
     .playline {
         gap: 12px;
-        padding-right: 44px;
     }
     .playSymbol {
         width: 3em;
@@ -1041,13 +1170,12 @@
     }
 }
 @media (max-width: 355px) {
+    .hero { --controls-height: 5.25rem; }
     .teaser {
         font-size: var(--type-note);
-        --rail-h: 4.15em;
     }
     .playline {
         gap: 8px;
-        padding-right: 40px;
     }
     .playSymbol {
         width: 3em;

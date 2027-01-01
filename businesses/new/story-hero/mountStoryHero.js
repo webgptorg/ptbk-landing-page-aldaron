@@ -1,4 +1,5 @@
 import s from './storyHero.module.css';
+import { attachMiniPlayer } from './miniPlayer';
 
 // The hero owns all running animation, observers and input listeners. The only
 // links outside this section are the existing home / examples anchors.
@@ -17,6 +18,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
     const toggle = find('cycle');
     toggle.hidden = true;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mini = attachMiniPlayer({ media, player, video, on, reduce });
     const status = find('error');
     const library = find('library');
     const consultation = find('primary');
@@ -71,6 +73,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
 
     function startStory(story, fromPicker = false) {
         cancelEnd();
+        mini.reset();
         if (library.open) library.close();
         status.hidden = true;
         if (cycle) cycle.select(story);
@@ -102,8 +105,9 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
     }
     function resetStory(event, advance = false) {
         cancelEnd();
-        releaseFilm();
         player.hidden = true;
+        mini.reset();
+        releaseFilm();
         teaser.inert = false;
         if (cycle) cycle.restore(advance, !!event && (event.type === 'keydown' || event.detail === 0));
         else {
@@ -176,6 +180,7 @@ export function mountStoryHero(root, stories, locale, onChatMount) {
     if (location.hash === '#examples') showLibrary();
     return () => {
         controller.abort();
+        mini.destroy();
         cycle?.destroy();
         cancelEnd();
         releaseFilm();

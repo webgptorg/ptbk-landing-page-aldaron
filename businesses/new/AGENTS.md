@@ -1,8 +1,10 @@
 # Promptbook launch website
 
-1 January 2027 · The Czech homepage uses “AI pracuje sama” above “ve Vašich systémech” in locally hosted Montserrat Bold (700), upright and dark. Both lines have equal visual widths, with a smaller second line. The mobile heading leaves wider side margins. Its supporting line reads “Rutinu vyřídí na pozadí, na Vaší infrastruktuře a pod Vaší kontrolou” with a line break after the comma and no full stop. The English copy and licence pages are unchanged.
+1 January 2027 · The Czech homepage uses “AI pracuje sama” above “ve Vašich systémech” in locally hosted Montserrat Bold (700), upright and dark. Both lines have equal visual widths, with a smaller second line. The mobile heading leaves wider side margins. Its supporting copy uses three lines without full stops, “Vyřídí rutinu na pozadí”, “Na důležité věci se Vás zeptá” and “Na Vaší infrastruktuře, pod Vaší kontrolou”. The English copy and licence pages are unchanged.
 
-On phones keep the quieter example caption below the illustration on the blue stage. Give the video controls their own white strip with a fine divider. Keep the floor joints, reflections and contact shadows subtle in both the first image and the live scene.
+On phones keep the quieter example caption below the illustration on the blue stage. Give the video controls their own white strip with a fine divider and place the next-section arrow beside pause. Keep the floor joints, reflections and contact shadows subtle in both the first image and the live scene.
+
+Only the Promptbook homepage docks its playing video at the bottom when the visitor scrolls past it. Reuse the same video on return to preserve playback position. Keep the shared audio player and the other sites independent of this behaviour.
 
 The licence link sits below the consultation button, underlined at rest and outlined on hover. Centre both on phones and keep them left-aligned on desktop. Fit the full example, video controls and a link to the next section in the first screen. On very short phones put the whole example after a link to its preview. Keep `#examples` for opening the film picker. The robot has a white lid around the navy logo triangle, a pale blue front and a shaded navy right side. The initial WebP and 3D scene use the same colours.
 

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Maximize2, Pause, Play, X } from 'lucide-react';
 import { DiscoveryButton } from '../DiscoveryCall';
 import { automationCopy } from '../automationCopy';
 import type { SiteLocale } from '../localization';
@@ -52,7 +52,7 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                 </div>
             </div>
             <div className={s.toExamples}>
-                    <a href="#story-preview" aria-label={cs ? 'Přejít na ukázku' : 'Go to the example'}>
+                <a href="#story-preview" aria-label={cs ? 'Přejít na ukázku' : 'Go to the example'}>
                     <ChevronDown size={24} strokeWidth={1.75} aria-hidden="true" />
                 </a>
             </div>
@@ -192,6 +192,27 @@ export function StoryHero({ locale, initialFilm }: { locale: SiteLocale; initial
                         <button type="button" aria-controls="story-list" aria-haspopup="dialog">
                             {cs ? 'Další ukázky' : 'More examples'}
                         </button>
+                    </div>
+                    <div className={s.miniControls} data-fixed-bottom-control data-mini-controls>
+                        <button type="button" data-expand aria-label={cs ? 'Zvětšit video' : 'Expand video'}>
+                            <Maximize2 size={20} aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            data-toggle-video
+                            aria-label={cs ? 'Pozastavit video' : 'Pause video'}
+                            data-pause={cs ? 'Pozastavit video' : 'Pause video'}
+                            data-play={cs ? 'Přehrát video' : 'Play video'}
+                        >
+                            <Pause size={18} fill="currentColor" aria-hidden="true" />
+                            <Play size={18} fill="currentColor" aria-hidden="true" />
+                        </button>
+                        <div className={s.miniTrack}>
+                            <span data-mini-title />
+                            <input type="range" min="0" max="1" step="0.1" defaultValue="0"
+                                aria-label={cs ? 'Pozice ve videu' : 'Video position'} />
+                            <span data-time />
+                        </div>
                     </div>
                     <p className={s.error} role="status" hidden>
                         {cs ? 'Video se nepodařilo načíst.' : 'Could not load the video.'}{' '}

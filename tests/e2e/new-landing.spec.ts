@@ -424,6 +424,43 @@ test('the mobile hero centres the consultation above a smaller licence action', 
     }
 });
 
+test('a playing Promptbook video follows the visitor and keeps its position on return', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 412, height: 686 });
+    await visit(page, '/cs?scene=09');
+    const stage = page.locator('#examples');
+    const video = stage.locator('video');
+    const mini = stage.locator('[data-mini-controls]');
+    const scrollPast = () => page.evaluate(() => window.scrollTo({ top: innerHeight + 100, behavior: 'instant' }));
+    await expect(stage.locator('canvas[data-film="09"]')).toBeVisible();
+    await scrollPast();
+    await expect(mini).toBeHidden();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await stage.locator('button[data-film]').press('Enter');
+    await expect(video).toHaveJSProperty('paused', false);
+    await expect(mini).toBeHidden();
+    await scrollPast();
+    await expect(mini).toBeInViewport({ ratio: .99 });
+    await expect(video).toHaveJSProperty('controls', false);
+    await mini.getByRole('button', { name: 'Pozastavit video' }).click();
+    await expect(video).toHaveJSProperty('paused', true);
+    const slider = mini.getByRole('slider');
+    await expect(slider).toBeEnabled();
+    await slider.press('Home');
+    await slider.press('ArrowRight');
+    const position = () => video.evaluate(element => (element as HTMLVideoElement).currentTime);
+    await expect.poll(position).toBeCloseTo(.1, 2);
+    await mini.getByRole('button', { name: 'Zvětšit video' }).click();
+    await expect(mini).toBeHidden();
+    await expect(video).toBeInViewport({ ratio: .99 });
+    await expect(video).toHaveAttribute('src', '/showcase/v1/09.mp4');
+    await expect(video).toHaveJSProperty('controls', true);
+    await expect(video).toHaveJSProperty('paused', true);
+    expect(await position()).toBeCloseTo(.1, 2);
+    await scrollPast();
+    await expect(mini).toBeHidden();
+});
+
 test('the first screen ends with a complete example or the link to it', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await visit(page, '/cs?scene=09');
@@ -431,7 +468,7 @@ test('the first screen ends with a complete example or the link to it', async ({
     const next = hero.locator('a[href="#it"]');
     const playRow = hero.locator('#story-example + span');
     for (const [width, height] of [
-        [360, 640], [375, 667], [412, 686], [390, 844], [844, 390],
+        [360, 640], [375, 667], [412, 686], [390, 844], [568, 320], [844, 390],
         [768, 1024], [820, 1180], [1024, 768], [1440, 900],
     ]) {
         await page.setViewportSize({ width, height });
@@ -439,6 +476,14 @@ test('the first screen ends with a complete example or the link to it', async ({
         await expect(playRow).toBeInViewport({ ratio: .99 });
         await expect(next).toBeInViewport({ ratio: .99 });
         if (width < height) {
+            const arrow = (await next.boundingBox())!;
+            const bar = (await playRow.boundingBox())!;
+            const pauseButton = hero.locator('button[data-pause][data-resume]');
+            await expect(pauseButton).toBeVisible();
+            const pause = (await pauseButton.boundingBox())!;
+            expect(Math.abs(arrow.y + arrow.height / 2 - bar.y - bar.height / 2)).toBeLessThan(1);
+            expect(arrow.x).toBeGreaterThanOrEqual(pause.x + pause.width - 1);
+            expect(arrow.width).toBeGreaterThanOrEqual(44);
             const layout = await playRow.evaluate(row => {
                 const caption = document.getElementById('story-example')!;
                 const band = getComputedStyle(row, '::before');
